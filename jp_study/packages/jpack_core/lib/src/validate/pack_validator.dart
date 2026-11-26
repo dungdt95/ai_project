@@ -81,6 +81,10 @@ void _checkManifest(ValidationContext c, PackManifest m) {
     c.error(f, 'min_app_schema', 'gói yêu cầu app schema ≥ ${m.minAppSchema}, bản này chỉ hỗ trợ $supportedSchemaVersion');
   }
   c.checkId(f, 'pack_id', m.packId, label: 'pack_id');
+  if (m.packId.contains('__')) {
+    // App dùng hậu tố `__staging`/`__old` cho thư mục tạm; cấm `__` để không nhầm thư mục gói thật là rác.
+    c.error(f, 'pack_id', 'pack_id "${m.packId}" không được chứa "__" (hai dấu gạch dưới liền nhau)');
+  }
   if (m.version.isNotEmpty && !_semverRe.hasMatch(m.version)) {
     c.error(f, 'version', 'version "${m.version}" không phải semver (vd 1.0.0)');
   }

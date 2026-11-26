@@ -45,6 +45,11 @@ void main() {
       expectError(f, 'manifest.json schema_version:');
     });
 
+    test('pack_id chứa "__" bị từ chối (trùng hậu tố thư mục tạm của app)', () {
+      final f = PackFixture()..manifest['pack_id'] = 'abc__old';
+      expectError(f, 'manifest.json pack_id:');
+    });
+
     test('kiểu dữ liệu sai không ném TypeError', () {
       final f = PackFixture()..manifest['name'] = 123;
       expectError(f, 'manifest.json name: phải là chuỗi');

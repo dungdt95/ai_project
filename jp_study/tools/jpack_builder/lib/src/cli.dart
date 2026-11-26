@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:args/args.dart';
 import 'package:crypto/crypto.dart';
 import 'package:jpack_core/jpack_core.dart';
+import 'package:jpack_core/jpack_io.dart';
 import 'package:path/path.dart' as p;
 
 import 'jpack_zip.dart';

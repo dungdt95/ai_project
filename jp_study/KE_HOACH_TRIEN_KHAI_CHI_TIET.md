@@ -94,7 +94,7 @@ File `.jpack` = **ZIP chuẩn**. Media lưu chế độ STORE (không nén lại
 ```
 
 **Quy tắc chung (validator bắt buộc kiểm):**
-- `uid`, `pack_id`: regex `^[a-z0-9][a-z0-9_]*$`, ≤ 64 ký tự. `uid` **duy nhất trong gói** và **duy nhất toàn cục** (khuyến nghị tiền tố theo gói, VD `n5s_v_0001`). Không bao giờ tái sử dụng `uid` cho nội dung khác nghĩa.
+- `uid`, `pack_id`: regex `^[a-z0-9][a-z0-9_]*$`, ≤ 64 ký tự; `pack_id` không chứa `__`. `uid` **duy nhất trong gói** và **duy nhất toàn cục** (khuyến nghị tiền tố theo gói, VD `n5s_v_0001`). Không bao giờ tái sử dụng `uid` cho nội dung khác nghĩa.
 - Mọi `*_ref` là đường dẫn tương đối, bắt đầu bằng `media/`, không chứa `..`, không bắt đầu bằng `/`, và **file phải tồn tại** trong gói.
 - Mọi tham chiếu chéo (`lesson_uid`, `exam_uid`, `linked_uids`, `passage_uid`) phải trỏ tới uid tồn tại (trong gói, hoặc — với `linked_uids` — được phép trỏ gói khác nhưng builder cảnh báo).
 - Chuỗi tiếng Nhật có thể chứa ruby `{漢字|かな}`. Validator kiểm cặp ngoặc hợp lệ, phần `かな` chỉ chứa kana/ー.

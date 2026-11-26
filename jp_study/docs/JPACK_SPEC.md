@@ -58,7 +58,7 @@ Mã hoá UTF-8 (BOM được bỏ qua khi đọc). Trường lạ không có tro
 | Trường | Quy tắc |
 |---|---|
 | `schema_version` | bắt buộc, hiện chỉ `1` |
-| `pack_id` | bắt buộc, regex mục 2 |
+| `pack_id` | bắt buộc, regex mục 2, **không chứa `__`** (app dùng hậu tố `__staging`/`__old` cho thư mục tạm) |
 | `name`, `version`, `created_at` | bắt buộc |
 | `pack_type` | `course_pack` `vocab_pack` `kanji_pack` `grammar_pack` `exam_pack` `dictionary_pack` |
 | `jlpt_level` | `N5`…`N1` hoặc `null` (gói hỗn hợp) |
@@ -149,7 +149,7 @@ Hằng số chuẩn (`jlptStandards`): N1 100 (3 nhóm 60/19; 110+55 phút) · N
 
 ## 8. Giới hạn khi nạp (importer, M1)
 
-Số entry ≤ 50 000; tổng dung lượng giải nén ≤ 2 GB; từ chối entry không qua `isSafeEntryPath` hoặc là symlink (`isSymlinkMode`); giải nén bằng stream. `jpack_builder` (`extractJpack`) áp dụng cùng các giới hạn và là cài đặt tham chiếu.
+Số entry ≤ 50 000; tổng dung lượng giải nén ≤ 2 GB; từ chối entry không qua `isSafeEntryPath` hoặc là symlink (`isSymlinkMode`); giải nén bằng stream. Cài đặt tham chiếu là `extractJpack` trong `packages/jpack_core/lib/jpack_io.dart` (app và `jpack_builder` dùng chung): kiểm theo khai báo trước khi ghi, đồng thời đếm số byte thực ghi ra và dừng khi vượt giới hạn (chống zip bomb khai man `size`).
 
 ## 9. Định dạng lỗi
 

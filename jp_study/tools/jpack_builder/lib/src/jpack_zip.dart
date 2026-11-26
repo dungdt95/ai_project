@@ -3,22 +3,13 @@ import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:jpack_core/jpack_core.dart';
+import 'package:jpack_core/jpack_io.dart';
 import 'package:path/path.dart' as p;
 
 const dataFileNames = ['lessons', 'vocab', 'kanji', 'grammar', 'exams', 'questions'];
 
-/// Giới hạn khi giải nén (khớp §4.2 kế hoạch).
-const maxUncompressedBytes = 2 * 1024 * 1024 * 1024;
-const maxEntries = 50000;
-
-class PackBuildException implements Exception {
-  PackBuildException(this.errors);
-
-  final List<String> errors;
-
-  @override
-  String toString() => errors.join('\n');
-}
+/// Tên cũ của lỗi đóng gói/giải nén; nay dùng chung với app qua `jpack_core/jpack_io.dart`.
+typedef PackBuildException = PackIoException;
 
 class BuildResult {
   BuildResult(this.file, this.content, this.warnings);
@@ -102,63 +93,3 @@ List<String> _unreferencedMedia(String src, Set<String> referenced) {
   return out;
 }
 
-/// Giải nén [jpackPath] vào [dest] (streaming, không đọc cả file vào RAM), áp dụng các
-/// quy tắc an toàn §4.2: chống zip-slip, từ chối symlink, giới hạn số entry và dung lượng.
-void extractJpack(String jpackPath, String dest) {
-  final input = InputFileStream(jpackPath);
-  try {
-    final archive = ZipDecoder().decodeStream(input, verify: true);
-    if (archive.length > maxEntries) {
-      throw PackBuildException(['Gói có ${archive.length} entry, vượt giới hạn $maxEntries']);
-    }
-    var total = 0;
-    for (final e in archive) {
-      total += e.size;
-      if (total > maxUncompressedBytes) {
-        throw PackBuildException(['Dung lượng giải nén vượt giới hạn ${maxUncompressedBytes ~/ (1024 * 1024)} MB']);
-      }
-    }
-    final root = p.canonicalize(dest);
-    for (final e in archive) {
-      if (!isSafeEntryPath(e.name)) {
-        throw PackBuildException(['Entry không an toàn trong gói (zip-slip?): "${e.name}"']);
-      }
-      if (e.isSymbolicLink || isSymlinkMode(e.mode)) {
-        throw PackBuildException(['Gói chứa symlink, bị từ chối: "${e.name}"']);
-      }
-      final target = p.canonicalize(p.join(dest, e.name));
-      if (target != root && !p.isWithin(root, target)) {
-        throw PackBuildException(['Entry thoát khỏi thư mục đích: "${e.name}"']);
-      }
-      if (e.isDirectory) {
-        Directory(target).createSync(recursive: true);
-        continue;
-      }
-      Directory(p.dirname(target)).createSync(recursive: true);
-      final out = OutputFileStream(target);
-      try {
-        e.writeContent(out);
-      } finally {
-        out.closeSync();
-      }
-    }
-  } finally {
-    input.closeSync();
-  }
-}
-
-/// Đọc riêng entry `manifest.json` trong gói (không giải nén phần còn lại).
-Map<String, Object?> readJpackManifest(String jpackPath) {
-  final input = InputFileStream(jpackPath);
-  try {
-    final archive = ZipDecoder().decodeStream(input);
-    final entry = archive.findFile('manifest.json');
-    final bytes = entry?.readBytes();
-    if (bytes == null) throw PackBuildException(['$jpackPath: thiếu manifest.json']);
-    final json = jsonDecode(utf8.decode(bytes));
-    if (json is! Map<String, Object?>) throw PackBuildException(['$jpackPath: manifest.json không phải object']);
-    return json;
-  } finally {
-    input.closeSync();
-  }
-}
