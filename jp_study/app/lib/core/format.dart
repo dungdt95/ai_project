@@ -8,11 +8,14 @@ String formatBytes(int bytes) {
 
 /// Nhãn tiếng Việt cho `pack_type`.
 String packTypeLabel(String type) => switch (type) {
-      'course_pack' => 'Khoá học',
-      'vocab_pack' => 'Từ vựng',
-      'kanji_pack' => 'Kanji',
-      'grammar_pack' => 'Ngữ pháp',
-      'exam_pack' => 'Đề thi',
-      'dictionary_pack' => 'Từ điển',
-      _ => type,
-    };
+  'course_pack' => 'Khoá học',
+  'vocab_pack' => 'Từ vựng',
+  'kanji_pack' => 'Kanji',
+  'grammar_pack' => 'Ngữ pháp',
+  'exam_pack' => 'Đề thi',
+  'dictionary_pack' => 'Từ điển',
+  _ => type,
+};
+
+/// Trọng âm (pitch accent) dạng `[0]`, `[2]`…; chuỗi rỗng nếu không có dữ liệu.
+String formatPitch(int? pitch) => pitch == null ? '' : '[$pitch]';

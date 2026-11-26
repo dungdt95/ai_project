@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:jpack_core/jpack_core.dart' show Question;
 
+import '../data/audio/audio_player_service.dart';
+import '../data/content/content_repository.dart';
+import '../data/content/study_models.dart';
 import '../data/content_db/content_database.dart';
 import '../data/drive/drive_api.dart';
 import '../data/drive/drive_auth.dart';
@@ -9,6 +13,7 @@ import '../data/drive/drive_pack_source.dart';
 import '../data/packs/local_file_pack_source.dart';
 import '../data/packs/pack_source.dart';
 import '../data/settings/settings_repository.dart';
+import '../data/srs/srs_repository.dart';
 import 'app_env.dart';
 
 /// Phụ thuộc cấp app; `main()` và test override bằng `overrideWithValue`.
@@ -28,6 +33,11 @@ class SettingsController extends Notifier<AppSettingsData> {
   Future<void> setShowFurigana(bool v) async {
     state = state.copyWith(showFurigana: v);
     await _repo.setShowFurigana(v);
+  }
+
+  Future<void> setAutoPlayAudio(bool v) async {
+    state = state.copyWith(autoPlayAudio: v);
+    await _repo.setAutoPlayAudio(v);
   }
 
   Future<void> setThemeMode(ThemeMode m) async {
@@ -57,20 +67,93 @@ final httpClientProvider = Provider<http.Client>((ref) {
   return c;
 });
 
-final driveAuthProvider = Provider<DriveAuth>((ref) => GoogleDriveAuth(
-      serverClientId: () {
-        final fromApp = ref.read(settingsProvider).googleServerClientId.trim();
-        return fromApp.isEmpty ? defaultServerClientId : fromApp;
-      },
-    ));
+final driveAuthProvider = Provider<DriveAuth>(
+  (ref) => GoogleDriveAuth(
+    serverClientId: () {
+      final fromApp = ref.read(settingsProvider).googleServerClientId.trim();
+      return fromApp.isEmpty ? defaultServerClientId : fromApp;
+    },
+  ),
+);
 
-final driveApiProvider = Provider<DriveApi>((ref) => DriveApi(
-      client: ref.watch(httpClientProvider),
-      tokenProvider: () => ref.read(driveAuthProvider).accessToken(),
-    ));
+final driveApiProvider = Provider<DriveApi>(
+  (ref) =>
+      DriveApi(client: ref.watch(httpClientProvider), tokenProvider: () => ref.read(driveAuthProvider).accessToken()),
+);
 
-final drivePackSourceProvider = Provider<PackSource>((ref) => DrivePackSource(
-      api: ref.watch(driveApiProvider),
-      folderId: () => ref.read(settingsProvider).driveFolderId,
-      cacheDir: ref.watch(appEnvProvider).storage.cacheDir,
-    ));
+final drivePackSourceProvider = Provider<PackSource>(
+  (ref) => DrivePackSource(
+    api: ref.watch(driveApiProvider),
+    folderId: () => ref.read(settingsProvider).driveFolderId,
+    cacheDir: ref.watch(appEnvProvider).storage.cacheDir,
+  ),
+);
+
+// ------------------------------------------------------------------ Học (M2)
+final contentRepositoryProvider = Provider<ContentRepository>(
+  (ref) => ContentRepository(ref.watch(appEnvProvider).content),
+);
+
+final srsRepositoryProvider = Provider<SrsRepository>((ref) {
+  final env = ref.watch(appEnvProvider);
+  return SrsRepository(progress: env.progress, clock: env.clock);
+});
+
+/// Tập `item_uid` đã có thẻ ôn tập (để hiện "Đã trong ôn tập").
+final srsCardUidsProvider = StreamProvider<Set<String>>((ref) => ref.watch(srsRepositoryProvider).watchCardUids());
+
+/// Bản thật dùng just_audio; test override bằng bản giả.
+final audioPlayerServiceProvider = Provider<AudioPlayerService>((ref) {
+  final s = JustAudioPlayerService();
+  ref.onDispose(s.dispose);
+  return s;
+});
+
+final packAudioPlayerProvider = Provider<PackAudioPlayer>(
+  (ref) => PackAudioPlayer(storage: ref.watch(appEnvProvider).storage, service: ref.watch(audioPlayerServiceProvider)),
+);
+
+/// Bộ lọc danh sách bài (gói / cấp JLPT).
+class LessonFilterController extends Notifier<LessonFilter> {
+  @override
+  LessonFilter build() => const LessonFilter();
+
+  void setPack(String? packId) => state = LessonFilter(packId: packId, jlptLevel: state.jlptLevel);
+  void setLevel(String? level) => state = LessonFilter(packId: state.packId, jlptLevel: level);
+}
+
+final lessonFilterProvider = NotifierProvider<LessonFilterController, LessonFilter>(LessonFilterController.new);
+
+// Các provider dưới đây phụ thuộc installedPacksProvider để tự làm mới khi bật/tắt/xoá gói.
+final lessonListProvider = FutureProvider.autoDispose<List<LessonSummary>>((ref) {
+  ref.watch(installedPacksProvider);
+  return ref.watch(contentRepositoryProvider).lessons(filter: ref.watch(lessonFilterProvider));
+});
+
+final lessonContentProvider = FutureProvider.autoDispose.family<LessonContent?, String>((ref, uid) {
+  ref.watch(installedPacksProvider);
+  return ref.watch(contentRepositoryProvider).lessonContent(uid);
+});
+
+final vocabProvider = FutureProvider.autoDispose.family<VocabItem?, String>((ref, uid) {
+  ref.watch(installedPacksProvider);
+  return ref.watch(contentRepositoryProvider).vocab(uid);
+});
+
+final kanjiProvider = FutureProvider.autoDispose.family<KanjiItem?, String>((ref, uid) {
+  ref.watch(installedPacksProvider);
+  return ref.watch(contentRepositoryProvider).kanji(uid);
+});
+
+final grammarProvider = FutureProvider.autoDispose.family<GrammarItem?, String>((ref, uid) {
+  ref.watch(installedPacksProvider);
+  return ref.watch(contentRepositoryProvider).grammar(uid);
+});
+
+/// Bài tập theo phạm vi: `grammar:<uid>` hoặc `lesson:<uid>`.
+final exercisesProvider = FutureProvider.autoDispose.family<List<Question>, String>((ref, scope) {
+  final repo = ref.watch(contentRepositoryProvider);
+  final i = scope.indexOf(':');
+  final uid = scope.substring(i + 1);
+  return scope.substring(0, i) == 'grammar' ? repo.exercisesForGrammar(uid) : repo.exercisesForLesson(uid);
+});

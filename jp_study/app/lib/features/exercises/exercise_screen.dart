@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jpack_core/jpack_core.dart';
+
+import '../../app/providers.dart';
+import 'exercise_controllers.dart';
+import 'exercise_widgets.dart';
+
+/// Làm lần lượt các bài tập của một mẫu ngữ pháp / một bài. [scope] = `grammar:<uid>` hoặc `lesson:<uid>`.
+class ExerciseScreen extends ConsumerWidget {
+  const ExerciseScreen({super.key, required this.scope, this.title = 'Bài tập'});
+
+  final String scope;
+  final String title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final qs = ref.watch(exercisesProvider(scope));
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: qs.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Không tải được bài tập: $e')),
+        data: (list) => list.isEmpty
+            ? const Center(
+                child: Padding(padding: EdgeInsets.all(24), child: Text('Chưa có bài tập cho mục này.')),
+              )
+            : ExerciseRunner(questions: list),
+      ),
+    );
+  }
+}
+
+/// Chạy một danh sách câu hỏi: hiện từng câu, "Câu tiếp" sau khi trả lời, tổng kết cuối.
+class ExerciseRunner extends StatefulWidget {
+  const ExerciseRunner({super.key, required this.questions});
+
+  final List<Question> questions;
+
+  @override
+  State<ExerciseRunner> createState() => _ExerciseRunnerState();
+}
+
+class _ExerciseRunnerState extends State<ExerciseRunner> {
+  bool _pendingCorrect = false;
+  late ExerciseSession _session = ExerciseSession(widget.questions);
+  bool _answered = false;
+
+  void _onAnswered(bool correct) {
+    // Câu hiện tại đã chấm; ghi kết quả khi bấm "Câu tiếp" để index không nhảy sớm.
+    _pendingCorrect = correct;
+    setState(() => _answered = true);
+  }
+
+  void _next() {
+    setState(() {
+      _session.record(_pendingCorrect);
+      _answered = false;
+    });
+  }
+
+  void _restart() => setState(() {
+    _session = ExerciseSession(widget.questions);
+    _answered = false;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _session.current;
+    if (q == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.emoji_events_outlined, size: 56),
+              const SizedBox(height: 12),
+              Text(
+                'Hoàn thành: ${_session.correctCount}/${_session.total} câu đúng',
+                key: const ValueKey('summary'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: _restart, child: const Text('Làm lại')),
+            ],
+          ),
+        ),
+      );
+    }
+    final last = _session.index == _session.total - 1;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('Câu ${_session.index + 1}/${_session.total}', style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 12),
+        // Key theo uid để mỗi câu có State (controller) riêng.
+        switch (q) {
+          McqQuestion() => McqExercise(key: ValueKey(q.uid), question: q, onAnswered: _onAnswered),
+          StarOrderQuestion() => StarOrderExercise(key: ValueKey(q.uid), question: q, onAnswered: _onAnswered),
+          _ => const Text('Kiểu câu hỏi này chưa được hỗ trợ trong bài tập.'),
+        },
+        if (_answered) ...[
+          const SizedBox(height: 16),
+          FilledButton(
+            key: const ValueKey('next_button'),
+            onPressed: _next,
+            child: Text(last ? 'Xem kết quả' : 'Câu tiếp'),
+          ),
+        ],
+      ],
+    );
+  }
+}

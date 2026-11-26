@@ -17,12 +17,12 @@ class ProgressDatabase extends _$ProgressDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          // Chưa có phiên bản cũ hơn. Ví dụ khi lên v2:
-          //   if (from < 2) await m.addColumn(srsCards, srsCards.newColumn);
-        },
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      // Chưa có phiên bản cũ hơn. Ví dụ khi lên v2:
+      //   if (from < 2) await m.addColumn(srsCards, srsCards.newColumn);
+    },
+  );
 
   Future<String?> getSetting(String key) async {
     final row = await (select(appSettings)..where((t) => t.key.equals(key))).getSingleOrNull();
@@ -47,10 +47,16 @@ class ProgressDatabase extends _$ProgressDatabase {
 
   /// Thêm thẻ nếu chưa có (không trùng khi thêm 2 lần). Trả `true` nếu thêm mới.
   Future<bool> addSrsCardIfAbsent(SrsCardsCompanion card) => transaction(() async {
-        if (await getSrsCard(card.itemUid.value) != null) return false;
-        await into(srsCards).insert(card);
-        return true;
-      });
+    if (await getSrsCard(card.itemUid.value) != null) return false;
+    await into(srsCards).insert(card);
+    return true;
+  });
+
+  /// `item_uid` của mọi thẻ SRS, phát lại mỗi khi bảng đổi.
+  Stream<Set<String>> watchSrsItemUids() {
+    final q = selectOnly(srsCards)..addColumns([srsCards.itemUid]);
+    return q.watch().map((rows) => {for (final r in rows) r.read(srsCards.itemUid)!});
+  }
 
   Future<int> countSrsCards() async => (await select(srsCards).get()).length;
 }

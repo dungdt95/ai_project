@@ -6,7 +6,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/widgets/ruby_text.dart';
 
-/// Màn hình chính tạm của M1: lối vào Pack Manager và Cài đặt. Các chức năng học thêm ở M2+.
+/// Màn hình chính tạm: lối vào Học (M2), Pack Manager và Cài đặt. Ôn tập/thi thêm ở M3+.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -39,6 +39,14 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
+          ListTile(
+            key: const ValueKey('home_learn'),
+            leading: const Icon(Icons.menu_book_outlined),
+            title: const Text('Học'),
+            subtitle: const Text('Bài học, từ vựng, Kanji, ngữ pháp, flashcard, bài tập'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.learn),
           ),
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined),

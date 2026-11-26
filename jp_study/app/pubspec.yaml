@@ -19,6 +19,7 @@ dependencies:
   http: ^1.6.0
   jpack_core:
     path: ../packages/jpack_core
+  just_audio: ^0.10.5
   path: ^1.9.1
   path_provider: ^2.1.6
 

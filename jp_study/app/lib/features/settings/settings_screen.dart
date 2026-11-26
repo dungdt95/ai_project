@@ -21,6 +21,13 @@ class SettingsScreen extends ConsumerWidget {
             value: s.showFurigana,
             onChanged: ctl.setShowFurigana,
           ),
+          SwitchListTile(
+            key: const ValueKey('auto_play_switch'),
+            title: const Text('Tự phát âm flashcard'),
+            subtitle: const Text('Phát audio của từ khi hiện thẻ'),
+            value: s.autoPlayAudio,
+            onChanged: ctl.setAutoPlayAudio,
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Align(
