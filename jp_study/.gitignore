@@ -34,3 +34,6 @@ key.properties
 client_secret*.json
 .env
 .env.*
+
+# Cấu hình build cá nhân (Web client ID...)
+app/dart_defines.json

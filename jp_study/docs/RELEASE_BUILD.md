@@ -81,3 +81,13 @@ Cập nhật bản mới: tăng `versionCode` (số sau dấu `+`), build lại 
 ## 6. Trước khi chuyển sang máy mới / gỡ app
 
 Dữ liệu học nằm trong app. Hãy mở **Cài đặt → Sao lưu & khôi phục** để sao lưu ra `.jpbackup` hoặc lên Google Drive trước khi gỡ app hoặc "Xoá dữ liệu".
+
+## Web client ID khi build
+
+Tạo file `app/dart_defines.json` (đã được git bỏ qua):
+
+```json
+{ "GOOGLE_SERVER_CLIENT_ID": "<web-client-id>.apps.googleusercontent.com" }
+```
+
+Rồi build: `flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json`. Không có file này thì nhập Web client ID trong app (màn hình Google Drive → Cấu hình đăng nhập Google).
