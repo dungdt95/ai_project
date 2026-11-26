@@ -1,0 +1,19 @@
+name: jpack_builder
+description: CLI đóng gói và kiểm tra gói .jpack cho JP Study (validate / build / catalog).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  archive: ^4.0.7
+  args: ^2.6.0
+  crypto: ^3.0.6
+  jpack_core:
+    path: ../../packages/jpack_core
+  path: ^1.9.1
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

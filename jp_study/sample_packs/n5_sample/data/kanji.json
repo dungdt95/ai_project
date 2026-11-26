@@ -1,0 +1,399 @@
+[
+  {
+    "uid": "n5s_k_0001",
+    "lesson_uid": "n5s_l_02",
+    "character": "日",
+    "han_viet": "NHẬT",
+    "onyomi": [
+      "ニチ",
+      "ジツ"
+    ],
+    "kunyomi": [
+      "ひ",
+      "か"
+    ],
+    "strokes": 4,
+    "radicals": [
+      "日"
+    ],
+    "meaning_vi": "mặt trời, ngày",
+    "mnemonic_vi": "Hình mặt trời có một chấm ở giữa.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0002",
+    "lesson_uid": "n5s_l_02",
+    "character": "月",
+    "han_viet": "NGUYỆT",
+    "onyomi": [
+      "ゲツ",
+      "ガツ"
+    ],
+    "kunyomi": [
+      "つき"
+    ],
+    "strokes": 4,
+    "radicals": [
+      "月"
+    ],
+    "meaning_vi": "mặt trăng, tháng",
+    "mnemonic_vi": "Mặt trăng khuyết, hai nét ngang là vệt mây.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0003",
+    "lesson_uid": "n5s_l_02",
+    "character": "火",
+    "han_viet": "HỎA",
+    "onyomi": [
+      "カ"
+    ],
+    "kunyomi": [
+      "ひ"
+    ],
+    "strokes": 4,
+    "radicals": [
+      "火"
+    ],
+    "meaning_vi": "lửa",
+    "mnemonic_vi": "Ngọn lửa bùng lên, tia lửa bắn ra hai bên.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0004",
+    "lesson_uid": "n5s_l_02",
+    "character": "水",
+    "han_viet": "THỦY",
+    "onyomi": [
+      "スイ"
+    ],
+    "kunyomi": [
+      "みず"
+    ],
+    "strokes": 4,
+    "radicals": [
+      "水"
+    ],
+    "meaning_vi": "nước",
+    "mnemonic_vi": "Dòng nước chảy ở giữa, hai bên là các giọt bắn.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0005",
+    "lesson_uid": "n5s_l_02",
+    "character": "木",
+    "han_viet": "MỘC",
+    "onyomi": [
+      "モク",
+      "ボク"
+    ],
+    "kunyomi": [
+      "き"
+    ],
+    "strokes": 4,
+    "radicals": [
+      "木"
+    ],
+    "meaning_vi": "cây",
+    "mnemonic_vi": "Thân cây với cành ở trên và rễ ở dưới.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0006",
+    "lesson_uid": "n5s_l_02",
+    "character": "金",
+    "han_viet": "KIM",
+    "onyomi": [
+      "キン",
+      "コン"
+    ],
+    "kunyomi": [
+      "かね"
+    ],
+    "strokes": 8,
+    "radicals": [
+      "金"
+    ],
+    "meaning_vi": "vàng, kim loại, tiền",
+    "mnemonic_vi": "Mái nhà che những thỏi vàng nằm trong lòng đất.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0007",
+    "lesson_uid": "n5s_l_02",
+    "character": "土",
+    "han_viet": "THỔ",
+    "onyomi": [
+      "ド",
+      "ト"
+    ],
+    "kunyomi": [
+      "つち"
+    ],
+    "strokes": 3,
+    "radicals": [
+      "土"
+    ],
+    "meaning_vi": "đất",
+    "mnemonic_vi": "Cái cây nhỏ nhú lên từ mặt đất (nét ngang dưới).",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0008",
+    "lesson_uid": "n5s_l_01",
+    "character": "人",
+    "han_viet": "NHÂN",
+    "onyomi": [
+      "ジン",
+      "ニン"
+    ],
+    "kunyomi": [
+      "ひと"
+    ],
+    "strokes": 2,
+    "radicals": [
+      "人"
+    ],
+    "meaning_vi": "người",
+    "mnemonic_vi": "Hình một người đang bước đi bằng hai chân.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0009",
+    "lesson_uid": "n5s_l_04",
+    "character": "山",
+    "han_viet": "SƠN",
+    "onyomi": [
+      "サン"
+    ],
+    "kunyomi": [
+      "やま"
+    ],
+    "strokes": 3,
+    "radicals": [
+      "山"
+    ],
+    "meaning_vi": "núi",
+    "mnemonic_vi": "Ba ngọn núi, ngọn giữa cao nhất.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0010",
+    "lesson_uid": "n5s_l_04",
+    "character": "川",
+    "han_viet": "XUYÊN",
+    "onyomi": [
+      "セン"
+    ],
+    "kunyomi": [
+      "かわ"
+    ],
+    "strokes": 3,
+    "radicals": [
+      "川"
+    ],
+    "meaning_vi": "sông",
+    "mnemonic_vi": "Ba dòng nước chảy xuôi của con sông.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0011",
+    "lesson_uid": "n5s_l_05",
+    "character": "大",
+    "han_viet": "ĐẠI",
+    "onyomi": [
+      "ダイ",
+      "タイ"
+    ],
+    "kunyomi": [
+      "おお.きい"
+    ],
+    "strokes": 3,
+    "radicals": [
+      "大"
+    ],
+    "meaning_vi": "to, lớn",
+    "mnemonic_vi": "Người dang rộng tay chân cho thấy sự to lớn.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0012",
+    "lesson_uid": "n5s_l_05",
+    "character": "小",
+    "han_viet": "TIỂU",
+    "onyomi": [
+      "ショウ"
+    ],
+    "kunyomi": [
+      "ちい.さい",
+      "こ",
+      "お"
+    ],
+    "strokes": 3,
+    "radicals": [
+      "小"
+    ],
+    "meaning_vi": "nhỏ, bé",
+    "mnemonic_vi": "Một vật bị chẻ ra hai bên nên trở nên nhỏ bé.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0013",
+    "lesson_uid": "n5s_l_01",
+    "character": "学",
+    "han_viet": "HỌC",
+    "onyomi": [
+      "ガク"
+    ],
+    "kunyomi": [
+      "まな.ぶ"
+    ],
+    "strokes": 8,
+    "radicals": [
+      "子"
+    ],
+    "meaning_vi": "học",
+    "mnemonic_vi": "Đứa trẻ (子) ngồi học dưới mái nhà.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0014",
+    "lesson_uid": "n5s_l_01",
+    "character": "生",
+    "han_viet": "SINH",
+    "onyomi": [
+      "セイ",
+      "ショウ"
+    ],
+    "kunyomi": [
+      "い.きる",
+      "う.まれる",
+      "なま"
+    ],
+    "strokes": 5,
+    "radicals": [
+      "生"
+    ],
+    "meaning_vi": "sống, sinh ra, sống động",
+    "mnemonic_vi": "Mầm cây nhú lên từ mặt đất: sự sống.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0015",
+    "lesson_uid": "n5s_l_01",
+    "character": "先",
+    "han_viet": "TIÊN",
+    "onyomi": [
+      "セン"
+    ],
+    "kunyomi": [
+      "さき"
+    ],
+    "strokes": 6,
+    "radicals": [
+      "儿"
+    ],
+    "meaning_vi": "trước, đi trước",
+    "mnemonic_vi": "Người (儿) bước lên phía trước người khác.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0016",
+    "lesson_uid": "n5s_l_05",
+    "character": "本",
+    "han_viet": "BẢN",
+    "onyomi": [
+      "ホン"
+    ],
+    "kunyomi": [
+      "もと"
+    ],
+    "strokes": 5,
+    "radicals": [
+      "木"
+    ],
+    "meaning_vi": "sách, gốc, quyển",
+    "mnemonic_vi": "Cây (木) có gạch ngang ở gốc: gốc rễ, rồi nghĩa là sách.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0017",
+    "lesson_uid": "n5s_l_03",
+    "character": "食",
+    "han_viet": "THỰC",
+    "onyomi": [
+      "ショク"
+    ],
+    "kunyomi": [
+      "た.べる",
+      "く.う"
+    ],
+    "strokes": 9,
+    "radicals": [
+      "食"
+    ],
+    "meaning_vi": "ăn",
+    "mnemonic_vi": "Cái nắp đậy lên bát cơm đầy: việc ăn.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0018",
+    "lesson_uid": "n5s_l_03",
+    "character": "飲",
+    "han_viet": "ẨM",
+    "onyomi": [
+      "イン"
+    ],
+    "kunyomi": [
+      "の.む"
+    ],
+    "strokes": 12,
+    "radicals": [
+      "食"
+    ],
+    "meaning_vi": "uống",
+    "mnemonic_vi": "Bên trái là 食, bên phải 欠 (há miệng): há miệng để uống.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0019",
+    "lesson_uid": "n5s_l_05",
+    "character": "見",
+    "han_viet": "KIẾN",
+    "onyomi": [
+      "ケン"
+    ],
+    "kunyomi": [
+      "み.る"
+    ],
+    "strokes": 7,
+    "radicals": [
+      "見"
+    ],
+    "meaning_vi": "nhìn, thấy",
+    "mnemonic_vi": "Con mắt (目) đặt trên đôi chân người: đứng nhìn.",
+    "svg_ref": null
+  },
+  {
+    "uid": "n5s_k_0020",
+    "lesson_uid": "n5s_l_04",
+    "character": "行",
+    "han_viet": "HÀNH",
+    "onyomi": [
+      "コウ",
+      "ギョウ"
+    ],
+    "kunyomi": [
+      "い.く",
+      "ゆ.く",
+      "おこな.う"
+    ],
+    "strokes": 6,
+    "radicals": [
+      "行"
+    ],
+    "meaning_vi": "đi",
+    "mnemonic_vi": "Hình ngã tư đường: đi trên đường.",
+    "svg_ref": null
+  }
+]

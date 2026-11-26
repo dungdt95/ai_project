@@ -1,0 +1,36 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+*.iml
+.idea/
+.vscode/
+/app/android/.gradle/
+/app/android/local.properties
+/app/android/app/debug/
+/app/android/app/profile/
+/app/android/app/release/
+**/GeneratedPluginRegistrant.*
+
+# Node
+node_modules/
+
+# Gói đã build và file tạm
+dist/
+*.jpack
+!sample_packs/**/*.jpack
+*.jpbackup
+*.tmp
+
+# Bí mật — KHÔNG commit
+*.keystore
+*.jks
+key.properties
+**/google-services.json
+client_secret*.json
+.env
+.env.*

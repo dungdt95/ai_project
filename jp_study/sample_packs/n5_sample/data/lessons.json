@@ -1,0 +1,27 @@
+[
+  {
+    "uid": "n5s_l_01",
+    "title": "Bài 1 – Con người & gia đình",
+    "order_index": 1
+  },
+  {
+    "uid": "n5s_l_02",
+    "title": "Bài 2 – Thời gian & ngày tháng",
+    "order_index": 2
+  },
+  {
+    "uid": "n5s_l_03",
+    "title": "Bài 3 – Đồ ăn & thức uống",
+    "order_index": 3
+  },
+  {
+    "uid": "n5s_l_04",
+    "title": "Bài 4 – Nơi chốn & di chuyển",
+    "order_index": 4
+  },
+  {
+    "uid": "n5s_l_05",
+    "title": "Bài 5 – Hành động & tính từ",
+    "order_index": 5
+  }
+]

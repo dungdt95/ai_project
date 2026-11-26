@@ -1,0 +1,12 @@
+{
+  "name": "jpstudy-voice",
+  "private": true,
+  "type": "module",
+  "description": "Sinh audio MP3 còn thiếu cho gói .jpack (Edge TTS), không đưa vào app.",
+  "scripts": {
+    "gen": "node gen_audio.mjs"
+  },
+  "dependencies": {
+    "msedge-tts": "2.1.1"
+  }
+}

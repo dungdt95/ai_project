@@ -1,0 +1,202 @@
+[
+  {
+    "uid": "n5s_g_0001",
+    "lesson_uid": "n5s_l_01",
+    "pattern": "～は～です",
+    "structure": "N1 は N2 です",
+    "meaning_vi": "N1 là N2",
+    "usage_notes": "Dùng để giới thiệu, khẳng định. Trợ từ は đọc là \"wa\". です là thể lịch sự của \"là\".",
+    "compare_notes": "Phủ định: ～ではありません (xem ngữ pháp kế tiếp).",
+    "examples": [
+      {
+        "jp": "{私|わたし}は{学生|がくせい}です。",
+        "vi": "Tôi là sinh viên.",
+        "audio_ref": "media/audio/n5s_g_0001_ex1.mp3"
+      },
+      {
+        "jp": "{田中|たなか}さんは{先生|せんせい}です。",
+        "vi": "Anh/chị Tanaka là giáo viên."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0002",
+    "lesson_uid": "n5s_l_01",
+    "pattern": "～は～ではありません",
+    "structure": "N1 は N2 ではありません（じゃありません）",
+    "meaning_vi": "N1 không phải là N2",
+    "usage_notes": "Thể phủ định lịch sự của ～です.",
+    "compare_notes": "ではありません trang trọng hơn じゃありません (hay dùng khi nói).",
+    "examples": [
+      {
+        "jp": "{私|わたし}は{先生|せんせい}ではありません。",
+        "vi": "Tôi không phải là giáo viên.",
+        "audio_ref": "media/audio/n5s_g_0002_ex1.mp3"
+      },
+      {
+        "jp": "これは{水|みず}ではありません。",
+        "vi": "Cái này không phải là nước."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0003",
+    "lesson_uid": "n5s_l_01",
+    "pattern": "～の～",
+    "structure": "N1 の N2",
+    "meaning_vi": "N2 của N1",
+    "usage_notes": "の nối hai danh từ để chỉ sở hữu hoặc thuộc về.",
+    "compare_notes": "Khác với は (chủ đề câu): の chỉ nằm giữa hai danh từ.",
+    "examples": [
+      {
+        "jp": "これは{私|わたし}の{本|ほん}です。",
+        "vi": "Đây là sách của tôi.",
+        "audio_ref": "media/audio/n5s_g_0003_ex1.mp3"
+      },
+      {
+        "jp": "{先生|せんせい}の{名前|なまえ}は{田中|たなか}です。",
+        "vi": "Tên của thầy/cô là Tanaka."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0004",
+    "lesson_uid": "n5s_l_03",
+    "pattern": "～を～ます",
+    "structure": "N を Vます",
+    "meaning_vi": "Làm V đối với N",
+    "usage_notes": "を đánh dấu tân ngữ (đối tượng của hành động). Đọc là \"o\".",
+    "compare_notes": "Nơi diễn ra hành động dùng で, không dùng を.",
+    "examples": [
+      {
+        "jp": "パンを{食|た}べます。",
+        "vi": "Tôi ăn bánh mì.",
+        "audio_ref": "media/audio/n5s_g_0004_ex1.mp3"
+      },
+      {
+        "jp": "{毎日|まいにち}{水|みず}を{飲|の}みます。",
+        "vi": "Mỗi ngày tôi uống nước."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0005",
+    "lesson_uid": "n5s_l_04",
+    "pattern": "～へ／に 行きます",
+    "structure": "N(địa điểm) へ／に 行きます・来ます・帰ります",
+    "meaning_vi": "Đi / đến / về N",
+    "usage_notes": "へ (đọc là \"e\") hoặc に chỉ hướng/đích đến của sự di chuyển.",
+    "compare_notes": "Phân biệt へ/に (đích đến) với で (nơi diễn ra hành động).",
+    "examples": [
+      {
+        "jp": "{明日|あした}{学校|がっこう}へ{行|い}きます。",
+        "vi": "Ngày mai tôi đi đến trường.",
+        "audio_ref": "media/audio/n5s_g_0005_ex1.mp3"
+      },
+      {
+        "jp": "{六時|ろくじ}に{家|いえ}へ{帰|かえ}ります。",
+        "vi": "Tôi về nhà lúc 6 giờ."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0006",
+    "lesson_uid": "n5s_l_04",
+    "pattern": "～で",
+    "structure": "N(phương tiện) で Vます／N(nơi chốn) で Vます",
+    "meaning_vi": "Bằng (phương tiện); tại (nơi diễn ra hành động)",
+    "usage_notes": "で chỉ phương tiện, cách thức hoặc địa điểm xảy ra hành động.",
+    "compare_notes": "Khác với に/へ chỉ đích đến: ここで食べます (ăn ở đây) ≠ ここへ来ます (đến đây).",
+    "examples": [
+      {
+        "jp": "{電車|でんしゃ}で{学校|がっこう}へ{行|い}きます。",
+        "vi": "Tôi đi đến trường bằng tàu điện.",
+        "audio_ref": "media/audio/n5s_g_0006_ex1.mp3"
+      },
+      {
+        "jp": "{駅|えき}で{友達|ともだち}に{会|あ}います。",
+        "vi": "Tôi gặp bạn ở nhà ga."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0007",
+    "lesson_uid": "n5s_l_03",
+    "pattern": "～ませんか",
+    "structure": "Vます → Vませんか",
+    "meaning_vi": "Bạn có … không? (lời mời lịch sự)",
+    "usage_notes": "Dùng để mời người nghe cùng làm một việc.",
+    "compare_notes": "～ましょう: đề nghị cùng làm / nhận lời mời.",
+    "examples": [
+      {
+        "jp": "お{茶|ちゃ}を{飲|の}みませんか。",
+        "vi": "Bạn uống trà không?",
+        "audio_ref": "media/audio/n5s_g_0007_ex1.mp3"
+      },
+      {
+        "jp": "{日曜日|にちようび}に{山|やま}へ{行|い}きませんか。",
+        "vi": "Chủ nhật bạn đi núi cùng tôi không?"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0008",
+    "lesson_uid": "n5s_l_05",
+    "pattern": "～てください",
+    "structure": "Vて + ください",
+    "meaning_vi": "Hãy làm … (yêu cầu lịch sự)",
+    "usage_notes": "Dùng để nhờ vả, yêu cầu hoặc hướng dẫn người khác.",
+    "compare_notes": "Không dùng với bề trên; khi mời lịch sự hơn có thể dùng ～てくださいませんか.",
+    "examples": [
+      {
+        "jp": "ここに{名前|なまえ}を{書|か}いてください。",
+        "vi": "Hãy viết tên vào đây.",
+        "audio_ref": "media/audio/n5s_g_0008_ex1.mp3"
+      },
+      {
+        "jp": "{水|みず}を{飲|の}んでください。",
+        "vi": "Hãy uống nước."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0009",
+    "lesson_uid": "n5s_l_05",
+    "pattern": "～てもいいです",
+    "structure": "Vて + もいいです",
+    "meaning_vi": "Làm … cũng được (cho phép/xin phép)",
+    "usage_notes": "Hỏi ～てもいいですか để xin phép; trả lời ～てもいいです để cho phép.",
+    "compare_notes": "Phân biệt với ～てはいけません (cấm).",
+    "examples": [
+      {
+        "jp": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。",
+        "vi": "Tôi chụp ảnh ở đây được không?",
+        "audio_ref": "media/audio/n5s_g_0009_ex1.mp3"
+      },
+      {
+        "jp": "{水|みず}を{飲|の}んでもいいです。",
+        "vi": "Bạn uống nước cũng được."
+      }
+    ]
+  },
+  {
+    "uid": "n5s_g_0010",
+    "lesson_uid": "n5s_l_02",
+    "pattern": "～から～まで",
+    "structure": "N1 から N2 まで",
+    "meaning_vi": "Từ N1 đến N2 (thời gian, nơi chốn)",
+    "usage_notes": "Chỉ điểm bắt đầu và điểm kết thúc.",
+    "compare_notes": "から còn có nghĩa \"vì\" (lý do) khi đứng sau mệnh đề, khác với cách dùng ở đây.",
+    "examples": [
+      {
+        "jp": "{月曜日|げつようび}から{金曜日|きんようび}まで{学校|がっこう}へ{行|い}きます。",
+        "vi": "Tôi đến trường từ thứ Hai đến thứ Sáu.",
+        "audio_ref": "media/audio/n5s_g_0010_ex1.mp3"
+      },
+      {
+        "jp": "{九時|くじ}から{三時|さんじ}まで{勉強|べんきょう}します。",
+        "vi": "Tôi học từ 9 giờ đến 3 giờ."
+      }
+    ]
+  }
+]

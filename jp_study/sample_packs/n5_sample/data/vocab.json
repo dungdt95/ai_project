@@ -1,0 +1,902 @@
+[
+  {
+    "uid": "n5s_v_0001",
+    "lesson_uid": "n5s_l_01",
+    "word": "私",
+    "reading": "わたし",
+    "pitch": 0,
+    "han_viet": "TƯ",
+    "meaning_vi": "tôi",
+    "pos": "Đại từ",
+    "audio_ref": "media/audio/n5s_v_0001.mp3",
+    "examples": [
+      {
+        "jp": "{私|わたし}は{学生|がくせい}です。",
+        "vi": "Tôi là sinh viên.",
+        "audio_ref": "media/audio/n5s_v_0001_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0002",
+    "lesson_uid": "n5s_l_01",
+    "word": "学生",
+    "reading": "がくせい",
+    "pitch": 0,
+    "han_viet": "HỌC SINH",
+    "meaning_vi": "học sinh, sinh viên",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0002.mp3",
+    "examples": [
+      {
+        "jp": "{友達|ともだち}は{学生|がくせい}です。",
+        "vi": "Bạn của tôi là sinh viên.",
+        "audio_ref": "media/audio/n5s_v_0002_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0003",
+    "lesson_uid": "n5s_l_01",
+    "word": "先生",
+    "reading": "せんせい",
+    "pitch": 3,
+    "han_viet": "TIÊN SINH",
+    "meaning_vi": "giáo viên, thầy/cô",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0003.mp3",
+    "examples": [
+      {
+        "jp": "{田中|たなか}さんは{先生|せんせい}です。",
+        "vi": "Anh/chị Tanaka là giáo viên.",
+        "audio_ref": "media/audio/n5s_v_0003_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0004",
+    "lesson_uid": "n5s_l_01",
+    "word": "友達",
+    "reading": "ともだち",
+    "pitch": 0,
+    "han_viet": "HỮU ĐẠT",
+    "meaning_vi": "bạn bè",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0004.mp3",
+    "examples": [
+      {
+        "jp": "{友達|ともだち}と{学校|がっこう}へ{行|い}きます。",
+        "vi": "Tôi đi đến trường cùng bạn.",
+        "audio_ref": "media/audio/n5s_v_0004_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0005",
+    "lesson_uid": "n5s_l_01",
+    "word": "人",
+    "reading": "ひと",
+    "pitch": 0,
+    "han_viet": "NHÂN",
+    "meaning_vi": "người",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0005.mp3",
+    "examples": [
+      {
+        "jp": "あの{人|ひと}は{先生|せんせい}です。",
+        "vi": "Người kia là giáo viên.",
+        "audio_ref": "media/audio/n5s_v_0005_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0006",
+    "lesson_uid": "n5s_l_01",
+    "word": "日本",
+    "reading": "にほん",
+    "pitch": 2,
+    "han_viet": "NHẬT BẢN",
+    "meaning_vi": "Nhật Bản",
+    "pos": "Danh từ riêng",
+    "audio_ref": "media/audio/n5s_v_0006.mp3",
+    "examples": [
+      {
+        "jp": "{私|わたし}は{日本|にほん}へ{行|い}きます。",
+        "vi": "Tôi sẽ đi Nhật Bản.",
+        "audio_ref": "media/audio/n5s_v_0006_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0007",
+    "lesson_uid": "n5s_l_01",
+    "word": "家族",
+    "reading": "かぞく",
+    "pitch": 1,
+    "han_viet": "GIA TỘC",
+    "meaning_vi": "gia đình",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0007.mp3",
+    "examples": [
+      {
+        "jp": "{家族|かぞく}は{四人|よにん}です。",
+        "vi": "Gia đình tôi có bốn người.",
+        "audio_ref": "media/audio/n5s_v_0007_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0008",
+    "lesson_uid": "n5s_l_01",
+    "word": "父",
+    "reading": "ちち",
+    "pitch": 2,
+    "han_viet": "PHỤ",
+    "meaning_vi": "bố (của mình)",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0008.mp3",
+    "examples": [
+      {
+        "jp": "{父|ちち}は{会社|かいしゃ}へ{行|い}きます。",
+        "vi": "Bố tôi đi đến công ty.",
+        "audio_ref": "media/audio/n5s_v_0008_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0009",
+    "lesson_uid": "n5s_l_01",
+    "word": "母",
+    "reading": "はは",
+    "pitch": 1,
+    "han_viet": "MẪU",
+    "meaning_vi": "mẹ (của mình)",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0009.mp3",
+    "examples": [
+      {
+        "jp": "{母|はは}は{先生|せんせい}です。",
+        "vi": "Mẹ tôi là giáo viên.",
+        "audio_ref": "media/audio/n5s_v_0009_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0010",
+    "lesson_uid": "n5s_l_01",
+    "word": "名前",
+    "reading": "なまえ",
+    "pitch": 0,
+    "han_viet": "DANH TIỀN",
+    "meaning_vi": "tên",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0010.mp3",
+    "examples": [
+      {
+        "jp": "お{名前|なまえ}は{何|なん}ですか。",
+        "vi": "Tên bạn là gì?",
+        "audio_ref": "media/audio/n5s_v_0010_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0011",
+    "lesson_uid": "n5s_l_02",
+    "word": "今日",
+    "reading": "きょう",
+    "pitch": 1,
+    "han_viet": "KIM NHẬT",
+    "meaning_vi": "hôm nay",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0011.mp3",
+    "examples": [
+      {
+        "jp": "{今日|きょう}は{月曜日|げつようび}です。",
+        "vi": "Hôm nay là thứ Hai.",
+        "audio_ref": "media/audio/n5s_v_0011_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0012",
+    "lesson_uid": "n5s_l_02",
+    "word": "明日",
+    "reading": "あした",
+    "pitch": 3,
+    "han_viet": "MINH NHẬT",
+    "meaning_vi": "ngày mai",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0012.mp3",
+    "examples": [
+      {
+        "jp": "{明日|あした}{友達|ともだち}に{会|あ}います。",
+        "vi": "Ngày mai tôi gặp bạn.",
+        "audio_ref": "media/audio/n5s_v_0012_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0013",
+    "lesson_uid": "n5s_l_02",
+    "word": "昨日",
+    "reading": "きのう",
+    "pitch": 2,
+    "han_viet": "TẠC NHẬT",
+    "meaning_vi": "hôm qua",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0013.mp3",
+    "examples": [
+      {
+        "jp": "{昨日|きのう}は{日曜日|にちようび}でした。",
+        "vi": "Hôm qua là Chủ nhật.",
+        "audio_ref": "media/audio/n5s_v_0013_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0014",
+    "lesson_uid": "n5s_l_02",
+    "word": "毎朝",
+    "reading": "まいあさ",
+    "pitch": 1,
+    "han_viet": "MỖI TRIÊU",
+    "meaning_vi": "mỗi sáng",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0014.mp3",
+    "examples": [
+      {
+        "jp": "{毎朝|まいあさ}パンを{食|た}べます。",
+        "vi": "Mỗi sáng tôi ăn bánh mì.",
+        "audio_ref": "media/audio/n5s_v_0014_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0015",
+    "lesson_uid": "n5s_l_02",
+    "word": "今",
+    "reading": "いま",
+    "pitch": 1,
+    "han_viet": "KIM",
+    "meaning_vi": "bây giờ",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0015.mp3",
+    "examples": [
+      {
+        "jp": "{今|いま}{何時|なんじ}ですか。",
+        "vi": "Bây giờ là mấy giờ?",
+        "audio_ref": "media/audio/n5s_v_0015_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0016",
+    "lesson_uid": "n5s_l_02",
+    "word": "日曜日",
+    "reading": "にちようび",
+    "pitch": 3,
+    "han_viet": "NHẬT DIỆU NHẬT",
+    "meaning_vi": "Chủ nhật",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0016.mp3",
+    "examples": [
+      {
+        "jp": "{日曜日|にちようび}は{学校|がっこう}がありません。",
+        "vi": "Chủ nhật không có học.",
+        "audio_ref": "media/audio/n5s_v_0016_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0017",
+    "lesson_uid": "n5s_l_02",
+    "word": "月曜日",
+    "reading": "げつようび",
+    "pitch": 3,
+    "han_viet": "NGUYỆT DIỆU NHẬT",
+    "meaning_vi": "thứ Hai",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0017.mp3",
+    "examples": [
+      {
+        "jp": "{月曜日|げつようび}は{学校|がっこう}へ{行|い}きます。",
+        "vi": "Thứ Hai tôi đến trường.",
+        "audio_ref": "media/audio/n5s_v_0017_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0018",
+    "lesson_uid": "n5s_l_02",
+    "word": "時間",
+    "reading": "じかん",
+    "pitch": 0,
+    "han_viet": "THỜI GIAN",
+    "meaning_vi": "thời gian, giờ",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0018.mp3",
+    "examples": [
+      {
+        "jp": "{時間|じかん}がありません。",
+        "vi": "Tôi không có thời gian.",
+        "audio_ref": "media/audio/n5s_v_0018_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0019",
+    "lesson_uid": "n5s_l_02",
+    "word": "毎日",
+    "reading": "まいにち",
+    "pitch": 1,
+    "han_viet": "MỖI NHẬT",
+    "meaning_vi": "mỗi ngày",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0019.mp3",
+    "examples": [
+      {
+        "jp": "{毎日|まいにち}{水|みず}を{飲|の}みます。",
+        "vi": "Mỗi ngày tôi uống nước.",
+        "audio_ref": "media/audio/n5s_v_0019_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0020",
+    "lesson_uid": "n5s_l_02",
+    "word": "来週",
+    "reading": "らいしゅう",
+    "pitch": 0,
+    "han_viet": "LAI CHU",
+    "meaning_vi": "tuần sau",
+    "pos": "Danh từ chỉ thời gian",
+    "audio_ref": "media/audio/n5s_v_0020.mp3",
+    "examples": [
+      {
+        "jp": "{来週|らいしゅう}{日本|にほん}へ{行|い}きます。",
+        "vi": "Tuần sau tôi đi Nhật.",
+        "audio_ref": "media/audio/n5s_v_0020_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0021",
+    "lesson_uid": "n5s_l_03",
+    "word": "水",
+    "reading": "みず",
+    "pitch": 0,
+    "han_viet": "THỦY",
+    "meaning_vi": "nước",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0021.mp3",
+    "examples": [
+      {
+        "jp": "{水|みず}を{飲|の}みます。",
+        "vi": "Tôi uống nước.",
+        "audio_ref": "media/audio/n5s_v_0021_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0022",
+    "lesson_uid": "n5s_l_03",
+    "word": "お茶",
+    "reading": "おちゃ",
+    "pitch": 0,
+    "han_viet": "TRÀ",
+    "meaning_vi": "trà",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0022.mp3",
+    "examples": [
+      {
+        "jp": "お{茶|ちゃ}を{飲|の}みませんか。",
+        "vi": "Bạn uống trà không?",
+        "audio_ref": "media/audio/n5s_v_0022_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0023",
+    "lesson_uid": "n5s_l_03",
+    "word": "ご飯",
+    "reading": "ごはん",
+    "pitch": 1,
+    "han_viet": "PHẠN",
+    "meaning_vi": "cơm, bữa ăn",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0023.mp3",
+    "examples": [
+      {
+        "jp": "{朝|あさ}ご{飯|はん}を{食|た}べます。",
+        "vi": "Tôi ăn sáng.",
+        "audio_ref": "media/audio/n5s_v_0023_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0024",
+    "lesson_uid": "n5s_l_03",
+    "word": "パン",
+    "reading": "パン",
+    "pitch": 1,
+    "han_viet": null,
+    "meaning_vi": "bánh mì",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0024.mp3",
+    "examples": [
+      {
+        "jp": "パンと{牛乳|ぎゅうにゅう}をください。",
+        "vi": "Cho tôi bánh mì và sữa.",
+        "audio_ref": "media/audio/n5s_v_0024_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0025",
+    "lesson_uid": "n5s_l_03",
+    "word": "肉",
+    "reading": "にく",
+    "pitch": 2,
+    "han_viet": "NHỤC",
+    "meaning_vi": "thịt",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0025.mp3",
+    "examples": [
+      {
+        "jp": "{肉|にく}と{魚|さかな}と、どちらが{好|す}きですか。",
+        "vi": "Bạn thích thịt hay cá hơn?",
+        "audio_ref": "media/audio/n5s_v_0025_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0026",
+    "lesson_uid": "n5s_l_03",
+    "word": "魚",
+    "reading": "さかな",
+    "pitch": 0,
+    "han_viet": "NGƯ",
+    "meaning_vi": "cá",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0026.mp3",
+    "examples": [
+      {
+        "jp": "{私|わたし}は{魚|さかな}が{好|す}きです。",
+        "vi": "Tôi thích cá.",
+        "audio_ref": "media/audio/n5s_v_0026_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0027",
+    "lesson_uid": "n5s_l_03",
+    "word": "野菜",
+    "reading": "やさい",
+    "pitch": 0,
+    "han_viet": "DÃ THÁI",
+    "meaning_vi": "rau",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0027.mp3",
+    "examples": [
+      {
+        "jp": "{野菜|やさい}を{食|た}べます。",
+        "vi": "Tôi ăn rau.",
+        "audio_ref": "media/audio/n5s_v_0027_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0028",
+    "lesson_uid": "n5s_l_03",
+    "word": "食べる",
+    "reading": "たべる",
+    "pitch": 2,
+    "han_viet": "THỰC",
+    "meaning_vi": "ăn",
+    "pos": "Động từ nhóm II",
+    "audio_ref": "media/audio/n5s_v_0028.mp3",
+    "examples": [
+      {
+        "jp": "{昼|ひる}ご{飯|はん}を{食|た}べます。",
+        "vi": "Tôi ăn cơm trưa.",
+        "audio_ref": "media/audio/n5s_v_0028_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0029",
+    "lesson_uid": "n5s_l_03",
+    "word": "飲む",
+    "reading": "のむ",
+    "pitch": 1,
+    "han_viet": "ẨM",
+    "meaning_vi": "uống",
+    "pos": "Động từ nhóm I",
+    "audio_ref": "media/audio/n5s_v_0029.mp3",
+    "examples": [
+      {
+        "jp": "{牛乳|ぎゅうにゅう}を{飲|の}みます。",
+        "vi": "Tôi uống sữa.",
+        "audio_ref": "media/audio/n5s_v_0029_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0030",
+    "lesson_uid": "n5s_l_03",
+    "word": "牛乳",
+    "reading": "ぎゅうにゅう",
+    "pitch": 0,
+    "han_viet": "NGƯU NHŨ",
+    "meaning_vi": "sữa bò",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0030.mp3",
+    "examples": [
+      {
+        "jp": "{朝|あさ}、{牛乳|ぎゅうにゅう}を{飲|の}みます。",
+        "vi": "Buổi sáng tôi uống sữa.",
+        "audio_ref": "media/audio/n5s_v_0030_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0031",
+    "lesson_uid": "n5s_l_04",
+    "word": "学校",
+    "reading": "がっこう",
+    "pitch": 0,
+    "han_viet": "HỌC HIỆU",
+    "meaning_vi": "trường học",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0031.mp3",
+    "examples": [
+      {
+        "jp": "{私|わたし}の{学校|がっこう}は{大|おお}きいです。",
+        "vi": "Trường của tôi lớn.",
+        "audio_ref": "media/audio/n5s_v_0031_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0032",
+    "lesson_uid": "n5s_l_04",
+    "word": "駅",
+    "reading": "えき",
+    "pitch": 1,
+    "han_viet": "DỊCH",
+    "meaning_vi": "nhà ga",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0032.mp3",
+    "examples": [
+      {
+        "jp": "{駅|えき}はあそこです。",
+        "vi": "Nhà ga ở đằng kia.",
+        "audio_ref": "media/audio/n5s_v_0032_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0033",
+    "lesson_uid": "n5s_l_04",
+    "word": "会社",
+    "reading": "かいしゃ",
+    "pitch": 0,
+    "han_viet": "HỘI XÃ",
+    "meaning_vi": "công ty",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0033.mp3",
+    "examples": [
+      {
+        "jp": "{会社|かいしゃ}は{駅|えき}の{前|まえ}です。",
+        "vi": "Công ty ở trước nhà ga.",
+        "audio_ref": "media/audio/n5s_v_0033_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0034",
+    "lesson_uid": "n5s_l_04",
+    "word": "行く",
+    "reading": "いく",
+    "pitch": 0,
+    "han_viet": "HÀNH",
+    "meaning_vi": "đi",
+    "pos": "Động từ nhóm I",
+    "audio_ref": "media/audio/n5s_v_0034.mp3",
+    "examples": [
+      {
+        "jp": "{毎日|まいにち}{学校|がっこう}へ{行|い}きます。",
+        "vi": "Mỗi ngày tôi đi đến trường.",
+        "audio_ref": "media/audio/n5s_v_0034_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0035",
+    "lesson_uid": "n5s_l_04",
+    "word": "来る",
+    "reading": "くる",
+    "pitch": 1,
+    "han_viet": "LAI",
+    "meaning_vi": "đến",
+    "pos": "Động từ nhóm III",
+    "audio_ref": "media/audio/n5s_v_0035.mp3",
+    "examples": [
+      {
+        "jp": "{友達|ともだち}が{来|き}ます。",
+        "vi": "Bạn tôi đến.",
+        "audio_ref": "media/audio/n5s_v_0035_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0036",
+    "lesson_uid": "n5s_l_04",
+    "word": "帰る",
+    "reading": "かえる",
+    "pitch": 1,
+    "han_viet": "QUY",
+    "meaning_vi": "về",
+    "pos": "Động từ nhóm I",
+    "audio_ref": "media/audio/n5s_v_0036.mp3",
+    "examples": [
+      {
+        "jp": "{六時|ろくじ}に{家|いえ}へ{帰|かえ}ります。",
+        "vi": "Tôi về nhà lúc 6 giờ.",
+        "audio_ref": "media/audio/n5s_v_0036_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0037",
+    "lesson_uid": "n5s_l_04",
+    "word": "山",
+    "reading": "やま",
+    "pitch": 2,
+    "han_viet": "SƠN",
+    "meaning_vi": "núi",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0037.mp3",
+    "examples": [
+      {
+        "jp": "あの{山|やま}は{高|たか}いです。",
+        "vi": "Ngọn núi kia cao.",
+        "audio_ref": "media/audio/n5s_v_0037_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0038",
+    "lesson_uid": "n5s_l_04",
+    "word": "川",
+    "reading": "かわ",
+    "pitch": 2,
+    "han_viet": "XUYÊN",
+    "meaning_vi": "sông",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0038.mp3",
+    "examples": [
+      {
+        "jp": "{駅|えき}の{近|ちか}くに{川|かわ}があります。",
+        "vi": "Gần nhà ga có một con sông.",
+        "audio_ref": "media/audio/n5s_v_0038_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0039",
+    "lesson_uid": "n5s_l_04",
+    "word": "電車",
+    "reading": "でんしゃ",
+    "pitch": 0,
+    "han_viet": "ĐIỆN XA",
+    "meaning_vi": "tàu điện",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0039.mp3",
+    "examples": [
+      {
+        "jp": "{電車|でんしゃ}で{会社|かいしゃ}へ{行|い}きます。",
+        "vi": "Tôi đi đến công ty bằng tàu điện.",
+        "audio_ref": "media/audio/n5s_v_0039_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0040",
+    "lesson_uid": "n5s_l_04",
+    "word": "銀行",
+    "reading": "ぎんこう",
+    "pitch": 0,
+    "han_viet": "NGÂN HÀNG",
+    "meaning_vi": "ngân hàng",
+    "pos": "Danh từ",
+    "audio_ref": "media/audio/n5s_v_0040.mp3",
+    "examples": [
+      {
+        "jp": "{銀行|ぎんこう}は{九時|くじ}から{三時|さんじ}までです。",
+        "vi": "Ngân hàng mở từ 9 giờ đến 3 giờ.",
+        "audio_ref": "media/audio/n5s_v_0040_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0041",
+    "lesson_uid": "n5s_l_05",
+    "word": "見る",
+    "reading": "みる",
+    "pitch": 1,
+    "han_viet": "KIẾN",
+    "meaning_vi": "nhìn, xem",
+    "pos": "Động từ nhóm II",
+    "audio_ref": "media/audio/n5s_v_0041.mp3",
+    "examples": [
+      {
+        "jp": "{毎晩|まいばん}テレビを{見|み}ます。",
+        "vi": "Mỗi tối tôi xem tivi.",
+        "audio_ref": "media/audio/n5s_v_0041_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0042",
+    "lesson_uid": "n5s_l_05",
+    "word": "聞く",
+    "reading": "きく",
+    "pitch": 0,
+    "han_viet": "VĂN",
+    "meaning_vi": "nghe, hỏi",
+    "pos": "Động từ nhóm I",
+    "audio_ref": "media/audio/n5s_v_0042.mp3",
+    "examples": [
+      {
+        "jp": "{音楽|おんがく}を{聞|き}きます。",
+        "vi": "Tôi nghe nhạc.",
+        "audio_ref": "media/audio/n5s_v_0042_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0043",
+    "lesson_uid": "n5s_l_05",
+    "word": "読む",
+    "reading": "よむ",
+    "pitch": 1,
+    "han_viet": "ĐỘC",
+    "meaning_vi": "đọc",
+    "pos": "Động từ nhóm I",
+    "audio_ref": "media/audio/n5s_v_0043.mp3",
+    "examples": [
+      {
+        "jp": "{本|ほん}を{読|よ}みます。",
+        "vi": "Tôi đọc sách.",
+        "audio_ref": "media/audio/n5s_v_0043_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0044",
+    "lesson_uid": "n5s_l_05",
+    "word": "書く",
+    "reading": "かく",
+    "pitch": 1,
+    "han_viet": "THƯ",
+    "meaning_vi": "viết",
+    "pos": "Động từ nhóm I",
+    "audio_ref": "media/audio/n5s_v_0044.mp3",
+    "examples": [
+      {
+        "jp": "{名前|なまえ}を{書|か}いてください。",
+        "vi": "Hãy viết tên.",
+        "audio_ref": "media/audio/n5s_v_0044_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0045",
+    "lesson_uid": "n5s_l_05",
+    "word": "大きい",
+    "reading": "おおきい",
+    "pitch": 3,
+    "han_viet": "ĐẠI",
+    "meaning_vi": "to, lớn",
+    "pos": "Tính từ -i",
+    "audio_ref": "media/audio/n5s_v_0045.mp3",
+    "examples": [
+      {
+        "jp": "この{犬|いぬ}は{大|おお}きいです。",
+        "vi": "Con chó này to.",
+        "audio_ref": "media/audio/n5s_v_0045_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0046",
+    "lesson_uid": "n5s_l_05",
+    "word": "小さい",
+    "reading": "ちいさい",
+    "pitch": 3,
+    "han_viet": "TIỂU",
+    "meaning_vi": "nhỏ, bé",
+    "pos": "Tính từ -i",
+    "audio_ref": "media/audio/n5s_v_0046.mp3",
+    "examples": [
+      {
+        "jp": "{小|ちい}さい{魚|さかな}を{見|み}ました。",
+        "vi": "Tôi đã nhìn thấy con cá nhỏ.",
+        "audio_ref": "media/audio/n5s_v_0046_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0047",
+    "lesson_uid": "n5s_l_05",
+    "word": "新しい",
+    "reading": "あたらしい",
+    "pitch": 4,
+    "han_viet": "TÂN",
+    "meaning_vi": "mới",
+    "pos": "Tính từ -i",
+    "audio_ref": "media/audio/n5s_v_0047.mp3",
+    "examples": [
+      {
+        "jp": "これは{新|あたら}しい{本|ほん}です。",
+        "vi": "Đây là quyển sách mới.",
+        "audio_ref": "media/audio/n5s_v_0047_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0048",
+    "lesson_uid": "n5s_l_05",
+    "word": "古い",
+    "reading": "ふるい",
+    "pitch": 2,
+    "han_viet": "CỔ",
+    "meaning_vi": "cũ",
+    "pos": "Tính từ -i",
+    "audio_ref": "media/audio/n5s_v_0048.mp3",
+    "examples": [
+      {
+        "jp": "この{家|いえ}は{古|ふる}いです。",
+        "vi": "Ngôi nhà này cũ.",
+        "audio_ref": "media/audio/n5s_v_0048_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0049",
+    "lesson_uid": "n5s_l_05",
+    "word": "高い",
+    "reading": "たかい",
+    "pitch": 2,
+    "han_viet": "CAO",
+    "meaning_vi": "cao; đắt",
+    "pos": "Tính từ -i",
+    "audio_ref": "media/audio/n5s_v_0049.mp3",
+    "examples": [
+      {
+        "jp": "この{本|ほん}は{高|たか}いです。",
+        "vi": "Quyển sách này đắt.",
+        "audio_ref": "media/audio/n5s_v_0049_ex1.mp3"
+      }
+    ]
+  },
+  {
+    "uid": "n5s_v_0050",
+    "lesson_uid": "n5s_l_05",
+    "word": "安い",
+    "reading": "やすい",
+    "pitch": 2,
+    "han_viet": "AN",
+    "meaning_vi": "rẻ",
+    "pos": "Tính từ -i",
+    "audio_ref": "media/audio/n5s_v_0050.mp3",
+    "examples": [
+      {
+        "jp": "あの{店|みせ}は{安|やす}いです。",
+        "vi": "Cửa hàng kia rẻ.",
+        "audio_ref": "media/audio/n5s_v_0050_ex1.mp3"
+      }
+    ]
+  }
+]
