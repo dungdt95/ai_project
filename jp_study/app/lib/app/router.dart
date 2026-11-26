@@ -1,13 +1,21 @@
 import 'package:go_router/go_router.dart';
 
+import '../data/quiz/quiz_generator.dart';
+import 'study_providers.dart' show MistakeEntry;
+import '../data/srs/review_service.dart';
+
 import '../features/exercises/exercise_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/learn/detail_screens.dart';
 import '../features/learn/flashcard_screen.dart';
 import '../features/learn/lesson_list_screen.dart';
 import '../features/learn/lesson_screen.dart';
+import '../features/mistakes/mistake_bank_screen.dart';
 import '../features/pack_manager/drive_screen.dart';
 import '../features/pack_manager/pack_manager_screen.dart';
+import '../features/quiz/quiz_screens.dart';
+import '../features/review/review_hub_screen.dart';
+import '../features/review/review_session_screen.dart';
 import '../features/settings/settings_screen.dart';
 
 abstract final class Routes {
@@ -16,6 +24,28 @@ abstract final class Routes {
   static const drive = '/packs/drive';
   static const settings = '/settings';
   static const learn = '/learn';
+  static const review = '/review';
+  static const cram = '/review/cram';
+  static const quiz = '/quiz';
+  static const quizPlay = '/quiz/play';
+  static const mistakes = '/mistakes';
+  static const mistakeRetry = '/mistakes/retry';
+
+  /// Phiên ôn: hằng ngày (lọc theo [filter]) hoặc Cram theo [packId]/[lessonUid].
+  static String reviewSession({
+    ReviewTypeFilter filter = ReviewTypeFilter.all,
+    bool cram = false,
+    String? packId,
+    String? lessonUid,
+  }) => Uri(
+    path: '/review/session',
+    queryParameters: {
+      if (filter != ReviewTypeFilter.all) 'type': filter.name,
+      if (cram) 'cram': '1',
+      'pack': ?packId,
+      'lesson': ?lessonUid,
+    },
+  ).toString();
 
   static String lesson(String uid) => '/learn/lesson/$uid';
   static String flashcards(String lessonUid) => '/learn/lesson/$lessonUid/flashcards';
@@ -37,6 +67,48 @@ GoRouter buildRouter() => GoRouter(
       routes: [GoRoute(path: 'drive', builder: (_, _) => const DriveScreen())],
     ),
     GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
+    GoRoute(
+      path: Routes.review,
+      builder: (_, _) => const ReviewHubScreen(),
+      routes: [
+        GoRoute(path: 'cram', builder: (_, _) => const CramPickerScreen()),
+        GoRoute(
+          path: 'session',
+          builder: (_, s) {
+            final q = s.uri.queryParameters;
+            return ReviewSessionScreen(
+              filter: ReviewTypeFilter.values.firstWhere(
+                (f) => f.name == q['type'],
+                orElse: () => ReviewTypeFilter.all,
+              ),
+              cram: q['cram'] == '1',
+              packId: q['pack'],
+              lessonUid: q['lesson'],
+            );
+          },
+        ),
+      ],
+    ),
+    GoRoute(
+      path: Routes.quiz,
+      builder: (_, _) => const QuizSetupScreen(),
+      routes: [
+        GoRoute(
+          path: 'play',
+          builder: (_, s) => QuizPlayScreen(quiz: s.extra as QuizBuild?),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: Routes.mistakes,
+      builder: (_, _) => const MistakeBankScreen(),
+      routes: [
+        GoRoute(
+          path: 'retry',
+          builder: (_, s) => MistakeRetryScreen(entries: (s.extra as List<MistakeEntry>?) ?? const []),
+        ),
+      ],
+    ),
     GoRoute(
       path: Routes.learn,
       builder: (_, _) => const LessonListScreen(),

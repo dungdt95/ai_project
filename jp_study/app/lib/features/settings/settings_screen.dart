@@ -37,6 +37,34 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text('Ôn tập', style: Theme.of(context).textTheme.titleSmall),
+          ),
+          ListTile(
+            title: Text('Thẻ mới mỗi ngày: ${s.dailyNewCards}'),
+            subtitle: Slider(
+              key: const ValueKey('daily_new_slider'),
+              value: s.dailyNewCards.toDouble().clamp(0, 100),
+              max: 100,
+              divisions: 20,
+              label: '${s.dailyNewCards}',
+              onChanged: (v) => ctl.setDailyNewCards(v.round()),
+            ),
+          ),
+          ListTile(
+            title: Text('Mức nhớ mong muốn: ${(s.targetRetention * 100).round()}%'),
+            subtitle: Slider(
+              key: const ValueKey('retention_slider'),
+              value: s.targetRetention,
+              min: 0.7,
+              max: 0.99,
+              divisions: 29,
+              label: '${(s.targetRetention * 100).round()}%',
+              onChanged: ctl.setTargetRetention,
+            ),
+          ),
+          const Divider(),
+          Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text('Giao diện', style: Theme.of(context).textTheme.titleSmall),
           ),

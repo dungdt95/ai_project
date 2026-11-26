@@ -31,6 +31,7 @@
 4. File ≤ ~400 dòng; tách widget/hàm khi dài hơn.
 5. Không thêm package ngoài danh sách §1.2 của kế hoạch nếu không ghi lý do trong báo cáo.
 6. Node script: ESM (`.mjs`), không thêm dependency ngoài `msedge-tts` nếu không cần.
+7. **[BẮT BUỘC]** Chỉ chạy `dart format --page-width 120` trên **file mình tạo/sửa**, không bao giờ format cả thư mục (tránh diff nhiễu ở code đã review). Không sửa file `*.g.dart` bằng tay — chỉ sinh lại bằng `build_runner` khi đổi schema.
 
 ## 5. Kiểm thử
 1. **[BẮT BUỘC]** Mỗi task có test tự động cho logic (không cần test cho UI thuần trình bày). Logic quan trọng phải có test ca lỗi: validator, importer, scoring, SRS, timer thi, backup/restore.

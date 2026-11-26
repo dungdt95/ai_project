@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../app/study_providers.dart';
+import '../../data/srs/review_service.dart';
 import '../../core/widgets/ruby_text.dart';
 
-/// Màn hình chính tạm: lối vào Học (M2), Pack Manager và Cài đặt. Ôn tập/thi thêm ở M3+.
+/// Màn hình chính tạm: lối vào Học (M2), Ôn tập/Quiz/Sổ lỗi sai (M3), Pack Manager và Cài đặt. Phòng thi thêm ở M4.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -15,6 +17,8 @@ class HomeScreen extends ConsumerWidget {
     final packs = ref.watch(installedPacksProvider).asData?.value ?? const [];
     final enabled = packs.where((p) => p.isEnabled).length;
     final textTheme = Theme.of(context).textTheme;
+    final queue = ref.watch(reviewQueueProvider(ReviewTypeFilter.all)).asData?.value;
+    final mistakes = ref.watch(unresolvedMistakeCountProvider).asData?.value ?? 0;
 
     return Scaffold(
       appBar: AppBar(title: const Text('JP Study')),
@@ -49,6 +53,33 @@ class HomeScreen extends ConsumerWidget {
             onTap: () => context.push(Routes.learn),
           ),
           ListTile(
+            key: const ValueKey('home_review'),
+            leading: const Icon(Icons.replay_circle_filled_outlined),
+            title: const Text('Ôn tập'),
+            subtitle: Text(
+              '${queue?.due.length ?? 0} thẻ đến hạn · ${queue?.fresh.length ?? 0} thẻ mới hôm nay',
+              key: const ValueKey('home_review_counts'),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.review),
+          ),
+          ListTile(
+            key: const ValueKey('home_quiz'),
+            leading: const Icon(Icons.quiz_outlined),
+            title: const Text('Quick Quiz'),
+            subtitle: const Text('Tự sinh câu hỏi từ từ vựng và Kanji'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.quiz),
+          ),
+          ListTile(
+            key: const ValueKey('home_mistakes'),
+            leading: const Icon(Icons.error_outline),
+            title: const Text('Sổ lỗi sai'),
+            subtitle: Text('$mistakes câu chưa giải quyết', key: const ValueKey('home_mistake_count')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.mistakes),
+          ),
+          ListTile(
             leading: const Icon(Icons.inventory_2_outlined),
             title: const Text('Quản lý gói nội dung'),
             subtitle: const Text('Nạp từ file hoặc Google Drive, bật/tắt, xoá'),
@@ -58,7 +89,7 @@ class HomeScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.settings_outlined),
             title: const Text('Cài đặt'),
-            subtitle: const Text('Giao diện, furigana'),
+            subtitle: const Text('Giao diện, furigana, thẻ mới mỗi ngày, mức nhớ'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(Routes.settings),
           ),

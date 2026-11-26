@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jpack_core/jpack_core.dart';
 
 import '../../app/providers.dart';
+import '../../app/study_providers.dart';
+import '../../data/mistakes/mistake_repository.dart';
 import 'exercise_controllers.dart';
 import 'exercise_widgets.dart';
 
@@ -25,7 +29,20 @@ class ExerciseScreen extends ConsumerWidget {
             ? const Center(
                 child: Padding(padding: EdgeInsets.all(24), child: Text('Chưa có bài tập cho mục này.')),
               )
-            : ExerciseRunner(questions: list),
+            : ExerciseRunner(
+                questions: list,
+                // Câu sai tự vào Sổ lỗi sai (M3.4).
+                onResult: (q, correct) => unawaited(
+                  ref
+                      .read(mistakeRepositoryProvider)
+                      .recordAnswer(
+                        questionUid: q.uid,
+                        source: MistakeSource.drill,
+                        correct: correct,
+                        itemUids: q.linkedUids,
+                      ),
+                ),
+              ),
       ),
     );
   }
@@ -33,9 +50,12 @@ class ExerciseScreen extends ConsumerWidget {
 
 /// Chạy một danh sách câu hỏi: hiện từng câu, "Câu tiếp" sau khi trả lời, tổng kết cuối.
 class ExerciseRunner extends StatefulWidget {
-  const ExerciseRunner({super.key, required this.questions});
+  const ExerciseRunner({super.key, required this.questions, this.onResult});
 
   final List<Question> questions;
+
+  /// Gọi ngay khi một câu được chấm (trước "Câu tiếp") — dùng để ghi lỗi sai/giải quyết lỗi.
+  final void Function(Question question, bool correct)? onResult;
 
   @override
   State<ExerciseRunner> createState() => _ExerciseRunnerState();
@@ -49,6 +69,8 @@ class _ExerciseRunnerState extends State<ExerciseRunner> {
   void _onAnswered(bool correct) {
     // Câu hiện tại đã chấm; ghi kết quả khi bấm "Câu tiếp" để index không nhảy sớm.
     _pendingCorrect = correct;
+    final q = _session.current;
+    if (q != null) widget.onResult?.call(q, correct);
     setState(() => _answered = true);
   }
 

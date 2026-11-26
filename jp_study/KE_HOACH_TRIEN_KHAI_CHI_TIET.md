@@ -225,6 +225,8 @@ Mọi bảng có `pack_id` và FK logic; xoá gói = `DELETE ... WHERE pack_id =
 | `personal_notes` | `uid PK (note_<timestamp>), item_type, title, reading, meaning_vi, note, created_at, updated_at` |
 | `app_settings` | `key PK, value` (`drive_folder_id`, `daily_new_cards`, `target_retention`, `theme_mode`, `show_furigana`...) |
 
+- `srs_cards.state`: 0 = thẻ mới (app tự quy ước; package `fsrs` 2.0.1 không có trạng thái này), 1 learning, 2 review, 3 relearning. `reps`/`lapses` do app tự đếm.
+- `review_logs` có thể chứa dòng `is_cram = 1` (ôn cấp tốc, dùng cho thống kê); mọi truy vấn lịch ôn và giới hạn thẻ mới/ngày phải lọc `is_cram = 0`.
 - Migration Drift **chỉ cộng dồn** (không drop cột/bảng chứa dữ liệu người dùng). Có test migration.
 - Thời gian lưu UTC (epoch ms). Mọi chỗ lấy "bây giờ" đi qua `Clock` inject được.
 

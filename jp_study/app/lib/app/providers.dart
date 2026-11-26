@@ -45,6 +45,16 @@ class SettingsController extends Notifier<AppSettingsData> {
     await _repo.setThemeMode(m);
   }
 
+  Future<void> setDailyNewCards(int v) async {
+    state = state.copyWith(dailyNewCards: clampDailyNewCards(v));
+    await _repo.setDailyNewCards(v);
+  }
+
+  Future<void> setTargetRetention(double v) async {
+    state = state.copyWith(targetRetention: clampRetention(v));
+    await _repo.setTargetRetention(v);
+  }
+
   Future<void> setDriveFolderId(String id) async {
     state = state.copyWith(driveFolderId: id);
     await _repo.setDriveFolderId(id);

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:jpack_core/jpack_core.dart';
 
 import '../content_db/content_database.dart';
+import '../quiz/quiz_item.dart';
 import 'study_models.dart';
 
 /// Đọc nội dung học từ `content.db`. CHỈ trả nội dung của gói đang bật (`is_enabled = 1`);
@@ -142,6 +143,99 @@ class ContentRepository {
   Future<List<Question>> exercisesForLesson(String lessonUid) async {
     final g = await (_db.select(_db.grammars)..where((t) => t.lessonUid.equals(lessonUid))).get();
     return exercisesLinkedTo({for (final x in g) x.uid});
+  }
+
+  // ------------------------------------------------------------- M3: ôn tập / quiz
+  /// `uid -> loại` (`vocab`/`kanji`/`grammar`) của mọi mục thuộc gói đang bật.
+  /// Lọc theo [packId] / [lessonUid] khi cần (dùng cho Cram Mode).
+  Future<Map<String, String>> enabledItemTypes({String? packId, String? lessonUid}) async {
+    final ids = [
+      for (final p in await enabledPacks())
+        if (packId == null || p.packId == packId) p.packId,
+    ];
+    if (ids.isEmpty) return const {};
+    return _itemTypes(packIds: ids, lessonUid: lessonUid);
+  }
+
+  /// Loại của các [uids] trong mọi gói đã cài (kể cả gói đang tắt); uid không còn thì vắng mặt.
+  Future<Map<String, String>> itemTypesOf(Iterable<String> uids) {
+    final list = uids.toSet().toList();
+    return list.isEmpty ? Future.value(const {}) : _itemTypes(uids: list);
+  }
+
+  Future<Map<String, String>> _itemTypes({List<String>? packIds, List<String>? uids, String? lessonUid}) async {
+    final out = <String, String>{};
+    final tables =
+        <
+          (
+            ResultSetImplementation<HasResultSet, dynamic>,
+            GeneratedColumn<String>,
+            GeneratedColumn<String>,
+            GeneratedColumn<String>,
+            String,
+          )
+        >[
+          (_db.vocabs, _db.vocabs.uid, _db.vocabs.packId, _db.vocabs.lessonUid, 'vocab'),
+          (_db.kanjis, _db.kanjis.uid, _db.kanjis.packId, _db.kanjis.lessonUid, 'kanji'),
+          (_db.grammars, _db.grammars.uid, _db.grammars.packId, _db.grammars.lessonUid, 'grammar'),
+        ];
+    for (final (table, uidCol, packCol, lessonCol, type) in tables) {
+      Expression<bool> where = const Constant(true);
+      if (packIds != null) where = where & packCol.isIn(packIds);
+      if (uids != null) where = where & uidCol.isIn(uids);
+      if (lessonUid != null) where = where & lessonCol.equals(lessonUid);
+      final q = _db.selectOnly(table)
+        ..addColumns([uidCol])
+        ..where(where);
+      for (final r in await q.get()) {
+        out[r.read(uidCol)!] = type;
+      }
+    }
+    return out;
+  }
+
+  /// Từ vựng + Kanji của gói đang bật (hoặc riêng [packId]) làm nguồn sinh Quick Quiz.
+  Future<List<QuizItem>> quizItems({String? packId}) async {
+    final ids = [
+      for (final p in await enabledPacks())
+        if (packId == null || p.packId == packId) p.packId,
+    ];
+    if (ids.isEmpty) return const [];
+    final v = await (_db.select(_db.vocabs)..where((t) => t.packId.isIn(ids))).get();
+    final k = await (_db.select(_db.kanjis)..where((t) => t.packId.isIn(ids))).get();
+    return [
+      for (final r in v)
+        QuizItem(
+          uid: r.uid,
+          type: 'vocab',
+          packId: r.packId,
+          word: r.word,
+          meaning: r.meaningVi,
+          reading: r.reading == r.word || r.reading.isEmpty ? null : r.reading,
+          readings: {r.reading},
+        ),
+      for (final r in k) _quizKanji(r),
+    ];
+  }
+
+  static QuizItem _quizKanji(KanjiRow r) {
+    final kun = _stringList(r.kunyomiJson), on = _stringList(r.onyomiJson);
+    return QuizItem(
+      uid: r.uid,
+      type: 'kanji',
+      packId: r.packId,
+      word: r.character,
+      meaning: r.meaningVi,
+      reading: kun.isNotEmpty ? kun.first : (on.isNotEmpty ? on.first : null),
+      readings: {...kun, ...on},
+    );
+  }
+
+  /// Câu hỏi theo uid (bài tập luyện hay câu trong đề) của gói đang bật; `null` nếu không còn.
+  Future<Question?> question(String uid) async {
+    final r = await (_db.select(_db.questions)..where((t) => t.uid.equals(uid))).getSingleOrNull();
+    if (r == null || !(await _enabledPackMap()).containsKey(r.packId)) return null;
+    return _question(r);
   }
 
   // ---------------------------------------------------------------- parse
