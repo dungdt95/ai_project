@@ -8,7 +8,7 @@ import '../../app/study_providers.dart';
 import '../../data/srs/review_service.dart';
 import '../../core/widgets/ruby_text.dart';
 
-/// Màn hình chính tạm: lối vào Học (M2), Ôn tập/Quiz/Sổ lỗi sai (M3), Pack Manager và Cài đặt. Phòng thi thêm ở M4.
+/// Màn hình chính tạm: lối vào Học (M2), Ôn tập/Quiz/Sổ lỗi sai (M3), Pack Manager và Cài đặt. Thi thử JLPT (M4).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -78,6 +78,14 @@ class HomeScreen extends ConsumerWidget {
             subtitle: Text('$mistakes câu chưa giải quyết', key: const ValueKey('home_mistake_count')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(Routes.mistakes),
+          ),
+          ListTile(
+            key: const ValueKey('home_exam'),
+            leading: const Icon(Icons.assignment_outlined),
+            title: const Text('Thi thử JLPT'),
+            subtitle: const Text('Đề thi offline: Thi thật có giờ hoặc Luyện tập'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.exam),
           ),
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined),

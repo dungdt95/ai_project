@@ -1,9 +1,14 @@
 import 'package:go_router/go_router.dart';
 
+import '../data/exam/exam_data.dart';
 import '../data/quiz/quiz_generator.dart';
 import 'study_providers.dart' show MistakeEntry;
 import '../data/srs/review_service.dart';
 
+import '../features/exam/exam_detail_screen.dart';
+import '../features/exam/exam_list_screen.dart';
+import '../features/exam/exam_result_screen.dart';
+import '../features/exam/exam_room_screen.dart';
 import '../features/exercises/exercise_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/learn/detail_screens.dart';
@@ -30,6 +35,14 @@ abstract final class Routes {
   static const quizPlay = '/quiz/play';
   static const mistakes = '/mistakes';
   static const mistakeRetry = '/mistakes/retry';
+  static const exam = '/exam';
+
+  static String examDetail(String uid) => '/exam/$uid';
+  static String examResult(int attemptId) => '/exam/result/$attemptId';
+
+  /// Phòng thi; [resume] = tiếp tục phiên đang làm dở (chế độ lấy từ nháp).
+  static String examRoom(String uid, ExamMode mode, {bool resume = false}) =>
+      Uri(path: '/exam/$uid/room', queryParameters: {'mode': mode.dbValue, if (resume) 'resume': '1'}).toString();
 
   /// Phiên ôn: hằng ngày (lọc theo [filter]) hoặc Cram theo [packId]/[lessonUid].
   static String reviewSession({
@@ -106,6 +119,30 @@ GoRouter buildRouter() => GoRouter(
         GoRoute(
           path: 'retry',
           builder: (_, s) => MistakeRetryScreen(entries: (s.extra as List<MistakeEntry>?) ?? const []),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: Routes.exam,
+      builder: (_, _) => const ExamListScreen(),
+      routes: [
+        GoRoute(
+          path: 'result/:id',
+          builder: (_, s) => ExamResultScreen(attemptId: int.tryParse(s.pathParameters['id'] ?? '') ?? -1),
+        ),
+        GoRoute(
+          path: ':uid',
+          builder: (_, s) => ExamDetailScreen(examUid: s.pathParameters['uid']!),
+          routes: [
+            GoRoute(
+              path: 'room',
+              builder: (_, s) => ExamRoomScreen(
+                examUid: s.pathParameters['uid']!,
+                mode: ExamMode.parse(s.uri.queryParameters['mode']),
+                resume: s.uri.queryParameters['resume'] == '1',
+              ),
+            ),
+          ],
         ),
       ],
     ),

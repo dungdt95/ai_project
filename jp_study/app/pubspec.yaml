@@ -21,6 +21,7 @@ dependencies:
     path: ../packages/jpack_core
   just_audio: ^0.10.5
   path: ^1.9.1
+  wakelock_plus: ^1.4.0
   path_provider: ^2.1.6
   fsrs: 2.0.1
 
