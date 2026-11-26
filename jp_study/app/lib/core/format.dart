@@ -19,3 +19,10 @@ String packTypeLabel(String type) => switch (type) {
 
 /// Trọng âm (pitch accent) dạng `[0]`, `[2]`…; chuỗi rỗng nếu không có dữ liệu.
 String formatPitch(int? pitch) => pitch == null ? '' : '[$pitch]';
+
+/// `dd/MM/yyyy HH:mm` theo giờ địa phương.
+String formatDateTime(DateTime t) {
+  final l = t.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(l.day)}/${two(l.month)}/${l.year} ${two(l.hour)}:${two(l.minute)}';
+}

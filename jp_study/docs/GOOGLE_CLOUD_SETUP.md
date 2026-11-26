@@ -141,3 +141,7 @@ Tài khoản đăng nhập trong app phải có quyền xem thư mục (thư m�
 - **Không commit**: keystore (`*.keystore`, `*.jks`), `key.properties`, `google-services.json`, `client_secret*.json` (đã nằm trong `.gitignore`).
 - App chỉ dùng token trong bộ nhớ khi đang gọi Drive; không lưu mật khẩu Google.
 - `drive.readonly` cho phép app **đọc** Drive của bạn; app chỉ đọc thư mục bạn chỉ định. Có thể thu hồi quyền bất cứ lúc nào tại <https://myaccount.google.com/permissions>.
+
+## Ghi chú về sao lưu lên Drive
+- App tạo thư mục `_Backups/` bên trong thư mục gói (`JP_Study_Packs`). Với scope `drive.file`, Google có thể không cho app ghi vào thư mục do bạn tự tạo; khi đó app tự dùng `_Backups/` ở **gốc My Drive**. Cả hai nơi đều được quét khi chọn bản khôi phục.
+- Bản sao lưu chỉ chứa tiến độ (`progress.db`), không chứa gói nội dung — sau khi cài lại app, hãy nạp lại gói rồi mới khôi phục.

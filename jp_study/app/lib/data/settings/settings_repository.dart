@@ -11,6 +11,9 @@ abstract final class SettingKeys {
   static const googleServerClientId = 'google_server_client_id';
   static const dailyNewCards = 'daily_new_cards';
   static const targetRetention = 'target_retention';
+
+  /// Epoch ms UTC của lần sao lưu gần nhất (M5.1); nhắc sao lưu nếu quá 7 ngày.
+  static const lastBackupAt = 'last_backup_at';
 }
 
 const defaultDailyNewCards = 20;

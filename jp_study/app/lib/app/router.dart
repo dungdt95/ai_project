@@ -11,17 +11,20 @@ import '../features/exam/exam_result_screen.dart';
 import '../features/exam/exam_room_screen.dart';
 import '../features/exercises/exercise_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/backup/backup_screen.dart';
 import '../features/learn/detail_screens.dart';
 import '../features/learn/flashcard_screen.dart';
 import '../features/learn/lesson_list_screen.dart';
 import '../features/learn/lesson_screen.dart';
 import '../features/mistakes/mistake_bank_screen.dart';
+import '../features/notes/notes_screen.dart';
 import '../features/pack_manager/drive_screen.dart';
 import '../features/pack_manager/pack_manager_screen.dart';
 import '../features/quiz/quiz_screens.dart';
 import '../features/review/review_hub_screen.dart';
 import '../features/review/review_session_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/stats/stats_screen.dart';
 
 abstract final class Routes {
   static const home = '/';
@@ -36,6 +39,9 @@ abstract final class Routes {
   static const mistakes = '/mistakes';
   static const mistakeRetry = '/mistakes/retry';
   static const exam = '/exam';
+  static const notes = '/notes';
+  static const stats = '/stats';
+  static const backup = '/backup';
 
   static String examDetail(String uid) => '/exam/$uid';
   static String examResult(int attemptId) => '/exam/result/$attemptId';
@@ -80,6 +86,9 @@ GoRouter buildRouter() => GoRouter(
       routes: [GoRoute(path: 'drive', builder: (_, _) => const DriveScreen())],
     ),
     GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
+    GoRoute(path: Routes.notes, builder: (_, _) => const NotesScreen()),
+    GoRoute(path: Routes.stats, builder: (_, _) => const StatsScreen()),
+    GoRoute(path: Routes.backup, builder: (_, _) => const BackupScreen()),
     GoRoute(
       path: Routes.review,
       builder: (_, _) => const ReviewHubScreen(),

@@ -19,7 +19,7 @@ final srsSchedulerProvider = Provider<SrsScheduler>(
 final reviewServiceProvider = Provider<ReviewService>((ref) {
   final env = ref.watch(appEnvProvider);
   return ReviewService(
-    progress: env.progress,
+    progress: ref.watch(progressDbProvider),
     content: ref.watch(contentRepositoryProvider),
     clock: env.clock,
     scheduler: ref.watch(srsSchedulerProvider),
@@ -37,7 +37,7 @@ final reviewQueueProvider = FutureProvider.autoDispose.family<ReviewQueue, Revie
 final mistakeRepositoryProvider = Provider<MistakeRepository>((ref) {
   final env = ref.watch(appEnvProvider);
   return MistakeRepository(
-    progress: env.progress,
+    progress: ref.watch(progressDbProvider),
     clock: env.clock,
     content: ref.watch(contentRepositoryProvider),
     srs: ref.watch(srsRepositoryProvider),

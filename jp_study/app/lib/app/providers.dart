@@ -12,12 +12,29 @@ import '../data/drive/drive_auth.dart';
 import '../data/drive/drive_pack_source.dart';
 import '../data/packs/local_file_pack_source.dart';
 import '../data/packs/pack_source.dart';
+import '../data/progress_db/progress_database.dart';
 import '../data/settings/settings_repository.dart';
 import '../data/srs/srs_repository.dart';
 import 'app_env.dart';
 
 /// Phụ thuộc cấp app; `main()` và test override bằng `overrideWithValue`.
 final appEnvProvider = Provider<AppEnv>((ref) => throw UnimplementedError('appEnvProvider chưa được override'));
+
+/// Tăng mỗi lần `progress.db` bị thay (khôi phục sao lưu) để mọi provider phụ thuộc dựng lại.
+class ProgressEpoch extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final progressEpochProvider = NotifierProvider<ProgressEpoch, int>(ProgressEpoch.new);
+
+/// `ProgressDatabase` hiện hành. Luôn đọc qua provider này (không giữ tham chiếu lâu dài tới `env.progress`).
+final progressDbProvider = Provider<ProgressDatabase>((ref) {
+  ref.watch(progressEpochProvider);
+  return ref.watch(appEnvProvider).progress;
+});
 
 final installedPacksProvider = StreamProvider<List<PackRow>>(
   (ref) => ref.watch(appEnvProvider).packRepository.watchInstalled(),
@@ -106,7 +123,7 @@ final contentRepositoryProvider = Provider<ContentRepository>(
 
 final srsRepositoryProvider = Provider<SrsRepository>((ref) {
   final env = ref.watch(appEnvProvider);
-  return SrsRepository(progress: env.progress, clock: env.clock);
+  return SrsRepository(progress: ref.watch(progressDbProvider), clock: env.clock);
 });
 
 /// Tập `item_uid` đã có thẻ ôn tập (để hiện "Đã trong ôn tập").

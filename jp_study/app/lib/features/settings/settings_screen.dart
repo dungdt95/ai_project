@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../app/router.dart';
 import '../../core/widgets/ruby_text.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -79,6 +81,15 @@ class SettingsScreen extends ConsumerWidget {
               selected: {s.themeMode},
               onSelectionChanged: (v) => ctl.setThemeMode(v.single),
             ),
+          ),
+          const Divider(),
+          ListTile(
+            key: const ValueKey('settings_backup'),
+            leading: const Icon(Icons.backup_outlined),
+            title: const Text('Sao lưu & khôi phục'),
+            subtitle: const Text('File .jpbackup hoặc Google Drive'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.backup),
           ),
         ],
       ),

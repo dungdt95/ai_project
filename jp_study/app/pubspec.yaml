@@ -1,7 +1,7 @@
 name: jpstudy
 description: "JP Study - ứng dụng học tiếng Nhật cá nhân, offline, nội dung theo gói .jpack."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.13.7
@@ -9,9 +9,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  archive: ^4.7.1
   crypto: ^3.0.6
   drift: ^2.28.0
   drift_flutter: ^0.2.7
+  fl_chart: ^1.3.1
   file_picker: ^13.4.1
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.4
@@ -26,7 +28,6 @@ dependencies:
   fsrs: 2.0.1
 
 dev_dependencies:
-  archive: ^4.7.1
   async: ^2.11.0
   build_runner: ^2.4.0
   drift_dev: ^2.28.0

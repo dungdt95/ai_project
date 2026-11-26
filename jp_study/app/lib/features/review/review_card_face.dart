@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jpack_core/jpack_core.dart';
 
+import '../../app/m5_providers.dart';
 import '../../app/providers.dart';
 import '../../core/widgets/ruby_text.dart';
 import '../../data/srs/review_service.dart';
@@ -54,6 +55,18 @@ class ReviewCardFace extends ConsumerWidget {
             Text(g.row.meaningVi, style: Theme.of(context).textTheme.titleLarge),
             if (g.row.structure != null) Text(g.row.structure!),
             ..._example(context, g.examples),
+          ],
+          revealed: revealed,
+        );
+      case 'note':
+        final n = ref.watch(personalNoteProvider(entry.uid)).asData?.value;
+        if (n == null) return const _Missing();
+        return _Face(
+          front: Text(n.title, key: const ValueKey('card_front'), style: big),
+          back: [
+            if (n.reading != null) Text(n.reading!, style: Theme.of(context).textTheme.headlineSmall),
+            if (n.meaningVi != null) Text(n.meaningVi!, style: Theme.of(context).textTheme.titleLarge),
+            if (n.note != null) Text(n.note!),
           ],
           revealed: revealed,
         );

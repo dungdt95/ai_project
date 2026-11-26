@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/m5_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/study_providers.dart';
 import '../../data/srs/review_service.dart';
 import '../../core/widgets/ruby_text.dart';
+import '../notes/note_editor.dart';
 
 /// Màn hình chính tạm: lối vào Học (M2), Ôn tập/Quiz/Sổ lỗi sai (M3), Pack Manager và Cài đặt. Thi thử JLPT (M4).
 class HomeScreen extends ConsumerWidget {
@@ -22,9 +24,32 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('JP Study')),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const ValueKey('home_quick_add'),
+        onPressed: () => showNoteEditor(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Ghi nhanh'),
+      ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.only(top: 12, bottom: 88),
         children: [
+          if (ref.watch(backupReminderProvider))
+            Card(
+              key: const ValueKey('backup_banner'),
+              color: Theme.of(context).colorScheme.tertiaryContainer,
+              child: ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: const Text('Đã lâu chưa sao lưu dữ liệu học'),
+                subtitle: const Text('Sao lưu để không mất thẻ ôn, điểm thi và sổ tay khi đổi máy.'),
+                onTap: () => context.push(Routes.backup),
+                trailing: IconButton(
+                  key: const ValueKey('backup_banner_dismiss'),
+                  icon: const Icon(Icons.close),
+                  tooltip: 'Để sau',
+                  onPressed: () => ref.read(backupReminderDismissedProvider.notifier).dismiss(),
+                ),
+              ),
+            ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -86,6 +111,30 @@ class HomeScreen extends ConsumerWidget {
             subtitle: const Text('Đề thi offline: Thi thật có giờ hoặc Luyện tập'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(Routes.exam),
+          ),
+          ListTile(
+            key: const ValueKey('home_notes'),
+            leading: const Icon(Icons.edit_note),
+            title: const Text('Sổ tay'),
+            subtitle: const Text('Từ và mẫu câu bạn tự ghi, có thể đưa vào ôn tập'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.notes),
+          ),
+          ListTile(
+            key: const ValueKey('home_stats'),
+            leading: const Icon(Icons.insights_outlined),
+            title: const Text('Thống kê'),
+            subtitle: const Text('Heatmap ôn tập, chuỗi ngày, tỷ lệ nhớ, điểm thi'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.stats),
+          ),
+          ListTile(
+            key: const ValueKey('home_backup'),
+            leading: const Icon(Icons.backup_outlined),
+            title: const Text('Sao lưu & khôi phục'),
+            subtitle: const Text('File .jpbackup hoặc Google Drive'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.backup),
           ),
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined),

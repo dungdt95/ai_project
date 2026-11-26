@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../core/clock.dart';
 import '../../core/local_day.dart';
 import '../content/content_repository.dart';
+import '../notes/notes_repository.dart' show noteCardType;
 import '../progress_db/progress_database.dart';
 import 'srs_scheduler.dart';
 
@@ -11,7 +12,8 @@ enum ReviewTypeFilter {
   all('Tất cả', null),
   vocab('Từ vựng', 'vocab'),
   kanji('Kanji', 'kanji'),
-  grammar('Ngữ pháp', 'grammar');
+  grammar('Ngữ pháp', 'grammar'),
+  note('Sổ tay', 'note');
 
   const ReviewTypeFilter(this.label, this.type);
 
@@ -25,7 +27,7 @@ class ReviewEntry {
 
   final String uid;
 
-  /// `vocab` | `kanji` | `grammar` (theo nội dung gói).
+  /// `vocab` | `kanji` | `grammar` (theo nội dung gói) hoặc `note` (sổ tay cá nhân).
   final String type;
   final SrsCardState state;
 }
@@ -83,12 +85,13 @@ class ReviewService {
   /// Hàng đợi hôm nay. Chỉ thẻ có nội dung thuộc gói đang bật; thẻ mồ côi bị bỏ qua (không xoá).
   Future<ReviewQueue> buildQueue({ReviewTypeFilter filter = ReviewTypeFilter.all}) async {
     final types = await content.enabledItemTypes();
+    final noteUids = await _noteUids();
     final cards = await progress.select(progress.srsCards).get();
     final now = clock.nowMs();
     final due = <ReviewEntry>[];
     final fresh = <(int, ReviewEntry)>[];
     for (final c in cards) {
-      final type = types[c.itemUid];
+      final type = c.itemType == noteCardType ? (noteUids.contains(c.itemUid) ? noteCardType : null) : types[c.itemUid];
       if (type == null) continue;
       final entry = ReviewEntry(uid: c.itemUid, type: type, state: _toState(c));
       if (c.state == SrsStates.newCard) {
@@ -156,12 +159,22 @@ class ReviewService {
     ReviewTypeFilter filter = ReviewTypeFilter.all,
   }) async {
     final types = await content.enabledItemTypes(packId: packId, lessonUid: lessonUid);
+    // Ghi chú cá nhân không thuộc gói/bài nào: chỉ vào Cram khi không giới hạn theo gói/bài.
+    final noteUids = packId == null && lessonUid == null ? await _noteUids() : const <String>{};
     final cards = await progress.select(progress.srsCards).get();
     return [
       for (final c in cards)
-        if (types[c.itemUid] case final type? when filter.type == null || filter.type == type)
+        if ((c.itemType == noteCardType ? (noteUids.contains(c.itemUid) ? noteCardType : null) : types[c.itemUid])
+            case final type? when filter.type == null || filter.type == type)
           ReviewEntry(uid: c.itemUid, type: type, state: _toState(c)),
     ]..sort((a, b) => a.uid.compareTo(b.uid));
+  }
+
+  /// `uid` của mọi ghi chú cá nhân (nội dung thẻ `note` lấy từ đây, không phụ thuộc gói bật/tắt).
+  Future<Set<String>> _noteUids() async {
+    final t = progress.personalNotes;
+    final q = progress.selectOnly(t)..addColumns([t.uid]);
+    return {for (final r in await q.get()) r.read(t.uid)!};
   }
 
   /// Cram KHÔNG ghi `srs_cards`. Quyết định: vẫn ghi `review_logs` với `is_cram = true` để thống kê

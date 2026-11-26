@@ -18,7 +18,7 @@ final examContentRepositoryProvider = Provider<ExamContentRepository>(
 
 final examSessionRepositoryProvider = Provider<ExamSessionRepository>((ref) {
   final env = ref.watch(appEnvProvider);
-  return ExamSessionRepository(progress: env.progress, clock: env.clock);
+  return ExamSessionRepository(progress: ref.watch(progressDbProvider), clock: env.clock);
 });
 
 final examReviewServiceProvider = Provider<ExamReviewService>(
