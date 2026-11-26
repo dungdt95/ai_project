@@ -2,6 +2,10 @@ import 'package:flutter/material.dart' show ThemeMode;
 
 import '../progress_db/progress_database.dart';
 
+/// Folder ID Drive mặc định khi người dùng chưa nhập: `--dart-define=DRIVE_FOLDER_ID=...`
+/// (hoặc trong `dart_defines.json`). Rỗng nếu không truyền.
+const defaultDriveFolderId = String.fromEnvironment('DRIVE_FOLDER_ID');
+
 /// Khoá trong bảng `app_settings`.
 abstract final class SettingKeys {
   static const showFurigana = 'show_furigana';
@@ -81,7 +85,7 @@ class SettingsRepository {
       showFurigana: m[SettingKeys.showFurigana] != '0',
       autoPlayAudio: m[SettingKeys.autoPlayAudio] != '0',
       themeMode: _parseTheme(m[SettingKeys.themeMode]),
-      driveFolderId: m[SettingKeys.driveFolderId] ?? '',
+      driveFolderId: m[SettingKeys.driveFolderId] ?? defaultDriveFolderId,
       googleServerClientId: m[SettingKeys.googleServerClientId] ?? '',
       dailyNewCards: clampDailyNewCards(int.tryParse(m[SettingKeys.dailyNewCards] ?? '') ?? defaultDailyNewCards),
       targetRetention: clampRetention(double.tryParse(m[SettingKeys.targetRetention] ?? '') ?? defaultTargetRetention),

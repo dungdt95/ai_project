@@ -87,7 +87,10 @@ Dữ liệu học nằm trong app. Hãy mở **Cài đặt → Sao lưu & khôi 
 Tạo file `app/dart_defines.json` (đã được git bỏ qua):
 
 ```json
-{ "GOOGLE_SERVER_CLIENT_ID": "<web-client-id>.apps.googleusercontent.com" }
+{
+  "GOOGLE_SERVER_CLIENT_ID": "<web-client-id>.apps.googleusercontent.com",
+  "DRIVE_FOLDER_ID": "<id thư mục JP_Study_Packs, tuỳ chọn — điền sẵn khi chưa nhập trong app>"
+}
 ```
 
 Rồi build: `flutter build apk --release --split-per-abi --dart-define-from-file=dart_defines.json`. Không có file này thì nhập Web client ID trong app (màn hình Google Drive → Cấu hình đăng nhập Google).
