@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jpack_core/jpack_core.dart' show Question;
 
+import '../data/grammar/grammar_drill_ref.dart';
 import '../data/mistakes/mistake_question_resolver.dart';
 import '../data/mistakes/mistake_repository.dart';
 import '../data/progress_db/progress_database.dart';
@@ -52,12 +53,17 @@ final mistakeResolverProvider = Provider<MistakeQuestionResolver>(
   (ref) => MistakeQuestionResolver(ref.watch(contentRepositoryProvider)),
 );
 
-/// Một dòng Sổ lỗi sai kèm câu dựng lại (`null` = nội dung không còn).
+/// Một dòng Sổ lỗi sai kèm câu dựng lại (`question` và `drill` đều `null` = nội dung không còn).
+/// Câu `drill:*` (M10) dựng thành [drill], các loại khác thành [question].
 class MistakeEntry {
-  const MistakeEntry({required this.row, required this.question});
+  const MistakeEntry({required this.row, required this.question, this.drill});
 
   final MistakeRow row;
   final Question? question;
+  final GrammarDrillRef? drill;
+
+  /// Làm lại được (còn nội dung).
+  bool get playable => question != null || drill != null;
 }
 
 final mistakeEntriesProvider = FutureProvider.autoDispose<List<MistakeEntry>>((ref) async {
@@ -65,5 +71,8 @@ final mistakeEntriesProvider = FutureProvider.autoDispose<List<MistakeEntry>>((r
   ref.watch(unresolvedMistakeCountProvider);
   final rows = await ref.watch(mistakeRepositoryProvider).unresolved();
   final resolver = ref.watch(mistakeResolverProvider);
-  return [for (final r in rows) MistakeEntry(row: r, question: await resolver.resolve(r))];
+  return [
+    for (final r in rows)
+      MistakeEntry(row: r, question: await resolver.resolve(r), drill: await resolver.resolveDrill(r)),
+  ];
 });

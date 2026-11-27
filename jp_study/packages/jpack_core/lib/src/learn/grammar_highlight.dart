@@ -6,8 +6,9 @@ typedef HighlightRange = ({int start, int end});
 
 /// Khoảng cần tô của mẫu [pattern] trong câu ví dụ ruby [rubyJp]; dùng đúng heuristic của `makeGrammarCloze`
 /// (M7) nên cụm được tô trùng cụm bị che khi ôn cloze. Không khớp / ruby sai → `null` (không tô).
-HighlightRange? grammarHighlightRange(String rubyJp, {required String pattern}) {
-  final r = makeGrammarCloze(rubyJp, pattern: pattern);
+/// [highlight] (M10) có mặt và xuất hiện trong câu thì được ưu tiên hơn heuristic.
+HighlightRange? grammarHighlightRange(String rubyJp, {required String pattern, String? highlight}) {
+  final r = makeGrammarCloze(rubyJp, pattern: pattern, highlight: highlight);
   if (r == null) return null;
   final start = stripRuby(r.before).length;
   final end = start + r.answerText.length;

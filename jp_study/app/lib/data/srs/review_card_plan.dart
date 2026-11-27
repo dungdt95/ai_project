@@ -34,7 +34,7 @@ class CardPlan {
 
 ({ClozeResult cloze, Example example})? findGrammarCloze(GrammarItem g) {
   for (final e in g.examples) {
-    final c = makeGrammarCloze(e.jp, pattern: g.row.pattern);
+    final c = makeGrammarCloze(e.jp, pattern: g.row.pattern, highlight: e.highlight);
     if (c != null) return (cloze: c, example: e);
   }
   return null;

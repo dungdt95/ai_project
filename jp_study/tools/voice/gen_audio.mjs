@@ -1,6 +1,8 @@
 // Sinh các file audio MP3 còn thiếu cho thư mục nguồn của gói .jpack (theo các trường audio_ref).
 //   - vocab.json:     word audio_ref            ← reading (kana)
 //   - vocab/grammar:  examples[].audio_ref      ← jp đã bỏ ruby {漢字|かな} → 漢字
+//   - grammar.json:   dialogue[].audio_ref      ← jp đã bỏ ruby; người nói thứ 1 (theo thứ tự xuất hiện) giọng nữ,
+//                                                  người nói thứ 2 giọng nam, thứ 3 lại nữ… (xen kẽ theo `speaker`)
 //   - questions.json: listening_mcq audio_ref   ← script_jp (dòng "男：" dùng giọng nam, "女：" hoặc không nhãn dùng giọng nữ)
 // Chỉ tạo file CHƯA có (không bao giờ ghi đè). Định dạng MP3 24 kHz / 48 kbps mono.
 //
@@ -61,8 +63,14 @@ for (const v of readJson("data/vocab.json", [])) {
   add(v.audio_ref, [{ kind: "word", text: v.reading || v.word }]);
   for (const e of v.examples ?? []) add(e.audio_ref, [{ kind: "sentence", text: e.jp }]);
 }
-for (const g of readJson("data/grammar.json", []))
+for (const g of readJson("data/grammar.json", [])) {
   for (const e of g.examples ?? []) add(e.audio_ref, [{ kind: "sentence", text: e.jp }]);
+  const speakers = [];
+  for (const d of g.dialogue ?? []) {
+    if (!speakers.includes(d.speaker)) speakers.push(d.speaker);
+    add(d.audio_ref, [{ kind: speakers.indexOf(d.speaker) % 2 === 0 ? "female" : "male", text: d.jp }]);
+  }
+}
 for (const q of readJson("data/questions.json", { questions: [] }).questions ?? [])
   if (q.question_type === "listening_mcq") add(q.audio_ref, parseScript(q.script_jp ?? ""));
 

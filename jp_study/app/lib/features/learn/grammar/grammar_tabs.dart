@@ -8,6 +8,30 @@ import '../../../data/content/study_models.dart';
 import '../../exercises/exercise_screen.dart';
 import '../learn_widgets.dart';
 
+/// Nội dung "Hiểu nhanh": pattern, cấu trúc, nghĩa, giải thích và nút Thêm vào ôn tập.
+/// Dùng chung cho tab 1 (M8) và bước "Giải mã" của luồng 4 bước (M10).
+List<Widget> grammarQuickChildren(BuildContext context, GrammarItem item) {
+  final r = item.row;
+  final t = Theme.of(context).textTheme;
+  return [
+    Text(r.pattern, key: const ValueKey('grammar_pattern'), style: t.headlineMedium),
+    const SizedBox(height: 8),
+    InfoRow('Cấu trúc', r.structure),
+    InfoRow('Nghĩa', r.meaningVi),
+    if (r.usageNotes != null && r.usageNotes!.isNotEmpty) ...[
+      const SizedBox(height: 8),
+      Text('Giải thích', style: t.titleMedium),
+      const SizedBox(height: 4),
+      Text(r.usageNotes!, key: const ValueKey('grammar_usage'), style: t.bodyLarge),
+    ],
+    const SizedBox(height: 16),
+    Align(
+      alignment: Alignment.centerLeft,
+      child: AddToReviewButton(uid: r.uid, itemType: 'grammar'),
+    ),
+  ];
+}
+
 /// Tab 1 "Hiểu nhanh": pattern, cấu trúc, nghĩa, giải thích và nút Thêm vào ôn tập.
 class GrammarQuickTab extends StatelessWidget {
   const GrammarQuickTab({super.key, required this.item});
@@ -15,28 +39,41 @@ class GrammarQuickTab extends StatelessWidget {
   final GrammarItem item;
 
   @override
+  Widget build(BuildContext context) =>
+      ListView(padding: const EdgeInsets.all(16), children: grammarQuickChildren(context, item));
+}
+
+/// Khung chữ "So sánh mẫu dễ nhầm" (`compare_notes` dạng văn bản).
+class GrammarCompareBox extends StatelessWidget {
+  const GrammarCompareBox({super.key, required this.notes});
+
+  final String notes;
+
+  @override
   Widget build(BuildContext context) {
-    final r = item.row;
     final t = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(r.pattern, key: const ValueKey('grammar_pattern'), style: t.headlineMedium),
-        const SizedBox(height: 8),
-        InfoRow('Cấu trúc', r.structure),
-        InfoRow('Nghĩa', r.meaningVi),
-        if (r.usageNotes != null && r.usageNotes!.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text('Giải thích', style: t.titleMedium),
-          const SizedBox(height: 4),
-          Text(r.usageNotes!, key: const ValueKey('grammar_usage'), style: t.bodyLarge),
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('grammar_compare'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.compare_arrows, color: scheme.onTertiaryContainer),
+              const SizedBox(width: 8),
+              Text(
+                'So sánh mẫu dễ nhầm',
+                style: t.titleSmall?.copyWith(color: scheme.onTertiaryContainer, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(notes, style: TextStyle(color: scheme.onTertiaryContainer)),
         ],
-        const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: AddToReviewButton(uid: r.uid, itemType: 'grammar'),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -64,31 +101,7 @@ class GrammarExamplesTab extends StatelessWidget {
           )
         else
           for (final e in item.examples) ExampleTile(example: e, mediaDir: item.mediaDir, grammarPattern: r.pattern),
-        if (hasCompare) ...[
-          const SizedBox(height: 16),
-          Container(
-            key: const ValueKey('grammar_compare'),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(12)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.compare_arrows, color: scheme.onTertiaryContainer),
-                    const SizedBox(width: 8),
-                    Text(
-                      'So sánh mẫu dễ nhầm',
-                      style: t.titleSmall?.copyWith(color: scheme.onTertiaryContainer, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(r.compareNotes!, style: TextStyle(color: scheme.onTertiaryContainer)),
-              ],
-            ),
-          ),
-        ],
+        if (hasCompare) ...[const SizedBox(height: 16), GrammarCompareBox(notes: r.compareNotes!)],
       ],
     );
   }

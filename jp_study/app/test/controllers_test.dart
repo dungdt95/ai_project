@@ -108,7 +108,8 @@ void main() {
     test('cập nhật báo "giữ nguyên tiến độ"', () async {
       final c = containerWith();
       final ctl = c.read(installControllerProvider.notifier);
-      final v1 = await env.buildSample();
+      // Gói mẫu hiện là 1.1.0 (M10): ghim 1.0.0 để thử đúng đường cập nhật 1.0.0 → 1.0.1.
+      final v1 = await env.buildSample(version: '1.0.0');
       final v2 = await env.buildSample(version: '1.0.1');
       final source = _OneFileSource({'a': v1, 'b': v2});
       await ctl.installRemote(const RemotePack(id: 'a', name: 'n5_sample_v1.0.0.jpack'), source);

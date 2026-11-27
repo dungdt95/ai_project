@@ -58,16 +58,16 @@ void writeSource(Directory dir, {bool brokenAudioRef = false}) {
     },
   ]);
   Map<String, Object?> q(String uid, String type, String sec, String grp, Map<String, Object?> extra) => {
-        'uid': uid,
-        'exam_uid': 'rt_exam_1',
-        'section_id': sec,
-        'mondai_index': 1,
-        'order_index': 1,
-        'question_type': type,
-        'score_group': grp,
-        'explanation_vi': 'gt',
-        ...extra,
-      };
+    'uid': uid,
+    'exam_uid': 'rt_exam_1',
+    'section_id': sec,
+    'mondai_index': 1,
+    'order_index': 1,
+    'question_type': type,
+    'score_group': grp,
+    'explanation_vi': 'gt',
+    ...extra,
+  };
   w('data/questions.json', {
     'passages': [],
     'questions': [
@@ -138,9 +138,17 @@ void main() {
     expect(File(p.join(dest.path, 'media/audio/rt_v_1.mp3')).lengthSync(), 3000);
 
     final o = _Buf(), e = _Buf();
-    expect(await runCli(['validate', res.file.path], out: o, err: e), 0, reason: '$e');
+    expect(
+      await runCli(['validate', res.file.path], out: o, err: e),
+      0,
+      reason: '$e',
+    );
     expect(o.toString(), startsWith('OK: rt v1.2.3'));
-    expect(await runCli(['validate', dest.path], out: o, err: e), 0, reason: '$e');
+    expect(
+      await runCli(['validate', dest.path], out: o, err: e),
+      0,
+      reason: '$e',
+    );
   });
 
   test('media lưu STORE, JSON nén DEFLATE', () async {
@@ -162,6 +170,95 @@ void main() {
     }
   });
 
+  /// Ghi thêm data/grammar.json có trường mở rộng M10 (hội thoại có audio, biến đổi, lỗi hay gặp, 3 drill).
+  void writeGrammarWithExtras(Directory dir, {Object? drillType = 'cloze', bool withAudioFile = true}) {
+    File(p.join(dir.path, 'data/grammar.json')).writeAsStringSync(
+      jsonEncode([
+        {
+          'uid': 'rt_g_1',
+          'lesson_uid': 'rt_l_1',
+          'pattern': '～を～ます',
+          'meaning_vi': 'Làm V đối với N',
+          'examples': [
+            {'jp': '{水|みず}を{飲|の}みます。', 'vi': 'Tôi uống nước.', 'highlight': 'を'},
+          ],
+          'dialogue': [
+            {
+              'speaker': 'A',
+              'jp': '{何|なに}を{飲|の}みますか。',
+              'vi': 'Bạn uống gì?',
+              'highlight': 'を',
+              'audio_ref': 'media/audio/rt_g_1_d1.mp3',
+            },
+            {'speaker': 'B', 'jp': '{水|みず}を{飲|の}みます。', 'vi': 'Tôi uống nước.'},
+          ],
+          'morph_steps': [
+            {
+              'label': 'Nhóm I',
+              'steps': ['{飲|の}む', '{飲|の}みます'],
+            },
+          ],
+          'common_mistakes': [
+            {'wrong_jp': '{水|みず}が{飲|の}みます。', 'right_jp': '{水|みず}を{飲|の}みます。', 'reason_vi': 'Tân ngữ dùng を.'},
+          ],
+          'mini_drills': [
+            {
+              'type': 'build',
+              'chunks': ['{水|みず}を', '{飲|の}み', 'ます'],
+              'vi': 'Tôi uống nước.',
+              'explanation_vi': 'N を Vます.',
+            },
+            {
+              'type': drillType,
+              'prompt_jp': '{水|みず}（　）{飲|の}みます。',
+              'options': ['を', 'が'],
+              'correct_index': 0,
+              'explanation_vi': 'Tân ngữ dùng を.',
+            },
+            {
+              'type': 'spot_error',
+              'sentence_chunks': ['{水|みず}', 'が', '{飲|の}みます。'],
+              'error_index': 1,
+              'correction': 'を',
+              'explanation_vi': 'Tân ngữ dùng を.',
+            },
+          ],
+        },
+      ]),
+    );
+    if (withAudioFile) {
+      File(p.join(dir.path, 'media/audio/rt_g_1_d1.mp3')).writeAsBytesSync(List.generate(3000, (i) => (i * 3) % 256));
+    }
+  }
+
+  test('gói có trường ngữ pháp mở rộng: build, audio hội thoại vào gói, validate OK', () async {
+    writeSource(src);
+    writeGrammarWithExtras(src);
+    final res = await buildPack(src.path, out.path);
+    expect(res.content.grammars.single.extras!.miniDrills, hasLength(3));
+    expect(res.content.mediaRefs, contains('media/audio/rt_g_1_d1.mp3'));
+    final dest = Directory(p.join(tmp.path, 'extracted'))..createSync();
+    extractJpack(res.file.path, dest.path);
+    expect(File(p.join(dest.path, 'media/audio/rt_g_1_d1.mp3')).lengthSync(), 3000);
+    expect(File(p.join(dest.path, 'data/grammar.json')).readAsStringSync(), contains('"mini_drills"'));
+    final o = _Buf(), e = _Buf();
+    expect(
+      await runCli(['validate', res.file.path], out: o, err: e),
+      0,
+      reason: '$e',
+    );
+  });
+
+  test('trường mở rộng sai (type lạ / audio thiếu): build exit 1, thông báo có đường dẫn', () async {
+    writeSource(src);
+    writeGrammarWithExtras(src, drillType: 'match', withAudioFile: false);
+    final o = _Buf(), e = _Buf();
+    expect(await runCli(['build', src.path, '--out', out.path], out: o, err: e), 1);
+    expect(e.toString(), contains('data/grammar.json [0].mini_drills[1].type: loại drill "match" không hợp lệ'));
+    expect(e.toString(), contains('data/grammar.json [0].dialogue[0].audio_ref: file không tồn tại'));
+    expect(out.existsSync() ? out.listSync() : [], isEmpty);
+  });
+
   test('validate thư mục lỗi: in "<file> <jsonPath>: <lý do>", exit 1', () async {
     writeSource(src, brokenAudioRef: true);
     final o = _Buf(), e = _Buf();
@@ -181,8 +278,16 @@ void main() {
   test('catalog: ghi catalog.json với md5 và kích thước', () async {
     writeSource(src);
     final o = _Buf(), e = _Buf();
-    expect(await runCli(['build', src.path, '--out', out.path], out: o, err: e), 0, reason: '$e');
-    expect(await runCli(['catalog', out.path], out: o, err: e), 0, reason: '$e');
+    expect(
+      await runCli(['build', src.path, '--out', out.path], out: o, err: e),
+      0,
+      reason: '$e',
+    );
+    expect(
+      await runCli(['catalog', out.path], out: o, err: e),
+      0,
+      reason: '$e',
+    );
     final cat = jsonDecode(File(p.join(out.path, 'catalog.json')).readAsStringSync()) as Map<String, Object?>;
     final pack = (cat['packs'] as List).single as Map<String, Object?>;
     expect(pack['pack_id'], 'rt');

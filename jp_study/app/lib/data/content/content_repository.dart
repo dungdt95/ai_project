@@ -273,7 +273,19 @@ class ContentRepository {
       VocabItem(row: r, examples: _examples(r.examplesJson), mediaDir: mediaDir);
 
   static GrammarItem _grammar(GrammarRow r, String mediaDir) =>
-      GrammarItem(row: r, examples: _examples(r.examplesJson), mediaDir: mediaDir);
+      GrammarItem(row: r, examples: _examples(r.examplesJson), mediaDir: mediaDir, extras: _extras(r.extrasJson));
+
+  /// Đọc `extras_json`; NULL/hỏng/không hợp lệ → `null` (lùi về 3 tab M8, không làm sập màn học).
+  static GrammarExtras? _extras(String? json) {
+    if (json == null) return null;
+    try {
+      final v = jsonDecode(json);
+      if (v is! Map<String, Object?>) return null;
+      return GrammarExtras.fromJson(v, file: 'grammars.extras_json');
+    } on Object {
+      return null;
+    }
+  }
 
   static KanjiItem _kanji(KanjiRow r) => KanjiItem(
     row: r,
@@ -303,7 +315,12 @@ class ContentRepository {
       return [
         for (final e in v)
           if (e is Map && e['jp'] is String && e['vi'] is String)
-            Example(jp: e['jp'] as String, vi: e['vi'] as String, audioRef: e['audio_ref'] as String?),
+            Example(
+              jp: e['jp'] as String,
+              vi: e['vi'] as String,
+              audioRef: e['audio_ref'] as String?,
+              highlight: e['highlight'] as String?,
+            ),
       ];
     } on FormatException {
       return const [];

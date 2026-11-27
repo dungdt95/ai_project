@@ -105,12 +105,12 @@ Checklist chung A vẫn áp dụng + DEV_RULES §8.
 - [x] M9.6 Personal Best: so với lượt trước cùng đề (test thuần)
 
 ### M10 — Ngữ pháp Giai đoạn B
-- [ ] M10.1 Model + validator trường mở rộng; gói cũ vẫn hợp lệ (test); lỗi có `<file> <jsonPath>`; JPACK_SPEC cập nhật
-- [ ] M10.2 Builder đóng gói; gen_audio `--dry-run` liệt kê audio hội thoại
-- [ ] M10.3 content.db v2 `extras_json`; cài gói có/không extras; cập nhật gói giữ `srs_cards`
-- [ ] M10.4 Học 4 bước khi có extras; không có → 3 tab M8
-- [ ] M10.5 `scoreDrill` thuần + test 3 kiểu; widget test build/cloze/spot_error; sai → Mistake Bank `drill:*`
-- [ ] M10.6 Gói mẫu v1.1.0: 10/10 mẫu đủ 4 trường, validate sạch, < 5 MB; reviewer đọc soát nội dung tiếng Nhật
+- [x] M10.1 Model + validator trường mở rộng; gói cũ vẫn hợp lệ (test); lỗi có `<file> <jsonPath>`; JPACK_SPEC cập nhật
+- [x] M10.2 Builder đóng gói; gen_audio `--dry-run` liệt kê audio hội thoại
+- [x] M10.3 content.db v2 `extras_json`; cài gói có/không extras; cập nhật gói giữ `srs_cards`
+- [x] M10.4 Học 4 bước khi có extras; không có → 3 tab M8
+- [x] M10.5 `scoreDrill` thuần + test 3 kiểu; widget test build/cloze/spot_error; sai → Mistake Bank `drill:*`
+- [x] M10.6 Gói mẫu v1.1.0: 10/10 mẫu đủ 4 trường, validate sạch, < 5 MB; reviewer đọc soát nội dung tiếng Nhật
 
 ### M11 — Nghe rảnh tay & Huy hiệu
 - [ ] M11.1 Playlist thuần + test (bỏ bước thiếu file)

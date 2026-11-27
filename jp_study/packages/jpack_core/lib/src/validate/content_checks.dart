@@ -1,6 +1,7 @@
 import '../models/content.dart';
 import '../ruby/ruby.dart';
 import 'context.dart';
+import 'grammar_extras_checks.dart';
 
 const _vocabFile = 'data/vocab.json';
 const _kanjiFile = 'data/kanji.json';
@@ -23,6 +24,7 @@ void _checkExamples(ValidationContext c, String file, String base, List<Example>
   for (var j = 0; j < examples.length; j++) {
     c.checkRuby(file, '$base.examples[$j].jp', examples[j].jp);
     c.checkRef(file, '$base.examples[$j].audio_ref', examples[j].audioRef, audioExtensions);
+    checkHighlight(c, file, '$base.examples[$j].highlight', examples[j].highlight, examples[j].jp);
   }
 }
 
@@ -62,5 +64,6 @@ void checkGrammars(ValidationContext c, List<Grammar> grammars, Set<String> less
     c.registerUid(_grammarFile, '$b.uid', g.uid);
     _checkLessonUid(c, _grammarFile, '$b.lesson_uid', g.lessonUid, lessonUids);
     _checkExamples(c, _grammarFile, b, g.examples);
+    if (g.extras != null) checkGrammarExtras(c, _grammarFile, b, g.extras!);
   }
 }

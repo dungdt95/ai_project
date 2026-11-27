@@ -2,10 +2,10 @@
   "schema_version": 1,
   "pack_id": "n5_sample",
   "name": "JLPT N5 – Gói mẫu",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "pack_type": "course_pack",
   "jlpt_level": "N5",
-  "description": "50 từ, 20 Kanji, 10 ngữ pháp, 1 đề N5 rút gọn.",
+  "description": "50 từ, 20 Kanji, 10 ngữ pháp (học 4 bước: hội thoại, giải mã, so sánh, luyện nhanh), 1 đề N5 rút gọn.",
   "author": "personal",
   "created_at": "2026-11-26T10:00:00Z",
   "min_app_schema": 1

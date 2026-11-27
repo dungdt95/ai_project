@@ -11,11 +11,96 @@
       {
         "jp": "{私|わたし}は{学生|がくせい}です。",
         "vi": "Tôi là sinh viên.",
-        "audio_ref": "media/audio/n5s_g_0001_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0001_ex1.mp3",
+        "highlight": "は"
       },
       {
         "jp": "{田中|たなか}さんは{先生|せんせい}です。",
-        "vi": "Anh/chị Tanaka là giáo viên."
+        "vi": "Anh/chị Tanaka là giáo viên.",
+        "highlight": "は"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "はじめまして。{私|わたし}は{田中|たなか}です。",
+        "vi": "Rất vui được gặp bạn. Tôi là Tanaka.",
+        "highlight": "は田中です",
+        "audio_ref": "media/audio/n5s_g_0001_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "はじめまして。{私|わたし}は{学生|がくせい}です。",
+        "vi": "Rất vui được gặp bạn. Tôi là sinh viên.",
+        "highlight": "は学生です",
+        "audio_ref": "media/audio/n5s_g_0001_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Ghép câu: N1 は N2 です",
+        "steps": [
+          "{学生|がくせい}",
+          "{学生|がくせい}です",
+          "{私|わたし}は{学生|がくせい}です"
+        ]
+      },
+      {
+        "label": "Nói về người khác",
+        "steps": [
+          "{先生|せんせい}",
+          "{先生|せんせい}です",
+          "{田中|たなか}さんは{先生|せんせい}です"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "{私|わたし}は{学生|がくせい}。",
+        "right_jp": "{私|わたし}は{学生|がくせい}です。",
+        "reason_vi": "Câu lịch sự \"N1 là N2\" cần です ở cuối câu."
+      },
+      {
+        "wrong_jp": "{私|わたし}の{学生|がくせい}です。",
+        "right_jp": "{私|わたし}は{学生|がくせい}です。",
+        "reason_vi": "Muốn nói \"tôi là …\" phải dùng は (đọc là \"wa\"). の chỉ dùng nối hai danh từ với nghĩa \"của\"."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "{私|わたし}は",
+          "{学生|がくせい}",
+          "です。"
+        ],
+        "vi": "Tôi là sinh viên.",
+        "explanation_vi": "Thứ tự: N1 は + N2 + です。"
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "{私|わたし}（　）{学生|がくせい}です。",
+        "hint_vi": "Tôi là sinh viên.",
+        "options": [
+          "を",
+          "へ",
+          "は",
+          "で"
+        ],
+        "correct_index": 2,
+        "explanation_vi": "Trợ từ は đánh dấu chủ đề \"tôi\": N1 は N2 です."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "{私|わたし}",
+          "を",
+          "{学生|がくせい}",
+          "です。"
+        ],
+        "error_index": 1,
+        "correction": "は",
+        "explanation_vi": "Chủ đề của câu đi với は, không dùng を (を dùng cho tân ngữ)."
       }
     ]
   },
@@ -26,16 +111,99 @@
     "structure": "N1 は N2 ではありません（じゃありません）",
     "meaning_vi": "N1 không phải là N2",
     "usage_notes": "Thể phủ định lịch sự của ～です.",
-    "compare_notes": "ではありません trang trọng hơn じゃありません (hay dùng khi nói).",
+    "compare_notes": "Hình thức | Dùng khi\nではありません | trang trọng, văn viết\nじゃありません | hội thoại thân mật",
     "examples": [
       {
         "jp": "{私|わたし}は{先生|せんせい}ではありません。",
         "vi": "Tôi không phải là giáo viên.",
-        "audio_ref": "media/audio/n5s_g_0002_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0002_ex1.mp3",
+        "highlight": "ではありません"
       },
       {
         "jp": "これは{水|みず}ではありません。",
-        "vi": "Cái này không phải là nước."
+        "vi": "Cái này không phải là nước.",
+        "highlight": "ではありません"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "{田中|たなか}さんは{先生|せんせい}ですか。",
+        "vi": "Anh Tanaka là giáo viên phải không?",
+        "highlight": "先生ですか",
+        "audio_ref": "media/audio/n5s_g_0002_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "いいえ、{先生|せんせい}ではありません。{学生|がくせい}です。",
+        "vi": "Không, anh ấy không phải giáo viên. Anh ấy là sinh viên.",
+        "highlight": "先生ではありません",
+        "audio_ref": "media/audio/n5s_g_0002_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Khẳng định → phủ định",
+        "steps": [
+          "{学生|がくせい}です",
+          "{学生|がくせい}ではありません"
+        ]
+      },
+      {
+        "label": "Nói thân mật",
+        "steps": [
+          "{学生|がくせい}ではありません",
+          "{学生|がくせい}じゃありません"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "{私|わたし}は{学生|がくせい}ではありませんです。",
+        "right_jp": "{私|わたし}は{学生|がくせい}ではありません。",
+        "reason_vi": "ではありません đã là dạng phủ định lịch sự hoàn chỉnh, không thêm です phía sau."
+      },
+      {
+        "wrong_jp": "これは{水|みず}でわありません。",
+        "right_jp": "これは{水|みず}ではありません。",
+        "reason_vi": "Trợ từ luôn viết bằng は dù đọc là \"wa\": では (de-wa), không viết でわ."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "これは",
+          "{水|みず}",
+          "ではありません。"
+        ],
+        "vi": "Đây không phải là nước.",
+        "explanation_vi": "N1 は N2 ではありません: phủ định đặt ở cuối câu."
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "{私|わたし}は{先生|せんせい}（　）。",
+        "hint_vi": "Tôi không phải là giáo viên.",
+        "options": [
+          "ではないます",
+          "ではありますん",
+          "ではありません",
+          "ではません"
+        ],
+        "correct_index": 2,
+        "explanation_vi": "Phủ định lịch sự của です là ではありません."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "これは",
+          "{水|みず}",
+          "ではありませんです",
+          "。"
+        ],
+        "error_index": 2,
+        "correction": "ではありません",
+        "explanation_vi": "ではありません đã đủ nghĩa phủ định lịch sự, không thêm です."
       }
     ]
   },
@@ -51,11 +219,96 @@
       {
         "jp": "これは{私|わたし}の{本|ほん}です。",
         "vi": "Đây là sách của tôi.",
-        "audio_ref": "media/audio/n5s_g_0003_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0003_ex1.mp3",
+        "highlight": "の"
       },
       {
         "jp": "{先生|せんせい}の{名前|なまえ}は{田中|たなか}です。",
-        "vi": "Tên của thầy/cô là Tanaka."
+        "vi": "Tên của thầy/cô là Tanaka.",
+        "highlight": "の"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "{先生|せんせい}、これは{先生|せんせい}の{本|ほん}ですか。",
+        "vi": "Thưa thầy, đây là sách của thầy ạ?",
+        "highlight": "先生の本",
+        "audio_ref": "media/audio/n5s_g_0003_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "はい、{私|わたし}の{本|ほん}です。",
+        "vi": "Vâng, là sách của tôi.",
+        "highlight": "私の本",
+        "audio_ref": "media/audio/n5s_g_0003_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Chỉ sở hữu",
+        "steps": [
+          "{本|ほん}",
+          "{私|わたし}の{本|ほん}",
+          "これは{私|わたし}の{本|ほん}です"
+        ]
+      },
+      {
+        "label": "Thuộc về",
+        "steps": [
+          "{名前|なまえ}",
+          "{先生|せんせい}の{名前|なまえ}",
+          "{先生|せんせい}の{名前|なまえ}は{田中|たなか}です"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "これは{私|わたし}{本|ほん}です。",
+        "right_jp": "これは{私|わたし}の{本|ほん}です。",
+        "reason_vi": "Giữa hai danh từ cần の để chỉ sở hữu: N1 の N2."
+      },
+      {
+        "wrong_jp": "これは{本|ほん}の{私|わたし}です。",
+        "right_jp": "これは{私|わたし}の{本|ほん}です。",
+        "reason_vi": "Người sở hữu đứng trước の, vật bị sở hữu đứng sau: 私の本 (sách của tôi)."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "{先生|せんせい}の",
+          "{名前|なまえ}は",
+          "{田中|たなか}です。"
+        ],
+        "vi": "Tên của thầy/cô là Tanaka.",
+        "explanation_vi": "N1 の N2: 先生の名前 = tên của thầy/cô."
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "これは{私|わたし}（　）{本|ほん}です。",
+        "hint_vi": "Đây là sách của tôi.",
+        "options": [
+          "を",
+          "に",
+          "の",
+          "へ"
+        ],
+        "correct_index": 2,
+        "explanation_vi": "の nối hai danh từ để chỉ sở hữu: 私の本."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "これは",
+          "{私|わたし}",
+          "を",
+          "{本|ほん}です。"
+        ],
+        "error_index": 2,
+        "correction": "の",
+        "explanation_vi": "\"Sách của tôi\" cần の nối hai danh từ, không dùng を."
       }
     ]
   },
@@ -71,11 +324,96 @@
       {
         "jp": "パンを{食|た}べます。",
         "vi": "Tôi ăn bánh mì.",
-        "audio_ref": "media/audio/n5s_g_0004_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0004_ex1.mp3",
+        "highlight": "を"
       },
       {
         "jp": "{毎日|まいにち}{水|みず}を{飲|の}みます。",
-        "vi": "Mỗi ngày tôi uống nước."
+        "vi": "Mỗi ngày tôi uống nước.",
+        "highlight": "を"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "{毎朝|まいあさ}、{何|なに}を{食|た}べますか。",
+        "vi": "Mỗi sáng bạn ăn gì?",
+        "highlight": "を食べますか",
+        "audio_ref": "media/audio/n5s_g_0004_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "パンを{食|た}べます。",
+        "vi": "Tôi ăn bánh mì.",
+        "highlight": "を食べます",
+        "audio_ref": "media/audio/n5s_g_0004_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Động từ nhóm II",
+        "steps": [
+          "{食|た}べる",
+          "{食|た}べます",
+          "パンを{食|た}べます"
+        ]
+      },
+      {
+        "label": "Động từ nhóm I",
+        "steps": [
+          "{飲|の}む",
+          "{飲|の}みます",
+          "{水|みず}を{飲|の}みます"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "パンが{食|た}べます。",
+        "right_jp": "パンを{食|た}べます。",
+        "reason_vi": "Đối tượng của hành động (cái được ăn) dùng を, không dùng が."
+      },
+      {
+        "wrong_jp": "{学校|がっこう}をご{飯|はん}を{食|た}べます。",
+        "right_jp": "{学校|がっこう}でご{飯|はん}を{食|た}べます。",
+        "reason_vi": "Nơi diễn ra hành động dùng で. を chỉ gắn với đối tượng của hành động."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "{毎日|まいにち}",
+          "{水|みず}を",
+          "{飲|の}みます。"
+        ],
+        "vi": "Mỗi ngày tôi uống nước.",
+        "explanation_vi": "Thứ tự: thời gian + N を + Vます。"
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "パン（　）{食|た}べます。",
+        "hint_vi": "Tôi ăn bánh mì.",
+        "options": [
+          "に",
+          "へ",
+          "を",
+          "の"
+        ],
+        "correct_index": 2,
+        "explanation_vi": "を đánh dấu tân ngữ: パンを食べます."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "{毎日|まいにち}",
+          "{水|みず}",
+          "が",
+          "{飲|の}みます。"
+        ],
+        "error_index": 2,
+        "correction": "を",
+        "explanation_vi": "\"Uống nước\" là hành động tác động lên nước nên dùng を."
       }
     ]
   },
@@ -91,11 +429,96 @@
       {
         "jp": "{明日|あした}{学校|がっこう}へ{行|い}きます。",
         "vi": "Ngày mai tôi đi đến trường.",
-        "audio_ref": "media/audio/n5s_g_0005_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0005_ex1.mp3",
+        "highlight": "へ行きます"
       },
       {
         "jp": "{六時|ろくじ}に{家|いえ}へ{帰|かえ}ります。",
-        "vi": "Tôi về nhà lúc 6 giờ."
+        "vi": "Tôi về nhà lúc 6 giờ.",
+        "highlight": "へ帰ります"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "{明日|あした}、どこへ{行|い}きますか。",
+        "vi": "Ngày mai bạn đi đâu?",
+        "highlight": "へ行きますか",
+        "audio_ref": "media/audio/n5s_g_0005_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "{銀行|ぎんこう}へ{行|い}きます。",
+        "vi": "Tôi đi ngân hàng.",
+        "highlight": "へ行きます",
+        "audio_ref": "media/audio/n5s_g_0005_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Đi (động từ nhóm I)",
+        "steps": [
+          "{行|い}く",
+          "{行|い}きます",
+          "{学校|がっこう}へ{行|い}きます"
+        ]
+      },
+      {
+        "label": "Đến (động từ nhóm III)",
+        "steps": [
+          "{来|く}る",
+          "{来|き}ます",
+          "{駅|えき}へ{来|き}ます"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "{学校|がっこう}を{行|い}きます。",
+        "right_jp": "{学校|がっこう}へ{行|い}きます。",
+        "reason_vi": "Đích đến của di chuyển dùng へ hoặc に, không dùng を."
+      },
+      {
+        "wrong_jp": "{六時|ろくじ}へ{家|いえ}に{帰|かえ}ります。",
+        "right_jp": "{六時|ろくじ}に{家|いえ}へ{帰|かえ}ります。",
+        "reason_vi": "Mốc thời gian đi với に; địa điểm đích mới dùng へ/に."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "{明日|あした}",
+          "{学校|がっこう}へ",
+          "{行|い}きます。"
+        ],
+        "vi": "Ngày mai tôi đi đến trường.",
+        "explanation_vi": "Thứ tự: thời gian + địa điểm へ + 行きます。"
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "{友達|ともだち}の{家|いえ}（　）{行|い}きます。",
+        "hint_vi": "Tôi đi đến nhà bạn.",
+        "options": [
+          "を",
+          "で",
+          "へ",
+          "が"
+        ],
+        "correct_index": 2,
+        "explanation_vi": "へ chỉ hướng/đích đến của sự di chuyển."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "{私|わたし}は",
+          "{会社|かいしゃ}",
+          "を",
+          "{行|い}きます。"
+        ],
+        "error_index": 2,
+        "correction": "へ",
+        "explanation_vi": "Đích đến của 行きます dùng へ (hoặc に), không dùng を."
       }
     ]
   },
@@ -106,16 +529,101 @@
     "structure": "N(phương tiện) で Vます／N(nơi chốn) で Vます",
     "meaning_vi": "Bằng (phương tiện); tại (nơi diễn ra hành động)",
     "usage_notes": "で chỉ phương tiện, cách thức hoặc địa điểm xảy ra hành động.",
-    "compare_notes": "Khác với に/へ chỉ đích đến: ここで食べます (ăn ở đây) ≠ ここへ来ます (đến đây).",
+    "compare_notes": "Trợ từ | Dùng để\nで | phương tiện; nơi diễn ra hành động (ここで食べます: ăn ở đây)\nに／へ | đích đến của di chuyển (ここへ来ます: đến đây)",
     "examples": [
       {
         "jp": "{電車|でんしゃ}で{学校|がっこう}へ{行|い}きます。",
         "vi": "Tôi đi đến trường bằng tàu điện.",
-        "audio_ref": "media/audio/n5s_g_0006_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0006_ex1.mp3",
+        "highlight": "で"
       },
       {
         "jp": "{駅|えき}で{友達|ともだち}に{会|あ}います。",
-        "vi": "Tôi gặp bạn ở nhà ga."
+        "vi": "Tôi gặp bạn ở nhà ga.",
+        "highlight": "で"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "{学校|がっこう}へ{何|なん}で{行|い}きますか。",
+        "vi": "Bạn đến trường bằng gì?",
+        "highlight": "何で",
+        "audio_ref": "media/audio/n5s_g_0006_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "{電車|でんしゃ}で{行|い}きます。",
+        "vi": "Tôi đi bằng tàu điện.",
+        "highlight": "電車で",
+        "audio_ref": "media/audio/n5s_g_0006_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Phương tiện",
+        "steps": [
+          "{電車|でんしゃ}",
+          "{電車|でんしゃ}で",
+          "{電車|でんしゃ}で{行|い}きます"
+        ]
+      },
+      {
+        "label": "Nơi diễn ra hành động",
+        "steps": [
+          "{駅|えき}",
+          "{駅|えき}で",
+          "{駅|えき}で{友達|ともだち}に{会|あ}います"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "{電車|でんしゃ}を{学校|がっこう}へ{行|い}きます。",
+        "right_jp": "{電車|でんしゃ}で{学校|がっこう}へ{行|い}きます。",
+        "reason_vi": "Phương tiện (\"bằng tàu điện\") dùng で, không dùng を."
+      },
+      {
+        "wrong_jp": "{駅|えき}に{友達|ともだち}に{会|あ}います。",
+        "right_jp": "{駅|えき}で{友達|ともだち}に{会|あ}います。",
+        "reason_vi": "Nơi diễn ra hành động (gặp bạn) dùng で, không dùng に."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "{駅|えき}で",
+          "{友達|ともだち}に",
+          "{会|あ}います。"
+        ],
+        "vi": "Tôi gặp bạn ở nhà ga.",
+        "explanation_vi": "Thứ tự: nơi chốn で + người に + 会います。"
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "{電車|でんしゃ}（　）{学校|がっこう}へ{行|い}きます。",
+        "hint_vi": "Tôi đi đến trường bằng tàu điện.",
+        "options": [
+          "を",
+          "で",
+          "に",
+          "へ"
+        ],
+        "correct_index": 1,
+        "explanation_vi": "で chỉ phương tiện: 電車で (bằng tàu điện)."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "{駅|えき}",
+          "に",
+          "{友達|ともだち}に",
+          "{会|あ}います。"
+        ],
+        "error_index": 1,
+        "correction": "で",
+        "explanation_vi": "Nơi diễn ra hành động 会います dùng で (ở nhà ga)."
       }
     ]
   },
@@ -126,16 +634,102 @@
     "structure": "Vます → Vませんか",
     "meaning_vi": "Bạn có … không? (lời mời lịch sự)",
     "usage_notes": "Dùng để mời người nghe cùng làm một việc.",
-    "compare_notes": "～ましょう: đề nghị cùng làm / nhận lời mời.",
+    "compare_notes": "Mẫu | Ý nghĩa\n～ませんか | mời lịch sự (Bạn … không?)\n～ましょう | đề nghị cùng làm hoặc nhận lời mời (Cùng … nhé!)",
     "examples": [
       {
         "jp": "お{茶|ちゃ}を{飲|の}みませんか。",
         "vi": "Bạn uống trà không?",
-        "audio_ref": "media/audio/n5s_g_0007_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0007_ex1.mp3",
+        "highlight": "ませんか"
       },
       {
         "jp": "{日曜日|にちようび}に{山|やま}へ{行|い}きませんか。",
-        "vi": "Chủ nhật bạn đi núi cùng tôi không?"
+        "vi": "Chủ nhật bạn đi núi cùng tôi không?",
+        "highlight": "ませんか"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "お{茶|ちゃ}を{飲|の}みませんか。",
+        "vi": "Bạn uống trà không?",
+        "highlight": "ませんか",
+        "audio_ref": "media/audio/n5s_g_0007_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "はい、{飲|の}みましょう。",
+        "vi": "Vâng, cùng uống nhé.",
+        "highlight": "ましょう",
+        "audio_ref": "media/audio/n5s_g_0007_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Động từ nhóm I",
+        "steps": [
+          "{飲|の}む",
+          "{飲|の}みます",
+          "{飲|の}みませんか"
+        ]
+      },
+      {
+        "label": "Động từ nhóm II",
+        "steps": [
+          "{食|た}べる",
+          "{食|た}べます",
+          "{食|た}べませんか"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "お{茶|ちゃ}を{飲|の}まないませんか。",
+        "right_jp": "お{茶|ちゃ}を{飲|の}みませんか。",
+        "reason_vi": "Dùng thân động từ ます (飲み) + ませんか; không ghép thể ない với ませんか."
+      },
+      {
+        "wrong_jp": "{山|やま}へ{行|い}きませんですか。",
+        "right_jp": "{山|やま}へ{行|い}きませんか。",
+        "reason_vi": "ませんか đã đủ để mời; không thêm です vào giữa."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "お{茶|ちゃ}を",
+          "{飲|の}み",
+          "ませんか。"
+        ],
+        "vi": "Bạn uống trà không?",
+        "explanation_vi": "Vます bỏ ます + ませんか = lời mời lịch sự."
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "お{茶|ちゃ}を{飲|の}み（　）。",
+        "hint_vi": "Lời mời lịch sự: Bạn uống trà không?",
+        "options": [
+          "ますんか",
+          "ませんか",
+          "ませんです",
+          "ないませんか"
+        ],
+        "correct_index": 1,
+        "explanation_vi": "Lời mời lịch sự là Vませんか."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "{日曜日|にちようび}に",
+          "{山|やま}へ",
+          "{行|い}き",
+          "ませんです",
+          "。"
+        ],
+        "error_index": 3,
+        "correction": "ませんか",
+        "explanation_vi": "Lời mời là 行きませんか; ません không đi kèm です."
       }
     ]
   },
@@ -146,16 +740,118 @@
     "structure": "Vて + ください",
     "meaning_vi": "Hãy làm … (yêu cầu lịch sự)",
     "usage_notes": "Dùng để nhờ vả, yêu cầu hoặc hướng dẫn người khác.",
-    "compare_notes": "Không dùng với bề trên; khi mời lịch sự hơn có thể dùng ～てくださいませんか.",
+    "compare_notes": "Là yêu cầu/nhờ vả trực tiếp. Với người trên hoặc khi muốn mềm mỏng hơn, dùng ～てくださいませんか.",
     "examples": [
       {
         "jp": "ここに{名前|なまえ}を{書|か}いてください。",
         "vi": "Hãy viết tên vào đây.",
-        "audio_ref": "media/audio/n5s_g_0008_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0008_ex1.mp3",
+        "highlight": "書いてください"
       },
       {
         "jp": "{水|みず}を{飲|の}んでください。",
-        "vi": "Hãy uống nước."
+        "vi": "Hãy uống nước.",
+        "highlight": "飲んでください"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "ここに{名前|なまえ}を{書|か}いてください。",
+        "vi": "Hãy viết tên vào đây.",
+        "highlight": "書いてください",
+        "audio_ref": "media/audio/n5s_g_0008_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "はい。{見|み}てください。",
+        "vi": "Vâng. Bạn xem giúp tôi nhé.",
+        "highlight": "見てください",
+        "audio_ref": "media/audio/n5s_g_0008_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Nhóm I (く → いて)",
+        "steps": [
+          "{書|か}く",
+          "{書|か}いて",
+          "{書|か}いてください"
+        ]
+      },
+      {
+        "label": "Nhóm I (む → んで)",
+        "steps": [
+          "{飲|の}む",
+          "{飲|の}んで",
+          "{飲|の}んでください"
+        ]
+      },
+      {
+        "label": "Nhóm II",
+        "steps": [
+          "{見|み}る",
+          "{見|み}て",
+          "{見|み}てください"
+        ]
+      },
+      {
+        "label": "Nhóm III",
+        "steps": [
+          "{来|く}る",
+          "{来|き}て",
+          "{来|き}てください"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "{水|みず}を{飲|の}みてください。",
+        "right_jp": "{水|みず}を{飲|の}んでください。",
+        "reason_vi": "飲む (nhóm I, đuôi む) chia thể て thành 飲んで."
+      },
+      {
+        "wrong_jp": "{名前|なまえ}を{書|か}くてください。",
+        "right_jp": "{名前|なまえ}を{書|か}いてください。",
+        "reason_vi": "Phải đổi động từ sang thể て (書いて) rồi mới thêm ください."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "ここに",
+          "{名前|なまえ}を",
+          "{書|か}いて",
+          "ください。"
+        ],
+        "vi": "Hãy viết tên vào đây.",
+        "explanation_vi": "Vて + ください: 書く → 書いて."
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "{水|みず}を{飲|の}（　）ください。",
+        "hint_vi": "Hãy uống nước.",
+        "options": [
+          "いて",
+          "みて",
+          "んで",
+          "って"
+        ],
+        "correct_index": 2,
+        "explanation_vi": "飲む → 飲んで (む đổi thành んで)."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "{水|みず}を",
+          "{飲|の}",
+          "みて",
+          "ください。"
+        ],
+        "error_index": 2,
+        "correction": "んで",
+        "explanation_vi": "Thể て của 飲む là 飲んで, không phải 飲みて."
       }
     ]
   },
@@ -166,16 +862,110 @@
     "structure": "Vて + もいいです",
     "meaning_vi": "Làm … cũng được (cho phép/xin phép)",
     "usage_notes": "Hỏi ～てもいいですか để xin phép; trả lời ～てもいいです để cho phép.",
-    "compare_notes": "Phân biệt với ～てはいけません (cấm).",
+    "compare_notes": "Mẫu | Ý nghĩa\n～てもいいです | được phép làm (xin phép / cho phép)\n～てはいけません | cấm làm",
     "examples": [
       {
         "jp": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。",
         "vi": "Tôi chụp ảnh ở đây được không?",
-        "audio_ref": "media/audio/n5s_g_0009_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0009_ex1.mp3",
+        "highlight": "撮ってもいいですか"
       },
       {
         "jp": "{水|みず}を{飲|の}んでもいいです。",
-        "vi": "Bạn uống nước cũng được."
+        "vi": "Bạn uống nước cũng được.",
+        "highlight": "飲んでもいいです"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。",
+        "vi": "Tôi chụp ảnh ở đây được không?",
+        "highlight": "撮ってもいいですか",
+        "audio_ref": "media/audio/n5s_g_0009_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "はい、{撮|と}ってもいいです。",
+        "vi": "Vâng, chụp cũng được.",
+        "highlight": "撮ってもいいです",
+        "audio_ref": "media/audio/n5s_g_0009_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Nhóm I (る → って)",
+        "steps": [
+          "{撮|と}る",
+          "{撮|と}って",
+          "{撮|と}ってもいいです"
+        ]
+      },
+      {
+        "label": "Nhóm I (む → んで)",
+        "steps": [
+          "{飲|の}む",
+          "{飲|の}んで",
+          "{飲|の}んでもいいです"
+        ]
+      },
+      {
+        "label": "Nhóm II",
+        "steps": [
+          "{見|み}る",
+          "{見|み}て",
+          "{見|み}てもいいです"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "ここで{写真|しゃしん}を{撮|と}るもいいですか。",
+        "right_jp": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。",
+        "reason_vi": "Phải chia động từ sang thể て trước も: Vて + もいいです."
+      },
+      {
+        "wrong_jp": "{水|みず}を{飲|の}みてもいいです。",
+        "right_jp": "{水|みず}を{飲|の}んでもいいです。",
+        "reason_vi": "飲む chia thể て là 飲んで, nên thành 飲んでもいいです."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "ここで",
+          "{写真|しゃしん}を",
+          "{撮|と}っても",
+          "いいですか。"
+        ],
+        "vi": "Tôi chụp ảnh ở đây được không?",
+        "explanation_vi": "Vて + もいいですか dùng để xin phép."
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "{水|みず}を{飲|の}（　）いいですか。",
+        "hint_vi": "Tôi uống nước được không?",
+        "options": [
+          "みても",
+          "んでも",
+          "いても",
+          "むても"
+        ],
+        "correct_index": 1,
+        "explanation_vi": "飲む → 飲んで + も → 飲んでもいいですか."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "ここで",
+          "{写真|しゃしん}を",
+          "{撮|と}るも",
+          "いいですか。"
+        ],
+        "error_index": 2,
+        "correction": "{撮|と}っても",
+        "explanation_vi": "Thiếu thể て: phải là 撮って + もいいですか."
       }
     ]
   },
@@ -191,11 +981,97 @@
       {
         "jp": "{月曜日|げつようび}から{金曜日|きんようび}まで{学校|がっこう}へ{行|い}きます。",
         "vi": "Tôi đến trường từ thứ Hai đến thứ Sáu.",
-        "audio_ref": "media/audio/n5s_g_0010_ex1.mp3"
+        "audio_ref": "media/audio/n5s_g_0010_ex1.mp3",
+        "highlight": "から"
       },
       {
         "jp": "{九時|くじ}から{三時|さんじ}まで{勉強|べんきょう}します。",
-        "vi": "Tôi học từ 9 giờ đến 3 giờ."
+        "vi": "Tôi học từ 9 giờ đến 3 giờ.",
+        "highlight": "から"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "jp": "{何時|なんじ}から{何時|なんじ}まで{勉強|べんきょう}しますか。",
+        "vi": "Bạn học từ mấy giờ đến mấy giờ?",
+        "highlight": "何時から何時まで",
+        "audio_ref": "media/audio/n5s_g_0010_d1.mp3"
+      },
+      {
+        "speaker": "B",
+        "jp": "{九時|くじ}から{三時|さんじ}まで{勉強|べんきょう}します。",
+        "vi": "Tôi học từ 9 giờ đến 3 giờ.",
+        "highlight": "九時から三時まで",
+        "audio_ref": "media/audio/n5s_g_0010_d2.mp3"
+      }
+    ],
+    "morph_steps": [
+      {
+        "label": "Thời gian",
+        "steps": [
+          "{九時|くじ}",
+          "{九時|くじ}から",
+          "{九時|くじ}から{三時|さんじ}まで"
+        ]
+      },
+      {
+        "label": "Ngày trong tuần",
+        "steps": [
+          "{月曜日|げつようび}",
+          "{月曜日|げつようび}から",
+          "{月曜日|げつようび}から{金曜日|きんようび}まで"
+        ]
+      }
+    ],
+    "common_mistakes": [
+      {
+        "wrong_jp": "{九時|くじ}まで{三時|さんじ}から{勉強|べんきょう}します。",
+        "right_jp": "{九時|くじ}から{三時|さんじ}まで{勉強|べんきょう}します。",
+        "reason_vi": "から đánh dấu điểm bắt đầu, まで đánh dấu điểm kết thúc; không đảo thứ tự."
+      },
+      {
+        "wrong_jp": "{月曜日|げつようび}から{金曜日|きんようび}へ{学校|がっこう}へ{行|い}きます。",
+        "right_jp": "{月曜日|げつようび}から{金曜日|きんようび}まで{学校|がっこう}へ{行|い}きます。",
+        "reason_vi": "Điểm kết thúc của một khoảng dùng まで; へ chỉ hướng đến địa điểm."
+      }
+    ],
+    "mini_drills": [
+      {
+        "type": "build",
+        "chunks": [
+          "{九時|くじ}から",
+          "{三時|さんじ}まで",
+          "{勉強|べんきょう}します。"
+        ],
+        "vi": "Tôi học từ 9 giờ đến 3 giờ.",
+        "explanation_vi": "N1 から N2 まで: từ N1 đến N2."
+      },
+      {
+        "type": "cloze",
+        "prompt_jp": "{月曜日|げつようび}（　）{金曜日|きんようび}まで{学校|がっこう}へ{行|い}きます。",
+        "hint_vi": "Tôi đến trường từ thứ Hai đến thứ Sáu.",
+        "options": [
+          "を",
+          "まで",
+          "から",
+          "で"
+        ],
+        "correct_index": 2,
+        "explanation_vi": "から chỉ điểm bắt đầu, đi cặp với まで."
+      },
+      {
+        "type": "spot_error",
+        "sentence_chunks": [
+          "{九時|くじ}",
+          "まで",
+          "{三時|さんじ}",
+          "まで",
+          "{勉強|べんきょう}します。"
+        ],
+        "error_index": 1,
+        "correction": "から",
+        "explanation_vi": "Điểm bắt đầu phải dùng から, điểm kết thúc mới dùng まで."
       }
     ]
   }

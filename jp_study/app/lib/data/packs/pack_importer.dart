@@ -292,6 +292,7 @@ class PackImporter {
             usageNotes: Value(x.usageNotes),
             compareNotes: Value(x.compareNotes),
             examplesJson: Value(_json([for (final e in x.examples) e.toJson()])),
+            extrasJson: Value(x.extras == null ? null : _json(x.extras!.toJson())),
           ),
       ]);
       b.insertAll(content.exams, [

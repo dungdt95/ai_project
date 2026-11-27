@@ -93,6 +93,9 @@ class Grammars extends Table {
   TextColumn get compareNotes => text().nullable()();
   TextColumn get examplesJson => text().withDefault(const Constant('[]'))();
 
+  /// JSON các trường mở rộng M10 (dialogue, morph_steps, common_mistakes, mini_drills); NULL với gói cũ.
+  TextColumn get extrasJson => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {uid};
 }

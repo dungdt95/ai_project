@@ -32,7 +32,7 @@ void main() {
       final res = await env.importer.install(jpack, onProgress: (p) => stages.add(p.stage));
 
       expect(res.packId, 'n5_sample');
-      expect(res.version, '1.0.0');
+      expect(res.version, '1.1.0');
       expect(res.isUpdate, isFalse);
       expect(stages, [
         InstallStage.checkingFile,
@@ -82,7 +82,7 @@ void main() {
 
   group('cập nhật gói', () {
     test('v1.0.1 (sửa nghĩa 2 từ, bớt 1 từ): nội dung mới, từ bị bớt mất, srs_cards nguyên vẹn', () async {
-      final v100 = await env.buildSample();
+      final v100 = await env.buildSample(version: '1.0.0');
       await env.importer.install(v100);
       await env.content.setPackEnabled('n5_sample', false); // trạng thái bật/tắt phải được giữ
 
@@ -251,7 +251,7 @@ void main() {
     });
 
     test('lỗi giữa chừng khi cập nhật → bản cũ nguyên vẹn (DB + media)', () async {
-      await env.importer.install(await env.buildSample());
+      await env.importer.install(await env.buildSample(version: '1.0.0'));
       final v101 = await env.buildSample(
         version: '1.0.1',
         mutate: (src) => editJson(src, 'data/vocab.json', (j) => (j as List)..removeLast()),

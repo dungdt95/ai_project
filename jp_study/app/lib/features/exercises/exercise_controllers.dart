@@ -82,16 +82,16 @@ class StarOrderController {
       '${question.promptPrefix}${question.correctOrder.map((i) => question.pieces[i]).join()}${question.promptSuffix}';
 }
 
-/// Tổng kết một lượt làm bài.
-class ExerciseSession {
+/// Tổng kết một lượt làm bài. Tổng quát theo kiểu phần tử [T] (câu hỏi gói, hoặc mục luyện tập trộn câu hỏi/mini-drill).
+class ExerciseSession<T> {
   ExerciseSession(this.questions);
 
-  final List<Question> questions;
+  final List<T> questions;
   final List<bool> _results = [];
 
   int get index => _results.length;
   bool get finished => _results.length >= questions.length;
-  Question? get current => finished ? null : questions[index];
+  T? get current => finished ? null : questions[index];
   int get correctCount => _results.where((r) => r).length;
   int get total => questions.length;
 

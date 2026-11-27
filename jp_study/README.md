@@ -28,7 +28,7 @@ cd tools/jpack_builder   && dart pub get && dart analyze && dart test
 cd tools/jpack_builder
 dart run bin/jpack_builder.dart validate ../../sample_packs/n5_sample
 
-# Đóng gói -> dist/n5_sample_v1.0.0.jpack  (counts được tính tự động, không sửa file nguồn)
+# Đóng gói -> dist/n5_sample_v1.1.0.jpack  (counts được tính tự động, không sửa file nguồn)
 dart run bin/jpack_builder.dart build ../../sample_packs/n5_sample --out ../../dist
 
 # Tạo dist/catalog.json (md5, kích thước, manifest của mọi .jpack trong thư mục)

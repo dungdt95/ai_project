@@ -13,6 +13,7 @@ import 'package:jpstudy/data/srs/srs_repository.dart';
 import 'package:jpstudy/features/learn/grammar/grammar_detail_screen.dart';
 
 import '../support/fake_feedback.dart';
+import '../support/legacy_pack.dart';
 import '../support/pack_fixtures.dart';
 import 'learn_test_support.dart';
 
@@ -153,7 +154,7 @@ void main() {
     testWidgets('tab Hiểu nhanh có pattern, cấu trúc, giải thích, Thêm vào ôn tập; không có khung so sánh', (
       tester,
     ) async {
-      await installSample(tester, env);
+      await installLegacySample(tester, env);
       await pumpDetail(tester, 'n5s_g_0001');
       expect(find.text('～は～です'), findsOneWidget);
       expect(find.text('N1 は N2 です'), findsOneWidget);
@@ -164,7 +165,7 @@ void main() {
     });
 
     testWidgets('tab Ví dụ & So sánh: ví dụ ruby có cụm ngữ pháp được tô + khung so sánh', (tester) async {
-      await installSample(tester, env);
+      await installLegacySample(tester, env);
       await pumpDetail(tester, 'n5s_g_0001');
       await openTab(tester, 'grammar_tab_examples');
       expect(find.byKey(const ValueKey('grammar_compare')), findsOneWidget);
@@ -179,7 +180,7 @@ void main() {
     });
 
     testWidgets('tab Luyện ngay: trả lời đúng mcq -> combo/feedback, không vào Sổ lỗi sai', (tester) async {
-      await installSample(tester, env);
+      await installLegacySample(tester, env);
       // Mẫu trong gói mẫu chỉ có 1 câu; gộp câu của 2 mẫu (dữ liệu thật) để thử combo.
       final qs = (await tester.runAsync(
         () => ContentRepository(env.content).exercisesLinkedTo({'n5s_g_0001', 'n5s_g_0002'}),
@@ -208,7 +209,7 @@ void main() {
     });
 
     testWidgets('tab Luyện ngay: trả lời sai -> Sổ lỗi sai source=drill, feedback sai', (tester) async {
-      await installSample(tester, env);
+      await installLegacySample(tester, env);
       await pumpDetail(tester, 'n5s_g_0001');
       await openTab(tester, 'grammar_tab_practice');
       await pumpUntil(tester, find.byKey(const ValueKey('option_0')));
@@ -231,7 +232,7 @@ void main() {
     });
 
     testWidgets('mẫu không có bài tập: báo "Chưa có bài tập" + nút Thêm vào ôn tập', (tester) async {
-      await installSample(tester, env);
+      await installLegacySample(tester, env);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

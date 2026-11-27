@@ -6,6 +6,7 @@ export 'src/io/entry_path.dart';
 export 'src/io/pack_file_system.dart';
 export 'src/models/content.dart';
 export 'src/models/exam.dart';
+export 'src/models/grammar_extras.dart';
 export 'src/models/manifest.dart';
 export 'src/models/question.dart';
 export 'src/ruby/ruby.dart';
@@ -20,4 +21,15 @@ export 'src/learn/stable_seed.dart' show stableSeed;
 export 'src/learn/cloze.dart' show ClozeResult, makeCloze;
 export 'src/learn/grammar_cloze.dart' show grammarPatternFragments, makeGrammarCloze;
 export 'src/learn/grammar_highlight.dart' show HighlightRange, grammarHighlightRange, snapRangeToRuby;
+export 'src/learn/grammar_drill.dart'
+    show
+        BuildAnswer,
+        ClozeAnswer,
+        DrillAnswer,
+        SpotErrorAnswer,
+        buildDisplayOrder,
+        drillUid,
+        parseDrillUid,
+        scoreDrill,
+        spotErrorOptions;
 export 'src/learn/kana_input.dart' show isKanaAnswerCorrect, normalizeKanaAnswer, romajiToHiragana;

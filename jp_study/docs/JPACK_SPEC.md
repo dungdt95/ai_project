@@ -100,6 +100,59 @@ Bắt buộc `uid, character, meaning_vi`. `character` đúng 1 ký tự. `strok
 ```
 Bắt buộc `uid, pattern, meaning_vi`.
 
+### 5.1. Mở rộng ngữ pháp (M10) — toàn bộ trường **tuỳ chọn**
+
+Thêm vào mỗi object của `grammar.json`; `schema_version` **vẫn là 1**. Gói không có các trường này vẫn hợp lệ và được cài/hiển thị như cũ (app hiện 3 tab); app cũ đọc gói mới không lỗi (trường lạ bị bỏ qua). Có ít nhất một trường mở rộng ⇒ app M10 hiện luồng học 4 bước (Tình huống → Giải mã → So sánh → Luyện nhanh). Mảng rỗng được coi như không có.
+
+```json
+{ "uid": "n5s_g_0009", "pattern": "～てもいいです", "…": "…",
+  "examples": [
+    { "jp": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。", "vi": "Tôi chụp ảnh ở đây được không?",
+      "highlight": "撮ってもいいですか" } ],
+
+  "dialogue": [
+    { "speaker": "A", "jp": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。", "vi": "Tôi chụp ảnh ở đây được không?",
+      "highlight": "撮ってもいいですか", "audio_ref": "media/audio/n5s_g_0009_d1.mp3" },
+    { "speaker": "B", "jp": "はい、{撮|と}ってもいいです。", "vi": "Vâng, chụp cũng được.",
+      "highlight": "撮ってもいいです", "audio_ref": "media/audio/n5s_g_0009_d2.mp3" } ],
+
+  "morph_steps": [
+    { "label": "Nhóm I (る → って)", "steps": ["{撮|と}る", "{撮|と}って", "{撮|と}ってもいいです"] } ],
+
+  "common_mistakes": [
+    { "wrong_jp": "ここで{写真|しゃしん}を{撮|と}るもいいですか。",
+      "right_jp": "ここで{写真|しゃしん}を{撮|と}ってもいいですか。",
+      "reason_vi": "Phải chia động từ sang thể て trước も." } ],
+
+  "mini_drills": [
+    { "type": "build", "chunks": ["ここで", "{写真|しゃしん}を", "{撮|と}っても", "いいですか。"],
+      "vi": "Tôi chụp ảnh ở đây được không?", "explanation_vi": "Vて + もいいですか dùng để xin phép." },
+    { "type": "cloze", "prompt_jp": "{水|みず}を{飲|の}（　）いいですか。", "hint_vi": "Tôi uống nước được không?",
+      "options": ["みても", "んでも", "いても", "むても"], "correct_index": 1, "explanation_vi": "飲む → 飲んで + も." },
+    { "type": "spot_error", "sentence_chunks": ["ここで", "{写真|しゃしん}を", "{撮|と}るも", "いいですか。"],
+      "error_index": 2, "correction": "{撮|と}っても", "explanation_vi": "Thiếu thể て." } ] }
+```
+
+| Trường | Ý nghĩa & quy tắc kiểm tra (chỉ khi trường có mặt) |
+| :--- | :--- |
+| `examples[].highlight` | (dùng chung cho mọi `examples`, kể cả vocab) cụm cần tô/che; phải là **chuỗi con không rỗng** của `jp` đã bỏ ruby (`stripRuby`). App ưu tiên nó hơn heuristic theo `pattern` (tô màu M8, che chữ khi ôn cloze M7); không có/không khớp thì dùng heuristic như cũ |
+| `dialogue[]` | hội thoại mở đầu (khuyến nghị 2–3 câu). `speaker` (nhãn bất kỳ, vd `A`/`B`; người nói đầu tiên hiện bên trái), `jp` (ruby hợp lệ), `vi` bắt buộc; `highlight` như trên; `audio_ref` theo quy tắc ref mục 2 (`media/…`, đuôi âm thanh, file tồn tại) |
+| `morph_steps[]` | `label` + `steps[]` **≥ 2 phần tử** (mỗi bước ruby hợp lệ, không rỗng): các dạng biến đổi dần tới mẫu câu |
+| `common_mistakes[]` | `wrong_jp`, `right_jp` (ruby hợp lệ), `reason_vi` bắt buộc — hiện hộp ❌/✅ |
+| `mini_drills[]` | mỗi phần tử có `type` ∈ `build` / `cloze` / `spot_error` (kiểu lạ → lỗi) và `explanation_vi` bắt buộc |
+
+`mini_drills` theo từng `type`:
+
+| `type` | Trường | Quy tắc |
+| :--- | :--- | :--- |
+| `build` | `chunks[]`, `vi` | `chunks` ≥ 3 mảnh, **đã ở đúng thứ tự câu**; app tự trộn tất định theo uid; ruby hợp lệ ở mọi mảnh |
+| `cloze` | `prompt_jp`, `hint_vi?`, `options[]`, `correct_index` | 2–6 lựa chọn, không trùng nhau (so sánh sau khi bỏ ruby), `0 ≤ correct_index < số lựa chọn`; chỗ trống ghi `（　）`; đúng 1 đáp án đúng |
+| `spot_error` | `sentence_chunks[]`, `error_index`, `correction` | `0 ≤ error_index < số mảnh`; `correction` **khác** mảnh sai (sau khi bỏ ruby). App tạo 3 đáp án nhiễu từ các mảnh/đáp án khác của cùng mẫu |
+
+Định danh sinh tự động (không thuộc gói): mỗi drill dùng uid `drill:<grammar_uid>:<index>` (index trong `mini_drills`) cho Sổ lỗi sai (`source = drill`, `linked_uids = [grammar_uid]`). **Thứ tự `mini_drills` không nên đổi/chèn giữa khi cập nhật gói** vì uid gắn với chỉ số; chỉ số không còn → dòng lỗi sai hiện "Nội dung không còn".
+
+Cài đặt: app lưu các trường mở rộng ở `content.db` v2, cột `grammars.extras_json` (NULL với gói cũ); `highlight` của `examples` nằm trong `examples_json`.
+
 ## 6. Đề thi
 
 **`exams.json`**

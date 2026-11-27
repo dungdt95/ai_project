@@ -9,7 +9,8 @@ import '../../app/router.dart';
 import '../../app/study_providers.dart';
 import '../../data/mistakes/mistake_repository.dart';
 import '../../core/widgets/ruby_text.dart';
-import '../exercises/exercise_screen.dart';
+import '../../data/grammar/grammar_drill_ref.dart';
+import '../exercises/practice_runner.dart';
 
 String sourceLabel(String source) => switch (source) {
   MistakeSource.exam => 'Phòng thi',
@@ -18,9 +19,20 @@ String sourceLabel(String source) => switch (source) {
   _ => source,
 };
 
-/// Nhãn nguồn của một dòng: câu chia thể (`conj:*`, M9.4) hiện "Chia thể" thay vì "Bài tập ngữ pháp".
-String rowSourceLabel(String questionUid, String source) =>
-    questionUid.startsWith('conj:') ? 'Chia thể' : sourceLabel(source);
+/// Nhãn nguồn của một dòng: câu chia thể (`conj:*`, M9.4) hiện "Chia thể"; mini-drill (`drill:*`, M10) hiện
+/// "Luyện nhanh ngữ pháp"; còn lại theo nguồn.
+String rowSourceLabel(String questionUid, String source) => questionUid.startsWith('conj:')
+    ? 'Chia thể'
+    : questionUid.startsWith('drill:')
+    ? 'Luyện nhanh ngữ pháp'
+    : sourceLabel(source);
+
+/// Đề hiển thị của mini-drill trong danh sách lỗi sai.
+String _drillPrompt(GrammarDrillRef ref) => switch (ref.drill) {
+  BuildDrill(:final vi) => 'Xếp câu: $vi',
+  ClozeDrill(:final promptJp) => promptJp,
+  SpotErrorDrill(:final sentenceChunks) => 'Tìm lỗi: ${sentenceChunks.join()}',
+};
 
 String _promptOf(Question q) => switch (q) {
   McqQuestion() => q.promptJp,
@@ -55,7 +67,7 @@ class MistakeBankScreen extends ConsumerWidget {
           }
           final playable = [
             for (final e in list)
-              if (e.question != null) e,
+              if (e.playable) e,
           ];
           return ListView(
             padding: const EdgeInsets.all(12),
@@ -78,8 +90,10 @@ class MistakeBankScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (e.question == null)
+                        if (!e.playable)
                           const Text('Nội dung không còn', key: ValueKey('mistake_gone'))
+                        else if (e.drill != null)
+                          RubyText(_drillPrompt(e.drill!), style: Theme.of(context).textTheme.titleMedium)
                         else
                           RubyText(_promptOf(e.question!), style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 4),
@@ -90,7 +104,7 @@ class MistakeBankScreen extends ConsumerWidget {
                         OverflowBar(
                           alignment: MainAxisAlignment.end,
                           children: [
-                            if (e.question != null) ...[
+                            if (e.playable) ...[
                               TextButton(
                                 key: ValueKey('retry_${e.row.questionUid}'),
                                 onPressed: () => retry([e]),
@@ -149,16 +163,16 @@ class MistakeRetryScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Làm lại câu sai')),
       body: entries.isEmpty
           ? const Center(child: Text('Không có câu nào để làm lại.'))
-          : ExerciseRunner(
-              questions: [for (final e in entries) e.question!],
-              onResult: (q, correct) {
-                final row = byUid[q.uid];
+          : PracticeRunner(
+              items: [for (final e in entries) e.drill != null ? DrillItem(e.drill!) : QuestionItem(e.question!)],
+              onResult: (item, correct) {
+                final row = byUid[item.uid];
                 if (row == null) return;
                 unawaited(
                   correct
-                      ? repo.markResolved(q.uid)
+                      ? repo.markResolved(item.uid)
                       : repo.recordWrong(
-                          questionUid: q.uid,
+                          questionUid: item.uid,
                           source: row.source,
                           itemUids: MistakeRepository.itemUidsOf(row),
                         ),

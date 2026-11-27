@@ -41,7 +41,7 @@ void main() {
     final tile = find.byKey(const ValueKey('pack_n5_sample'));
     expect(tile, findsOneWidget);
     expect(find.textContaining('JLPT N5'), findsOneWidget);
-    expect(find.textContaining('v1.0.0'), findsOneWidget);
+    expect(find.textContaining('v1.1.0'), findsOneWidget);
     expect(find.textContaining('Khoá học'), findsOneWidget);
     expect(find.textContaining('N5'), findsWidgets);
     expect(find.textContaining('KB').evaluate().length + find.textContaining('MB').evaluate().length, greaterThan(0));

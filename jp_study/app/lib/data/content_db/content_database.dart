@@ -22,12 +22,15 @@ class ContentDatabase extends _$ContentDatabase {
   ContentDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
-        // content.db dựng lại được từ gói: nếu đổi schema mạnh thì xoá DB và nạp lại gói.
+        onUpgrade: (m, from, to) async {
+          // v1 -> v2 (M10): chỉ thêm cột extras_json (NULL với gói đã cài trước đó, dữ liệu cũ nguyên vẹn).
+          if (from < 2) await m.addColumn(grammars, grammars.extrasJson);
+        },
       );
 
   Stream<List<PackRow>> watchPacks() => (select(packs)..orderBy([(t) => OrderingTerm.asc(t.name)])).watch();

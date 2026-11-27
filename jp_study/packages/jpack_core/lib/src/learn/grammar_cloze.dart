@@ -34,9 +34,16 @@ Iterable<String> _variants(String frag) sync* {
 /// Lấy các mảnh của `pattern` (tách theo `～ … / ( )`, khoảng trắng, N/V/A), thử từ mảnh dài nhất tới ngắn nhất;
 /// mảnh đầu tiên xuất hiện trong câu (đã bỏ ruby, khớp theo ranh giới ruby) được che, chỉ lần xuất hiện đầu tiên.
 /// Không mảnh nào khớp → `null` (khi đó dùng lật thẻ).
-ClozeResult? makeGrammarCloze(String rubyJp, {required String pattern}) {
+///
+/// [highlight] (trường `highlight` của ví dụ, M10) được ưu tiên hơn heuristic: nếu nó xuất hiện trong câu (đã bỏ ruby)
+/// thì che đúng cụm đó (mở rộng cho khớp ranh giới ruby); không xuất hiện thì dùng heuristic như cũ.
+ClozeResult? makeGrammarCloze(String rubyJp, {required String pattern, String? highlight}) {
   final atoms = atomize(rubyJp);
   if (atoms == null || atoms.isEmpty) return null;
+  if (highlight != null && highlight.isNotEmpty) {
+    final byHighlight = _clozeByHighlight(atoms, highlight);
+    if (byHighlight != null) return byHighlight;
+  }
   String surface(ClozeAtom a) => a.text;
   for (final frag in grammarPatternFragments(pattern)) {
     for (final v in _variants(frag)) {
@@ -45,4 +52,25 @@ ClozeResult? makeGrammarCloze(String rubyJp, {required String pattern}) {
     }
   }
   return null;
+}
+
+/// Che đúng cụm [highlight] (lần xuất hiện đầu tiên trên chuỗi đã bỏ ruby); atom ruby bị cắt ngang thì lấy cả khối.
+ClozeResult? _clozeByHighlight(List<ClozeAtom> atoms, String highlight) {
+  final plain = atoms.map((a) => a.text).join();
+  final from = plain.indexOf(highlight);
+  if (from < 0) return null;
+  final to = from + highlight.length; // nửa mở
+  var pos = 0;
+  int? first, last;
+  for (var i = 0; i < atoms.length; i++) {
+    final start = pos;
+    final end = pos + atoms[i].text.length;
+    pos = end;
+    if (start < to && end > from) {
+      first ??= i;
+      last = i;
+    }
+  }
+  if (first == null || last == null) return null;
+  return clozeFromRange(atoms, first, last + 1);
 }

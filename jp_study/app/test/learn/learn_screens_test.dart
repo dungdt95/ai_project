@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jpstudy/app/app.dart';
 import 'package:jpstudy/data/settings/settings_repository.dart';
 
+import '../support/legacy_pack.dart';
 import '../support/pack_fixtures.dart';
 import 'learn_test_support.dart';
 
@@ -129,7 +130,7 @@ void main() {
   });
 
   testWidgets('Ngữ pháp: cấu trúc, giải thích, khung so sánh, ví dụ ruby; làm bài tập mcq', (tester) async {
-    await installSample(tester, env);
+    await installLegacySample(tester, env);
     await pumpApp(tester);
     await tapKey(tester, 'home_learn');
     await tapKey(tester, 'lesson_n5s_l_05');

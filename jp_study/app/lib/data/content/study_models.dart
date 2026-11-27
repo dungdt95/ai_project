@@ -35,11 +35,14 @@ class KanjiItem {
 }
 
 class GrammarItem {
-  const GrammarItem({required this.row, required this.examples, required this.mediaDir});
+  const GrammarItem({required this.row, required this.examples, required this.mediaDir, this.extras});
 
   final GrammarRow row;
   final List<Example> examples;
   final String mediaDir;
+
+  /// Trường mở rộng M10 (hội thoại, biến đổi, lỗi hay gặp, mini drill); `null` → giữ 3 tab M8.
+  final GrammarExtras? extras;
 }
 
 /// Toàn bộ nội dung của một bài.

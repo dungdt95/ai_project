@@ -2508,6 +2508,17 @@ class $GrammarsTable extends Grammars
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
+  static const VerificationMeta _extrasJsonMeta = const VerificationMeta(
+    'extrasJson',
+  );
+  @override
+  late final GeneratedColumn<String> extrasJson = GeneratedColumn<String>(
+    'extras_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     uid,
@@ -2519,6 +2530,7 @@ class $GrammarsTable extends Grammars
     usageNotes,
     compareNotes,
     examplesJson,
+    extrasJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2600,6 +2612,12 @@ class $GrammarsTable extends Grammars
         ),
       );
     }
+    if (data.containsKey('extras_json')) {
+      context.handle(
+        _extrasJsonMeta,
+        extrasJson.isAcceptableOrUnknown(data['extras_json']!, _extrasJsonMeta),
+      );
+    }
     return context;
   }
 
@@ -2645,6 +2663,10 @@ class $GrammarsTable extends Grammars
         DriftSqlType.string,
         data['${effectivePrefix}examples_json'],
       )!,
+      extrasJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extras_json'],
+      ),
     );
   }
 
@@ -2664,6 +2686,9 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
   final String? usageNotes;
   final String? compareNotes;
   final String examplesJson;
+
+  /// JSON các trường mở rộng M10 (dialogue, morph_steps, common_mistakes, mini_drills); NULL với gói cũ.
+  final String? extrasJson;
   const GrammarRow({
     required this.uid,
     required this.packId,
@@ -2674,6 +2699,7 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
     this.usageNotes,
     this.compareNotes,
     required this.examplesJson,
+    this.extrasJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2695,6 +2721,9 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
       map['compare_notes'] = Variable<String>(compareNotes);
     }
     map['examples_json'] = Variable<String>(examplesJson);
+    if (!nullToAbsent || extrasJson != null) {
+      map['extras_json'] = Variable<String>(extrasJson);
+    }
     return map;
   }
 
@@ -2717,6 +2746,9 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
           ? const Value.absent()
           : Value(compareNotes),
       examplesJson: Value(examplesJson),
+      extrasJson: extrasJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extrasJson),
     );
   }
 
@@ -2735,6 +2767,7 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
       usageNotes: serializer.fromJson<String?>(json['usageNotes']),
       compareNotes: serializer.fromJson<String?>(json['compareNotes']),
       examplesJson: serializer.fromJson<String>(json['examplesJson']),
+      extrasJson: serializer.fromJson<String?>(json['extrasJson']),
     );
   }
   @override
@@ -2750,6 +2783,7 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
       'usageNotes': serializer.toJson<String?>(usageNotes),
       'compareNotes': serializer.toJson<String?>(compareNotes),
       'examplesJson': serializer.toJson<String>(examplesJson),
+      'extrasJson': serializer.toJson<String?>(extrasJson),
     };
   }
 
@@ -2763,6 +2797,7 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
     Value<String?> usageNotes = const Value.absent(),
     Value<String?> compareNotes = const Value.absent(),
     String? examplesJson,
+    Value<String?> extrasJson = const Value.absent(),
   }) => GrammarRow(
     uid: uid ?? this.uid,
     packId: packId ?? this.packId,
@@ -2773,6 +2808,7 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
     usageNotes: usageNotes.present ? usageNotes.value : this.usageNotes,
     compareNotes: compareNotes.present ? compareNotes.value : this.compareNotes,
     examplesJson: examplesJson ?? this.examplesJson,
+    extrasJson: extrasJson.present ? extrasJson.value : this.extrasJson,
   );
   GrammarRow copyWithCompanion(GrammarsCompanion data) {
     return GrammarRow(
@@ -2791,6 +2827,9 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
       examplesJson: data.examplesJson.present
           ? data.examplesJson.value
           : this.examplesJson,
+      extrasJson: data.extrasJson.present
+          ? data.extrasJson.value
+          : this.extrasJson,
     );
   }
 
@@ -2805,7 +2844,8 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
           ..write('meaningVi: $meaningVi, ')
           ..write('usageNotes: $usageNotes, ')
           ..write('compareNotes: $compareNotes, ')
-          ..write('examplesJson: $examplesJson')
+          ..write('examplesJson: $examplesJson, ')
+          ..write('extrasJson: $extrasJson')
           ..write(')'))
         .toString();
   }
@@ -2821,6 +2861,7 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
     usageNotes,
     compareNotes,
     examplesJson,
+    extrasJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -2834,7 +2875,8 @@ class GrammarRow extends DataClass implements Insertable<GrammarRow> {
           other.meaningVi == this.meaningVi &&
           other.usageNotes == this.usageNotes &&
           other.compareNotes == this.compareNotes &&
-          other.examplesJson == this.examplesJson);
+          other.examplesJson == this.examplesJson &&
+          other.extrasJson == this.extrasJson);
 }
 
 class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
@@ -2847,6 +2889,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
   final Value<String?> usageNotes;
   final Value<String?> compareNotes;
   final Value<String> examplesJson;
+  final Value<String?> extrasJson;
   final Value<int> rowid;
   const GrammarsCompanion({
     this.uid = const Value.absent(),
@@ -2858,6 +2901,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
     this.usageNotes = const Value.absent(),
     this.compareNotes = const Value.absent(),
     this.examplesJson = const Value.absent(),
+    this.extrasJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GrammarsCompanion.insert({
@@ -2870,6 +2914,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
     this.usageNotes = const Value.absent(),
     this.compareNotes = const Value.absent(),
     this.examplesJson = const Value.absent(),
+    this.extrasJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : uid = Value(uid),
        packId = Value(packId),
@@ -2885,6 +2930,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
     Expression<String>? usageNotes,
     Expression<String>? compareNotes,
     Expression<String>? examplesJson,
+    Expression<String>? extrasJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2897,6 +2943,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
       if (usageNotes != null) 'usage_notes': usageNotes,
       if (compareNotes != null) 'compare_notes': compareNotes,
       if (examplesJson != null) 'examples_json': examplesJson,
+      if (extrasJson != null) 'extras_json': extrasJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2911,6 +2958,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
     Value<String?>? usageNotes,
     Value<String?>? compareNotes,
     Value<String>? examplesJson,
+    Value<String?>? extrasJson,
     Value<int>? rowid,
   }) {
     return GrammarsCompanion(
@@ -2923,6 +2971,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
       usageNotes: usageNotes ?? this.usageNotes,
       compareNotes: compareNotes ?? this.compareNotes,
       examplesJson: examplesJson ?? this.examplesJson,
+      extrasJson: extrasJson ?? this.extrasJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2957,6 +3006,9 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
     if (examplesJson.present) {
       map['examples_json'] = Variable<String>(examplesJson.value);
     }
+    if (extrasJson.present) {
+      map['extras_json'] = Variable<String>(extrasJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2975,6 +3027,7 @@ class GrammarsCompanion extends UpdateCompanion<GrammarRow> {
           ..write('usageNotes: $usageNotes, ')
           ..write('compareNotes: $compareNotes, ')
           ..write('examplesJson: $examplesJson, ')
+          ..write('extrasJson: $extrasJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6168,6 +6221,7 @@ typedef $$GrammarsTableCreateCompanionBuilder =
       Value<String?> usageNotes,
       Value<String?> compareNotes,
       Value<String> examplesJson,
+      Value<String?> extrasJson,
       Value<int> rowid,
     });
 typedef $$GrammarsTableUpdateCompanionBuilder =
@@ -6181,6 +6235,7 @@ typedef $$GrammarsTableUpdateCompanionBuilder =
       Value<String?> usageNotes,
       Value<String?> compareNotes,
       Value<String> examplesJson,
+      Value<String?> extrasJson,
       Value<int> rowid,
     });
 
@@ -6235,6 +6290,11 @@ class $$GrammarsTableFilterComposer
 
   ColumnFilters<String> get examplesJson => $composableBuilder(
     column: $table.examplesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extrasJson => $composableBuilder(
+    column: $table.extrasJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6292,6 +6352,11 @@ class $$GrammarsTableOrderingComposer
     column: $table.examplesJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get extrasJson => $composableBuilder(
+    column: $table.extrasJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$GrammarsTableAnnotationComposer
@@ -6333,6 +6398,11 @@ class $$GrammarsTableAnnotationComposer
 
   GeneratedColumn<String> get examplesJson => $composableBuilder(
     column: $table.examplesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get extrasJson => $composableBuilder(
+    column: $table.extrasJson,
     builder: (column) => column,
   );
 }
@@ -6377,6 +6447,7 @@ class $$GrammarsTableTableManager
                 Value<String?> usageNotes = const Value.absent(),
                 Value<String?> compareNotes = const Value.absent(),
                 Value<String> examplesJson = const Value.absent(),
+                Value<String?> extrasJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GrammarsCompanion(
                 uid: uid,
@@ -6388,6 +6459,7 @@ class $$GrammarsTableTableManager
                 usageNotes: usageNotes,
                 compareNotes: compareNotes,
                 examplesJson: examplesJson,
+                extrasJson: extrasJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6401,6 +6473,7 @@ class $$GrammarsTableTableManager
                 Value<String?> usageNotes = const Value.absent(),
                 Value<String?> compareNotes = const Value.absent(),
                 Value<String> examplesJson = const Value.absent(),
+                Value<String?> extrasJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GrammarsCompanion.insert(
                 uid: uid,
@@ -6412,6 +6485,7 @@ class $$GrammarsTableTableManager
                 usageNotes: usageNotes,
                 compareNotes: compareNotes,
                 examplesJson: examplesJson,
+                extrasJson: extrasJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

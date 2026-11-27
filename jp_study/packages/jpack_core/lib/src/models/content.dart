@@ -1,17 +1,30 @@
 import '../errors.dart';
 import '../json_obj.dart';
+import 'grammar_extras.dart';
 
 /// Câu ví dụ (từ vựng/ngữ pháp). `jp` có thể chứa ruby `{漢字|かな}`.
 class Example {
-  const Example({required this.jp, required this.vi, this.audioRef});
+  const Example({required this.jp, required this.vi, this.audioRef, this.highlight});
 
   final String jp, vi;
   final String? audioRef;
 
-  static Example read(JsonObj r) =>
-      Example(jp: r.str('jp'), vi: r.str('vi'), audioRef: r.strOrNull('audio_ref'));
+  /// Cụm cần tô/che (tuỳ chọn, M10): phải là chuỗi con của `jp` đã bỏ ruby.
+  final String? highlight;
 
-  Map<String, Object?> toJson() => {'jp': jp, 'vi': vi, if (audioRef != null) 'audio_ref': audioRef};
+  static Example read(JsonObj r) => Example(
+        jp: r.str('jp'),
+        vi: r.str('vi'),
+        audioRef: r.strOrNull('audio_ref'),
+        highlight: r.strOrNull('highlight'),
+      );
+
+  Map<String, Object?> toJson() => {
+        'jp': jp,
+        'vi': vi,
+        if (audioRef != null) 'audio_ref': audioRef,
+        if (highlight != null) 'highlight': highlight,
+      };
 }
 
 JsonObj _root(Map<String, Object?> json, String file, String path, ErrorSink? sink) =>
@@ -146,11 +159,15 @@ class Grammar {
     required this.usageNotes,
     required this.compareNotes,
     required this.examples,
+    this.extras,
   });
 
   final String uid, pattern, meaningVi;
   final String? lessonUid, structure, usageNotes, compareNotes;
   final List<Example> examples;
+
+  /// Trường mở rộng M10 (hội thoại, biến đổi, lỗi hay gặp, mini drill); `null` với gói cũ.
+  final GrammarExtras? extras;
 
   static Grammar read(JsonObj r) => Grammar(
         uid: r.str('uid'),
@@ -161,6 +178,7 @@ class Grammar {
         usageNotes: r.strOrNull('usage_notes'),
         compareNotes: r.strOrNull('compare_notes'),
         examples: r.objList('examples').map(Example.read).toList(),
+        extras: GrammarExtras.read(r),
       );
 
   factory Grammar.fromJson(Map<String, Object?> json,
@@ -176,5 +194,6 @@ class Grammar {
         'usage_notes': usageNotes,
         'compare_notes': compareNotes,
         'examples': examples.map((e) => e.toJson()).toList(),
+        if (extras != null) ...extras!.toJson(),
       };
 }
