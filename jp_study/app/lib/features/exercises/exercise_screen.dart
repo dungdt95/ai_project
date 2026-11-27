@@ -35,21 +35,19 @@ class ExerciseScreen extends ConsumerWidget {
             : ExerciseRunner(
                 questions: list,
                 // Câu sai tự vào Sổ lỗi sai (M3.4).
-                onResult: (q, correct) => unawaited(
-                  ref
-                      .read(mistakeRepositoryProvider)
-                      .recordAnswer(
-                        questionUid: q.uid,
-                        source: MistakeSource.drill,
-                        correct: correct,
-                        itemUids: q.linkedUids,
-                      ),
-                ),
+                onResult: (q, correct) => recordDrillResult(ref, q, correct),
               ),
       ),
     );
   }
 }
+
+/// Ghi kết quả một câu bài tập vào Sổ lỗi sai (`source = drill`); dùng chung cho màn bài tập và tab Luyện ngay.
+void recordDrillResult(WidgetRef ref, Question q, bool correct) => unawaited(
+  ref
+      .read(mistakeRepositoryProvider)
+      .recordAnswer(questionUid: q.uid, source: MistakeSource.drill, correct: correct, itemUids: q.linkedUids),
+);
 
 /// Chạy một danh sách câu hỏi: hiện từng câu, "Câu tiếp" sau khi trả lời, tổng kết cuối.
 class ExerciseRunner extends ConsumerStatefulWidget {

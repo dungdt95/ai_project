@@ -91,10 +91,10 @@ Checklist chung A vẫn áp dụng + DEV_RULES §8.
 - [x] M7.5 Combo/feedback trong phiên ôn; `srs_cards` chỉ đổi qua `review()`
 
 ### M8 — Ngữ pháp Giai đoạn A
-- [ ] M8.1 3 tab Hiểu nhanh / Ví dụ & So sánh / Luyện ngay; tab Luyện ngay chạy được mcq + star_order tại chỗ
-- [ ] M8.2 `RubyText` hỗ trợ `highlight` không phá ruby (test); không khớp → không tô
-- [ ] M8.3 Bảng khớp cloze ngữ pháp 10 mẫu trong báo cáo
-- [ ] M8.4 Sai trong Luyện ngay → Mistake Bank `drill`; combo/feedback hoạt động
+- [x] M8.1 3 tab Hiểu nhanh / Ví dụ & So sánh / Luyện ngay; tab Luyện ngay chạy được mcq + star_order tại chỗ
+- [x] M8.2 `RubyText` hỗ trợ `highlight` không phá ruby (test); không khớp → không tô
+- [x] M8.3 Bảng khớp cloze ngữ pháp 10 mẫu trong báo cáo
+- [x] M8.4 Sai trong Luyện ngay → Mistake Bank `drill`; combo/feedback hoạt động
 
 ### M9 — Trò chơi tiến bộ
 - [ ] M9.1 Kanji Wall: phân loại màu thuần + test ngưỡng 7/30 ngày; dark mode đọc được

@@ -140,11 +140,16 @@ void main() {
     expect(find.text('～てもいいです'), findsOneWidget);
     expect(find.text('Vて + もいいです'), findsOneWidget);
     expect(find.byKey(const ValueKey('grammar_usage')), findsOneWidget);
+    // M8: khung so sánh và ví dụ nằm ở tab "Ví dụ & So sánh".
+    await tester.tap(find.byKey(const ValueKey('grammar_tab_examples')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('grammar_compare')), findsOneWidget);
     expect(find.text('So sánh mẫu dễ nhầm'), findsOneWidget);
     expect(find.textContaining('てはいけません'), findsOneWidget);
     expect(find.text('しゃしん'), findsOneWidget, reason: 'ruby trong ví dụ');
 
+    await tester.tap(find.byKey(const ValueKey('grammar_tab_practice')));
+    await tester.pumpAndSettle();
     await tapKey(tester, 'grammar_exercises');
     await pumpUntil(tester, find.byKey(const ValueKey('piece_0')));
     // Câu n5s_q_p09: star_order đúng = ここに入ってもいいですか。

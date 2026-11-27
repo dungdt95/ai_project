@@ -78,14 +78,17 @@ void showAddedSnack(BuildContext context, int added, int total) {
 }
 
 /// Một câu ví dụ: ruby + nghĩa + nút nghe (nếu có audio).
+/// Có [grammarPattern] thì tô cụm ngữ pháp trong câu (heuristic M7); không khớp thì không tô.
 class ExampleTile extends StatelessWidget {
-  const ExampleTile({super.key, required this.example, required this.mediaDir});
+  const ExampleTile({super.key, required this.example, required this.mediaDir, this.grammarPattern});
 
   final Example example;
   final String mediaDir;
+  final String? grammarPattern;
 
   @override
   Widget build(BuildContext context) {
+    final range = grammarPattern == null ? null : grammarHighlightRange(example.jp, pattern: grammarPattern!);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -95,7 +98,11 @@ class ExampleTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RubyText(example.jp, style: Theme.of(context).textTheme.titleMedium),
+                RubyText(
+                  example.jp,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  highlight: range == null ? null : TextRange(start: range.start, end: range.end),
+                ),
                 const SizedBox(height: 2),
                 Text(example.vi, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ],

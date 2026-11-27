@@ -16,4 +16,5 @@ export 'src/validate/pack_content.dart';
 export 'src/validate/pack_validator.dart' show validatePack;
 export 'src/learn/cloze.dart' show ClozeResult, makeCloze;
 export 'src/learn/grammar_cloze.dart' show grammarPatternFragments, makeGrammarCloze;
+export 'src/learn/grammar_highlight.dart' show HighlightRange, grammarHighlightRange, snapRangeToRuby;
 export 'src/learn/kana_input.dart' show isKanaAnswerCorrect, normalizeKanaAnswer, romajiToHiragana;

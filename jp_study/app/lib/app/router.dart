@@ -13,6 +13,7 @@ import '../features/exercises/exercise_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/backup/backup_screen.dart';
 import '../features/learn/detail_screens.dart';
+import '../features/learn/grammar/grammar_detail_screen.dart';
 import '../features/learn/flashcard_screen.dart';
 import '../features/learn/lesson_list_screen.dart';
 import '../features/learn/lesson_screen.dart';
