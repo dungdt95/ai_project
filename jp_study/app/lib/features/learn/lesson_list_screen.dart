@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../data/content/study_models.dart';
+import '../../data/games/boss.dart';
+import 'boss_tile.dart';
 
 /// Danh sách bài học của các gói đang bật; lọc theo gói và cấp JLPT.
 class LessonListScreen extends ConsumerWidget {
@@ -24,7 +27,17 @@ class LessonListScreen extends ConsumerWidget {
     final lessons = ref.watch(lessonListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Học')),
+      appBar: AppBar(
+        title: const Text('Học'),
+        actions: [
+          IconButton(
+            key: const ValueKey('learn_kanji_wall'),
+            tooltip: 'Bức tường Kanji',
+            icon: const Icon(Icons.grid_view),
+            onPressed: () => context.push(Routes.kanjiWall(packId: filter.packId)),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           if (packs.isNotEmpty)
@@ -73,28 +86,47 @@ class LessonListScreen extends ConsumerWidget {
                         ),
                       ),
                     )
-                  : ListView(
-                      children: [
-                        for (final s in list)
-                          Card(
-                            child: ListTile(
-                              key: ValueKey('lesson_${s.lesson.uid}'),
-                              title: Text(s.lesson.title),
-                              subtitle: Text(
-                                '${s.pack.name}${s.pack.jlptLevel != null ? ' · ${s.pack.jlptLevel}' : ''}\n'
-                                '${s.vocabCount} từ · ${s.kanjiCount} Kanji · ${s.grammarCount} ngữ pháp',
-                              ),
-                              isThreeLine: true,
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => context.push(Routes.lesson(s.lesson.uid)),
-                            ),
-                          ),
-                      ],
-                    ),
+                  : ListView(children: _items(context, list, showPack: packs.length > 1)),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Bài học nhóm theo cụm [bossClusterSize] bài của từng gói; cuối mỗi cụm có lối vào Đấu Boss (M9.5).
+/// Thẻ bài giữ nguyên key `lesson_<uid>`.
+List<Widget> _items(BuildContext context, List<LessonSummary> list, {required bool showPack}) {
+  final out = <Widget>[];
+  final perPack = <String, int>{};
+  for (var i = 0; i < list.length; i++) {
+    final s = list[i];
+    final packId = s.pack.packId;
+    final n = perPack[packId] ?? 0;
+    final cluster = n ~/ bossClusterSize + 1;
+    if (n % bossClusterSize == 0) {
+      out.add(ClusterHeader(packId: packId, index: cluster, showPack: showPack, packName: s.pack.name));
+    }
+    out.add(
+      Card(
+        child: ListTile(
+          key: ValueKey('lesson_${s.lesson.uid}'),
+          title: Text(s.lesson.title),
+          subtitle: Text(
+            '${s.pack.name}${s.pack.jlptLevel != null ? ' · ${s.pack.jlptLevel}' : ''}\n'
+            '${s.vocabCount} từ · ${s.kanjiCount} Kanji · ${s.grammarCount} ngữ pháp',
+          ),
+          isThreeLine: true,
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.lesson(s.lesson.uid)),
+        ),
+      ),
+    );
+    perPack[packId] = n + 1;
+    final endOfCluster = (n + 1) % bossClusterSize == 0;
+    final endOfPack = i + 1 >= list.length || list[i + 1].pack.packId != packId;
+    if (endOfCluster || endOfPack) out.add(BossTile(packId: packId, index: cluster));
+  }
+  return out;
 }

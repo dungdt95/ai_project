@@ -10,6 +10,7 @@ import '../../data/exam/exam_session_repository.dart';
 import '../../data/progress_db/progress_database.dart' show ExamAttemptRow;
 import 'exam_format.dart';
 import 'exam_review_tile.dart';
+import 'personal_best_card.dart';
 
 /// Kết quả một lần thi: điểm từng nhóm, ĐỖ/TRƯỢT, lý do trượt, xem lại từng câu, đẩy kiến thức sai sang ôn tập.
 class ExamResultScreen extends ConsumerStatefulWidget {
@@ -120,6 +121,7 @@ class _ExamResultScreenState extends ConsumerState<ExamResultScreen> {
             ),
           ),
         ),
+        PersonalBestCard(attemptId: a.id),
         const SizedBox(height: 12),
         for (final g in result.groups)
           Padding(

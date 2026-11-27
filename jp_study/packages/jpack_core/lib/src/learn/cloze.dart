@@ -1,34 +1,9 @@
 import 'cloze_atoms.dart';
+import 'godan_table.dart';
 
 export 'cloze_atoms.dart' show ClozeResult;
 
 enum _WordClass { ichidan, godan, suru, kuru, adjI }
-
-/// Hiragana hàng "u" → (a, i, e, o) của gốc động từ nhóm I.
-const _godanRows = <String, (String, String, String, String)>{
-  'う': ('わ', 'い', 'え', 'お'),
-  'く': ('か', 'き', 'け', 'こ'),
-  'ぐ': ('が', 'ぎ', 'げ', 'ご'),
-  'す': ('さ', 'し', 'せ', 'そ'),
-  'つ': ('た', 'ち', 'て', 'と'),
-  'ぬ': ('な', 'に', 'ね', 'の'),
-  'ぶ': ('ば', 'び', 'べ', 'ぼ'),
-  'む': ('ま', 'み', 'め', 'も'),
-  'る': ('ら', 'り', 'れ', 'ろ'),
-};
-
-/// Âm tiện thể て/た: kana thay đuôi + dùng で/だ (true) hay て/た (false).
-const _godanOnbin = <String, (String, bool)>{
-  'う': ('っ', false),
-  'つ': ('っ', false),
-  'る': ('っ', false),
-  'く': ('い', false),
-  'ぐ': ('い', true),
-  'す': ('し', false),
-  'ぬ': ('ん', true),
-  'ぶ': ('ん', true),
-  'む': ('ん', true),
-};
 
 const _polite = ['ませんでした', 'ました', 'ません', 'ましょう', 'ます'];
 
@@ -45,7 +20,7 @@ _WordClass? _classify(String word, String? pos) {
       if (word.endsWith('来る')) return _WordClass.kuru;
       return null;
     default:
-      return _godanRows.containsKey(word[word.length - 1]) ? _WordClass.godan : null;
+      return godanRows.containsKey(word[word.length - 1]) ? _WordClass.godan : null;
   }
 }
 
@@ -104,8 +79,8 @@ _Inflection _inflection(String word, _WordClass cls) {
       return _Inflection(chop(1), 'い', _endingRe(['くなかった', 'くない', 'かった', 'くて', 'ければ', 'くなる', 'く', 'い', 'さ', 'そう']));
     case _WordClass.godan:
       final last = word[word.length - 1];
-      final (a, i, e, o) = _godanRows[last]!;
-      final (onbin, voiced) = word.endsWith('行く') ? ('っ', false) : _godanOnbin[last]!;
+      final (a, i, e, o) = godanRows[last]!;
+      final (onbin, voiced) = word.endsWith('行く') ? ('っ', false) : godanOnbin[last]!;
       final te = voiced ? 'で' : 'て', ta = voiced ? 'だ' : 'た';
       return _Inflection(
         chop(1),

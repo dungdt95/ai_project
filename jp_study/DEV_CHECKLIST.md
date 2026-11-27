@@ -97,12 +97,12 @@ Checklist chung A vẫn áp dụng + DEV_RULES §8.
 - [x] M8.4 Sai trong Luyện ngay → Mistake Bank `drill`; combo/feedback hoạt động
 
 ### M9 — Trò chơi tiến bộ
-- [ ] M9.1 Kanji Wall: phân loại màu thuần + test ngưỡng 7/30 ngày; dark mode đọc được
-- [ ] M9.2 Ghép 60 s: timer theo Clock (test Clock giả); kỷ lục từ `activity_records`; không đụng FSRS
-- [ ] M9.3 Chia thể ≥ 60 ca test gồm ngoại lệ 行く/ある/いい/する/来る; đáp án nhiễu không trùng nhau & không trùng đáp án (test)
-- [ ] M9.4 Blitz: sai → Mistake Bank `conj:*` với `linked_uids=[vocab_uid]`
-- [ ] M9.5 Boss: cụm 5 bài, mở khoá ≥ 80%, đề 15 câu tất định, đạt ≥ 80% lưu kết quả
-- [ ] M9.6 Personal Best: so với lượt trước cùng đề (test thuần)
+- [x] M9.1 Kanji Wall: phân loại màu thuần + test ngưỡng 7/30 ngày; dark mode đọc được
+- [x] M9.2 Ghép 60 s: timer theo Clock (test Clock giả); kỷ lục từ `activity_records`; không đụng FSRS
+- [x] M9.3 Chia thể ≥ 60 ca test gồm ngoại lệ 行く/ある/いい/する/来る; đáp án nhiễu không trùng nhau & không trùng đáp án (test)
+- [x] M9.4 Blitz: sai → Mistake Bank `conj:*` với `linked_uids=[vocab_uid]`
+- [x] M9.5 Boss: cụm 5 bài, mở khoá ≥ 80%, đề 15 câu tất định, đạt ≥ 80% lưu kết quả
+- [x] M9.6 Personal Best: so với lượt trước cùng đề (test thuần)
 
 ### M10 — Ngữ pháp Giai đoạn B
 - [ ] M10.1 Model + validator trường mở rộng; gói cũ vẫn hợp lệ (test); lỗi có `<file> <jsonPath>`; JPACK_SPEC cập nhật

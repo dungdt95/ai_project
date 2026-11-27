@@ -18,6 +18,10 @@ String sourceLabel(String source) => switch (source) {
   _ => source,
 };
 
+/// Nhãn nguồn của một dòng: câu chia thể (`conj:*`, M9.4) hiện "Chia thể" thay vì "Bài tập ngữ pháp".
+String rowSourceLabel(String questionUid, String source) =>
+    questionUid.startsWith('conj:') ? 'Chia thể' : sourceLabel(source);
+
 String _promptOf(Question q) => switch (q) {
   McqQuestion() => q.promptJp,
   StarOrderQuestion() => '${q.promptPrefix}＿＿＿★＿＿${q.promptSuffix}',
@@ -80,7 +84,7 @@ class MistakeBankScreen extends ConsumerWidget {
                           RubyText(_promptOf(e.question!), style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 4),
                         Text(
-                          '${sourceLabel(e.row.source)} · sai ${e.row.wrongCount} lần',
+                          '${rowSourceLabel(e.row.questionUid, e.row.source)} · sai ${e.row.wrongCount} lần',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         OverflowBar(

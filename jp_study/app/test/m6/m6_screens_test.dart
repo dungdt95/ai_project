@@ -88,12 +88,14 @@ void main() {
         expect(find.byKey(const ValueKey('home_goal_ring')), findsOneWidget);
         expect(find.text('0/30'), findsOneWidget);
 
-        // Học nhanh + Sắp có.
-        expect(tester.widget<ActionChip>(find.byKey(const ValueKey('home_quick3'))).onPressed, isNotNull);
-        for (final k in ['soon_kanji60', 'soon_conj60', 'soon_hands_free']) {
-          expect(tester.widget<ActionChip>(find.byKey(ValueKey(k))).onPressed, isNull, reason: k);
+        // Học nhanh + Sắp có. M9.7: Kanji 60s / Chia thể 60s đã dùng được (đổi từ 'soon_*'); chỉ còn Nghe rảnh tay.
+        for (final k in ['home_quick3', 'home_kanji60', 'home_conj60', 'home_kanji_wall']) {
+          expect(tester.widget<ActionChip>(find.byKey(ValueKey(k))).onPressed, isNotNull, reason: k);
         }
-        expect(find.textContaining('Sắp có'), findsNWidgets(3));
+        expect(find.byKey(const ValueKey('soon_kanji60')), findsNothing);
+        expect(find.byKey(const ValueKey('soon_conj60')), findsNothing);
+        expect(tester.widget<ActionChip>(find.byKey(const ValueKey('soon_hands_free'))).onPressed, isNull);
+        expect(find.textContaining('Sắp có'), findsOneWidget);
 
         // Tiến độ gói: 3 / tổng mục của gói.
         final total = (await db(

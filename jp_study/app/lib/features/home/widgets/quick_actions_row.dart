@@ -6,7 +6,8 @@ import '../../../app/router.dart';
 import '../../../app/study_providers.dart';
 import '../../../data/srs/review_service.dart';
 
-/// Hàng "Học nhanh" (M6.7): Học nhanh 3 phút dùng được ngay; các ô còn lại "Sắp có" tới milestone tương ứng.
+/// Hàng "Học nhanh" (M6.7): Học nhanh 3 phút, Kanji 60s, Chia thể 60s, Bức tường Kanji dùng được (M9.7);
+/// riêng "Nghe rảnh tay" còn "Sắp có" tới M11.
 class QuickActionsRow extends ConsumerWidget {
   const QuickActionsRow({super.key});
 
@@ -31,8 +32,24 @@ class QuickActionsRow extends ConsumerWidget {
                 label: const Text('Học nhanh 3 phút'),
                 onPressed: hasCards ? () => context.push(Routes.reviewSession(quick: true)) : null,
               ),
-              const _SoonChip(keyName: 'soon_kanji60', icon: Icons.grid_view, label: 'Kanji 60s'),
-              const _SoonChip(keyName: 'soon_conj60', icon: Icons.swap_horiz, label: 'Chia thể 60s'),
+              ActionChip(
+                key: const ValueKey('home_kanji60'),
+                avatar: const Icon(Icons.grid_view, size: 18),
+                label: const Text('Kanji 60s'),
+                onPressed: () => context.push(Routes.speedMatch),
+              ),
+              ActionChip(
+                key: const ValueKey('home_conj60'),
+                avatar: const Icon(Icons.swap_horiz, size: 18),
+                label: const Text('Chia thể 60s'),
+                onPressed: () => context.push(Routes.conjBlitz),
+              ),
+              ActionChip(
+                key: const ValueKey('home_kanji_wall'),
+                avatar: const Icon(Icons.apps, size: 18),
+                label: const Text('Bức tường Kanji'),
+                onPressed: () => context.push(Routes.kanjiWall()),
+              ),
               const _SoonChip(keyName: 'soon_hands_free', icon: Icons.headphones, label: 'Nghe rảnh tay'),
             ],
           ),

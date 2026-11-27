@@ -10,6 +10,10 @@ import '../features/exam/exam_list_screen.dart';
 import '../features/exam/exam_result_screen.dart';
 import '../features/exam/exam_room_screen.dart';
 import '../features/exercises/exercise_screen.dart';
+import '../features/games/boss_screen.dart';
+import '../features/games/conj_blitz_screen.dart';
+import '../features/games/kanji_wall_screen.dart';
+import '../features/games/speed_match_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/backup/backup_screen.dart';
 import '../features/learn/detail_screens.dart';
@@ -43,6 +47,15 @@ abstract final class Routes {
   static const notes = '/notes';
   static const stats = '/stats';
   static const backup = '/backup';
+  static const speedMatch = '/games/speed-match';
+  static const conjBlitz = '/games/conj-blitz';
+
+  /// Bức tường Kanji; [packId] = chọn sẵn một gói.
+  static String kanjiWall({String? packId}) =>
+      Uri(path: '/games/kanji-wall', queryParameters: {'pack': ?packId}).toString();
+
+  /// Đấu Boss của cụm [index] (bắt đầu từ 1) trong gói [packId].
+  static String boss(String packId, int index) => '/games/boss/${Uri.encodeComponent(packId)}/$index';
 
   static String examDetail(String uid) => '/exam/$uid';
   static String examResult(int attemptId) => '/exam/result/$attemptId';
@@ -92,6 +105,17 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(path: Routes.notes, builder: (_, _) => const NotesScreen()),
     GoRoute(path: Routes.stats, builder: (_, _) => const StatsScreen()),
     GoRoute(path: Routes.backup, builder: (_, _) => const BackupScreen()),
+    GoRoute(
+      path: '/games/kanji-wall',
+      builder: (_, s) => KanjiWallScreen(initialPackId: s.uri.queryParameters['pack']),
+    ),
+    GoRoute(path: Routes.speedMatch, builder: (_, _) => const SpeedMatchScreen()),
+    GoRoute(path: Routes.conjBlitz, builder: (_, _) => const ConjBlitzScreen()),
+    GoRoute(
+      path: '/games/boss/:pack/:index',
+      builder: (_, s) =>
+          BossScreen(packId: s.pathParameters['pack']!, index: int.tryParse(s.pathParameters['index'] ?? '') ?? 0),
+    ),
     GoRoute(
       path: Routes.review,
       builder: (_, _) => const ReviewHubScreen(),
