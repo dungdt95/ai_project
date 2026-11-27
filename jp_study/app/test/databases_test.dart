@@ -30,7 +30,19 @@ void main() {
       final db = ProgressDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       expect(await tableNames(db),
-          {'srs_cards', 'review_logs', 'exam_sessions', 'exam_attempts', 'mistake_bank', 'personal_notes', 'app_settings'});
+          {
+            'srs_cards',
+            'review_logs',
+            'exam_sessions',
+            'exam_attempts',
+            'mistake_bank',
+            'personal_notes',
+            'app_settings',
+            // v2 (M6)
+            'streak_freeze_days',
+            'activity_records',
+            'achievements',
+          });
     });
 
     test('mọi bảng nội dung có pack_id (để xoá theo gói)', () async {
@@ -165,24 +177,24 @@ void main() {
       var db = ProgressDatabase(NativeDatabase(f));
       await db.addSrsCardIfAbsent(SrsCardsCompanion.insert(itemUid: 'u1', itemType: 'vocab', dueAt: 1000, createdAt: 1000));
       await db.setSetting('daily_new_cards', '15');
-      expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), 1);
+      expect((await db.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), 2);
       await db.close();
 
-      // Mở lại bằng "app phiên bản sau" (schemaVersion 2) dùng đúng chiến lược migration của production.
-      final next = _ProgressV2(NativeDatabase(f));
+      // Mở lại bằng "app phiên bản sau" (schemaVersion 3) dùng đúng chiến lược migration của production.
+      final next = _ProgressV3(NativeDatabase(f));
       addTearDown(next.close);
       expect(await next.getSrsCard('u1'), isNotNull, reason: 'dữ liệu người dùng phải còn nguyên sau nâng cấp');
       expect(await next.getSetting('daily_new_cards'), '15');
-      expect((await next.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), 2);
+      expect((await next.customSelect('PRAGMA user_version').getSingle()).read<int>('user_version'), 3);
       expect(await tableNames(next), contains('srs_cards'));
     });
   });
 }
 
 /// Giả lập bản app sau tăng schemaVersion; migration lấy từ ProgressDatabase (production).
-class _ProgressV2 extends ProgressDatabase {
-  _ProgressV2(super.e);
+class _ProgressV3 extends ProgressDatabase {
+  _ProgressV3(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 }

@@ -108,3 +108,39 @@ class AppSettings extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+/// Ngày đã dùng băng bảo vệ chuỗi (M6). Số ngày/lượt ôn KHÔNG lưu ở đây — suy ra từ `review_logs` (DEV_RULES §8.2).
+@DataClassName('StreakFreezeDayRow')
+class StreakFreezeDays extends Table {
+  /// Ngày địa phương `YYYY-MM-DD`.
+  TextColumn get day => text()();
+  IntColumn get usedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {day};
+}
+
+/// Kết quả các hoạt động có điểm/kỷ lục (`speed_match` | `conj_blitz` | `boss` | `quick_session`).
+@DataClassName('ActivityRecordRow')
+@TableIndex(name: 'idx_activity_kind_scope', columns: {#kind, #scopeKey})
+class ActivityRecords extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get kind => text()();
+
+  /// Vd `pack:n5_sample`, `boss:n5_sample:1`, `all`.
+  TextColumn get scopeKey => text()();
+  IntColumn get score => integer()();
+  IntColumn get maxScore => integer()();
+  IntColumn get durationMs => integer()();
+  IntColumn get at => integer()();
+}
+
+/// Huy hiệu đã mở khoá (dùng ở M11, tạo sẵn ở v2).
+@DataClassName('AchievementRow')
+class Achievements extends Table {
+  TextColumn get achievementId => text()();
+  IntColumn get unlockedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {achievementId};
+}

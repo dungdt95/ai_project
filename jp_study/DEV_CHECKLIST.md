@@ -69,3 +69,53 @@
 
 ## C. QA thủ công trên máy thật (người dùng) — xem §6 kế hoạch
 - [ ] Máy bay · [ ] Cập nhật giữ tiến độ · [ ] Gói 250 MB · [ ] Điểm liệt · [ ] Backup/Restore · [ ] Thi khi ra nền/khoá màn hình
+
+## D. Giai đoạn hứng thú & ngữ pháp (kế hoạch `docs/KE_HOACH_M6_HUNG_THU_NGU_PHAP.md`)
+Checklist chung A vẫn áp dụng + DEV_RULES §8.
+
+### M6 — Phản hồi tức thì & Thói quen
+- [ ] M6.1 progress.db v2: 3 bảng mới; test nâng cấp DB v1 có dữ liệu → dữ liệu cũ nguyên vẹn; khôi phục backup v1 trên app v2 OK
+- [ ] M6.2 `FeedbackService` có interface + bản giả; tắt âm/rung trong Cài đặt có hiệu lực; 3 file sfx sinh bằng script, < 30 KB/file
+- [ ] M6.3 Combo: tăng khi rating ≥ Khó, reset khi Quên; mốc 5/10/15; không ghi DB (test thuần)
+- [ ] M6.4 Tổng kết phiên: số thẻ, % nhớ, combo max, thời gian (trần 60 s/thẻ), tiến độ mục tiêu ngày
+- [ ] M6.5 Chuỗi + băng: test lỡ 1 ngày có/không băng, lỡ 2 ngày 1 băng, reconcile chạy 2 lần không trừ thêm, thưởng ở mốc 7/14, trần 3, đổi múi giờ
+- [ ] M6.6 `buildSession` không đổi lịch; ưu tiên theo overdueRatio; chia phiên 20; "Phiên 1/N" khi > 60; Học nhanh 3 phút = 8 thẻ
+- [ ] M6.7 Home: 1 CTA chính, chuỗi/băng/vòng mục tiêu, khối tiến độ; key widget cũ giữ nguyên; file ≤ 400 dòng
+- [ ] M6.8 Cài đặt: mục tiêu ngày, âm thanh, rung, cỡ phiên — lưu `app_settings`
+
+### M7 — Ôn tập đa chế độ
+- [ ] M7.1 `makeCloze` ≥ 12 ca test (kể cả động từ/tính từ đã chia, ruby); `romajiToHiragana` ≥ 30 ca; grammar cloze chạy trên 10 mẫu gói mẫu (báo cáo bảng khớp)
+- [ ] M7.2 Bảng chọn chế độ tất định; thiếu dữ liệu → flip; tắt `review_modes_enabled` → luôn flip
+- [ ] M7.3 Widget test: cloze có chỗ trống; listen ẩn chữ + tự phát; typing sai chỉ bật "Quên" + nút chấp nhận
+- [ ] M7.4 Gợi ý Kanji 2 lớp (bộ thủ + Hán-Việt → mnemonic)
+- [ ] M7.5 Combo/feedback trong phiên ôn; `srs_cards` chỉ đổi qua `review()`
+
+### M8 — Ngữ pháp Giai đoạn A
+- [ ] M8.1 3 tab Hiểu nhanh / Ví dụ & So sánh / Luyện ngay; tab Luyện ngay chạy được mcq + star_order tại chỗ
+- [ ] M8.2 `RubyText` hỗ trợ `highlight` không phá ruby (test); không khớp → không tô
+- [ ] M8.3 Bảng khớp cloze ngữ pháp 10 mẫu trong báo cáo
+- [ ] M8.4 Sai trong Luyện ngay → Mistake Bank `drill`; combo/feedback hoạt động
+
+### M9 — Trò chơi tiến bộ
+- [ ] M9.1 Kanji Wall: phân loại màu thuần + test ngưỡng 7/30 ngày; dark mode đọc được
+- [ ] M9.2 Ghép 60 s: timer theo Clock (test Clock giả); kỷ lục từ `activity_records`; không đụng FSRS
+- [ ] M9.3 Chia thể ≥ 60 ca test gồm ngoại lệ 行く/ある/いい/する/来る; đáp án nhiễu không trùng nhau & không trùng đáp án (test)
+- [ ] M9.4 Blitz: sai → Mistake Bank `conj:*` với `linked_uids=[vocab_uid]`
+- [ ] M9.5 Boss: cụm 5 bài, mở khoá ≥ 80%, đề 15 câu tất định, đạt ≥ 80% lưu kết quả
+- [ ] M9.6 Personal Best: so với lượt trước cùng đề (test thuần)
+
+### M10 — Ngữ pháp Giai đoạn B
+- [ ] M10.1 Model + validator trường mở rộng; gói cũ vẫn hợp lệ (test); lỗi có `<file> <jsonPath>`; JPACK_SPEC cập nhật
+- [ ] M10.2 Builder đóng gói; gen_audio `--dry-run` liệt kê audio hội thoại
+- [ ] M10.3 content.db v2 `extras_json`; cài gói có/không extras; cập nhật gói giữ `srs_cards`
+- [ ] M10.4 Học 4 bước khi có extras; không có → 3 tab M8
+- [ ] M10.5 `scoreDrill` thuần + test 3 kiểu; widget test build/cloze/spot_error; sai → Mistake Bank `drill:*`
+- [ ] M10.6 Gói mẫu v1.1.0: 10/10 mẫu đủ 4 trường, validate sạch, < 5 MB; reviewer đọc soát nội dung tiếng Nhật
+
+### M11 — Nghe rảnh tay & Huy hiệu
+- [ ] M11.1 Playlist thuần + test (bỏ bước thiếu file)
+- [ ] M11.2 Phát nền + thông báo media; thiếu giọng vi-VN không lỗi; hẹn giờ tắt theo Clock; không ghi review_logs; `flutter build apk --debug` OK
+- [ ] M11.3 Huy hiệu: test từng điều kiện; mở khoá 1 lần (idempotent)
+
+### QA thủ công bổ sung (người dùng, máy thật)
+- [ ] Âm/rung dễ chịu, tắt được · [ ] Gõ romaji trên bàn phím Gboard · [ ] Nghe rảnh tay khi khoá màn hình 15 phút · [ ] Có/không có giọng TTS tiếng Việt · [ ] Nâng cấp app giữ nguyên tiến độ (DB v1 → v2/v3)

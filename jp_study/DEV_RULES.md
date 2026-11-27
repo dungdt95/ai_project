@@ -59,3 +59,18 @@ Trả về theo mẫu:
 - Cần kiểm thủ công trên máy thật: ...
 ```
 Nói thật trạng thái: test fail thì ghi fail kèm lỗi; không ghi "đã xong" khi chưa chạy kiểm tra.
+
+## 8. Quy tắc bổ sung cho M6–M11 (hứng thú học & ngữ pháp)
+Đặc tả chuẩn của giai đoạn này: `docs/KE_HOACH_M6_HUNG_THU_NGU_PHAP.md` (ưu tiên hơn 2 file đề xuất gốc khi mâu thuẫn).
+1. **[BẮT BUỘC]** Gamification (combo, XP, huy hiệu, kỷ lục, chuỗi) **không được** đổi `srs_cards` hay lịch FSRS. Chỉ `ReviewService.review()` được ghi `srs_cards`. Không thưởng gắn với rating "Dễ".
+2. **[BẮT BUỘC]** Không lưu số liệu suy ra được từ `review_logs`/`exam_attempts` (số thẻ/ngày, phút học, % nhớ…) vào bảng mới; tính khi cần. Chỉ lưu thứ không suy ra được (ngày dùng băng, thành tích đã mở, kỷ lục trò chơi).
+3. **[BẮT BUỘC]** Schema `progress.db`/`content.db` chỉ đổi đúng như §2 của kế hoạch; mỗi lần tăng `schemaVersion` có test migration từ DB phiên bản trước **có dữ liệu thật** (không chỉ DB rỗng) và test khôi phục backup phiên bản trước.
+4. **[BẮT BUỘC]** Logic thuần mới (cloze, romaji→kana, chia thể, chấm drill, chọn chế độ ôn, chuỗi/băng, ưu tiên hàng đợi, kỷ lục, huy hiệu) đặt trong `jpack_core` (nếu không phụ thuộc DB) hoặc file Dart thuần trong `app/lib/data/**` — không nằm trong widget; mỗi hàm có test, gồm ca biên.
+5. **[BẮT BUỘC]** Mọi tính năng phải **lùi về hành vi cũ** khi thiếu dữ liệu: không có ví dụ/audio/extras/giọng TTS → dùng lật thẻ / 3 tab / bỏ bước, không crash, không màn trắng.
+6. **[BẮT BUỘC]** Lựa chọn "ngẫu nhiên" (chế độ ôn, trộn mảnh ghép, đáp án nhiễu, chọn câu Boss) phải tất định theo seed (uid/ngày) hoặc nhận `Random` inject để test được.
+7. **[BẮT BUỘC]** Đếm giờ (trò chơi 60 s, phiên, hẹn giờ tắt) tính từ mốc `Clock`, không cộng dồn tick.
+8. Âm thanh hiệu ứng tự sinh bằng script trong repo (không tải âm thanh bên ngoài); tổng asset mới < 200 KB. Tôn trọng cài đặt tắt âm/rung.
+9. Package mới chỉ được thêm khi kế hoạch cho phép (`audio_service` hoặc `just_audio_background`, `flutter_tts` ở M11); thêm package khác phải ghi lý do ở mục "Quyết định kỹ thuật".
+10. Giữ nguyên `ValueKey` của widget cũ khi sắp xếp lại màn hình (test cũ phải xanh mà không sửa test). Nếu bắt buộc đổi test cũ → giải thích trong báo cáo.
+11. Màu sắc lấy từ `Theme.of(context).colorScheme` (chạy được dark mode); không hardcode `Colors.xxx` trừ màu ngữ nghĩa có tên (đúng/sai) đặt trong 1 file token.
+12. Trường mới trong `.jpack` luôn **tuỳ chọn**, `schema_version` giữ 1; gói cũ phải validate và cài được như trước (có test).

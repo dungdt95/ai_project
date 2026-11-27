@@ -157,6 +157,27 @@ class ContentRepository {
     return _itemTypes(packIds: ids, lessonUid: lessonUid);
   }
 
+  /// Tiến độ theo gói đang bật (Home M6.7): `packId -> uid` của mọi từ vựng/Kanji/ngữ pháp trong gói.
+  Future<Map<String, Set<String>>> enabledPackItemUids() async {
+    final ids = [for (final p in await enabledPacks()) p.packId];
+    if (ids.isEmpty) return const {};
+    final out = {for (final id in ids) id: <String>{}};
+    final tables = <(ResultSetImplementation<HasResultSet, dynamic>, GeneratedColumn<String>, GeneratedColumn<String>)>[
+      (_db.vocabs, _db.vocabs.uid, _db.vocabs.packId),
+      (_db.kanjis, _db.kanjis.uid, _db.kanjis.packId),
+      (_db.grammars, _db.grammars.uid, _db.grammars.packId),
+    ];
+    for (final (table, uidCol, packCol) in tables) {
+      final q = _db.selectOnly(table)
+        ..addColumns([uidCol, packCol])
+        ..where(packCol.isIn(ids));
+      for (final r in await q.get()) {
+        out[r.read(packCol)!]?.add(r.read(uidCol)!);
+      }
+    }
+    return out;
+  }
+
   /// Loại của các [uids] trong mọi gói đã cài (kể cả gói đang tắt); uid không còn thì vắng mặt.
   Future<Map<String, String>> itemTypesOf(Iterable<String> uids) {
     final list = uids.toSet().toList();

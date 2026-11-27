@@ -18,12 +18,31 @@ abstract final class SettingKeys {
 
   /// Epoch ms UTC của lần sao lưu gần nhất (M5.1); nhắc sao lưu nếu quá 7 ngày.
   static const lastBackupAt = 'last_backup_at';
+
+  // M6: thói quen hằng ngày, phản hồi, chia phiên.
+  static const dailyCardGoal = 'daily_card_goal';
+  static const streakFreezesCount = 'streak_freezes_count';
+  static const lastFreezeAwardDay = 'last_freeze_award_day';
+
+  /// Lịch sử đổi mục tiêu ngày (xem `encodeGoalHistory`) để đổi mục tiêu không áp ngược lên ngày đã qua.
+  static const dailyGoalHistory = 'daily_goal_history';
+  static const soundEnabled = 'sound_enabled';
+  static const hapticEnabled = 'haptic_enabled';
+  static const sessionChunkSize = 'session_chunk_size';
 }
 
 const defaultDailyNewCards = 20;
 const defaultTargetRetention = 0.9;
 
+const defaultDailyCardGoal = 30;
+const dailyCardGoalChoices = [15, 30, 60];
+const defaultSessionChunkSize = 20;
+const sessionChunkChoices = [10, 20, 30];
+
 int clampDailyNewCards(int v) => v.clamp(0, 200);
+
+/// Về giá trị gần nhất trong [choices] (dữ liệu lạ/cũ không làm hỏng UI).
+int snapToChoice(int v, List<int> choices, int fallback) => choices.contains(v) ? v : fallback;
 
 double clampRetention(double v) => v.clamp(0.7, 0.99);
 
@@ -36,6 +55,10 @@ class AppSettingsData {
     this.googleServerClientId = '',
     this.dailyNewCards = defaultDailyNewCards,
     this.targetRetention = defaultTargetRetention,
+    this.dailyCardGoal = defaultDailyCardGoal,
+    this.soundEnabled = true,
+    this.hapticEnabled = true,
+    this.sessionChunkSize = defaultSessionChunkSize,
   });
 
   final bool showFurigana;
@@ -54,6 +77,13 @@ class AppSettingsData {
   /// Mức nhớ mong muốn của FSRS (0,7–0,99).
   final double targetRetention;
 
+  /// Mục tiêu số lượt ôn mỗi ngày (15/30/60).
+  final int dailyCardGoal;
+  final bool soundEnabled, hapticEnabled;
+
+  /// Số thẻ tối đa mỗi phiên ôn (10/20/30).
+  final int sessionChunkSize;
+
   AppSettingsData copyWith({
     bool? showFurigana,
     bool? autoPlayAudio,
@@ -62,6 +92,10 @@ class AppSettingsData {
     String? googleServerClientId,
     int? dailyNewCards,
     double? targetRetention,
+    int? dailyCardGoal,
+    bool? soundEnabled,
+    bool? hapticEnabled,
+    int? sessionChunkSize,
   }) => AppSettingsData(
     showFurigana: showFurigana ?? this.showFurigana,
     autoPlayAudio: autoPlayAudio ?? this.autoPlayAudio,
@@ -70,6 +104,10 @@ class AppSettingsData {
     googleServerClientId: googleServerClientId ?? this.googleServerClientId,
     dailyNewCards: dailyNewCards ?? this.dailyNewCards,
     targetRetention: targetRetention ?? this.targetRetention,
+    dailyCardGoal: dailyCardGoal ?? this.dailyCardGoal,
+    soundEnabled: soundEnabled ?? this.soundEnabled,
+    hapticEnabled: hapticEnabled ?? this.hapticEnabled,
+    sessionChunkSize: sessionChunkSize ?? this.sessionChunkSize,
   );
 }
 
@@ -89,6 +127,18 @@ class SettingsRepository {
       googleServerClientId: m[SettingKeys.googleServerClientId] ?? '',
       dailyNewCards: clampDailyNewCards(int.tryParse(m[SettingKeys.dailyNewCards] ?? '') ?? defaultDailyNewCards),
       targetRetention: clampRetention(double.tryParse(m[SettingKeys.targetRetention] ?? '') ?? defaultTargetRetention),
+      dailyCardGoal: snapToChoice(
+        int.tryParse(m[SettingKeys.dailyCardGoal] ?? '') ?? 0,
+        dailyCardGoalChoices,
+        defaultDailyCardGoal,
+      ),
+      soundEnabled: m[SettingKeys.soundEnabled] != '0',
+      hapticEnabled: m[SettingKeys.hapticEnabled] != '0',
+      sessionChunkSize: snapToChoice(
+        int.tryParse(m[SettingKeys.sessionChunkSize] ?? '') ?? 0,
+        sessionChunkChoices,
+        defaultSessionChunkSize,
+      ),
     );
   }
 
@@ -106,6 +156,18 @@ class SettingsRepository {
 
   Future<void> setTargetRetention(double v) =>
       _db.setSetting(SettingKeys.targetRetention, clampRetention(v).toStringAsFixed(2));
+
+  Future<void> setDailyCardGoal(int v) =>
+      _db.setSetting(SettingKeys.dailyCardGoal, snapToChoice(v, dailyCardGoalChoices, defaultDailyCardGoal).toString());
+
+  Future<void> setSoundEnabled(bool v) => _db.setSetting(SettingKeys.soundEnabled, v ? '1' : '0');
+
+  Future<void> setHapticEnabled(bool v) => _db.setSetting(SettingKeys.hapticEnabled, v ? '1' : '0');
+
+  Future<void> setSessionChunkSize(int v) => _db.setSetting(
+    SettingKeys.sessionChunkSize,
+    snapToChoice(v, sessionChunkChoices, defaultSessionChunkSize).toString(),
+  );
 
   static ThemeMode _parseTheme(String? s) =>
       ThemeMode.values.firstWhere((m) => m.name == s, orElse: () => ThemeMode.system);

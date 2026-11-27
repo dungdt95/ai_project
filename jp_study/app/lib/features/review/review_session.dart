@@ -1,5 +1,6 @@
 import '../../core/clock.dart';
 import '../../data/srs/review_service.dart';
+import '../../data/srs/session_summary.dart';
 import '../../data/srs/srs_scheduler.dart';
 
 /// Diễn biến một phiên ôn (logic thuần, không Flutter): hàng đợi, đánh giá, đưa thẻ học dở quay lại.
@@ -27,6 +28,9 @@ class ReviewSession {
   final int total;
   int reviewed = 0;
 
+  /// Combo, % nhớ, thời gian của phiên (chỉ hiển thị, không lưu DB).
+  final stats = SessionStatsCollector();
+
   ReviewEntry? get current => _queue.isEmpty ? null : _queue.first;
   int get remaining => _queue.length;
   bool get finished => _queue.isEmpty;
@@ -48,5 +52,9 @@ class ReviewSession {
       }
     }
     reviewed++;
+    lastMilestone = stats.add(rating, durationMs);
   }
+
+  /// Mốc combo vừa chạm ở lượt chấm gần nhất (null nếu không).
+  int? lastMilestone;
 }

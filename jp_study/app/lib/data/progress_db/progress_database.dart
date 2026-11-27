@@ -8,19 +8,37 @@ part 'progress_database.g.dart';
 ///
 /// Migration CHỈ cộng dồn (thêm bảng/cột); không drop cột/bảng chứa dữ liệu người dùng.
 /// Khi tăng [schemaVersion] phải viết nhánh `onUpgrade` tương ứng và test migration.
-@DriftDatabase(tables: [SrsCards, ReviewLogs, ExamSessions, ExamAttempts, MistakeBank, PersonalNotes, AppSettings])
+@DriftDatabase(
+  tables: [
+    SrsCards,
+    ReviewLogs,
+    ExamSessions,
+    ExamAttempts,
+    MistakeBank,
+    PersonalNotes,
+    AppSettings,
+    StreakFreezeDays,
+    ActivityRecords,
+    Achievements,
+  ],
+)
 class ProgressDatabase extends _$ProgressDatabase {
   ProgressDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
-      // Chưa có phiên bản cũ hơn. Ví dụ khi lên v2:
-      //   if (from < 2) await m.addColumn(srsCards, srsCards.newColumn);
+      // v1 -> v2 (M6): chỉ thêm 3 bảng mới, không đụng bảng cũ.
+      if (from < 2) {
+        await m.createTable(streakFreezeDays);
+        await m.createTable(activityRecords);
+        await m.createIndex(idxActivityKindScope);
+        await m.createTable(achievements);
+      }
     },
   );
 

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/m6_providers.dart';
 import '../../app/providers.dart';
 import '../../app/study_providers.dart';
 import '../../core/interval_format.dart';
+import '../../data/settings/settings_repository.dart' show defaultDailyCardGoal;
 import '../../data/srs/review_service.dart';
+import '../../data/srs/session_planner.dart';
+import '../../data/srs/session_summary.dart';
 import '../../data/srs/srs_scheduler.dart';
+import '../widgets/combo_badge.dart';
 import 'review_card_face.dart';
 import 'review_session.dart';
+import 'review_summary_view.dart';
 
 /// Phiên ôn tập: hằng ngày (hạn + thẻ mới) hoặc Cram Mode theo bài/gói.
 class ReviewSessionScreen extends ConsumerStatefulWidget {
@@ -15,12 +21,16 @@ class ReviewSessionScreen extends ConsumerStatefulWidget {
     super.key,
     this.filter = ReviewTypeFilter.all,
     this.cram = false,
+    this.quick = false,
     this.packId,
     this.lessonUid,
   });
 
   final ReviewTypeFilter filter;
   final bool cram;
+
+  /// "Học nhanh 3 phút": 8 thẻ ưu tiên nhất, ghi `activity_records(quick_session)` khi xong.
+  final bool quick;
   final String? packId, lessonUid;
 
   @override
@@ -34,6 +44,10 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   bool _busy = false;
   final _watch = Stopwatch();
 
+  // Tổng kết (M6.4).
+  int _goalBefore = 0, _goalAfter = 0, _goal = defaultDailyCardGoal;
+  bool _hasMore = false, _finishHandled = false;
+
   @override
   void initState() {
     super.initState();
@@ -45,9 +59,17 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
       final svc = ref.read(reviewServiceProvider);
       final entries = widget.cram
           ? await svc.cramQueue(packId: widget.packId, lessonUid: widget.lessonUid, filter: widget.filter)
-          : (await svc.buildQueue(filter: widget.filter)).all;
+          : await svc.buildSession(
+              limit: widget.quick ? quickSessionSize : ref.read(settingsProvider).sessionChunkSize,
+              filter: widget.filter,
+            );
+      final goalBefore = await ref.read(habitServiceProvider).todayActivity();
       if (!mounted) return;
       setState(() {
+        _goalBefore = goalBefore;
+        _finishHandled = false;
+        _hasMore = false;
+        _revealed = false;
         _session = ReviewSession(
           service: svc,
           entries: entries,
@@ -65,7 +87,17 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await _session!.rate(rating, durationMs: _watch.elapsedMilliseconds);
+      final s = _session!;
+      await s.rate(rating, durationMs: _watch.elapsedMilliseconds);
+      final fb = ref.read(feedbackServiceProvider);
+      if (s.lastMilestone case final n?) {
+        fb.comboMilestone(n);
+      } else if (rating >= SrsRating.hard) {
+        fb.correct();
+      } else {
+        fb.wrong();
+      }
+      if (s.finished) await _onFinished(s);
     } finally {
       _watch
         ..reset()
@@ -79,11 +111,48 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
     }
   }
 
+  /// Phiên xong: tiếng chúc mừng, tiến độ mục tiêu ngày, ghi Học nhanh, xem còn thẻ không.
+  Future<void> _onFinished(ReviewSession s) async {
+    if (_finishHandled) return;
+    _finishHandled = true;
+    ref.read(feedbackServiceProvider).sessionDone();
+    final habit = ref.read(habitServiceProvider);
+    final after = await habit.todayActivity();
+    final goal = await habit.goal();
+    final summary = s.stats.build();
+    if (widget.quick && !widget.cram) {
+      await habit.recordActivity(
+        kind: 'quick_session',
+        scopeKey: 'all',
+        score: summary.remembered,
+        maxScore: summary.reviewed,
+        durationMs: summary.durationMs,
+      );
+    }
+    final more = widget.cram ? 0 : (await ref.read(reviewServiceProvider).buildQueue(filter: widget.filter)).all.length;
+    ref.invalidate(habitSnapshotProvider);
+    if (mounted) {
+      setState(() {
+        _goalAfter = after;
+        _goal = goal;
+        _hasMore = more > 0;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = _session;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.cram ? 'Ôn tự do (Cram)' : 'Ôn tập')),
+      appBar: AppBar(
+        title: Text(
+          widget.cram
+              ? 'Ôn tự do (Cram)'
+              : widget.quick
+              ? 'Học nhanh 3 phút'
+              : 'Ôn tập',
+        ),
+      ),
       body: _error != null
           ? Center(child: Text('Không mở được phiên ôn: $_error'))
           : s == null
@@ -101,7 +170,16 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
               ),
             )
           : s.finished
-          ? _Summary(reviewed: s.reviewed, cram: widget.cram)
+          ? ReviewSummaryView(
+              summary: s.stats.build(),
+              cram: widget.cram,
+              goalText: goalProgressText(before: _goalBefore, after: _goalAfter, goal: _goal),
+              hasMore: _hasMore,
+              onContinue: () {
+                setState(() => _session = null);
+                _load();
+              },
+            )
           : _body(s),
     );
   }
@@ -114,7 +192,14 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         LinearProgressIndicator(value: s.total == 0 ? 0 : (s.total - s.remaining).clamp(0, s.total) / s.total),
         Padding(
           padding: const EdgeInsets.all(12),
-          child: Text('Còn ${s.remaining} thẻ', key: const ValueKey('review_remaining')),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 12,
+            children: [
+              Text('Còn ${s.remaining} thẻ', key: const ValueKey('review_remaining')),
+              ComboBadge(combo: s.stats.combo.current),
+            ],
+          ),
         ),
         Expanded(
           child: Center(
@@ -168,29 +253,6 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
           if (interval != null) Text(formatInterval(interval), style: Theme.of(context).textTheme.labelSmall),
         ],
       ),
-    ),
-  );
-}
-
-class _Summary extends StatelessWidget {
-  const _Summary({required this.reviewed, required this.cram});
-
-  final int reviewed;
-  final bool cram;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.emoji_events_outlined, size: 56),
-        const SizedBox(height: 12),
-        Text(
-          cram ? 'Xong! Đã xem lại $reviewed lượt.' : 'Xong! Đã ôn $reviewed lượt thẻ.',
-          key: const ValueKey('review_summary'),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-      ],
     ),
   );
 }

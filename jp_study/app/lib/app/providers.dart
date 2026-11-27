@@ -16,6 +16,7 @@ import '../data/progress_db/progress_database.dart';
 import '../data/settings/settings_repository.dart';
 import '../data/srs/srs_repository.dart';
 import 'app_env.dart';
+import 'm6_providers.dart' show habitServiceProvider;
 
 /// Phụ thuộc cấp app; `main()` và test override bằng `overrideWithValue`.
 final appEnvProvider = Provider<AppEnv>((ref) => throw UnimplementedError('appEnvProvider chưa được override'));
@@ -70,6 +71,27 @@ class SettingsController extends Notifier<AppSettingsData> {
   Future<void> setTargetRetention(double v) async {
     state = state.copyWith(targetRetention: clampRetention(v));
     await _repo.setTargetRetention(v);
+  }
+
+  Future<void> setDailyCardGoal(int v) async {
+    state = state.copyWith(dailyCardGoal: snapToChoice(v, dailyCardGoalChoices, defaultDailyCardGoal));
+    // Qua HabitService để ghi cả lịch sử mục tiêu (đổi mục tiêu không làm đứt chuỗi cũ).
+    await ref.read(habitServiceProvider).setGoal(v);
+  }
+
+  Future<void> setSoundEnabled(bool v) async {
+    state = state.copyWith(soundEnabled: v);
+    await _repo.setSoundEnabled(v);
+  }
+
+  Future<void> setHapticEnabled(bool v) async {
+    state = state.copyWith(hapticEnabled: v);
+    await _repo.setHapticEnabled(v);
+  }
+
+  Future<void> setSessionChunkSize(int v) async {
+    state = state.copyWith(sessionChunkSize: snapToChoice(v, sessionChunkChoices, defaultSessionChunkSize));
+    await _repo.setSessionChunkSize(v);
   }
 
   Future<void> setDriveFolderId(String id) async {

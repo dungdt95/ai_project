@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jpstudy/app/app_env.dart';
+import 'package:jpstudy/app/m6_providers.dart';
 import 'package:jpstudy/app/providers.dart';
 import 'package:jpstudy/data/audio/audio_player_service.dart';
 import 'package:jpstudy/data/settings/settings_repository.dart';
 
+import '../support/fake_feedback.dart';
 import '../support/pack_fixtures.dart';
 
 /// Bản giả của AudioPlayerService: ghi lại các file được yêu cầu phát.
@@ -39,10 +41,15 @@ Future<void> installSample(WidgetTester tester, TestEnv env) async {
   await tester.runAsync(() async => env.importer.install(await env.buildSample()));
 }
 
-Widget providerScope(AppEnv appEnv, FakeAudioService audio, Widget child) => ProviderScope(
-  overrides: [appEnvProvider.overrideWithValue(appEnv), audioPlayerServiceProvider.overrideWithValue(audio)],
-  child: child,
-);
+Widget providerScope(AppEnv appEnv, FakeAudioService audio, Widget child, {FakeFeedbackService? feedback}) =>
+    ProviderScope(
+      overrides: [
+        appEnvProvider.overrideWithValue(appEnv),
+        audioPlayerServiceProvider.overrideWithValue(audio),
+        feedbackServiceProvider.overrideWithValue(feedback ?? FakeFeedbackService()),
+      ],
+      child: child,
+    );
 
 /// Chờ tới khi [finder] xuất hiện (DB/stream chạy bất đồng bộ thật nên cần runAsync).
 Future<void> pumpUntil(WidgetTester tester, Finder finder) async {

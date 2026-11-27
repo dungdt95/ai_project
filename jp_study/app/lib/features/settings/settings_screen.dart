@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/widgets/ruby_text.dart';
+import '../../data/settings/settings_repository.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -67,6 +68,43 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text('Thói quen hằng ngày', style: Theme.of(context).textTheme.titleSmall),
+          ),
+          ListTile(
+            title: const Text('Mục tiêu mỗi ngày (lượt ôn)'),
+            subtitle: _choices(
+              key: 'daily_goal_segment',
+              choices: dailyCardGoalChoices,
+              selected: s.dailyCardGoal,
+              onSelected: ctl.setDailyCardGoal,
+            ),
+          ),
+          ListTile(
+            title: const Text('Số thẻ mỗi phiên ôn'),
+            subtitle: _choices(
+              key: 'session_chunk_segment',
+              choices: sessionChunkChoices,
+              selected: s.sessionChunkSize,
+              onSelected: ctl.setSessionChunkSize,
+            ),
+          ),
+          SwitchListTile(
+            key: const ValueKey('sound_switch'),
+            title: const Text('Âm thanh hiệu ứng'),
+            subtitle: const Text('Tiếng "ting" khi đúng, "bup" khi sai, nhạc chúc mừng khi xong phiên'),
+            value: s.soundEnabled,
+            onChanged: ctl.setSoundEnabled,
+          ),
+          SwitchListTile(
+            key: const ValueKey('haptic_switch'),
+            title: const Text('Rung phản hồi'),
+            subtitle: const Text('Rung nhẹ khi chấm đúng/sai'),
+            value: s.hapticEnabled,
+            onChanged: ctl.setHapticEnabled,
+          ),
+          const Divider(),
+          Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text('Giao diện', style: Theme.of(context).textTheme.titleSmall),
           ),
@@ -95,4 +133,19 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _choices({
+    required String key,
+    required List<int> choices,
+    required int selected,
+    required ValueChanged<int> onSelected,
+  }) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: SegmentedButton<int>(
+      key: ValueKey(key),
+      segments: [for (final c in choices) ButtonSegment(value: c, label: Text('$c'))],
+      selected: {selected},
+      onSelectionChanged: (v) => onSelected(v.single),
+    ),
+  );
 }

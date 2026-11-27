@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/exam_providers.dart';
 import '../../app/m5_providers.dart';
+import '../../app/m6_providers.dart';
 import '../../data/stats/stats_calculator.dart';
 import '../../data/stats/stats_repository.dart';
 import 'exam_score_chart.dart';
@@ -39,6 +40,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final selected = examUids.contains(_examUid) ? _examUid : null;
     final series = scoreSeries(s.examPoints, examUid: selected);
     final retention = s.retention30d;
+    final habit = ref.watch(habitSnapshotProvider).asData?.value;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -53,6 +55,21 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               unit: '${s.reviews30d} lượt',
               valueKey: 'stat_retention',
             ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          spacing: 8,
+          children: [
+            _Stat(
+              label: 'Chuỗi mục tiêu',
+              value: '${habit?.currentStreak ?? 0}',
+              unit:
+                  'ngày đạt '
+                  '${habit?.goal ?? '—'} lượt',
+              valueKey: 'stat_goal_streak',
+            ),
+            _Stat(label: 'Băng bảo vệ', value: '${habit?.freezes ?? 0}', unit: 'tối đa 3', valueKey: 'stat_freezes'),
           ],
         ),
         const SizedBox(height: 20),
@@ -119,7 +136,7 @@ class _Stat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(value, style: text.headlineSmall, key: valueKey == null ? null : ValueKey(valueKey)),
+              Text(value, style: text.headlineSmall, key: valueKey == null ? null : ValueKey<String>(valueKey!)),
               if (unit != null) Text(unit!, style: text.bodySmall),
               const SizedBox(height: 4),
               Text(label, style: text.labelMedium),

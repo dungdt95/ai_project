@@ -5,6 +5,7 @@ import '../../core/local_day.dart';
 import '../content/content_repository.dart';
 import '../notes/notes_repository.dart' show noteCardType;
 import '../progress_db/progress_database.dart';
+import 'session_planner.dart' as planner;
 import 'srs_scheduler.dart';
 
 /// Bộ lọc loại thẻ khi ôn.
@@ -117,6 +118,22 @@ class ReviewService {
           if (keep(f.$2)) f.$2,
       ].take(remaining).toList(),
     );
+  }
+
+  /// Thẻ cho một phiên (M6.6): đến hạn ưu tiên theo overdueRatio (thẻ sắp quên nhất trước), rồi thẻ mới; cắt còn
+  /// [limit]. Chỉ chọn/sắp, KHÔNG ghi DB, KHÔNG đổi lịch.
+  Future<List<ReviewEntry>> buildSession({int? limit, ReviewTypeFilter filter = ReviewTypeFilter.all}) async =>
+      planner.selectSession(await buildQueue(filter: filter), clock.nowMs(), limit: limit);
+
+  /// Thời gian trung vị mỗi thẻ (ms) từ 200 lượt ôn thật gần nhất; 12 s khi chưa có log.
+  Future<int> medianCardDurationMs() async {
+    final t = progress.reviewLogs;
+    final q = progress.selectOnly(t)
+      ..addColumns([t.durationMs])
+      ..where(t.isCram.equals(false) & t.durationMs.isBiggerThanValue(0))
+      ..orderBy([OrderingTerm.desc(t.reviewedAt)])
+      ..limit(200);
+    return planner.medianCardDurationMs([for (final r in await q.get()) r.read(t.durationMs)!]);
   }
 
   /// Số thẻ đến hạn + số thẻ mới còn được học hôm nay (cho Home).

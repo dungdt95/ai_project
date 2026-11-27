@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jpack_core/jpack_core.dart';
 
+import '../../app/m6_providers.dart';
 import '../../app/providers.dart';
 import '../../app/study_providers.dart';
+import '../../data/gamification/combo_tracker.dart';
 import '../../data/mistakes/mistake_repository.dart';
+import '../widgets/combo_badge.dart';
 import 'exercise_controllers.dart';
 import 'exercise_widgets.dart';
 
@@ -49,7 +52,7 @@ class ExerciseScreen extends ConsumerWidget {
 }
 
 /// Chạy một danh sách câu hỏi: hiện từng câu, "Câu tiếp" sau khi trả lời, tổng kết cuối.
-class ExerciseRunner extends StatefulWidget {
+class ExerciseRunner extends ConsumerStatefulWidget {
   const ExerciseRunner({super.key, required this.questions, this.onResult});
 
   final List<Question> questions;
@@ -58,11 +61,12 @@ class ExerciseRunner extends StatefulWidget {
   final void Function(Question question, bool correct)? onResult;
 
   @override
-  State<ExerciseRunner> createState() => _ExerciseRunnerState();
+  ConsumerState<ExerciseRunner> createState() => _ExerciseRunnerState();
 }
 
-class _ExerciseRunnerState extends State<ExerciseRunner> {
+class _ExerciseRunnerState extends ConsumerState<ExerciseRunner> {
   bool _pendingCorrect = false;
+  var _combo = ComboTracker();
   late ExerciseSession _session = ExerciseSession(widget.questions);
   bool _answered = false;
 
@@ -71,6 +75,15 @@ class _ExerciseRunnerState extends State<ExerciseRunner> {
     _pendingCorrect = correct;
     final q = _session.current;
     if (q != null) widget.onResult?.call(q, correct);
+    // Combo + âm/rung (M6.3): chỉ hiển thị, không ảnh hưởng gì khác.
+    final fb = ref.read(feedbackServiceProvider);
+    if (_combo.record(positive: correct) case final n?) {
+      fb.comboMilestone(n);
+    } else if (correct) {
+      fb.correct();
+    } else {
+      fb.wrong();
+    }
     setState(() => _answered = true);
   }
 
@@ -79,11 +92,13 @@ class _ExerciseRunnerState extends State<ExerciseRunner> {
       _session.record(_pendingCorrect);
       _answered = false;
     });
+    if (_session.current == null) ref.read(feedbackServiceProvider).sessionDone();
   }
 
   void _restart() => setState(() {
     _session = ExerciseSession(widget.questions);
     _answered = false;
+    _combo = ComboTracker();
   });
 
   @override
@@ -114,7 +129,13 @@ class _ExerciseRunnerState extends State<ExerciseRunner> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Câu ${_session.index + 1}/${_session.total}', style: Theme.of(context).textTheme.labelLarge),
+        Row(
+          children: [
+            Text('Câu ${_session.index + 1}/${_session.total}', style: Theme.of(context).textTheme.labelLarge),
+            const Spacer(),
+            ComboBadge(combo: _combo.current),
+          ],
+        ),
         const SizedBox(height: 12),
         // Key theo uid để mỗi câu có State (controller) riêng.
         switch (q) {

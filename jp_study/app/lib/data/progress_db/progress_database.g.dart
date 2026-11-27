@@ -3391,6 +3391,884 @@ class AppSettingsCompanion extends UpdateCompanion<AppSettingRow> {
   }
 }
 
+class $StreakFreezeDaysTable extends StreakFreezeDays
+    with TableInfo<$StreakFreezeDaysTable, StreakFreezeDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StreakFreezeDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usedAtMeta = const VerificationMeta('usedAt');
+  @override
+  late final GeneratedColumn<int> usedAt = GeneratedColumn<int>(
+    'used_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, usedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'streak_freeze_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StreakFreezeDayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('used_at')) {
+      context.handle(
+        _usedAtMeta,
+        usedAt.isAcceptableOrUnknown(data['used_at']!, _usedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  StreakFreezeDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StreakFreezeDayRow(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      usedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}used_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StreakFreezeDaysTable createAlias(String alias) {
+    return $StreakFreezeDaysTable(attachedDatabase, alias);
+  }
+}
+
+class StreakFreezeDayRow extends DataClass
+    implements Insertable<StreakFreezeDayRow> {
+  /// Ngày địa phương `YYYY-MM-DD`.
+  final String day;
+  final int usedAt;
+  const StreakFreezeDayRow({required this.day, required this.usedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<String>(day);
+    map['used_at'] = Variable<int>(usedAt);
+    return map;
+  }
+
+  StreakFreezeDaysCompanion toCompanion(bool nullToAbsent) {
+    return StreakFreezeDaysCompanion(day: Value(day), usedAt: Value(usedAt));
+  }
+
+  factory StreakFreezeDayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StreakFreezeDayRow(
+      day: serializer.fromJson<String>(json['day']),
+      usedAt: serializer.fromJson<int>(json['usedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<String>(day),
+      'usedAt': serializer.toJson<int>(usedAt),
+    };
+  }
+
+  StreakFreezeDayRow copyWith({String? day, int? usedAt}) =>
+      StreakFreezeDayRow(day: day ?? this.day, usedAt: usedAt ?? this.usedAt);
+  StreakFreezeDayRow copyWithCompanion(StreakFreezeDaysCompanion data) {
+    return StreakFreezeDayRow(
+      day: data.day.present ? data.day.value : this.day,
+      usedAt: data.usedAt.present ? data.usedAt.value : this.usedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StreakFreezeDayRow(')
+          ..write('day: $day, ')
+          ..write('usedAt: $usedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, usedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StreakFreezeDayRow &&
+          other.day == this.day &&
+          other.usedAt == this.usedAt);
+}
+
+class StreakFreezeDaysCompanion extends UpdateCompanion<StreakFreezeDayRow> {
+  final Value<String> day;
+  final Value<int> usedAt;
+  final Value<int> rowid;
+  const StreakFreezeDaysCompanion({
+    this.day = const Value.absent(),
+    this.usedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StreakFreezeDaysCompanion.insert({
+    required String day,
+    required int usedAt,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       usedAt = Value(usedAt);
+  static Insertable<StreakFreezeDayRow> custom({
+    Expression<String>? day,
+    Expression<int>? usedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (usedAt != null) 'used_at': usedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StreakFreezeDaysCompanion copyWith({
+    Value<String>? day,
+    Value<int>? usedAt,
+    Value<int>? rowid,
+  }) {
+    return StreakFreezeDaysCompanion(
+      day: day ?? this.day,
+      usedAt: usedAt ?? this.usedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (usedAt.present) {
+      map['used_at'] = Variable<int>(usedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StreakFreezeDaysCompanion(')
+          ..write('day: $day, ')
+          ..write('usedAt: $usedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ActivityRecordsTable extends ActivityRecords
+    with TableInfo<$ActivityRecordsTable, ActivityRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivityRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scopeKeyMeta = const VerificationMeta(
+    'scopeKey',
+  );
+  @override
+  late final GeneratedColumn<String> scopeKey = GeneratedColumn<String>(
+    'scope_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maxScoreMeta = const VerificationMeta(
+    'maxScore',
+  );
+  @override
+  late final GeneratedColumn<int> maxScore = GeneratedColumn<int>(
+    'max_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<int> at = GeneratedColumn<int>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    scopeKey,
+    score,
+    maxScore,
+    durationMs,
+    at,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivityRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('scope_key')) {
+      context.handle(
+        _scopeKeyMeta,
+        scopeKey.isAcceptableOrUnknown(data['scope_key']!, _scopeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeKeyMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreMeta);
+    }
+    if (data.containsKey('max_score')) {
+      context.handle(
+        _maxScoreMeta,
+        maxScore.isAcceptableOrUnknown(data['max_score']!, _maxScoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_maxScoreMeta);
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMsMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityRecordRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      scopeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope_key'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      maxScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_score'],
+      )!,
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at'],
+      )!,
+    );
+  }
+
+  @override
+  $ActivityRecordsTable createAlias(String alias) {
+    return $ActivityRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class ActivityRecordRow extends DataClass
+    implements Insertable<ActivityRecordRow> {
+  final int id;
+  final String kind;
+
+  /// Vd `pack:n5_sample`, `boss:n5_sample:1`, `all`.
+  final String scopeKey;
+  final int score;
+  final int maxScore;
+  final int durationMs;
+  final int at;
+  const ActivityRecordRow({
+    required this.id,
+    required this.kind,
+    required this.scopeKey,
+    required this.score,
+    required this.maxScore,
+    required this.durationMs,
+    required this.at,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['kind'] = Variable<String>(kind);
+    map['scope_key'] = Variable<String>(scopeKey);
+    map['score'] = Variable<int>(score);
+    map['max_score'] = Variable<int>(maxScore);
+    map['duration_ms'] = Variable<int>(durationMs);
+    map['at'] = Variable<int>(at);
+    return map;
+  }
+
+  ActivityRecordsCompanion toCompanion(bool nullToAbsent) {
+    return ActivityRecordsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      scopeKey: Value(scopeKey),
+      score: Value(score),
+      maxScore: Value(maxScore),
+      durationMs: Value(durationMs),
+      at: Value(at),
+    );
+  }
+
+  factory ActivityRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityRecordRow(
+      id: serializer.fromJson<int>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      scopeKey: serializer.fromJson<String>(json['scopeKey']),
+      score: serializer.fromJson<int>(json['score']),
+      maxScore: serializer.fromJson<int>(json['maxScore']),
+      durationMs: serializer.fromJson<int>(json['durationMs']),
+      at: serializer.fromJson<int>(json['at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>(kind),
+      'scopeKey': serializer.toJson<String>(scopeKey),
+      'score': serializer.toJson<int>(score),
+      'maxScore': serializer.toJson<int>(maxScore),
+      'durationMs': serializer.toJson<int>(durationMs),
+      'at': serializer.toJson<int>(at),
+    };
+  }
+
+  ActivityRecordRow copyWith({
+    int? id,
+    String? kind,
+    String? scopeKey,
+    int? score,
+    int? maxScore,
+    int? durationMs,
+    int? at,
+  }) => ActivityRecordRow(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    scopeKey: scopeKey ?? this.scopeKey,
+    score: score ?? this.score,
+    maxScore: maxScore ?? this.maxScore,
+    durationMs: durationMs ?? this.durationMs,
+    at: at ?? this.at,
+  );
+  ActivityRecordRow copyWithCompanion(ActivityRecordsCompanion data) {
+    return ActivityRecordRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      scopeKey: data.scopeKey.present ? data.scopeKey.value : this.scopeKey,
+      score: data.score.present ? data.score.value : this.score,
+      maxScore: data.maxScore.present ? data.maxScore.value : this.maxScore,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
+      at: data.at.present ? data.at.value : this.at,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityRecordRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('scopeKey: $scopeKey, ')
+          ..write('score: $score, ')
+          ..write('maxScore: $maxScore, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, kind, scopeKey, score, maxScore, durationMs, at);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityRecordRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.scopeKey == this.scopeKey &&
+          other.score == this.score &&
+          other.maxScore == this.maxScore &&
+          other.durationMs == this.durationMs &&
+          other.at == this.at);
+}
+
+class ActivityRecordsCompanion extends UpdateCompanion<ActivityRecordRow> {
+  final Value<int> id;
+  final Value<String> kind;
+  final Value<String> scopeKey;
+  final Value<int> score;
+  final Value<int> maxScore;
+  final Value<int> durationMs;
+  final Value<int> at;
+  const ActivityRecordsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.scopeKey = const Value.absent(),
+    this.score = const Value.absent(),
+    this.maxScore = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.at = const Value.absent(),
+  });
+  ActivityRecordsCompanion.insert({
+    this.id = const Value.absent(),
+    required String kind,
+    required String scopeKey,
+    required int score,
+    required int maxScore,
+    required int durationMs,
+    required int at,
+  }) : kind = Value(kind),
+       scopeKey = Value(scopeKey),
+       score = Value(score),
+       maxScore = Value(maxScore),
+       durationMs = Value(durationMs),
+       at = Value(at);
+  static Insertable<ActivityRecordRow> custom({
+    Expression<int>? id,
+    Expression<String>? kind,
+    Expression<String>? scopeKey,
+    Expression<int>? score,
+    Expression<int>? maxScore,
+    Expression<int>? durationMs,
+    Expression<int>? at,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (scopeKey != null) 'scope_key': scopeKey,
+      if (score != null) 'score': score,
+      if (maxScore != null) 'max_score': maxScore,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (at != null) 'at': at,
+    });
+  }
+
+  ActivityRecordsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? kind,
+    Value<String>? scopeKey,
+    Value<int>? score,
+    Value<int>? maxScore,
+    Value<int>? durationMs,
+    Value<int>? at,
+  }) {
+    return ActivityRecordsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      scopeKey: scopeKey ?? this.scopeKey,
+      score: score ?? this.score,
+      maxScore: maxScore ?? this.maxScore,
+      durationMs: durationMs ?? this.durationMs,
+      at: at ?? this.at,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (scopeKey.present) {
+      map['scope_key'] = Variable<String>(scopeKey.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (maxScore.present) {
+      map['max_score'] = Variable<int>(maxScore.value);
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<int>(at.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('scopeKey: $scopeKey, ')
+          ..write('score: $score, ')
+          ..write('maxScore: $maxScore, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('at: $at')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AchievementsTable extends Achievements
+    with TableInfo<$AchievementsTable, AchievementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AchievementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _achievementIdMeta = const VerificationMeta(
+    'achievementId',
+  );
+  @override
+  late final GeneratedColumn<String> achievementId = GeneratedColumn<String>(
+    'achievement_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockedAtMeta = const VerificationMeta(
+    'unlockedAt',
+  );
+  @override
+  late final GeneratedColumn<int> unlockedAt = GeneratedColumn<int>(
+    'unlocked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [achievementId, unlockedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'achievements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AchievementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('achievement_id')) {
+      context.handle(
+        _achievementIdMeta,
+        achievementId.isAcceptableOrUnknown(
+          data['achievement_id']!,
+          _achievementIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_achievementIdMeta);
+    }
+    if (data.containsKey('unlocked_at')) {
+      context.handle(
+        _unlockedAtMeta,
+        unlockedAt.isAcceptableOrUnknown(data['unlocked_at']!, _unlockedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unlockedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {achievementId};
+  @override
+  AchievementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AchievementRow(
+      achievementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}achievement_id'],
+      )!,
+      unlockedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unlocked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AchievementsTable createAlias(String alias) {
+    return $AchievementsTable(attachedDatabase, alias);
+  }
+}
+
+class AchievementRow extends DataClass implements Insertable<AchievementRow> {
+  final String achievementId;
+  final int unlockedAt;
+  const AchievementRow({required this.achievementId, required this.unlockedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['achievement_id'] = Variable<String>(achievementId);
+    map['unlocked_at'] = Variable<int>(unlockedAt);
+    return map;
+  }
+
+  AchievementsCompanion toCompanion(bool nullToAbsent) {
+    return AchievementsCompanion(
+      achievementId: Value(achievementId),
+      unlockedAt: Value(unlockedAt),
+    );
+  }
+
+  factory AchievementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AchievementRow(
+      achievementId: serializer.fromJson<String>(json['achievementId']),
+      unlockedAt: serializer.fromJson<int>(json['unlockedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'achievementId': serializer.toJson<String>(achievementId),
+      'unlockedAt': serializer.toJson<int>(unlockedAt),
+    };
+  }
+
+  AchievementRow copyWith({String? achievementId, int? unlockedAt}) =>
+      AchievementRow(
+        achievementId: achievementId ?? this.achievementId,
+        unlockedAt: unlockedAt ?? this.unlockedAt,
+      );
+  AchievementRow copyWithCompanion(AchievementsCompanion data) {
+    return AchievementRow(
+      achievementId: data.achievementId.present
+          ? data.achievementId.value
+          : this.achievementId,
+      unlockedAt: data.unlockedAt.present
+          ? data.unlockedAt.value
+          : this.unlockedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AchievementRow(')
+          ..write('achievementId: $achievementId, ')
+          ..write('unlockedAt: $unlockedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(achievementId, unlockedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AchievementRow &&
+          other.achievementId == this.achievementId &&
+          other.unlockedAt == this.unlockedAt);
+}
+
+class AchievementsCompanion extends UpdateCompanion<AchievementRow> {
+  final Value<String> achievementId;
+  final Value<int> unlockedAt;
+  final Value<int> rowid;
+  const AchievementsCompanion({
+    this.achievementId = const Value.absent(),
+    this.unlockedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AchievementsCompanion.insert({
+    required String achievementId,
+    required int unlockedAt,
+    this.rowid = const Value.absent(),
+  }) : achievementId = Value(achievementId),
+       unlockedAt = Value(unlockedAt);
+  static Insertable<AchievementRow> custom({
+    Expression<String>? achievementId,
+    Expression<int>? unlockedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (achievementId != null) 'achievement_id': achievementId,
+      if (unlockedAt != null) 'unlocked_at': unlockedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AchievementsCompanion copyWith({
+    Value<String>? achievementId,
+    Value<int>? unlockedAt,
+    Value<int>? rowid,
+  }) {
+    return AchievementsCompanion(
+      achievementId: achievementId ?? this.achievementId,
+      unlockedAt: unlockedAt ?? this.unlockedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (achievementId.present) {
+      map['achievement_id'] = Variable<String>(achievementId.value);
+    }
+    if (unlockedAt.present) {
+      map['unlocked_at'] = Variable<int>(unlockedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AchievementsCompanion(')
+          ..write('achievementId: $achievementId, ')
+          ..write('unlockedAt: $unlockedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ProgressDatabase extends GeneratedDatabase {
   _$ProgressDatabase(QueryExecutor e) : super(e);
   $ProgressDatabaseManager get managers => $ProgressDatabaseManager(this);
@@ -3401,6 +4279,13 @@ abstract class _$ProgressDatabase extends GeneratedDatabase {
   late final $MistakeBankTable mistakeBank = $MistakeBankTable(this);
   late final $PersonalNotesTable personalNotes = $PersonalNotesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $StreakFreezeDaysTable streakFreezeDays = $StreakFreezeDaysTable(
+    this,
+  );
+  late final $ActivityRecordsTable activityRecords = $ActivityRecordsTable(
+    this,
+  );
+  late final $AchievementsTable achievements = $AchievementsTable(this);
   late final Index idxSrsDue = Index(
     'idx_srs_due',
     'CREATE INDEX idx_srs_due ON srs_cards (due_at)',
@@ -3412,6 +4297,10 @@ abstract class _$ProgressDatabase extends GeneratedDatabase {
   late final Index idxExamAttemptsExam = Index(
     'idx_exam_attempts_exam',
     'CREATE INDEX idx_exam_attempts_exam ON exam_attempts (exam_uid)',
+  );
+  late final Index idxActivityKindScope = Index(
+    'idx_activity_kind_scope',
+    'CREATE INDEX idx_activity_kind_scope ON activity_records (kind, scope_key)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3425,9 +4314,13 @@ abstract class _$ProgressDatabase extends GeneratedDatabase {
     mistakeBank,
     personalNotes,
     appSettings,
+    streakFreezeDays,
+    activityRecords,
+    achievements,
     idxSrsDue,
     idxReviewLogsItem,
     idxExamAttemptsExam,
+    idxActivityKindScope,
   ];
 }
 
@@ -5192,6 +6085,556 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSettingRow,
       PrefetchHooks Function()
     >;
+typedef $$StreakFreezeDaysTableCreateCompanionBuilder =
+    StreakFreezeDaysCompanion Function({
+      required String day,
+      required int usedAt,
+      Value<int> rowid,
+    });
+typedef $$StreakFreezeDaysTableUpdateCompanionBuilder =
+    StreakFreezeDaysCompanion Function({
+      Value<String> day,
+      Value<int> usedAt,
+      Value<int> rowid,
+    });
+
+class $$StreakFreezeDaysTableFilterComposer
+    extends Composer<_$ProgressDatabase, $StreakFreezeDaysTable> {
+  $$StreakFreezeDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StreakFreezeDaysTableOrderingComposer
+    extends Composer<_$ProgressDatabase, $StreakFreezeDaysTable> {
+  $$StreakFreezeDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StreakFreezeDaysTableAnnotationComposer
+    extends Composer<_$ProgressDatabase, $StreakFreezeDaysTable> {
+  $$StreakFreezeDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get usedAt =>
+      $composableBuilder(column: $table.usedAt, builder: (column) => column);
+}
+
+class $$StreakFreezeDaysTableTableManager
+    extends
+        RootTableManager<
+          _$ProgressDatabase,
+          $StreakFreezeDaysTable,
+          StreakFreezeDayRow,
+          $$StreakFreezeDaysTableFilterComposer,
+          $$StreakFreezeDaysTableOrderingComposer,
+          $$StreakFreezeDaysTableAnnotationComposer,
+          $$StreakFreezeDaysTableCreateCompanionBuilder,
+          $$StreakFreezeDaysTableUpdateCompanionBuilder,
+          (
+            StreakFreezeDayRow,
+            BaseReferences<
+              _$ProgressDatabase,
+              $StreakFreezeDaysTable,
+              StreakFreezeDayRow
+            >,
+          ),
+          StreakFreezeDayRow,
+          PrefetchHooks Function()
+        > {
+  $$StreakFreezeDaysTableTableManager(
+    _$ProgressDatabase db,
+    $StreakFreezeDaysTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StreakFreezeDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StreakFreezeDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StreakFreezeDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> day = const Value.absent(),
+                Value<int> usedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StreakFreezeDaysCompanion(
+                day: day,
+                usedAt: usedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String day,
+                required int usedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StreakFreezeDaysCompanion.insert(
+                day: day,
+                usedAt: usedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StreakFreezeDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ProgressDatabase,
+      $StreakFreezeDaysTable,
+      StreakFreezeDayRow,
+      $$StreakFreezeDaysTableFilterComposer,
+      $$StreakFreezeDaysTableOrderingComposer,
+      $$StreakFreezeDaysTableAnnotationComposer,
+      $$StreakFreezeDaysTableCreateCompanionBuilder,
+      $$StreakFreezeDaysTableUpdateCompanionBuilder,
+      (
+        StreakFreezeDayRow,
+        BaseReferences<
+          _$ProgressDatabase,
+          $StreakFreezeDaysTable,
+          StreakFreezeDayRow
+        >,
+      ),
+      StreakFreezeDayRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ActivityRecordsTableCreateCompanionBuilder =
+    ActivityRecordsCompanion Function({
+      Value<int> id,
+      required String kind,
+      required String scopeKey,
+      required int score,
+      required int maxScore,
+      required int durationMs,
+      required int at,
+    });
+typedef $$ActivityRecordsTableUpdateCompanionBuilder =
+    ActivityRecordsCompanion Function({
+      Value<int> id,
+      Value<String> kind,
+      Value<String> scopeKey,
+      Value<int> score,
+      Value<int> maxScore,
+      Value<int> durationMs,
+      Value<int> at,
+    });
+
+class $$ActivityRecordsTableFilterComposer
+    extends Composer<_$ProgressDatabase, $ActivityRecordsTable> {
+  $$ActivityRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scopeKey => $composableBuilder(
+    column: $table.scopeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxScore => $composableBuilder(
+    column: $table.maxScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ActivityRecordsTableOrderingComposer
+    extends Composer<_$ProgressDatabase, $ActivityRecordsTable> {
+  $$ActivityRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scopeKey => $composableBuilder(
+    column: $table.scopeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxScore => $composableBuilder(
+    column: $table.maxScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ActivityRecordsTableAnnotationComposer
+    extends Composer<_$ProgressDatabase, $ActivityRecordsTable> {
+  $$ActivityRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get scopeKey =>
+      $composableBuilder(column: $table.scopeKey, builder: (column) => column);
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get maxScore =>
+      $composableBuilder(column: $table.maxScore, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+}
+
+class $$ActivityRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$ProgressDatabase,
+          $ActivityRecordsTable,
+          ActivityRecordRow,
+          $$ActivityRecordsTableFilterComposer,
+          $$ActivityRecordsTableOrderingComposer,
+          $$ActivityRecordsTableAnnotationComposer,
+          $$ActivityRecordsTableCreateCompanionBuilder,
+          $$ActivityRecordsTableUpdateCompanionBuilder,
+          (
+            ActivityRecordRow,
+            BaseReferences<
+              _$ProgressDatabase,
+              $ActivityRecordsTable,
+              ActivityRecordRow
+            >,
+          ),
+          ActivityRecordRow,
+          PrefetchHooks Function()
+        > {
+  $$ActivityRecordsTableTableManager(
+    _$ProgressDatabase db,
+    $ActivityRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivityRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivityRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivityRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> scopeKey = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> maxScore = const Value.absent(),
+                Value<int> durationMs = const Value.absent(),
+                Value<int> at = const Value.absent(),
+              }) => ActivityRecordsCompanion(
+                id: id,
+                kind: kind,
+                scopeKey: scopeKey,
+                score: score,
+                maxScore: maxScore,
+                durationMs: durationMs,
+                at: at,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String kind,
+                required String scopeKey,
+                required int score,
+                required int maxScore,
+                required int durationMs,
+                required int at,
+              }) => ActivityRecordsCompanion.insert(
+                id: id,
+                kind: kind,
+                scopeKey: scopeKey,
+                score: score,
+                maxScore: maxScore,
+                durationMs: durationMs,
+                at: at,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ActivityRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ProgressDatabase,
+      $ActivityRecordsTable,
+      ActivityRecordRow,
+      $$ActivityRecordsTableFilterComposer,
+      $$ActivityRecordsTableOrderingComposer,
+      $$ActivityRecordsTableAnnotationComposer,
+      $$ActivityRecordsTableCreateCompanionBuilder,
+      $$ActivityRecordsTableUpdateCompanionBuilder,
+      (
+        ActivityRecordRow,
+        BaseReferences<
+          _$ProgressDatabase,
+          $ActivityRecordsTable,
+          ActivityRecordRow
+        >,
+      ),
+      ActivityRecordRow,
+      PrefetchHooks Function()
+    >;
+typedef $$AchievementsTableCreateCompanionBuilder =
+    AchievementsCompanion Function({
+      required String achievementId,
+      required int unlockedAt,
+      Value<int> rowid,
+    });
+typedef $$AchievementsTableUpdateCompanionBuilder =
+    AchievementsCompanion Function({
+      Value<String> achievementId,
+      Value<int> unlockedAt,
+      Value<int> rowid,
+    });
+
+class $$AchievementsTableFilterComposer
+    extends Composer<_$ProgressDatabase, $AchievementsTable> {
+  $$AchievementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get achievementId => $composableBuilder(
+    column: $table.achievementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AchievementsTableOrderingComposer
+    extends Composer<_$ProgressDatabase, $AchievementsTable> {
+  $$AchievementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get achievementId => $composableBuilder(
+    column: $table.achievementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AchievementsTableAnnotationComposer
+    extends Composer<_$ProgressDatabase, $AchievementsTable> {
+  $$AchievementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get achievementId => $composableBuilder(
+    column: $table.achievementId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$AchievementsTableTableManager
+    extends
+        RootTableManager<
+          _$ProgressDatabase,
+          $AchievementsTable,
+          AchievementRow,
+          $$AchievementsTableFilterComposer,
+          $$AchievementsTableOrderingComposer,
+          $$AchievementsTableAnnotationComposer,
+          $$AchievementsTableCreateCompanionBuilder,
+          $$AchievementsTableUpdateCompanionBuilder,
+          (
+            AchievementRow,
+            BaseReferences<
+              _$ProgressDatabase,
+              $AchievementsTable,
+              AchievementRow
+            >,
+          ),
+          AchievementRow,
+          PrefetchHooks Function()
+        > {
+  $$AchievementsTableTableManager(
+    _$ProgressDatabase db,
+    $AchievementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AchievementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AchievementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AchievementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> achievementId = const Value.absent(),
+                Value<int> unlockedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementsCompanion(
+                achievementId: achievementId,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String achievementId,
+                required int unlockedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementsCompanion.insert(
+                achievementId: achievementId,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AchievementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ProgressDatabase,
+      $AchievementsTable,
+      AchievementRow,
+      $$AchievementsTableFilterComposer,
+      $$AchievementsTableOrderingComposer,
+      $$AchievementsTableAnnotationComposer,
+      $$AchievementsTableCreateCompanionBuilder,
+      $$AchievementsTableUpdateCompanionBuilder,
+      (
+        AchievementRow,
+        BaseReferences<_$ProgressDatabase, $AchievementsTable, AchievementRow>,
+      ),
+      AchievementRow,
+      PrefetchHooks Function()
+    >;
 
 class $ProgressDatabaseManager {
   final _$ProgressDatabase _db;
@@ -5210,4 +6653,10 @@ class $ProgressDatabaseManager {
       $$PersonalNotesTableTableManager(_db, _db.personalNotes);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$StreakFreezeDaysTableTableManager get streakFreezeDays =>
+      $$StreakFreezeDaysTableTableManager(_db, _db.streakFreezeDays);
+  $$ActivityRecordsTableTableManager get activityRecords =>
+      $$ActivityRecordsTableTableManager(_db, _db.activityRecords);
+  $$AchievementsTableTableManager get achievements =>
+      $$AchievementsTableTableManager(_db, _db.achievements);
 }

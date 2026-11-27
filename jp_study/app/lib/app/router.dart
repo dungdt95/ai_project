@@ -54,6 +54,7 @@ abstract final class Routes {
   static String reviewSession({
     ReviewTypeFilter filter = ReviewTypeFilter.all,
     bool cram = false,
+    bool quick = false,
     String? packId,
     String? lessonUid,
   }) => Uri(
@@ -61,6 +62,7 @@ abstract final class Routes {
     queryParameters: {
       if (filter != ReviewTypeFilter.all) 'type': filter.name,
       if (cram) 'cram': '1',
+      if (quick) 'quick': '1',
       'pack': ?packId,
       'lesson': ?lessonUid,
     },
@@ -104,6 +106,7 @@ GoRouter buildRouter() => GoRouter(
                 orElse: () => ReviewTypeFilter.all,
               ),
               cram: q['cram'] == '1',
+              quick: q['quick'] == '1',
               packId: q['pack'],
               lessonUid: q['lesson'],
             );
