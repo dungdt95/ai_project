@@ -103,6 +103,20 @@ class SettingsScreen extends ConsumerWidget {
             value: s.hapticEnabled,
             onChanged: ctl.setHapticEnabled,
           ),
+          SwitchListTile(
+            key: const ValueKey('review_modes_switch'),
+            title: const Text('Ôn nhiều kiểu hỏi'),
+            subtitle: const Text('Xoay vòng lật thẻ, điền khuyết, nghe theo mức nhớ của từng thẻ. Tắt = luôn lật thẻ'),
+            value: s.reviewModesEnabled,
+            onChanged: ctl.setReviewModesEnabled,
+          ),
+          SwitchListTile(
+            key: const ValueKey('typing_mode_switch'),
+            title: const Text('Cho phép gõ kana khi ôn'),
+            subtitle: const Text('Thỉnh thoảng yêu cầu gõ cách đọc (hiragana hoặc romaji) cho từ đã thuộc'),
+            value: s.typingModeEnabled,
+            onChanged: s.reviewModesEnabled ? ctl.setTypingModeEnabled : null,
+          ),
           const Divider(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),

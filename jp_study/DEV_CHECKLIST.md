@@ -74,21 +74,21 @@
 Checklist chung A vẫn áp dụng + DEV_RULES §8.
 
 ### M6 — Phản hồi tức thì & Thói quen
-- [ ] M6.1 progress.db v2: 3 bảng mới; test nâng cấp DB v1 có dữ liệu → dữ liệu cũ nguyên vẹn; khôi phục backup v1 trên app v2 OK
-- [ ] M6.2 `FeedbackService` có interface + bản giả; tắt âm/rung trong Cài đặt có hiệu lực; 3 file sfx sinh bằng script, < 30 KB/file
-- [ ] M6.3 Combo: tăng khi rating ≥ Khó, reset khi Quên; mốc 5/10/15; không ghi DB (test thuần)
-- [ ] M6.4 Tổng kết phiên: số thẻ, % nhớ, combo max, thời gian (trần 60 s/thẻ), tiến độ mục tiêu ngày
-- [ ] M6.5 Chuỗi + băng: test lỡ 1 ngày có/không băng, lỡ 2 ngày 1 băng, reconcile chạy 2 lần không trừ thêm, thưởng ở mốc 7/14, trần 3, đổi múi giờ
-- [ ] M6.6 `buildSession` không đổi lịch; ưu tiên theo overdueRatio; chia phiên 20; "Phiên 1/N" khi > 60; Học nhanh 3 phút = 8 thẻ
-- [ ] M6.7 Home: 1 CTA chính, chuỗi/băng/vòng mục tiêu, khối tiến độ; key widget cũ giữ nguyên; file ≤ 400 dòng
-- [ ] M6.8 Cài đặt: mục tiêu ngày, âm thanh, rung, cỡ phiên — lưu `app_settings`
+- [x] M6.1 progress.db v2: 3 bảng mới; test nâng cấp DB v1 có dữ liệu → dữ liệu cũ nguyên vẹn; khôi phục backup v1 trên app v2 OK
+- [x] M6.2 `FeedbackService` có interface + bản giả; tắt âm/rung trong Cài đặt có hiệu lực; 3 file sfx sinh bằng script, < 30 KB/file
+- [x] M6.3 Combo: tăng khi rating ≥ Khó, reset khi Quên; mốc 5/10/15; không ghi DB (test thuần)
+- [x] M6.4 Tổng kết phiên: số thẻ, % nhớ, combo max, thời gian (trần 60 s/thẻ), tiến độ mục tiêu ngày
+- [x] M6.5 Chuỗi + băng: test lỡ 1 ngày có/không băng, lỡ 2 ngày 1 băng, reconcile chạy 2 lần không trừ thêm, thưởng ở mốc 7/14, trần 3, đổi múi giờ
+- [x] M6.6 `buildSession` không đổi lịch; ưu tiên theo overdueRatio; chia phiên 20; "Phiên 1/N" khi > 60; Học nhanh 3 phút = 8 thẻ
+- [x] M6.7 Home: 1 CTA chính, chuỗi/băng/vòng mục tiêu, khối tiến độ; key widget cũ giữ nguyên; file ≤ 400 dòng
+- [x] M6.8 Cài đặt: mục tiêu ngày, âm thanh, rung, cỡ phiên — lưu `app_settings`
 
 ### M7 — Ôn tập đa chế độ
-- [ ] M7.1 `makeCloze` ≥ 12 ca test (kể cả động từ/tính từ đã chia, ruby); `romajiToHiragana` ≥ 30 ca; grammar cloze chạy trên 10 mẫu gói mẫu (báo cáo bảng khớp)
-- [ ] M7.2 Bảng chọn chế độ tất định; thiếu dữ liệu → flip; tắt `review_modes_enabled` → luôn flip
-- [ ] M7.3 Widget test: cloze có chỗ trống; listen ẩn chữ + tự phát; typing sai chỉ bật "Quên" + nút chấp nhận
-- [ ] M7.4 Gợi ý Kanji 2 lớp (bộ thủ + Hán-Việt → mnemonic)
-- [ ] M7.5 Combo/feedback trong phiên ôn; `srs_cards` chỉ đổi qua `review()`
+- [x] M7.1 `makeCloze` ≥ 12 ca test (kể cả động từ/tính từ đã chia, ruby); `romajiToHiragana` ≥ 30 ca; grammar cloze chạy trên 10 mẫu gói mẫu (báo cáo bảng khớp)
+- [x] M7.2 Bảng chọn chế độ tất định; thiếu dữ liệu → flip; tắt `review_modes_enabled` → luôn flip
+- [x] M7.3 Widget test: cloze có chỗ trống; listen ẩn chữ + tự phát; typing sai chỉ bật "Quên" + nút chấp nhận
+- [x] M7.4 Gợi ý Kanji 2 lớp (bộ thủ + Hán-Việt → mnemonic)
+- [x] M7.5 Combo/feedback trong phiên ôn; `srs_cards` chỉ đổi qua `review()`
 
 ### M8 — Ngữ pháp Giai đoạn A
 - [ ] M8.1 3 tab Hiểu nhanh / Ví dụ & So sánh / Luyện ngay; tab Luyện ngay chạy được mcq + star_order tại chỗ

@@ -14,3 +14,6 @@ export 'src/scoring/scoring.dart';
 export 'src/validate/exam_checks.dart' show examTotalMax;
 export 'src/validate/pack_content.dart';
 export 'src/validate/pack_validator.dart' show validatePack;
+export 'src/learn/cloze.dart' show ClozeResult, makeCloze;
+export 'src/learn/grammar_cloze.dart' show grammarPatternFragments, makeGrammarCloze;
+export 'src/learn/kana_input.dart' show isKanaAnswerCorrect, normalizeKanaAnswer, romajiToHiragana;

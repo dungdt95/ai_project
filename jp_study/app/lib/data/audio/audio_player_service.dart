@@ -68,6 +68,13 @@ class PackAudioPlayer {
     return p.isWithin(root, full) ? full : null;
   }
 
+  /// File audio có thật sự tồn tại trong gói không (để chế độ Nghe lùi về lật thẻ khi thiếu file).
+  bool exists(String mediaDir, String? ref) {
+    if (ref == null || ref.isEmpty) return false;
+    final path = resolve(mediaDir, ref);
+    return path != null && File(path).existsSync();
+  }
+
   /// Phát; trả `null` nếu thành công, ngược lại là thông báo lỗi tiếng Việt (không ném, không crash).
   Future<String?> play(String mediaDir, String? ref) async {
     if (ref == null || ref.isEmpty) return 'Mục này chưa có âm thanh.';

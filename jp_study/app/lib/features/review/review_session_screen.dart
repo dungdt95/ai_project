@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/m6_providers.dart';
+import '../../app/m7_providers.dart';
 import '../../app/providers.dart';
 import '../../app/study_providers.dart';
 import '../../core/interval_format.dart';
 import '../../data/settings/settings_repository.dart' show defaultDailyCardGoal;
+import '../../data/srs/review_mode.dart';
 import '../../data/srs/review_service.dart';
 import '../../data/srs/session_planner.dart';
 import '../../data/srs/session_summary.dart';
@@ -42,6 +44,10 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   Object? _error;
   bool _revealed = false;
   bool _busy = false;
+
+  // Chế độ gõ kana (M7.3): kết quả kiểm tra của thẻ hiện tại (null = chưa kiểm/không phải chế độ gõ).
+  bool? _typingResult;
+  bool _typingAccepted = false;
   final _watch = Stopwatch();
 
   // Tổng kết (M6.4).
@@ -70,6 +76,8 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         _finishHandled = false;
         _hasMore = false;
         _revealed = false;
+        _typingResult = null;
+        _typingAccepted = false;
         _session = ReviewSession(
           service: svc,
           entries: entries,
@@ -92,6 +100,8 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
       final fb = ref.read(feedbackServiceProvider);
       if (s.lastMilestone case final n?) {
         fb.comboMilestone(n);
+      } else if (_typingResult != null) {
+        // Chế độ gõ đã phát đúng/sai lúc kiểm tra, không phát lại.
       } else if (rating >= SrsRating.hard) {
         fb.correct();
       } else {
@@ -106,6 +116,8 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         setState(() {
           _busy = false;
           _revealed = false;
+          _typingResult = null;
+          _typingAccepted = false;
         });
       }
     }
@@ -187,6 +199,9 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   Widget _body(ReviewSession s) {
     final e = s.current!;
     final intervals = widget.cram || !_revealed ? null : s.intervals(e);
+    final mode = ref.watch(cardPlanProvider((uid: e.uid, type: e.type, reps: e.state.reps)))?.mode ?? ReviewMode.flip;
+    // Gõ sai (chưa bấm 'Tôi gõ nhầm'): chỉ cho chấm Quên.
+    final locked = _typingResult == false && !_typingAccepted;
     return Column(
       children: [
         LinearProgressIndicator(value: s.total == 0 ? 0 : (s.total - s.remaining).clamp(0, s.total) / s.total),
@@ -205,47 +220,83 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              child: ReviewCardFace(key: ValueKey(e.uid), entry: e, revealed: _revealed),
+              child: ReviewCardFace(
+                key: ValueKey('${e.uid}#${s.reviewed}'),
+                entry: e,
+                revealed: _revealed,
+                onTypingChecked: _onTypingChecked,
+              ),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: !_revealed
-              ? SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const ValueKey('show_answer'),
-                    onPressed: () => setState(() => _revealed = true),
-                    child: const Text('Hiện đáp án'),
-                  ),
-                )
-              : widget.cram
-              ? Row(
-                  spacing: 12,
-                  children: [
-                    _rateButton('Chưa nhớ', SrsRating.again, null),
-                    _rateButton('Đã nhớ', SrsRating.good, null),
-                  ],
-                )
-              : Row(
-                  spacing: 8,
-                  children: [
-                    _rateButton('Quên', SrsRating.again, intervals![SrsRating.again]),
-                    _rateButton('Khó', SrsRating.hard, intervals[SrsRating.hard]),
-                    _rateButton('Tốt', SrsRating.good, intervals[SrsRating.good]),
-                    _rateButton('Dễ', SrsRating.easy, intervals[SrsRating.easy]),
-                  ],
-                ),
-        ),
+        Padding(padding: const EdgeInsets.all(16), child: _bottomBar(mode, intervals, locked)),
       ],
     );
   }
 
-  Widget _rateButton(String label, int rating, Duration? interval) => Expanded(
+  void _onTypingChecked(bool correct) {
+    final fb = ref.read(feedbackServiceProvider);
+    correct ? fb.correct() : fb.wrong();
+    setState(() {
+      _typingResult = correct;
+      _revealed = true;
+    });
+  }
+
+  Widget _bottomBar(ReviewMode mode, Map<int, Duration>? intervals, bool locked) {
+    if (!_revealed) {
+      // Chế độ gõ có nút 'Kiểm tra' riêng trong thẻ.
+      if (mode == ReviewMode.typing) return const SizedBox.shrink();
+      return SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          key: const ValueKey('show_answer'),
+          onPressed: () => setState(() => _revealed = true),
+          child: const Text('Hiện đáp án'),
+        ),
+      );
+    }
+    final buttons = widget.cram
+        ? Row(
+            spacing: 12,
+            children: [
+              _rateButton('Chưa nhớ', SrsRating.again, null),
+              _rateButton('Đã nhớ', SrsRating.good, null, enabled: !locked),
+            ],
+          )
+        : Row(
+            spacing: 8,
+            children: [
+              _rateButton('Quên', SrsRating.again, intervals![SrsRating.again]),
+              _rateButton('Khó', SrsRating.hard, intervals[SrsRating.hard], enabled: !locked),
+              _rateButton('Tốt', SrsRating.good, intervals[SrsRating.good], enabled: !locked),
+              _rateButton('Dễ', SrsRating.easy, intervals[SrsRating.easy], enabled: !locked),
+            ],
+          );
+    if (!locked) return buttons;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        OutlinedButton(
+          key: const ValueKey('typing_accept'),
+          onPressed: _busy
+              ? null
+              : () {
+                  ref.read(feedbackServiceProvider).correct();
+                  setState(() => _typingAccepted = true);
+                },
+          child: const Text('Tôi gõ nhầm, chấp nhận'),
+        ),
+        buttons,
+      ],
+    );
+  }
+
+  Widget _rateButton(String label, int rating, Duration? interval, {bool enabled = true}) => Expanded(
     child: FilledButton.tonal(
       key: ValueKey('rate_$rating'),
-      onPressed: _busy ? null : () => _rate(rating),
+      onPressed: _busy || !enabled ? null : () => _rate(rating),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

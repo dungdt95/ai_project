@@ -94,6 +94,16 @@ class SettingsController extends Notifier<AppSettingsData> {
     await _repo.setSessionChunkSize(v);
   }
 
+  Future<void> setReviewModesEnabled(bool v) async {
+    state = state.copyWith(reviewModesEnabled: v);
+    await _repo.setReviewModesEnabled(v);
+  }
+
+  Future<void> setTypingModeEnabled(bool v) async {
+    state = state.copyWith(typingModeEnabled: v);
+    await _repo.setTypingModeEnabled(v);
+  }
+
   Future<void> setDriveFolderId(String id) async {
     state = state.copyWith(driveFolderId: id);
     await _repo.setDriveFolderId(id);

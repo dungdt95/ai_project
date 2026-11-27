@@ -29,6 +29,10 @@ abstract final class SettingKeys {
   static const soundEnabled = 'sound_enabled';
   static const hapticEnabled = 'haptic_enabled';
   static const sessionChunkSize = 'session_chunk_size';
+
+  // M7: chế độ ôn đa dạng.
+  static const reviewModesEnabled = 'review_modes_enabled';
+  static const typingModeEnabled = 'typing_mode_enabled';
 }
 
 const defaultDailyNewCards = 20;
@@ -59,6 +63,8 @@ class AppSettingsData {
     this.soundEnabled = true,
     this.hapticEnabled = true,
     this.sessionChunkSize = defaultSessionChunkSize,
+    this.reviewModesEnabled = true,
+    this.typingModeEnabled = false,
   });
 
   final bool showFurigana;
@@ -84,6 +90,12 @@ class AppSettingsData {
   /// Số thẻ tối đa mỗi phiên ôn (10/20/30).
   final int sessionChunkSize;
 
+  /// Xoay vòng chế độ hỏi khi ôn (điền khuyết, nghe); tắt = luôn lật thẻ.
+  final bool reviewModesEnabled;
+
+  /// Cho phép chế độ gõ kana (mặc định tắt vì cần bàn phím).
+  final bool typingModeEnabled;
+
   AppSettingsData copyWith({
     bool? showFurigana,
     bool? autoPlayAudio,
@@ -96,6 +108,8 @@ class AppSettingsData {
     bool? soundEnabled,
     bool? hapticEnabled,
     int? sessionChunkSize,
+    bool? reviewModesEnabled,
+    bool? typingModeEnabled,
   }) => AppSettingsData(
     showFurigana: showFurigana ?? this.showFurigana,
     autoPlayAudio: autoPlayAudio ?? this.autoPlayAudio,
@@ -108,6 +122,8 @@ class AppSettingsData {
     soundEnabled: soundEnabled ?? this.soundEnabled,
     hapticEnabled: hapticEnabled ?? this.hapticEnabled,
     sessionChunkSize: sessionChunkSize ?? this.sessionChunkSize,
+    reviewModesEnabled: reviewModesEnabled ?? this.reviewModesEnabled,
+    typingModeEnabled: typingModeEnabled ?? this.typingModeEnabled,
   );
 }
 
@@ -139,6 +155,8 @@ class SettingsRepository {
         sessionChunkChoices,
         defaultSessionChunkSize,
       ),
+      reviewModesEnabled: m[SettingKeys.reviewModesEnabled] != '0',
+      typingModeEnabled: m[SettingKeys.typingModeEnabled] == '1',
     );
   }
 
@@ -168,6 +186,10 @@ class SettingsRepository {
     SettingKeys.sessionChunkSize,
     snapToChoice(v, sessionChunkChoices, defaultSessionChunkSize).toString(),
   );
+
+  Future<void> setReviewModesEnabled(bool v) => _db.setSetting(SettingKeys.reviewModesEnabled, v ? '1' : '0');
+
+  Future<void> setTypingModeEnabled(bool v) => _db.setSetting(SettingKeys.typingModeEnabled, v ? '1' : '0');
 
   static ThemeMode _parseTheme(String? s) =>
       ThemeMode.values.firstWhere((m) => m.name == s, orElse: () => ThemeMode.system);
