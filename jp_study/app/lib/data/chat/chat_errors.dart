@@ -29,6 +29,10 @@ String _baseMessage(ChatErrorCode code, {String? model, int? httpStatus}) => swi
 /// Thông báo khi model từ chối trả lời (bị chặn an toàn).
 const chatBlockedMessage = 'Sensei không trả lời được câu này.';
 
+/// Ghi chú khi model chính quá tải và lượt này đã tự chuyển sang model dự phòng (không gửi lên API).
+String chatFallbackNote(String from, String to) =>
+    'Model $from đang quá tải (Google báo 503), lượt này Sensei trả lời bằng $to.';
+
 /// Ghi chú khi Gemini dừng vì `MAX_TOKENS` (không gửi lên API).
 const chatTruncatedNote = 'Câu trả lời bị cắt vì quá dài. Bấm "Thử lại" hoặc hỏi "Tiếp tục" để Sensei nói nốt.';
 

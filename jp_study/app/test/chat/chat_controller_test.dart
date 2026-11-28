@@ -191,6 +191,16 @@ void main() {
     );
   });
 
+  test('model chính quá tải → system_note báo đã chuyển model, rồi câu trả lời bình thường', () async {
+    final id = await newSession();
+    t.llm.enqueue([const ChatFallback('gemini-3.5-flash-lite'), const ChatText('OK.'), const ChatFinish('STOP')]);
+    await ctl(id).send('Hỏi');
+    final all = await rows(id);
+    expect([for (final m in all) m.role], ['user', 'system_note', 'assistant']);
+    expect(all[1].content, chatFallbackNote('gemini-3.8-flash', 'gemini-3.5-flash-lite'));
+    expect((all[2].content, all[2].status), ('OK.', 'done'));
+  });
+
   test('MAX_TOKENS: giữ phần đã nhận ở partial + ghi chú bị cắt; Thử lại thay bằng bản đầy đủ', () async {
     final id = await newSession();
     t.llm.enqueue([const ChatText('Giải thích dài…'), const ChatFinish('MAX_TOKENS')]);

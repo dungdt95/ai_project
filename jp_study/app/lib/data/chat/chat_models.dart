@@ -88,6 +88,12 @@ class ChatText extends ChatDelta {
   final String text;
 }
 
+/// Model chính quá tải (503) nên client đã tự chuyển sang [model] cho lượt này.
+class ChatFallback extends ChatDelta {
+  const ChatFallback(this.model);
+  final String model;
+}
+
 /// Kết thúc bình thường (`STOP`, `MAX_TOKENS`, ...).
 class ChatFinish extends ChatDelta {
   const ChatFinish(this.reason);

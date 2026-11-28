@@ -123,6 +123,7 @@ class ChatSessionController extends Notifier<ChatState> {
     _done = Completer<void>();
     state = const ChatState(streaming: true);
     ChatDelta? terminal;
+    String? fallback;
     _sub = client
         .stream(
           ChatRequest(
@@ -138,6 +139,8 @@ class ChatSessionController extends Notifier<ChatState> {
               case ChatText():
                 _buf.write(d.text);
                 state = ChatState(streaming: true, streamingText: _buf.toString());
+              case ChatFallback():
+                fallback = d.model;
               case ChatFinish() || ChatBlocked() || ChatError():
                 terminal = d;
             }
@@ -152,6 +155,14 @@ class ChatSessionController extends Notifier<ChatState> {
 
     final text = _buf.toString();
     _buf.clear();
+    final usedFallback = fallback;
+    if (usedFallback != null) {
+      await _repo.addMessage(
+        sessionId,
+        role: ChatRole.systemNote,
+        content: chatFallbackNote(settings.chatModel, usedFallback),
+      );
+    }
     ChatErrorCode? error;
     final t = terminal;
     if (_stopped) {

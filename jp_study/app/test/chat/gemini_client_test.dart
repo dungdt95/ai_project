@@ -239,12 +239,58 @@ void main() {
         final mock = MockClient.streaming(
           (r, b) async => http.StreamedResponse(Stream.value(utf8.encode(errBody(c.$1, c.$2, c.$3))), c.$1),
         );
-        final out = await run(GeminiClient(client: mock, keyStore: keys));
+        // fallbackModel: null → kiểm riêng việc ánh xạ mã lỗi (tự chuyển model có test riêng bên dưới).
+        final out = await run(GeminiClient(client: mock, keyStore: keys, fallbackModel: null));
         final e = out.single as ChatError;
         expect(e.code, c.$4);
         expect(e.httpStatus, c.$1);
       });
     }
+
+    group('503 quá tải → tự chuyển model dự phòng', () {
+      test('model chính 503 → báo ChatFallback rồi trả lời bằng gemini-3.5-flash-lite', () async {
+        final urls = <String>[];
+        final mock = MockClient.streaming((r, b) async {
+          urls.add(r.url.toString());
+          if (r.url.path.contains('gemini-3.8-flash')) {
+            return http.StreamedResponse(Stream.value(utf8.encode(errBody(503, 'UNAVAILABLE', 'high demand'))), 503);
+          }
+          return ok(Stream.value(utf8.encode(sse([textChunk('OK.', finish: 'STOP')]))));
+        });
+        final out = await run(GeminiClient(client: mock, keyStore: keys));
+        expect((out[0] as ChatFallback).model, 'gemini-3.5-flash-lite');
+        expect((out[1] as ChatText).text, 'OK.');
+        expect(out[2], isA<ChatFinish>());
+        expect(urls.length, 2);
+        expect(urls[1], contains('gemini-3.5-flash-lite:streamGenerateContent'));
+        expect(urls.every((u) => !u.contains(_key)), isTrue);
+      });
+
+      test('model dự phòng cũng 503 → trả lỗi server, chỉ thử lại 1 lần', () async {
+        var calls = 0;
+        final mock = MockClient.streaming((r, b) async {
+          calls++;
+          return http.StreamedResponse(Stream.value(utf8.encode(errBody(503, 'UNAVAILABLE', 'x'))), 503);
+        });
+        final out = await run(GeminiClient(client: mock, keyStore: keys));
+        expect(out.first, isA<ChatFallback>());
+        expect((out.last as ChatError).code, ChatErrorCode.server);
+        expect(calls, 2);
+      });
+
+      test('đang dùng chính model dự phòng → không chuyển; lỗi khác 503 → không chuyển', () async {
+        final m503 = MockClient.streaming(
+          (r, b) async => http.StreamedResponse(Stream.value(utf8.encode(errBody(503, 'UNAVAILABLE', 'x'))), 503),
+        );
+        final lite = await run(GeminiClient(client: m503, keyStore: keys), req(model: 'gemini-3.5-flash-lite'));
+        expect(lite.single, isA<ChatError>());
+        final m429 = MockClient.streaming(
+          (r, b) async =>
+              http.StreamedResponse(Stream.value(utf8.encode(errBody(429, 'RESOURCE_EXHAUSTED', 'x'))), 429),
+        );
+        expect((await run(GeminiClient(client: m429, keyStore: keys))).single, isA<ChatError>());
+      });
+    });
 
     test('lỗi kết nối (ClientException) → network', () async {
       final mock = MockClient.streaming((r, b) async => throw http.ClientException('Failed host lookup'));

@@ -20,6 +20,8 @@ Future<ChatError?> checkChatConnection(ChatLlmClient client, String model) async
     switch (d) {
       case ChatError():
         return d;
+      case ChatFallback():
+        continue; // model chính quá tải, client đã tự chuyển model dự phòng: chờ kết quả lượt dự phòng
       case ChatText() || ChatFinish():
         return null;
       case ChatBlocked():

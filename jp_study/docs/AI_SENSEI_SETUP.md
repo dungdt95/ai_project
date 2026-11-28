@@ -73,7 +73,9 @@ Lưu ý: model `gemini-2.5-flash` **ngừng hoạt động từ 01/12/2026**. N�
 | API key không hợp lệ hoặc chưa bật Gemini API | Dán thiếu/thừa ký tự, khoá đã bị xoá, hoặc dự án chưa bật Gemini API | Tạo khoá mới ở aistudio.google.com/apikey, dán lại, bấm **Kiểm tra kết nối** |
 | Model "…" không tồn tại hoặc đã ngừng | Gõ sai ID model, hoặc model đã ngừng (như `gemini-2.5-flash`) | Chọn lại `gemini-3.8-flash` ở **Cài đặt → AI Sensei** |
 | Đã hết hạn mức miễn phí tạm thời (429) | Gửi quá nhiều trong thời gian ngắn hoặc hết hạn mức ngày | Chờ vài phút rồi **Thử lại**; hết hạn mức ngày thì đợi hôm sau hoặc đổi model |
-| Không kết nối được tới Sensei | Mất mạng, máy chủ Google bận, hoặc quá 30 giây không phản hồi | Kiểm tra mạng rồi **Thử lại**; hoặc bấm **Chuyển Bot đố offline** để tiếp tục ôn |
+| Máy chủ Gemini đang lỗi hoặc quá tải (HTTP 503) | Model đang quá tải ("high demand"), rất hay gặp với `gemini-3.8-flash` ở gói miễn phí | App **tự chuyển** sang `gemini-3.5-flash-lite` cho lượt đó và ghi chú lại; nếu cả hai đều bận thì chờ vài phút rồi **Thử lại** |
+| Quá 30 giây không nhận được phản hồi | Mạng chậm hoặc máy chủ treo | Kiểm tra mạng rồi **Thử lại** |
+| Không kết nối được tới Sensei | Mất mạng, VPN hoặc DNS riêng (Private DNS) chặn `generativelanguage.googleapis.com` | Kiểm tra mạng/VPN/DNS rồi **Thử lại**; hoặc bấm **Chuyển Bot đố offline** |
 | Yêu cầu bị từ chối (400) | Model không hỗ trợ yêu cầu, hoặc ngữ cảnh gửi đi không được chấp nhận | Thử đổi model, hoặc tắt **Gửi ngữ cảnh học** rồi thử lại |
 | Sensei không trả lời được câu này | Bộ lọc an toàn của model chặn câu hỏi/câu trả lời | Diễn đạt lại câu hỏi |
 | Sensei trả về dữ liệu không đọc được | Phản hồi rỗng hoặc sai định dạng | Bấm **Thử lại** |

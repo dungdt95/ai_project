@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import '../settings/settings_repository.dart' show isValidChatModel;
+import '../settings/settings_repository.dart' show isValidChatModel, liteChatModel;
 import 'api_key_store.dart';
 import 'chat_llm_client.dart';
 import 'chat_models.dart';
@@ -18,7 +18,15 @@ const geminiTimeout = Duration(seconds: 30);
 
 /// Gọi `streamGenerateContent?alt=sse` của Gemini. Key chỉ đi trong header `x-goog-api-key`.
 class GeminiClient implements ChatLlmClient {
-  GeminiClient({required this.client, required this.keyStore, this.timeout = geminiTimeout});
+  GeminiClient({
+    required this.client,
+    required this.keyStore,
+    this.timeout = geminiTimeout,
+    this.fallbackModel = liteChatModel,
+  });
+
+  /// Model dự phòng khi model chính trả 503 (quá tải, rất hay gặp ở free tier). `null` = không tự chuyển.
+  final String? fallbackModel;
 
   final http.Client client;
   final ApiKeyStore keyStore;
@@ -47,8 +55,31 @@ class GeminiClient implements ChatLlmClient {
     'generationConfig': {'maxOutputTokens': r.maxOutputTokens},
   };
 
+  /// Gọi model đã chọn; nếu nó trả 503 trước khi có chữ nào thì báo [ChatFallback] và gọi lại 1 lần bằng
+  /// [fallbackModel] (Google trả 503 UNAVAILABLE "high demand" khi model quá tải).
   @override
   Stream<ChatDelta> stream(ChatRequest request) async* {
+    final fb = fallbackModel;
+    var sawText = false;
+    await for (final d in _streamOnce(request)) {
+      if (!sawText && d is ChatError && d.httpStatus == 503 && fb != null && request.model != fb) {
+        yield ChatFallback(fb);
+        yield* _streamOnce(
+          ChatRequest(
+            model: fb,
+            systemPrompt: request.systemPrompt,
+            turns: request.turns,
+            maxOutputTokens: request.maxOutputTokens,
+          ),
+        );
+        return;
+      }
+      if (d is ChatText) sawText = true;
+      yield d;
+    }
+  }
+
+  Stream<ChatDelta> _streamOnce(ChatRequest request) async* {
     if (!isValidChatModel(request.model)) {
       yield const ChatError(ChatErrorCode.modelNotFound);
       return;
