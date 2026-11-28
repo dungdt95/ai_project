@@ -106,6 +106,18 @@ class SettingsController extends Notifier<AppSettingsData> {
     await _repo.setTypingModeEnabled(v);
   }
 
+  Future<void> setChatModel(String id) async {
+    final v = id.trim();
+    if (!isValidChatModel(v)) return;
+    state = state.copyWith(chatModel: v);
+    await _repo.setChatModel(v);
+  }
+
+  Future<void> setChatSendContext(bool v) async {
+    state = state.copyWith(chatSendContext: v);
+    await _repo.setChatSendContext(v);
+  }
+
   Future<void> setDriveFolderId(String id) async {
     state = state.copyWith(driveFolderId: id);
     await _repo.setDriveFolderId(id);

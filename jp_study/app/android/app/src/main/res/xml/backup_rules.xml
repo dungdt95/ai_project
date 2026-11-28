@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M12: API key Gemini nằm trong flutter_secure_storage; không đưa vào Auto Backup (khoá Keystore không khôi phục được
+     sang máy khác nên bản sao chỉ gây lỗi đọc). Dữ liệu học vẫn sao lưu bình thường. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+</full-backup-content>

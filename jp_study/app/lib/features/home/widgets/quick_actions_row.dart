@@ -7,7 +7,7 @@ import '../../../app/study_providers.dart';
 import '../../../data/srs/review_service.dart';
 
 /// Hàng "Học nhanh" (M6.7): Học nhanh 3 phút, Kanji 60s, Chia thể 60s, Bức tường Kanji (M9.7),
-/// Nghe rảnh tay và Huy hiệu (M11; không còn ô "Sắp có").
+/// Nghe rảnh tay, Huy hiệu (M11; không còn ô "Sắp có") và Chat ôn tập (M12).
 class QuickActionsRow extends ConsumerWidget {
   const QuickActionsRow({super.key});
 
@@ -61,6 +61,12 @@ class QuickActionsRow extends ConsumerWidget {
                 avatar: const Icon(Icons.emoji_events_outlined, size: 18),
                 label: const Text('Huy hiệu'),
                 onPressed: () => context.push(Routes.achievements),
+              ),
+              ActionChip(
+                key: const ValueKey('home_chat'),
+                avatar: const Icon(Icons.support_agent, size: 18),
+                label: const Text('Chat ôn tập'),
+                onPressed: () => context.push(Routes.chat),
               ),
             ],
           ),

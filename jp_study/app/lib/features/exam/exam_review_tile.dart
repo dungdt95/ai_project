@@ -6,6 +6,8 @@ import '../../app/providers.dart';
 import '../../core/widgets/ruby_text.dart';
 import '../../data/exam/exam_answers.dart';
 import '../../data/exam/exam_data.dart';
+import '../../data/chat/chat_context_ref.dart';
+import '../chat/chat_launcher.dart';
 import '../exercises/exercise_controllers.dart' show StarOrderController;
 import '../exercises/exercise_widgets.dart' show ExerciseFeedback;
 import 'widgets/choice_widgets.dart';
@@ -46,6 +48,14 @@ class ExamReviewTile extends ConsumerWidget {
             correct: ok,
             explanation: q.explanationVi,
             fullSentence: q is StarOrderQuestion ? StarOrderController(q).fullSentence : null,
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: AskSenseiButton(
+              key: ValueKey('ask_sensei_${q.uid}'),
+              target: ChatContextRef.question(q.uid, chosen: ExamAnswers.chosen(q, raw)),
+              what: 'câu $number',
+            ),
           ),
         ],
       ),

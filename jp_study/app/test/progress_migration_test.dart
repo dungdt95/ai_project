@@ -47,7 +47,7 @@ void main() {
   setUp(() => tmp = Directory.systemTemp.createTempSync('jpstudy_mig2_'));
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  group('progress.db v1 -> v2 (M6.1)', () {
+  group('progress.db v1 -> v2 (M6.1), nay mở bằng app v3 (M12)', () {
     test('DB v1 dựng thật: user_version = 1, chỉ có 7 bảng cũ, có dữ liệu', () async {
       final f = await createProgressV1File(File(p.join(tmp.path, 'v1.db')));
       final db = ProgressDatabaseV1(NativeDatabase(f));
@@ -60,7 +60,7 @@ void main() {
       expect((await dumpV1Tables(db))['srs_cards'], hasLength(3));
     });
 
-    test('mở bằng app v2: dữ liệu cũ nguyên vẹn từng dòng, 3 bảng mới xuất hiện', () async {
+    test('mở bằng app mới nhất (v3): dữ liệu cũ nguyên vẹn từng dòng, 3 bảng mới xuất hiện', () async {
       final f = await createProgressV1File(File(p.join(tmp.path, 'v1.db')));
       final old = ProgressDatabaseV1(NativeDatabase(f));
       final before = await dumpV1Tables(old);
@@ -69,7 +69,7 @@ void main() {
       final db = ProgressDatabase(NativeDatabase(f));
       addTearDown(db.close);
       expect(await db.getSetting('daily_new_cards'), '15'); // kích hoạt mở + migration
-      expect(await _userVersion(db), 2);
+      expect(await _userVersion(db), 3);
       expect(await dumpV1Tables(db), before, reason: 'migration chỉ cộng dồn, không đổi dữ liệu cũ');
       expect(await _names(db, 'table'), containsAll(['streak_freeze_days', 'activity_records', 'achievements']));
       expect(await _names(db, 'index'), contains('idx_activity_kind_scope'));
@@ -136,7 +136,7 @@ void main() {
       await db.close();
       db = ProgressDatabase(NativeDatabase(f));
       addTearDown(db.close);
-      expect(await _userVersion(db), 2);
+      expect(await _userVersion(db), 3);
       expect(await db.select(db.achievements).get(), hasLength(1));
       expect(await db.countSrsCards(), 3);
     });
@@ -153,7 +153,7 @@ void main() {
     });
   });
 
-  group('khôi phục backup v1 trên app v2', () {
+  group('khôi phục backup v1 trên app v3', () {
     File backupZip(File v1Db) {
       final meta = BackupMeta(
         backupVersion: backupFormatVersion,
@@ -170,7 +170,7 @@ void main() {
       return File(p.join(tmp.path, 'v1.jpbackup'))..writeAsBytesSync(ZipEncoder().encodeBytes(a));
     }
 
-    test('inspect nhận backup v1; restore → dữ liệu v1 nguyên vẹn + DB lên v2 + bảng mới dùng được', () async {
+    test('inspect nhận backup v1; restore → dữ liệu v1 nguyên vẹn + DB lên v3 + bảng mới dùng được', () async {
       final v1 = await createProgressV1File(File(p.join(tmp.path, 'src_v1.db')));
       final old = ProgressDatabaseV1(NativeDatabase(v1));
       final expected = await dumpV1Tables(old);
@@ -197,7 +197,7 @@ void main() {
 
       final db = host.progress;
       addTearDown(db.close);
-      expect(await _userVersion(db), 2, reason: 'drift nâng schema khi mở lại DB đã khôi phục');
+      expect(await _userVersion(db), 3, reason: 'drift nâng schema khi mở lại DB đã khôi phục');
       expect(await dumpV1Tables(db), expected);
       expect(await db.select(db.streakFreezeDays).get(), isEmpty, reason: 'dữ liệu v2 cũ bị thay bởi backup');
       await db.into(db.achievements).insert(AchievementsCompanion.insert(achievementId: 'ok', unlockedAt: 1));
@@ -205,11 +205,11 @@ void main() {
       expect(File('${host.progressFile.path}.bak').existsSync(), isTrue);
     });
 
-    test('backup do app MỚI HƠN (schema 3) vẫn bị từ chối, DB hiện tại không đổi', () async {
+    test('backup do app MỚI HƠN (schema 4) vẫn bị từ chối, DB hiện tại không đổi', () async {
       final v1 = await createProgressV1File(File(p.join(tmp.path, 'src_v1.db')));
       final meta = BackupMeta(
         backupVersion: backupFormatVersion,
-        progressSchemaVersion: 3,
+        progressSchemaVersion: 4,
         createdAt: DateTime.utc(2026, 11, 1),
         appVersion: '9.0.0+1',
         cardCount: 0,

@@ -5,6 +5,8 @@ import 'package:jpack_core/jpack_core.dart';
 import '../../app/m6_providers.dart';
 import '../../data/gamification/combo_tracker.dart';
 import '../../data/grammar/grammar_drill_ref.dart';
+import '../../data/chat/chat_context_ref.dart';
+import '../chat/chat_launcher.dart';
 import '../widgets/combo_badge.dart';
 import 'exercise_controllers.dart';
 import 'exercise_widgets.dart';
@@ -148,6 +150,16 @@ class _PracticeRunnerState extends ConsumerState<PracticeRunner> {
             onPressed: _next,
             child: Text(last ? 'Xem kết quả' : 'Câu tiếp'),
           ),
+          // Sai: hỏi Sensei đúng câu này (M12.6). Ngữ cảnh dựng lại từ uid của câu/mini-drill.
+          if (!_pendingCorrect)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AskSenseiButton(
+                key: const ValueKey('ask_sensei_wrong'),
+                target: ChatContextRef.question(item.uid),
+                what: 'câu vừa sai',
+              ),
+            ),
         ],
       ],
     );

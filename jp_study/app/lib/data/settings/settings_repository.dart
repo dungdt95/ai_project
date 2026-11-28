@@ -33,6 +33,11 @@ abstract final class SettingKeys {
   // M7: chế độ ôn đa dạng.
   static const reviewModesEnabled = 'review_modes_enabled';
   static const typingModeEnabled = 'typing_mode_enabled';
+
+  // M12: AI Sensei. API key KHÔNG nằm ở đây (progress.db đi vào sao lưu) mà ở flutter_secure_storage.
+  static const chatModel = 'chat_model';
+  static const chatSendContext = 'chat_send_context';
+  static const chatMaxOutputTokens = 'chat_max_output_tokens';
 }
 
 const defaultDailyNewCards = 20;
@@ -42,6 +47,21 @@ const defaultDailyCardGoal = 30;
 const dailyCardGoalChoices = [15, 30, 60];
 const defaultSessionChunkSize = 20;
 const sessionChunkChoices = [10, 20, 30];
+
+/// Model Gemini mặc định cho chat (Stable, có free tier). Chỉ khai báo ở đây; nơi khác đọc từ cài đặt.
+const defaultChatModel = 'gemini-3.8-flash';
+
+/// Lựa chọn thứ hai (nhanh, rẻ); người dùng còn nhập được ID tuỳ chỉnh.
+const liteChatModel = 'gemini-3.5-flash-lite';
+// Gemini 3.x tính cả token "suy nghĩ" vào giới hạn này → 1024 dễ cắt ngang câu giải thích.
+const defaultChatMaxOutputTokens = 4096;
+
+/// ID model hợp lệ: chữ, số, `.`, `-`, `_` (đi vào đường dẫn URL nên không cho ký tự khác).
+final _modelIdPattern = RegExp(r'^[A-Za-z0-9._-]{1,80}$');
+
+bool isValidChatModel(String id) => _modelIdPattern.hasMatch(id);
+
+int clampChatMaxOutputTokens(int v) => v.clamp(64, 8192);
 
 int clampDailyNewCards(int v) => v.clamp(0, 200);
 
@@ -65,6 +85,9 @@ class AppSettingsData {
     this.sessionChunkSize = defaultSessionChunkSize,
     this.reviewModesEnabled = true,
     this.typingModeEnabled = false,
+    this.chatModel = defaultChatModel,
+    this.chatSendContext = true,
+    this.chatMaxOutputTokens = defaultChatMaxOutputTokens,
   });
 
   final bool showFurigana;
@@ -96,6 +119,13 @@ class AppSettingsData {
   /// Cho phép chế độ gõ kana (mặc định tắt vì cần bàn phím).
   final bool typingModeEnabled;
 
+  /// ID model Gemini dùng cho chat.
+  final String chatModel;
+
+  /// Gửi ngữ cảnh học (thẻ hay quên, lỗi gần đây) kèm câu hỏi chat.
+  final bool chatSendContext;
+  final int chatMaxOutputTokens;
+
   AppSettingsData copyWith({
     bool? showFurigana,
     bool? autoPlayAudio,
@@ -110,6 +140,9 @@ class AppSettingsData {
     int? sessionChunkSize,
     bool? reviewModesEnabled,
     bool? typingModeEnabled,
+    String? chatModel,
+    bool? chatSendContext,
+    int? chatMaxOutputTokens,
   }) => AppSettingsData(
     showFurigana: showFurigana ?? this.showFurigana,
     autoPlayAudio: autoPlayAudio ?? this.autoPlayAudio,
@@ -124,6 +157,9 @@ class AppSettingsData {
     sessionChunkSize: sessionChunkSize ?? this.sessionChunkSize,
     reviewModesEnabled: reviewModesEnabled ?? this.reviewModesEnabled,
     typingModeEnabled: typingModeEnabled ?? this.typingModeEnabled,
+    chatModel: chatModel ?? this.chatModel,
+    chatSendContext: chatSendContext ?? this.chatSendContext,
+    chatMaxOutputTokens: chatMaxOutputTokens ?? this.chatMaxOutputTokens,
   );
 }
 
@@ -157,6 +193,11 @@ class SettingsRepository {
       ),
       reviewModesEnabled: m[SettingKeys.reviewModesEnabled] != '0',
       typingModeEnabled: m[SettingKeys.typingModeEnabled] == '1',
+      chatModel: isValidChatModel(m[SettingKeys.chatModel] ?? '') ? m[SettingKeys.chatModel]! : defaultChatModel,
+      chatSendContext: m[SettingKeys.chatSendContext] != '0',
+      chatMaxOutputTokens: clampChatMaxOutputTokens(
+        int.tryParse(m[SettingKeys.chatMaxOutputTokens] ?? '') ?? defaultChatMaxOutputTokens,
+      ),
     );
   }
 
@@ -190,6 +231,13 @@ class SettingsRepository {
   Future<void> setReviewModesEnabled(bool v) => _db.setSetting(SettingKeys.reviewModesEnabled, v ? '1' : '0');
 
   Future<void> setTypingModeEnabled(bool v) => _db.setSetting(SettingKeys.typingModeEnabled, v ? '1' : '0');
+
+  /// Model không hợp lệ (rỗng/ký tự lạ) bị bỏ qua, giữ giá trị hiện tại.
+  Future<void> setChatModel(String id) async {
+    if (isValidChatModel(id)) await _db.setSetting(SettingKeys.chatModel, id);
+  }
+
+  Future<void> setChatSendContext(bool v) => _db.setSetting(SettingKeys.chatSendContext, v ? '1' : '0');
 
   static ThemeMode _parseTheme(String? s) =>
       ThemeMode.values.firstWhere((m) => m.name == s, orElse: () => ThemeMode.system);

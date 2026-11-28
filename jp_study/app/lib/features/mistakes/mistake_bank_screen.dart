@@ -10,6 +10,8 @@ import '../../app/study_providers.dart';
 import '../../data/mistakes/mistake_repository.dart';
 import '../../core/widgets/ruby_text.dart';
 import '../../data/grammar/grammar_drill_ref.dart';
+import '../../data/chat/chat_context_ref.dart';
+import '../chat/chat_launcher.dart';
 import '../exercises/practice_runner.dart';
 
 String sourceLabel(String source) => switch (source) {
@@ -109,6 +111,11 @@ class MistakeBankScreen extends ConsumerWidget {
                                 key: ValueKey('retry_${e.row.questionUid}'),
                                 onPressed: () => retry([e]),
                                 child: const Text('Làm lại'),
+                              ),
+                              AskSenseiButton(
+                                key: ValueKey('ask_sensei_${e.row.questionUid}'),
+                                target: ChatContextRef.question(e.row.questionUid),
+                                what: 'câu sai',
                               ),
                               TextButton(
                                 key: ValueKey('to_srs_${e.row.questionUid}'),

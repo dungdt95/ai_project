@@ -16,6 +16,7 @@ class RubyText extends ConsumerWidget {
     this.rubyScale = 0.5,
     this.textAlign = TextAlign.start,
     this.highlight,
+    this.lenient = false,
   });
 
   final String text;
@@ -30,6 +31,10 @@ class RubyText extends ConsumerWidget {
   /// `null`/rỗng/ngoài phạm vi → hiển thị như cũ.
   final TextRange? highlight;
 
+  /// Dùng parser khoan dung (văn bản không tin cậy như câu trả lời của AI): ngoặc ruby lỗi hiển thị như chữ thường
+  /// thay vì cả chuỗi bị in nguyên văn; bỏ qua [highlight].
+  final bool lenient;
+
   static final _token = RegExp(r'[A-Za-z0-9]+|.', unicode: true, dotAll: true);
 
   @override
@@ -37,7 +42,7 @@ class RubyText extends ConsumerWidget {
     final bool show = showFurigana ?? ref.watch(settingsProvider.select((s) => s.showFurigana));
     final List<RubySegment> segments;
     try {
-      segments = parseRuby(text);
+      segments = lenient ? parseRubyLenient(text) : parseRuby(text);
     } on RubyFormatException {
       return Text(text, style: style, textAlign: textAlign);
     }
@@ -119,7 +124,7 @@ class RubyText extends ConsumerWidget {
 
   /// Khoảng tô đã khớp ranh giới ruby; `null` nếu không tô.
   TextRange? _snapped() {
-    final h = highlight;
+    final h = lenient ? null : highlight;
     if (h == null || !h.isValid || h.isCollapsed) return null;
     final r = snapRangeToRuby(text, h.start, h.end);
     return r == null ? null : TextRange(start: r.start, end: r.end);

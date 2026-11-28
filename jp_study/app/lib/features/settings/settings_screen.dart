@@ -136,6 +136,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           ListTile(
+            key: const ValueKey('settings_ai'),
+            leading: const Icon(Icons.support_agent),
+            title: const Text('AI Sensei'),
+            subtitle: const Text('API key Gemini, model, quyền riêng tư, lịch sử chat'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(Routes.aiSettings),
+          ),
+          ListTile(
             key: const ValueKey('settings_backup'),
             leading: const Icon(Icons.backup_outlined),
             title: const Text('Sao lưu & khôi phục'),

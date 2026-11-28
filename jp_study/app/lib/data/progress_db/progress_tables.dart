@@ -144,3 +144,29 @@ class Achievements extends Table {
   @override
   Set<Column> get primaryKey => {achievementId};
 }
+
+/// Phiên chat ôn tập (M12). `mode`: `sensei` | `free` | `mistake_drill` | `sentence_coach` | `kaiwa`.
+@DataClassName('ChatSessionRow')
+class ChatSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get mode => text()();
+
+  /// Ngữ cảnh gắn với phiên (vd `grammar:<uid>`); không bao giờ gửi nguyên uid lên API.
+  TextColumn get contextUid => text().nullable()();
+  TextColumn get title => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+}
+
+/// Tin nhắn của phiên chat. `role`: `user` | `assistant` | `system_note` (không gửi lên API).
+/// `status`: `done` | `error` | `partial` (stream bị ngắt/dừng).
+@DataClassName('ChatMessageRow')
+@TableIndex(name: 'idx_chat_messages_session', columns: {#sessionId})
+class ChatMessages extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId => integer()();
+  TextColumn get role => text()();
+  TextColumn get content => text()();
+  IntColumn get createdAt => integer()();
+  TextColumn get status => text().withDefault(const Constant('done'))();
+}

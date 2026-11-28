@@ -10,6 +10,7 @@ export 'src/models/grammar_extras.dart';
 export 'src/models/manifest.dart';
 export 'src/models/question.dart';
 export 'src/ruby/ruby.dart';
+export 'src/ruby/ruby_lenient.dart';
 export 'src/scoring/jlpt_standards.dart';
 export 'src/scoring/scoring.dart';
 export 'src/validate/exam_checks.dart' show examTotalMax;

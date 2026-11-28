@@ -6,6 +6,10 @@ import 'study_providers.dart' show MistakeEntry;
 import '../data/srs/review_service.dart';
 
 import '../features/achievements/achievements_screen.dart';
+import '../features/chat/ai_sensei_settings_screen.dart';
+import '../features/chat/chat_list_screen.dart';
+import '../features/chat/chat_mode_screen.dart';
+import '../features/chat/chat_screen.dart';
 import '../features/commute/commute_screen.dart';
 import '../features/exam/exam_detail_screen.dart';
 import '../features/exam/exam_list_screen.dart';
@@ -53,6 +57,11 @@ abstract final class Routes {
   static const conjBlitz = '/games/conj-blitz';
   static const commute = '/commute';
   static const achievements = '/achievements';
+  static const chat = '/chat';
+  static const chatModes = '/chat/modes';
+  static const aiSettings = '/settings/ai';
+
+  static String chatSession(int id) => '/chat/session/$id';
 
   /// Bức tường Kanji; [packId] = chọn sẵn một gói.
   static String kanjiWall({String? packId}) =>
@@ -105,7 +114,22 @@ GoRouter buildRouter() => GoRouter(
       builder: (_, _) => const PackManagerScreen(),
       routes: [GoRoute(path: 'drive', builder: (_, _) => const DriveScreen())],
     ),
-    GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
+    GoRoute(
+      path: Routes.settings,
+      builder: (_, _) => const SettingsScreen(),
+      routes: [GoRoute(path: 'ai', builder: (_, _) => const AiSenseiSettingsScreen())],
+    ),
+    GoRoute(
+      path: Routes.chat,
+      builder: (_, _) => const ChatListScreen(),
+      routes: [
+        GoRoute(path: 'modes', builder: (_, _) => const ChatModeScreen()),
+        GoRoute(
+          path: 'session/:id',
+          builder: (_, s) => ChatScreen(sessionId: int.tryParse(s.pathParameters['id'] ?? '') ?? -1),
+        ),
+      ],
+    ),
     GoRoute(path: Routes.notes, builder: (_, _) => const NotesScreen()),
     GoRoute(path: Routes.stats, builder: (_, _) => const StatsScreen()),
     GoRoute(path: Routes.backup, builder: (_, _) => const BackupScreen()),

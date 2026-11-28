@@ -74,3 +74,14 @@ Nói thật trạng thái: test fail thì ghi fail kèm lỗi; không ghi "đã 
 10. Giữ nguyên `ValueKey` của widget cũ khi sắp xếp lại màn hình (test cũ phải xanh mà không sửa test). Nếu bắt buộc đổi test cũ → giải thích trong báo cáo.
 11. Màu sắc lấy từ `Theme.of(context).colorScheme` (chạy được dark mode); không hardcode `Colors.xxx` trừ màu ngữ nghĩa có tên (đúng/sai) đặt trong 1 file token.
 12. Trường mới trong `.jpack` luôn **tuỳ chọn**, `schema_version` giữ 1; gói cũ phải validate và cài được như trước (có test).
+
+## 9. Quy tắc bổ sung cho M12–M13 (Bot chat ôn tập)
+Đặc tả chuẩn: `docs/KE_HOACH_M12_BOT_CHAT.md`.
+1. **[BẮT BUỘC]** Ngoại lệ của §2.6: chỉ `GeminiClient` (sau interface `ChatLlmClient`) được gọi mạng cho chat. Mọi luồng học/ôn/thi/trò chơi vẫn 100% offline; lỗi chat không được chặn hay làm chậm màn khác. Bot đố offline không dùng mạng.
+2. **[BẮT BUỘC]** API key chỉ nằm trong `flutter_secure_storage` (qua `ApiKeyStore`). Không ghi vào `progress.db`, `app_settings`, backup, log, thông báo lỗi, URL query, hay test fixture thật. Hiển thị tối đa 4 ký tự cuối.
+3. **[BẮT BUỘC]** Test không gọi mạng thật: dùng `http.Client` giả / `MockClient`. Có test khẳng định key ở header `x-goog-api-key` và không ở URL.
+4. **[BẮT BUỘC]** Chat không ghi `srs_cards`. Bot đố offline chỉ được đổi `mistake_bank` qua đúng hàm của luồng "làm lại" hiện có.
+5. **[BẮT BUỘC]** Dữ liệu gửi đi đúng §1.3 của kế hoạch (có giới hạn độ dài, tắt được `weak_items`); không gửi uid nội bộ, đường dẫn file, email, ghi chú cá nhân.
+6. Văn bản từ AI là dữ liệu không tin cậy: chỉ hiển thị (renderer nhẹ + ruby khoan dung), không bao giờ thực thi/điều hướng/ghi DB theo nội dung của nó; ruby lỗi không được làm vỡ bong bóng.
+7. Model ID không hardcode rải rác: 1 hằng mặc định + cài đặt. Thông báo lỗi tiếng Việt theo bảng §1.5.
+8. Package mới cho phép: `flutter_secure_storage`. Không thêm `dio`, `flutter_markdown`, `connectivity_plus`.

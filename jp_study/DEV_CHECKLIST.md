@@ -119,3 +119,25 @@ Checklist chung A vẫn áp dụng + DEV_RULES §8.
 
 ### QA thủ công bổ sung (người dùng, máy thật)
 - [ ] Âm/rung dễ chịu, tắt được · [ ] Gõ romaji trên bàn phím Gboard · [ ] Nghe rảnh tay khi khoá màn hình 15 phút · [ ] Có/không có giọng TTS tiếng Việt · [ ] Nâng cấp app giữ nguyên tiến độ (DB v1 → v2/v3)
+
+## E. Bot chat ôn tập (kế hoạch `docs/KE_HOACH_M12_BOT_CHAT.md`)
+Checklist chung A + DEV_RULES §8, §9.
+
+### M12 — Nền tảng chat + Hỏi Sensei + Bot đố offline
+- [x] M12.1 Key chỉ trong secure storage (test bản giả); màn AI Sensei: dán/kiểm tra/xoá key, chọn model, công tắc gửi ngữ cảnh, xoá lịch sử
+- [x] M12.2 Parser SSE chịu dòng cắt ngang chunk, nhiều `data:`/chunk; blockReason/finishReason; mã lỗi 400/403/404/429/5xx/timeout; huỷ được; key ở header, không ở URL (test)
+- [x] M12.3 progress.db v3: test nâng cấp v2 có dữ liệu; khôi phục backup v2; xoá phiên xoá tin trong transaction
+- [x] M12.4 ContextBuilder: giới hạn độ dài, tắt gửi ngữ cảnh → không weak_items, không lọt uid/đường dẫn; cửa sổ 12 tin; prompt chứa đủ ràng buộc (test)
+- [x] M12.5 Stream từng chữ, Dừng, Thử lại, status partial/error; ruby khoan dung (test jpack_core); Lưu vào Sổ tay
+- [x] M12.6 "Hỏi Sensei" ở ngữ pháp (3 tab + 4 bước), câu sai đề thi, Sổ lỗi sai, bài tập/quiz sai; Chat tự do từ Home
+- [x] M12.7 Bot đố offline không mạng; đúng → resolved như luồng làm lại; sai → giải thích + nút Hỏi Sensei khi có key
+- [x] M12.8 Hybrid: chưa key / lỗi mạng → đề xuất offline; system_note không gửi lên API
+
+### M13 — Sentence Coach + Kaiwa
+- [ ] M13.1 Coach lấy thẻ đến hạn không ghi FSRS; khung chấm cố định; không key → chặn có hướng dẫn
+- [ ] M13.2 8 kịch bản Kaiwa (nội dung N5/N4 chuẩn, reviewer đọc soát); gợi ý câu tiếp; kết thúc & nhận xét
+- [ ] M13.3 TTS ja-JP: thiếu giọng → ẩn nút; dừng Nghe rảnh tay khi phát
+- [ ] M13.4 `docs/AI_SENSEI_SETUP.md` (key, model, free tier, quyền riêng tư)
+
+### QA thủ công (người dùng, có key Gemini thật)
+- [ ] Key sai/đúng · [ ] Stream mượt, Dừng giữa chừng · [ ] Furigana trong câu trả lời · [ ] Tắt Wi-Fi giữa phiên → chuyển offline · [ ] Hết quota (429) · [ ] Backup/restore giữ lịch sử chat, KHÔNG chứa key

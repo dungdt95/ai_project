@@ -20,13 +20,15 @@ part 'progress_database.g.dart';
     StreakFreezeDays,
     ActivityRecords,
     Achievements,
+    ChatSessions,
+    ChatMessages,
   ],
 )
 class ProgressDatabase extends _$ProgressDatabase {
   ProgressDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -38,6 +40,12 @@ class ProgressDatabase extends _$ProgressDatabase {
         await m.createTable(activityRecords);
         await m.createIndex(idxActivityKindScope);
         await m.createTable(achievements);
+      }
+      // v2 -> v3 (M12): chỉ thêm 2 bảng chat, không đụng bảng cũ.
+      if (from < 3) {
+        await m.createTable(chatSessions);
+        await m.createTable(chatMessages);
+        await m.createIndex(idxChatMessagesSession);
       }
     },
   );
