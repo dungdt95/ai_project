@@ -347,7 +347,7 @@ void main() {
   });
 
   test('maskApiKey: tối đa 4 ký tự cuối, key ngắn không lộ gì', () {
-    expect(maskApiKey(_key), endsWith('abcd'));
+    expect(maskApiKey(_key), endsWith('wxyz'));
     expect(maskApiKey(_key), isNot(contains('test-only')));
     expect(maskApiKey(_key).length, 12);
     expect(maskApiKey('abc'), '••••••••');
