@@ -59,7 +59,7 @@ class _AiSenseiSettingsScreenState extends ConsumerState<AiSenseiSettingsScreen>
     setState(() {
       _testing = false;
       _testOk = err == null;
-      _testResult = err == null ? 'Kết nối thành công. Sensei sẵn sàng.' : chatErrorMessage(err.code, model: model);
+      _testResult = err == null ? 'Kết nối thành công. Sensei sẵn sàng.' : chatErrorText(err, model: model);
     });
   }
 

@@ -1,7 +1,7 @@
 name: jpstudy
 description: "JP Study - ứng dụng học tiếng Nhật cá nhân, offline, nội dung theo gói .jpack."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.13.7

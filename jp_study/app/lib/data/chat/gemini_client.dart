@@ -68,7 +68,7 @@ class GeminiClient implements ChatLlmClient {
       try {
         res = await client.send(req).timeout(timeout);
       } on Object catch (e) {
-        yield ChatError(_codeOf(e));
+        yield ChatError(_codeOf(e), detail: _detailOf(e));
         return;
       }
       if (res.statusCode != 200) {
@@ -87,11 +87,11 @@ class GeminiClient implements ChatLlmClient {
           if (finished) break;
         }
       } on Object catch (e) {
-        yield ChatError(_codeOf(e));
+        yield ChatError(_codeOf(e), detail: _detailOf(e));
         return;
       }
       // Luồng đóng mà chưa có dấu hiệu kết thúc: coi là đứt giữa chừng.
-      if (!finished) yield const ChatError(ChatErrorCode.network);
+      if (!finished) yield const ChatError(ChatErrorCode.network, httpStatus: 200, detail: 'stream_closed');
     } finally {
       if (!abort.isCompleted) abort.complete(); // huỷ/đóng: cắt kết nối đang mở
     }
@@ -104,6 +104,17 @@ class GeminiClient implements ChatLlmClient {
     } on Object {
       return '';
     }
+  }
+
+  /// Mô tả ngắn để chẩn đoán: loại exception (+ mã lỗi hệ điều hành nếu có). Không lấy `message` tự do.
+  static String _detailOf(Object e) {
+    if (e is SocketException) {
+      final os = e.osError;
+      return os == null ? 'SocketException' : 'SocketException errno ${os.errorCode}';
+    }
+    if (e is TlsException) return 'TlsException';
+    if (e is TimeoutException) return 'timeout';
+    return e.runtimeType.toString();
   }
 
   static ChatErrorCode _codeOf(Object e) {

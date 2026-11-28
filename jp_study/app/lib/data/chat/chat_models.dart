@@ -102,10 +102,14 @@ class ChatBlocked extends ChatDelta {
 
 /// Lỗi có mã. [httpStatus] chỉ để chẩn đoán; không bao giờ chứa key hay nội dung yêu cầu.
 class ChatError extends ChatDelta {
-  const ChatError(this.code, {this.httpStatus});
+  const ChatError(this.code, {this.httpStatus, this.detail});
   final ChatErrorCode code;
   final int? httpStatus;
 
+  /// Chi tiết kỹ thuật ngắn để chẩn đoán (loại exception, `stream_closed`…). KHÔNG chứa key hay nội dung server.
+  final String? detail;
+
   @override
-  String toString() => 'ChatError($code${httpStatus == null ? '' : ', http $httpStatus'})';
+  String toString() =>
+      'ChatError($code${httpStatus == null ? '' : ', http $httpStatus'}${detail == null ? '' : ', $detail'})';
 }

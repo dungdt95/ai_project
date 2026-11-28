@@ -1,13 +1,26 @@
 import 'chat_models.dart';
 
 /// Thông báo tiếng Việt cho từng mã lỗi (kế hoạch §1.5). Không bao giờ chứa key hay nội dung do server trả.
-String chatErrorMessage(ChatErrorCode code, {String? model}) => switch (code) {
+String chatErrorMessage(ChatErrorCode code, {String? model, int? httpStatus, String? detail}) {
+  final base = _baseMessage(code, model: model, httpStatus: httpStatus);
+  // Chi tiết kỹ thuật để người dùng báo lại khi chẩn đoán (mã HTTP / loại lỗi), không bao giờ có key.
+  final tech = [if (httpStatus != null) 'HTTP $httpStatus', if (detail != null && detail.isNotEmpty) detail];
+  return tech.isEmpty ? base : '$base\n(Chi tiết: ${tech.join(', ')})';
+}
+
+/// Lỗi từ [ChatError] kèm chi tiết.
+String chatErrorText(ChatError e, {String? model}) =>
+    chatErrorMessage(e.code, model: model, httpStatus: e.httpStatus, detail: e.detail);
+
+String _baseMessage(ChatErrorCode code, {String? model, int? httpStatus}) => switch (code) {
   ChatErrorCode.noKey => 'Chưa có API key. Hãy nhập API key Gemini trong Cài đặt > AI Sensei.',
   ChatErrorCode.invalidKey => 'API key không hợp lệ hoặc chưa bật Gemini API.',
   ChatErrorCode.modelNotFound =>
     'Model ${model == null || model.isEmpty ? '' : '"$model" '}không tồn tại hoặc đã ngừng — đổi model trong Cài đặt.',
   ChatErrorCode.rateLimited => 'Đã hết hạn mức miễn phí tạm thời, thử lại sau ít phút.',
-  ChatErrorCode.network || ChatErrorCode.timeout || ChatErrorCode.server => 'Không kết nối được tới Sensei.',
+  ChatErrorCode.server => 'Máy chủ Gemini đang lỗi hoặc quá tải. Thử lại sau ít phút, hoặc đổi sang model gemini-3.5-flash-lite trong Cài đặt.',
+  ChatErrorCode.timeout => 'Quá 30 giây không nhận được phản hồi từ Sensei. Kiểm tra mạng rồi thử lại.',
+  ChatErrorCode.network => 'Không kết nối được tới Sensei. Kiểm tra mạng, VPN hoặc DNS riêng (Private DNS) của máy.',
   ChatErrorCode.badRequest => 'Yêu cầu bị từ chối (400). Thử đổi model hoặc tắt "Gửi ngữ cảnh học".',
   ChatErrorCode.badResponse => 'Sensei trả về dữ liệu không đọc được. Hãy thử lại.',
   ChatErrorCode.other => 'Có lỗi không xác định khi gọi Sensei. Hãy thử lại.',

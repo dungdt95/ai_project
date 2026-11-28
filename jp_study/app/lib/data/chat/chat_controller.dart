@@ -172,11 +172,12 @@ class ChatSessionController extends Notifier<ChatState> {
       if (text.isNotEmpty) await _add(text, ChatStatus.partial);
       await _add(chatBlockedMessage, ChatStatus.error);
     } else {
-      error = t is ChatError ? t.code : ChatErrorCode.network;
+      final e = t is ChatError ? t : const ChatError(ChatErrorCode.network, detail: 'stream_closed');
+      error = e.code;
       if (text.isNotEmpty) {
         await _add(text, ChatStatus.partial);
       } else {
-        await _add(chatErrorMessage(error, model: settings.chatModel), ChatStatus.error);
+        await _add(chatErrorText(e, model: settings.chatModel), ChatStatus.error);
       }
       if (suggestsOffline(error) && error != ChatErrorCode.noKey) {
         await _repo.addMessage(
