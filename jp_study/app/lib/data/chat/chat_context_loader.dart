@@ -10,6 +10,7 @@ import '../progress_db/progress_database.dart';
 import 'chat_context_ref.dart';
 import 'chat_models.dart';
 import 'context_builder.dart';
+import 'kaiwa_scenarios.dart';
 import 'prompts.dart';
 
 /// Gom dữ liệu từ repository có sẵn thành [ChatContextInput] rồi system prompt hoàn chỉnh. Chỉ ĐỌC.
@@ -29,6 +30,7 @@ class ChatContextLoader {
       mode: mode,
       level: input.level,
       contextJson: buildContextJson(input, sendWeak: sendContext),
+      scenario: mode == ChatMode.kaiwa ? kaiwaScenarioFor(contextUid) : null,
     );
   }
 
@@ -53,6 +55,14 @@ class ChatContextLoader {
   }
 
   Future<ChatAttachment?> _attachment(ChatContextRef ref) async {
+    if (ref.kind == ChatContextRef.kaiwaKind) {
+      final s = kaiwaScenarioById(ref.uid);
+      return s == null
+          ? null
+          : ScenarioAttachment(title: s.titleVi, level: s.level, botRole: s.botRoleVi, goal: s.goalVi);
+    }
+    final coach = ref.coachItem;
+    if (coach != null) return _practiceItem(coach.type, coach.uid);
     if (ref.kind == ChatContextRef.grammarKind) {
       final g = await content.grammar(ref.uid);
       return g == null
@@ -67,6 +77,31 @@ class ChatContextLoader {
     }
     final q = await resolver.resolve(_fakeRow(ref.uid));
     return q == null ? null : questionAttachment(q, chosen: ref.chosen);
+  }
+
+  Future<PracticeAttachment?> _practiceItem(String type, String uid) async {
+    if (type == 'vocab') {
+      final v = await content.vocab(uid);
+      if (v == null) return null;
+      final e = v.examples.isEmpty ? null : v.examples.first;
+      return PracticeAttachment(
+        kind: 'vocab',
+        text: v.row.word,
+        reading: v.row.reading,
+        meaning: v.row.meaningVi,
+        example: e == null ? null : (jp: e.jp, vi: e.vi),
+      );
+    }
+    final g = await content.grammar(uid);
+    if (g == null) return null;
+    final e = g.examples.isEmpty ? null : g.examples.first;
+    return PracticeAttachment(
+      kind: 'grammar',
+      text: g.row.pattern,
+      meaning: g.row.meaningVi,
+      usage: g.row.usageNotes,
+      example: e == null ? null : (jp: e.jp, vi: e.vi),
+    );
   }
 
   Future<List<WeakItem>> _weakItems() async {
@@ -210,6 +245,8 @@ String senseiTitleFor(String? what) => what == null || what.trim().isEmpty ? 'H�
 
 /// Chip gợi ý phù hợp với loại ngữ cảnh.
 List<String> suggestionsFor(String mode, ChatContextRef? ref) {
+  if (mode == ChatMode.sentenceCoach) return const [];
+  if (mode == ChatMode.kaiwa) return kaiwaScenarioFor(ref?.encode())?.suggestions ?? const [];
   if (mode == ChatMode.free || ref == null) return freeSuggestions;
   return ref.kind == ChatContextRef.questionKind ? senseiSuggestions : senseiSuggestions.take(2).toList();
 }

@@ -10,6 +10,7 @@ import '../features/chat/ai_sensei_settings_screen.dart';
 import '../features/chat/chat_list_screen.dart';
 import '../features/chat/chat_mode_screen.dart';
 import '../features/chat/chat_screen.dart';
+import '../features/chat/kaiwa_scenarios_screen.dart';
 import '../features/commute/commute_screen.dart';
 import '../features/exam/exam_detail_screen.dart';
 import '../features/exam/exam_list_screen.dart';
@@ -59,6 +60,7 @@ abstract final class Routes {
   static const achievements = '/achievements';
   static const chat = '/chat';
   static const chatModes = '/chat/modes';
+  static const kaiwaScenarios = '/chat/kaiwa';
   static const aiSettings = '/settings/ai';
 
   static String chatSession(int id) => '/chat/session/$id';
@@ -124,6 +126,7 @@ GoRouter buildRouter() => GoRouter(
       builder: (_, _) => const ChatListScreen(),
       routes: [
         GoRoute(path: 'modes', builder: (_, _) => const ChatModeScreen()),
+        GoRoute(path: 'kaiwa', builder: (_, _) => const KaiwaScenariosScreen()),
         GoRoute(
           path: 'session/:id',
           builder: (_, s) => ChatScreen(sessionId: int.tryParse(s.pathParameters['id'] ?? '') ?? -1),

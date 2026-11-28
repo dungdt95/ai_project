@@ -64,3 +64,9 @@ flutter build apk --debug        # app/build/app/outputs/flutter-apk/app-debug.a
 - **Sổ tay** (Home → *Sổ tay* hoặc nút *Ghi nhanh*): ghi từ/mẫu câu vào `personal_notes`, tuỳ chọn thêm vào ôn tập (thẻ SRS `item_type = note`, nội dung lấy từ sổ tay nên không phụ thuộc gói). Code: `app/lib/data/notes/`, `app/lib/features/notes/`.
 - **Thống kê** (Home → *Thống kê*): heatmap 20 tuần, chuỗi ngày học, số thẻ theo trạng thái, tỷ lệ nhớ 30 ngày, biểu đồ điểm thi (`fl_chart`). Ôn tự do (Cram) không tính vào heatmap/chuỗi/tỷ lệ nhớ, chỉ hiển thị riêng. Phần tính toán thuần ở `app/lib/data/stats/stats_calculator.dart`.
 - **Build APK release**: `flutter build apk --release --split-per-abi` sau khi tạo keystore và `app/android/key.properties`; không có key thì vẫn build được nhưng ký khoá debug kèm cảnh báo. Hướng dẫn đầy đủ: `docs/RELEASE_BUILD.md`. Phiên bản hiện tại `1.0.0+1` (sửa `app/pubspec.yaml` và `app/lib/core/app_version.dart` cùng lúc).
+
+## Chat ôn tập: AI Sensei và Bot đố offline (M12–M13)
+
+- **Chế độ** (Home → *Chat ôn tập* → *Chat mới*): Hỏi Sensei (từ màn ngữ pháp, kết quả thi, Sổ lỗi sai), Hỏi tự do, **Sentence Coach** (đặt câu với từ/mẫu đến hạn ôn, được chấm theo khung `Đánh giá: Đúng|Gần đúng|Sai`), **Kaiwa nhập vai** (8 tình huống N5/N4, có Gợi ý câu tiếp và Kết thúc & nhận xét) và **Đố nhanh Sổ lỗi sai** (Bot đố offline, không cần mạng). Tin nhắn của Sensei có nút loa đọc phần tiếng Nhật (giọng `ja-JP` của máy; thiếu giọng thì ẩn nút).
+- Các chế độ AI dùng Gemini qua API key cá nhân (BYOK, gói miễn phí). **Cách lấy key, chọn model, hạn mức, quyền riêng tư và xử lý sự cố: xem `docs/AI_SENSEI_SETUP.md`.** Key chỉ lưu mã hoá trên máy, không vào sao lưu (đổi máy phải nhập lại).
+- Học/Ôn/Thi/trò chơi vẫn 100% offline; chỉ khung chat AI mới dùng mạng. Đặc tả: `docs/KE_HOACH_M12_BOT_CHAT.md`. Code: `app/lib/data/chat/`, `app/lib/features/chat/`.

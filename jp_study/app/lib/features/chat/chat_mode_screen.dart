@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart';
 import 'chat_launcher.dart';
 
-/// Chọn chế độ cho cuộc trò chuyện mới. Sentence Coach và Kaiwa nhập vai ở đợt sau (M13) nên hiện "Sắp có".
+/// Chọn chế độ cho cuộc trò chuyện mới. Sentence Coach và Kaiwa cần API key (chưa có thì hiện hướng dẫn).
 class ChatModeScreen extends ConsumerWidget {
   const ChatModeScreen({super.key});
 
@@ -31,21 +33,21 @@ class ChatModeScreen extends ConsumerWidget {
               await openDrillChat(context, ref);
             },
           ),
-          const ListTile(
-            key: ValueKey('mode_coach'),
-            enabled: false,
-            leading: Icon(Icons.edit_note),
-            title: Text('Sentence Coach'),
-            subtitle: Text('Đặt câu rồi Sensei chấm và gợi ý'),
-            trailing: Chip(label: Text('Sắp có')),
+          ListTile(
+            key: const ValueKey('mode_coach'),
+            leading: const Icon(Icons.edit_note),
+            title: const Text('Sentence Coach'),
+            subtitle: const Text('Đặt câu với từ/mẫu đến hạn ôn rồi Sensei chấm và gợi ý (cần mạng và API key)'),
+            onTap: () => openCoachChat(context, ref),
           ),
-          const ListTile(
-            key: ValueKey('mode_kaiwa'),
-            enabled: false,
-            leading: Icon(Icons.record_voice_over_outlined),
-            title: Text('Kaiwa nhập vai'),
-            subtitle: Text('Hội thoại theo tình huống: gọi món, hỏi đường...'),
-            trailing: Chip(label: Text('Sắp có')),
+          ListTile(
+            key: const ValueKey('mode_kaiwa'),
+            leading: const Icon(Icons.record_voice_over_outlined),
+            title: const Text('Kaiwa nhập vai'),
+            subtitle: const Text('Hội thoại theo tình huống: gọi món, hỏi đường... (cần mạng và API key)'),
+            onTap: () async {
+              if (await ensureApiKey(context, ref) && context.mounted) await context.push(Routes.kaiwaScenarios);
+            },
           ),
         ],
       ),

@@ -41,6 +41,11 @@ class ChatRepository {
     )..where((s) => s.id.equals(id))).write(ChatSessionsCompanion(title: Value(t)));
   }
 
+  /// Đổi mục gắn với phiên (Sentence Coach: "Mục tiếp theo") kèm tiêu đề mới.
+  Future<void> setContext(int id, {required String contextUid, required String title}) => (progress.update(
+    progress.chatSessions,
+  )..where((s) => s.id.equals(id))).write(ChatSessionsCompanion(contextUid: Value(contextUid), title: Value(title)));
+
   /// Xoá phiên và toàn bộ tin nhắn của nó trong cùng một transaction.
   Future<void> deleteSession(int id) => progress.transaction(() async {
     await (progress.delete(progress.chatMessages)..where((m) => m.sessionId.equals(id))).go();

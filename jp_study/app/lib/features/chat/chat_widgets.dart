@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
+import '../../core/widgets/ruby_text.dart';
 
 /// Thẻ hướng dẫn khi chưa có API key (kế hoạch §1.5): cách lấy key + nút nhập key + nút Bot đố offline.
 class NoKeyCard extends StatelessWidget {
@@ -67,7 +68,8 @@ class SuggestionChips extends StatelessWidget {
           for (var i = 0; i < suggestions.length; i++)
             ActionChip(
               key: ValueKey('suggestion_$i'),
-              label: Text(suggestions[i]),
+              // Mẫu câu Kaiwa có ruby: hiện bằng RubyText; gợi ý thường giữ nguyên Text.
+              label: suggestions[i].contains('{') ? RubyText(suggestions[i], lenient: true) : Text(suggestions[i]),
               onPressed: () => onPick(suggestions[i]),
             ),
         ],

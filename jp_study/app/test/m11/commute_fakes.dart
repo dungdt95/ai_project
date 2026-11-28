@@ -57,7 +57,10 @@ class FakeTts implements TtsService {
   Future<bool> isVietnameseAvailable() async => vietnamese;
 
   @override
-  Future<void> speak(String text, {double speed = 1.0}) async => spoken.add(text);
+  Future<bool> isLanguageAvailable(String lang) async => lang == 'vi-VN' ? vietnamese : false;
+
+  @override
+  Future<void> speak(String text, {double speed = 1.0, String lang = 'vi-VN'}) async => spoken.add(text);
 
   @override
   Future<void> stop() async {}

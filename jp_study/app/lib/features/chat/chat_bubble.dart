@@ -4,15 +4,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jpack_core/jpack_core.dart' show stripRubyLenient;
 
 import '../../app/m5_providers.dart' show notesRepositoryProvider;
+import '../../core/widgets/ruby_text.dart';
 import '../../data/chat/chat_models.dart';
+import '../../data/chat/coach_verdict.dart';
+import 'chat_speak_button.dart';
+import 'chat_tokens.dart';
 import 'message_text.dart';
 
 /// Bong bóng một tin nhắn. [id] null = tin đang stream (chưa ghi DB).
 class ChatBubble extends ConsumerWidget {
-  const ChatBubble({super.key, required this.id, required this.role, required this.text, required this.status});
+  const ChatBubble({
+    super.key,
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.status,
+    this.speakable = false,
+    this.coachMode = false,
+  });
 
   final int? id;
   final String role, status, text;
+
+  /// Hiện nút loa đọc tiếng Nhật trên tin của bot (chế độ AI).
+  final bool speakable;
+
+  /// Sentence Coach: hiện nhãn đánh giá (chip màu) nếu đọc được dòng `Đánh giá:`.
+  final bool coachMode;
 
   bool get _isUser => role == ChatRole.user;
 
@@ -20,14 +38,22 @@ class ChatBubble extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     if (role == ChatRole.systemNote) {
+      final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 24),
-        child: Text(
-          text,
-          key: ValueKey('msg_$id'),
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-        ),
+        // Ghi chú có ruby (giới thiệu mục Coach/Kaiwa) hiện từng dòng bằng RubyText; không có ruby giữ nguyên Text.
+        child: text.contains('{') && text.contains('|')
+            ? Column(
+                key: ValueKey('msg_$id'),
+                children: [
+                  for (final line in text.split('\n'))
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [RubyText(line, style: style, lenient: true)],
+                    ),
+                ],
+              )
+            : Text(text, key: ValueKey('msg_$id'), textAlign: TextAlign.center, style: style),
       );
     }
     final isError = status == ChatStatus.error;
@@ -43,6 +69,7 @@ class ChatBubble extends ConsumerWidget {
         : scheme.onSurface;
     final base = Theme.of(context).textTheme.bodyLarge?.copyWith(color: fg) ?? TextStyle(color: fg);
     final canAct = !_isUser && !isError && id != null && text.trim().isNotEmpty;
+    final verdict = coachMode && !_isUser && !isError ? parseCoachVerdict(text) : null;
     return Align(
       alignment: _isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
@@ -56,7 +83,13 @@ class ChatBubble extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_isUser || isError) Text(text, style: base) else ChatMessageText(text, style: base),
+              if (verdict != null) _VerdictChip(verdict, id: id),
+              if (_isUser || isError)
+                Text(text, style: base)
+              else if (verdict != null)
+                ChatMessageText(withoutVerdictLine(text), style: base)
+              else
+                ChatMessageText(text, style: base),
               if (status == ChatStatus.partial)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -77,6 +110,7 @@ class ChatBubble extends ConsumerWidget {
                         messenger.showSnackBar(const SnackBar(content: Text('Đã chép tin nhắn.')));
                       },
                     ),
+                    if (speakable) SpeakButton(id: id!, text: text),
                     IconButton(
                       key: ValueKey('save_note_$id'),
                       visualDensity: VisualDensity.compact,
@@ -88,6 +122,34 @@ class ChatBubble extends ConsumerWidget {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Nhãn đánh giá của Sentence Coach (chip màu).
+class _VerdictChip extends StatelessWidget {
+  const _VerdictChip(this.verdict, {required this.id});
+
+  final CoachVerdict verdict;
+  final int? id;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Container(
+        key: ValueKey('coach_verdict_${id ?? 'streaming'}'),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: CoachColors.background(scheme, verdict),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          verdict.label,
+          style: TextStyle(fontWeight: FontWeight.bold, color: CoachColors.foreground(scheme, verdict)),
         ),
       ),
     );

@@ -314,7 +314,9 @@ void main() {
       await finish(tester);
     });
 
-    testWidgets('có key thì không đề xuất offline; màn chọn chế độ: 2 chế độ dùng được + 2 "Sắp có"', (tester) async {
+    testWidgets('có key thì không đề xuất offline; màn chọn chế độ: cả 4 chế độ dùng được (M13 gỡ "Sắp có")', (
+      tester,
+    ) async {
       await pumpApp(tester);
       await tapKey(tester, 'home_chat');
       expect(find.byKey(const ValueKey('chat_offline_suggest')), findsNothing);
@@ -323,7 +325,9 @@ void main() {
       expect(find.byKey(const ValueKey('mode_drill')), findsOneWidget);
       expect(find.text('Sentence Coach'), findsOneWidget);
       expect(find.text('Kaiwa nhập vai'), findsOneWidget);
-      expect(find.text('Sắp có'), findsNWidgets(2));
+      expect(find.text('Sắp có'), findsNothing);
+      expect(find.byKey(const ValueKey('mode_coach')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mode_kaiwa')), findsOneWidget);
       // Chọn Hỏi tự do → mở màn chat của phiên mới.
       await tapKey(tester, 'mode_free');
       expect(find.byKey(const ValueKey('chat_input')), findsOneWidget);

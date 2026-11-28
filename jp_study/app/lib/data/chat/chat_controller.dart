@@ -8,6 +8,7 @@ import 'chat_errors.dart';
 import 'chat_models.dart';
 import 'chat_repository.dart';
 import 'chat_turns.dart';
+import 'kaiwa_scenarios.dart';
 import 'prompts.dart';
 
 /// Trạng thái tức thời của một phiên chat AI. Tin đã chốt nằm trong DB; ở đây chỉ có phần đang stream.
@@ -109,7 +110,12 @@ class ChatSessionController extends Notifier<ChatState> {
           .systemPrompt(mode: session.mode, contextUid: session.contextUid, sendContext: settings.chatSendContext);
     } on Object {
       // Không dựng được ngữ cảnh (DB lỗi...): vẫn hỏi được, chỉ thiếu ngữ cảnh.
-      prompt = buildSystemPrompt(mode: session.mode, level: 'N5', contextJson: '{}');
+      prompt = buildSystemPrompt(
+        mode: session.mode,
+        level: 'N5',
+        contextJson: '{}',
+        scenario: kaiwaScenarioFor(session.contextUid),
+      );
     }
 
     _buf.clear();

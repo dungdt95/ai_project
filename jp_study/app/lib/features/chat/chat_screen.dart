@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jpack_core/jpack_core.dart' show stripRubyLenient;
 
 import '../../app/m12_providers.dart';
+import '../../app/m13_providers.dart';
 import '../../data/chat/chat_context_loader.dart' show suggestionsFor;
 import '../../data/chat/chat_context_ref.dart';
 import '../../data/chat/chat_controller.dart';
 import '../../data/chat/chat_models.dart';
+import '../../data/chat/prompts.dart' show kaiwaFinishRequest, kaiwaHintRequest;
 import '../../data/progress_db/progress_database.dart';
 import 'chat_bubble.dart';
 import 'chat_launcher.dart';
+import 'chat_mode_actions.dart';
 import 'chat_widgets.dart';
 import 'drill_chat_view.dart';
 
@@ -78,6 +82,16 @@ class _AiChatViewState extends ConsumerState<AiChatView> {
     await ref.read(chatControllerProvider(_id).notifier).send(t);
   }
 
+  /// Sentence Coach: đổi sang mục khác trong cùng phiên.
+  Future<void> _coachNext() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await ref.read(coachServiceProvider).next(_id);
+    ref.invalidate(chatSessionProvider(_id));
+    if (!ok) {
+      messenger.showSnackBar(const SnackBar(content: Text('Chưa có mục nào khác để luyện.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final msgs = ref.watch(chatMessagesProvider(_id)).asData?.value ?? const <ChatMessageRow>[];
@@ -89,7 +103,9 @@ class _AiChatViewState extends ConsumerState<AiChatView> {
     final session = ref.watch(chatSessionProvider(_id)).asData?.value ?? widget.session;
     final last = msgs.isEmpty ? null : msgs.last;
     final lastFailed = last != null && !state.streaming && _isFailure(last, msgs);
+    final coach = session.mode == ChatMode.sentenceCoach;
     final noUserYet = !msgs.any((m) => m.role == ChatRole.user);
+    final suggestions = suggestionsFor(session.mode, ChatContextRef.parse(session.contextUid));
     _toBottom();
 
     return Scaffold(
@@ -103,9 +119,23 @@ class _AiChatViewState extends ConsumerState<AiChatView> {
               controller: _scroll,
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                for (final m in msgs) ChatBubble(id: m.id, role: m.role, text: m.content, status: m.status),
+                for (final m in msgs)
+                  ChatBubble(
+                    id: m.id,
+                    role: m.role,
+                    text: m.content,
+                    status: m.status,
+                    speakable: true,
+                    coachMode: coach,
+                  ),
                 if (state.streaming && state.streamingText.isNotEmpty)
-                  ChatBubble(id: null, role: ChatRole.assistant, text: state.streamingText, status: ChatStatus.done),
+                  ChatBubble(
+                    id: null,
+                    role: ChatRole.assistant,
+                    text: state.streamingText,
+                    status: ChatStatus.done,
+                    coachMode: coach,
+                  ),
                 if (state.streaming && state.streamingText.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(16),
@@ -119,11 +149,8 @@ class _AiChatViewState extends ConsumerState<AiChatView> {
                       ),
                     ),
                   ),
-                if (noUserYet && !state.streaming)
-                  SuggestionChips(
-                    suggestions: suggestionsFor(session.mode, ChatContextRef.parse(session.contextUid)),
-                    onPick: _send,
-                  ),
+                if (noUserYet && !state.streaming && suggestions.isNotEmpty)
+                  SuggestionChips(suggestions: suggestions, onPick: (s) => _send(stripRubyLenient(s))),
                 if (lastFailed)
                   FailureActions(
                     onRetry: ctl.retry,
@@ -132,6 +159,13 @@ class _AiChatViewState extends ConsumerState<AiChatView> {
               ],
             ),
           ),
+          if (coach) CoachActionBar(enabled: !state.streaming, onNext: _coachNext),
+          if (session.mode == ChatMode.kaiwa)
+            KaiwaActionBar(
+              enabled: !state.streaming,
+              onHint: () => _send(kaiwaHintRequest),
+              onFinish: () => _send(kaiwaFinishRequest),
+            ),
           ChatInputBar(
             controller: _input,
             streaming: state.streaming,

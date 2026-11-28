@@ -74,6 +74,51 @@ class QuestionAttachment extends ChatAttachment {
   };
 }
 
+/// Mục đang luyện ở Sentence Coach (từ vựng hoặc mẫu ngữ pháp). Không có uid.
+class PracticeAttachment extends ChatAttachment {
+  const PracticeAttachment({
+    required this.kind,
+    required this.text,
+    required this.meaning,
+    this.reading,
+    this.usage,
+    this.example,
+  });
+
+  /// `vocab` hoặc `grammar`.
+  final String kind;
+  final String text, meaning;
+  final String? reading, usage;
+  final ({String jp, String vi})? example;
+
+  @override
+  Map<String, Object?> toJson(String Function(String) clip, {required bool compact}) => {
+    'type': 'practice_item',
+    'kind': kind,
+    'text': clip(text),
+    if (reading != null && reading!.trim().isNotEmpty) 'reading': clip(reading!),
+    'meaning': clip(meaning),
+    if (usage != null && usage!.trim().isNotEmpty) 'usage': clip(usage!),
+    if (example != null && !compact) 'example': {'jp': clip(example!.jp), 'vi': clip(example!.vi)},
+  };
+}
+
+/// Kịch bản Kaiwa đang diễn (dạng chữ, không có id).
+class ScenarioAttachment extends ChatAttachment {
+  const ScenarioAttachment({required this.title, required this.level, required this.botRole, required this.goal});
+
+  final String title, level, botRole, goal;
+
+  @override
+  Map<String, Object?> toJson(String Function(String) clip, {required bool compact}) => {
+    'type': 'kaiwa_scenario',
+    'title': clip(title),
+    'level': level,
+    'bot_role': clip(botRole),
+    'learner_goal': clip(goal),
+  };
+}
+
 /// Một thẻ học viên hay quên.
 class WeakItem {
   const WeakItem({required this.text, required this.meaning, required this.lapses});
