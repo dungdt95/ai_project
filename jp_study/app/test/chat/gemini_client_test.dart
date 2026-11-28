@@ -11,7 +11,7 @@ import 'package:jpstudy/data/chat/gemini_client.dart';
 import 'package:jpstudy/data/chat/gemini_events.dart';
 
 /// Key GIẢ chỉ dùng trong test (không phải key thật).
-const _key = 'AIzaSyFAKE-KEY-FOR-TEST-1234567890abcd';
+const _key = 'test-only-fake-gemini-key-0000-wxyz';
 
 String sse(List<Map<String, Object?>> events) => [for (final e in events) 'data: ${jsonEncode(e)}\n\n'].join();
 
@@ -348,7 +348,7 @@ void main() {
 
   test('maskApiKey: tối đa 4 ký tự cuối, key ngắn không lộ gì', () {
     expect(maskApiKey(_key), endsWith('abcd'));
-    expect(maskApiKey(_key), isNot(contains('AIza')));
+    expect(maskApiKey(_key), isNot(contains('test-only')));
     expect(maskApiKey(_key).length, 12);
     expect(maskApiKey('abc'), '••••••••');
     expect(maskApiKey(''), '');
