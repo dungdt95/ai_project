@@ -6,6 +6,7 @@ import 'package:jpack_core/jpack_core.dart';
 
 import '../../app/m6_providers.dart';
 import '../../app/m9_providers.dart';
+import '../achievements/achievement_notifier.dart';
 import '../../app/providers.dart';
 import '../../app/study_providers.dart';
 import '../../core/clock.dart';
@@ -136,6 +137,7 @@ class _ConjBlitzScreenState extends ConsumerState<ConjBlitzScreen> {
         _outcome = outcome;
         _phase = _Phase.result;
       });
+      unawaited(checkAchievements(ref, context));
     }
   }
 

@@ -94,8 +94,11 @@ void main() {
         }
         expect(find.byKey(const ValueKey('soon_kanji60')), findsNothing);
         expect(find.byKey(const ValueKey('soon_conj60')), findsNothing);
-        expect(tester.widget<ActionChip>(find.byKey(const ValueKey('soon_hands_free'))).onPressed, isNull);
-        expect(find.textContaining('Sắp có'), findsOneWidget);
+        // M11: Nghe rảnh tay đã dùng được (đổi key 'soon_hands_free' -> 'home_hands_free'), không còn ô "Sắp có".
+        expect(find.byKey(const ValueKey('soon_hands_free')), findsNothing);
+        expect(tester.widget<ActionChip>(find.byKey(const ValueKey('home_hands_free'))).onPressed, isNotNull);
+        expect(tester.widget<ActionChip>(find.byKey(const ValueKey('home_achievements'))).onPressed, isNotNull);
+        expect(find.textContaining('Sắp có'), findsNothing);
 
         // Tiến độ gói: 3 / tổng mục của gói.
         final total = (await db(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/exam_providers.dart';
 import '../../app/m5_providers.dart';
 import '../../app/m6_providers.dart';
+import '../../app/router.dart';
 import '../../data/stats/stats_calculator.dart';
 import '../../data/stats/stats_repository.dart';
 import 'exam_score_chart.dart';
@@ -44,6 +46,16 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: OutlinedButton.icon(
+            key: const ValueKey('stats_achievements'),
+            onPressed: () => context.push(Routes.achievements),
+            icon: const Icon(Icons.emoji_events_outlined),
+            label: const Text('Huy hiệu'),
+          ),
+        ),
+        const SizedBox(height: 8),
         Row(
           spacing: 8,
           children: [

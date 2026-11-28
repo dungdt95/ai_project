@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/m6_providers.dart';
 import '../../app/m9_providers.dart';
+import '../achievements/achievement_notifier.dart';
 import '../../app/providers.dart';
 import '../../core/clock.dart';
 import '../../data/games/activity_repository.dart';
@@ -105,6 +106,7 @@ class _SpeedMatchScreenState extends ConsumerState<SpeedMatchScreen> {
         _outcome = outcome;
         _phase = _Phase.result;
       });
+      unawaited(checkAchievements(ref, context));
     }
   }
 

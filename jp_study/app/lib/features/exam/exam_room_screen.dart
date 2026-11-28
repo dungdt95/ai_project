@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/exam_providers.dart';
+import '../../app/m11_providers.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../data/commute/commute_player.dart';
 import '../../data/exam/exam_data.dart';
 import 'exam_format.dart';
 import 'exam_question_pane.dart';
@@ -38,6 +40,8 @@ class _ExamRoomScreenState extends ConsumerState<ExamRoomScreen> with WidgetsBin
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Phòng thi cần loa riêng cho phần nghe: dừng Nghe rảnh tay nếu đang chạy.
+    unawaited(ref.read(commutePlayerProvider).stopIfActive());
     unawaited(_open());
   }
 

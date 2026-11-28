@@ -6,8 +6,8 @@ import '../../../app/router.dart';
 import '../../../app/study_providers.dart';
 import '../../../data/srs/review_service.dart';
 
-/// Hàng "Học nhanh" (M6.7): Học nhanh 3 phút, Kanji 60s, Chia thể 60s, Bức tường Kanji dùng được (M9.7);
-/// riêng "Nghe rảnh tay" còn "Sắp có" tới M11.
+/// Hàng "Học nhanh" (M6.7): Học nhanh 3 phút, Kanji 60s, Chia thể 60s, Bức tường Kanji (M9.7),
+/// Nghe rảnh tay và Huy hiệu (M11; không còn ô "Sắp có").
 class QuickActionsRow extends ConsumerWidget {
   const QuickActionsRow({super.key});
 
@@ -50,22 +50,22 @@ class QuickActionsRow extends ConsumerWidget {
                 label: const Text('Bức tường Kanji'),
                 onPressed: () => context.push(Routes.kanjiWall()),
               ),
-              const _SoonChip(keyName: 'soon_hands_free', icon: Icons.headphones, label: 'Nghe rảnh tay'),
+              ActionChip(
+                key: const ValueKey('home_hands_free'),
+                avatar: const Icon(Icons.headphones, size: 18),
+                label: const Text('Nghe rảnh tay'),
+                onPressed: () => context.push(Routes.commute),
+              ),
+              ActionChip(
+                key: const ValueKey('home_achievements'),
+                avatar: const Icon(Icons.emoji_events_outlined, size: 18),
+                label: const Text('Huy hiệu'),
+                onPressed: () => context.push(Routes.achievements),
+              ),
             ],
           ),
         ],
       ),
     );
   }
-}
-
-class _SoonChip extends StatelessWidget {
-  const _SoonChip({required this.keyName, required this.icon, required this.label});
-
-  final String keyName, label;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) =>
-      ActionChip(key: ValueKey(keyName), avatar: Icon(icon, size: 18), label: Text('$label · Sắp có'), onPressed: null);
 }

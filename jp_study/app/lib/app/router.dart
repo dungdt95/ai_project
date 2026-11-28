@@ -5,6 +5,8 @@ import '../data/quiz/quiz_generator.dart';
 import 'study_providers.dart' show MistakeEntry;
 import '../data/srs/review_service.dart';
 
+import '../features/achievements/achievements_screen.dart';
+import '../features/commute/commute_screen.dart';
 import '../features/exam/exam_detail_screen.dart';
 import '../features/exam/exam_list_screen.dart';
 import '../features/exam/exam_result_screen.dart';
@@ -49,6 +51,8 @@ abstract final class Routes {
   static const backup = '/backup';
   static const speedMatch = '/games/speed-match';
   static const conjBlitz = '/games/conj-blitz';
+  static const commute = '/commute';
+  static const achievements = '/achievements';
 
   /// Bức tường Kanji; [packId] = chọn sẵn một gói.
   static String kanjiWall({String? packId}) =>
@@ -105,6 +109,8 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(path: Routes.notes, builder: (_, _) => const NotesScreen()),
     GoRoute(path: Routes.stats, builder: (_, _) => const StatsScreen()),
     GoRoute(path: Routes.backup, builder: (_, _) => const BackupScreen()),
+    GoRoute(path: Routes.commute, builder: (_, _) => const CommuteScreen()),
+    GoRoute(path: Routes.achievements, builder: (_, _) => const AchievementsScreen()),
     GoRoute(
       path: '/games/kanji-wall',
       builder: (_, s) => KanjiWallScreen(initialPackId: s.uri.queryParameters['pack']),

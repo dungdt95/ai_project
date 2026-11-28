@@ -55,10 +55,13 @@ class JustAudioPlayerService implements AudioPlayerService {
 
 /// Phát audio theo (thư mục gói, `audio_path` tương đối trong gói). Widget chỉ gọi lớp này.
 class PackAudioPlayer {
-  PackAudioPlayer({required this.storage, required this.service});
+  PackAudioPlayer({required this.storage, required this.service, this.onBeforePlay});
 
   final PackStorage storage;
   final AudioPlayerService service;
+
+  /// Gọi ngay trước khi phát (vd dừng Nghe rảnh tay để không chồng tiếng — M11.2).
+  final void Function()? onBeforePlay;
 
   /// Đường dẫn tuyệt đối = `packDir(mediaDir)` + [ref]; `null` nếu [ref] không an toàn.
   String? resolve(String mediaDir, String ref) {
@@ -82,6 +85,7 @@ class PackAudioPlayer {
     if (path == null) return 'Đường dẫn âm thanh không hợp lệ.';
     if (!File(path).existsSync()) return 'Không tìm thấy file âm thanh. Hãy cài lại gói nội dung.';
     try {
+      onBeforePlay?.call();
       await service.playFile(path);
       return null;
     } on AudioPlayException catch (e) {

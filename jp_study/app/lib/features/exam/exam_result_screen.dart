@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../data/exam/exam_data.dart';
 import '../../data/exam/exam_grader.dart';
 import '../../data/exam/exam_session_repository.dart';
 import '../../data/progress_db/progress_database.dart' show ExamAttemptRow;
+import '../achievements/achievement_notifier.dart';
 import 'exam_format.dart';
 import 'exam_review_tile.dart';
 import 'personal_best_card.dart';
@@ -25,6 +28,15 @@ class ExamResultScreen extends ConsumerStatefulWidget {
 class _ExamResultScreenState extends ConsumerState<ExamResultScreen> {
   bool _onlyWrong = false;
   bool _pushing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Lượt thi vừa nộp có thể mở huy hiệu (đỗ Thi thật, Nghe ≥ 80%); idempotent nên xem lại kết quả cũng an toàn.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(checkAchievements(ref, context));
+    });
+  }
 
   Future<void> _push(ExamData data, Map<String, Object?> answers) async {
     setState(() => _pushing = true);

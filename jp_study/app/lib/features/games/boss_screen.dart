@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/m6_providers.dart';
 import '../../app/m9_providers.dart';
+import '../achievements/achievement_notifier.dart';
 import '../../app/providers.dart';
 import '../../app/study_providers.dart';
 import '../../core/clock.dart';
@@ -61,6 +62,7 @@ class _BossScreenState extends ConsumerState<BossScreen> {
         _outcome = outcome;
         _phase = _Phase.result;
       });
+      unawaited(checkAchievements(ref, context));
     }
   }
 

@@ -113,9 +113,9 @@ Checklist chung A vẫn áp dụng + DEV_RULES §8.
 - [x] M10.6 Gói mẫu v1.1.0: 10/10 mẫu đủ 4 trường, validate sạch, < 5 MB; reviewer đọc soát nội dung tiếng Nhật
 
 ### M11 — Nghe rảnh tay & Huy hiệu
-- [ ] M11.1 Playlist thuần + test (bỏ bước thiếu file)
-- [ ] M11.2 Phát nền + thông báo media; thiếu giọng vi-VN không lỗi; hẹn giờ tắt theo Clock; không ghi review_logs; `flutter build apk --debug` OK
-- [ ] M11.3 Huy hiệu: test từng điều kiện; mở khoá 1 lần (idempotent)
+- [x] M11.1 Playlist thuần + test (bỏ bước thiếu file)
+- [x] M11.2 Phát nền + thông báo media; thiếu giọng vi-VN không lỗi; hẹn giờ tắt theo Clock; không ghi review_logs; `flutter build apk --debug` OK
+- [x] M11.3 Huy hiệu: test từng điều kiện; mở khoá 1 lần (idempotent)
 
 ### QA thủ công bổ sung (người dùng, máy thật)
 - [ ] Âm/rung dễ chịu, tắt được · [ ] Gõ romaji trên bàn phím Gboard · [ ] Nghe rảnh tay khi khoá màn hình 15 phút · [ ] Có/không có giọng TTS tiếng Việt · [ ] Nâng cấp app giữ nguyên tiến độ (DB v1 → v2/v3)

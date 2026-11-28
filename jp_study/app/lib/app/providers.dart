@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:jpack_core/jpack_core.dart' show Question;
 
 import '../data/audio/audio_player_service.dart';
+import '../data/commute/commute_player.dart';
 import '../data/content/content_repository.dart';
 import '../data/content/study_models.dart';
 import '../data/content_db/content_database.dart';
@@ -16,6 +17,7 @@ import '../data/progress_db/progress_database.dart';
 import '../data/settings/settings_repository.dart';
 import '../data/srs/srs_repository.dart';
 import 'app_env.dart';
+import 'm11_providers.dart' show commutePlayerProvider;
 import 'm6_providers.dart' show habitServiceProvider;
 
 /// Phụ thuộc cấp app; `main()` và test override bằng `overrideWithValue`.
@@ -169,7 +171,12 @@ final audioPlayerServiceProvider = Provider<AudioPlayerService>((ref) {
 });
 
 final packAudioPlayerProvider = Provider<PackAudioPlayer>(
-  (ref) => PackAudioPlayer(storage: ref.watch(appEnvProvider).storage, service: ref.watch(audioPlayerServiceProvider)),
+  (ref) => PackAudioPlayer(
+    storage: ref.watch(appEnvProvider).storage,
+    service: ref.watch(audioPlayerServiceProvider),
+    // Phát audio gói thì dừng Nghe rảnh tay (một nguồn tiếng tại một thời điểm).
+    onBeforePlay: () => ref.read(commutePlayerProvider).stopIfActive().ignore(),
+  ),
 );
 
 /// Bộ lọc danh sách bài (gói / cấp JLPT).

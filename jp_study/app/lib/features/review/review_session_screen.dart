@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +14,7 @@ import '../../data/srs/review_service.dart';
 import '../../data/srs/session_planner.dart';
 import '../../data/srs/session_summary.dart';
 import '../../data/srs/srs_scheduler.dart';
+import '../achievements/achievement_notifier.dart';
 import '../widgets/combo_badge.dart';
 import 'review_card_face.dart';
 import 'review_session.dart';
@@ -149,6 +152,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         _goal = goal;
         _hasMore = more > 0;
       });
+      unawaited(checkAchievements(ref, context));
     }
   }
 
