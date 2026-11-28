@@ -13,8 +13,12 @@ import 'sse_parser.dart';
 
 const geminiHost = 'generativelanguage.googleapis.com';
 
-/// Thời gian chờ kết nối và giữa 2 mảnh dữ liệu (kế hoạch §1.5: timeout 30 s).
+/// Thời gian lặng tối đa giữa 2 mảnh dữ liệu khi đã bắt đầu trả lời (kế hoạch §1.5: 30 s).
 const geminiTimeout = Duration(seconds: 30);
+
+/// Thời gian chờ byte đầu tiên: model Gemini 3.x "suy nghĩ" ngầm trước khi gửi chữ, lúc đông người dùng có thể
+/// vượt 30 s (đã gặp thật với gemini-3.8-flash).
+const geminiFirstByteTimeout = Duration(seconds: 90);
 
 /// Gọi `streamGenerateContent?alt=sse` của Gemini. Key chỉ đi trong header `x-goog-api-key`.
 class GeminiClient implements ChatLlmClient {
@@ -22,15 +26,21 @@ class GeminiClient implements ChatLlmClient {
     required this.client,
     required this.keyStore,
     this.timeout = geminiTimeout,
+    Duration? firstByteTimeout,
     this.fallbackModel = liteChatModel,
-  });
+  }) : firstByteTimeout = firstByteTimeout ?? (timeout < geminiTimeout ? timeout : geminiFirstByteTimeout);
 
-  /// Model dự phòng khi model chính trả 503 (quá tải, rất hay gặp ở free tier). `null` = không tự chuyển.
+  /// Model dự phòng khi model chính quá tải (503) hoặc quá hạn chờ byte đầu. `null` = không tự chuyển.
   final String? fallbackModel;
 
   final http.Client client;
   final ApiKeyStore keyStore;
+
+  /// Lặng tối đa giữa 2 mảnh khi đang trả lời.
   final Duration timeout;
+
+  /// Chờ tối đa tới byte đầu tiên (header + mảnh đầu).
+  final Duration firstByteTimeout;
 
   /// URL không chứa key (và không có query nào khác ngoài `alt=sse`).
   static Uri endpoint(String model) =>
@@ -62,7 +72,8 @@ class GeminiClient implements ChatLlmClient {
     final fb = fallbackModel;
     var sawText = false;
     await for (final d in _streamOnce(request)) {
-      if (!sawText && d is ChatError && d.httpStatus == 503 && fb != null && request.model != fb) {
+      final overloaded = d is ChatError && (d.httpStatus == 503 || d.code == ChatErrorCode.timeout);
+      if (!sawText && overloaded && fb != null && request.model != fb) {
         yield ChatFallback(fb);
         yield* _streamOnce(
           ChatRequest(
@@ -97,7 +108,7 @@ class GeminiClient implements ChatLlmClient {
         ..body = jsonEncode(buildBody(request));
       final http.StreamedResponse res;
       try {
-        res = await client.send(req).timeout(timeout);
+        res = await client.send(req).timeout(firstByteTimeout);
       } on Object catch (e) {
         yield ChatError(_codeOf(e), detail: _detailOf(e));
         return;
@@ -109,7 +120,7 @@ class GeminiClient implements ChatLlmClient {
       }
       var finished = false;
       try {
-        final events = parseSseData(res.stream.timeout(timeout));
+        final events = parseSseData(withStreamTimeouts(res.stream, first: firstByteTimeout, idle: timeout));
         await for (final payload in events) {
           for (final d in parseGeminiPayload(payload)) {
             yield d;
@@ -155,4 +166,44 @@ class GeminiClient implements ChatLlmClient {
     }
     return ChatErrorCode.other;
   }
+}
+
+/// Bọc stream byte với 2 mức thời gian chờ: [first] tới mảnh đầu tiên, [idle] giữa các mảnh sau. Quá hạn →
+/// lỗi [TimeoutException] và huỷ stream gốc.
+Stream<T> withStreamTimeouts<T>(Stream<T> source, {required Duration first, required Duration idle}) {
+  late final StreamController<T> out;
+  StreamSubscription<T>? sub;
+  Timer? timer;
+  void arm(Duration d) {
+    timer?.cancel();
+    timer = Timer(d, () {
+      out.addError(TimeoutException('Không nhận được dữ liệu', d));
+      sub?.cancel();
+      out.close();
+    });
+  }
+
+  out = StreamController<T>(
+    onListen: () {
+      arm(first);
+      sub = source.listen(
+        (x) {
+          arm(idle);
+          out.add(x);
+        },
+        onError: out.addError,
+        onDone: () {
+          timer?.cancel();
+          out.close();
+        },
+      );
+    },
+    onPause: () => sub?.pause(),
+    onResume: () => sub?.resume(),
+    onCancel: () async {
+      timer?.cancel();
+      await sub?.cancel();
+    },
+  );
+  return out.stream;
 }

@@ -300,8 +300,48 @@ void main() {
 
     test('chờ kết nối quá hạn → timeout', () async {
       final mock = MockClient.streaming((r, b) => Completer<http.StreamedResponse>().future);
-      final c = GeminiClient(client: mock, keyStore: keys, timeout: const Duration(milliseconds: 30));
+      final c = GeminiClient(
+        client: mock,
+        keyStore: keys,
+        timeout: const Duration(milliseconds: 30),
+        fallbackModel: null,
+      );
       expect(((await run(c)).single as ChatError).code, ChatErrorCode.timeout);
+    });
+
+    test('model chính im lặng quá hạn byte đầu → tự chuyển model dự phòng', () async {
+      final mock = MockClient.streaming((r, b) async {
+        if (r.url.path.contains('gemini-3.8-flash')) return ok(StreamController<List<int>>().stream); // im lặng
+        return ok(Stream.value(utf8.encode(sse([textChunk('OK.', finish: 'STOP')]))));
+      });
+      final c = GeminiClient(
+        client: mock,
+        keyStore: keys,
+        timeout: const Duration(milliseconds: 30),
+        firstByteTimeout: const Duration(milliseconds: 60),
+      );
+      final out = await run(c);
+      expect((out[0] as ChatFallback).model, 'gemini-3.5-flash-lite');
+      expect((out[1] as ChatText).text, 'OK.');
+    });
+
+    test('chờ byte đầu dài hơn khoảng lặng: mảnh đầu đến sau idle nhưng trước first → vẫn nhận', () async {
+      final ctl = StreamController<List<int>>();
+      final mock = MockClient.streaming((r, b) async => ok(ctl.stream));
+      final c = GeminiClient(
+        client: mock,
+        keyStore: keys,
+        timeout: const Duration(milliseconds: 40),
+        firstByteTimeout: const Duration(milliseconds: 400),
+        fallbackModel: null,
+      );
+      final f = run(c);
+      await Future<void>.delayed(const Duration(milliseconds: 120)); // > idle, < first
+      ctl.add(utf8.encode(sse([textChunk('Chào', finish: 'STOP')])));
+      final out = await f;
+      await ctl.close();
+      expect((out.first as ChatText).text, 'Chào');
+      expect(out.last, isA<ChatFinish>());
     });
 
     test('đang nhận mà im lặng quá hạn giữa chừng → giữ phần đã nhận rồi báo timeout', () async {
