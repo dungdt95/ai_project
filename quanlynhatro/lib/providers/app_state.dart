@@ -4,9 +4,12 @@ import '../models/invoice.dart';
 import '../models/location.dart';
 import '../models/room.dart';
 import '../models/tenant.dart';
+import '../repositories/checkout_repository.dart';
+import '../repositories/expense_repository.dart';
 import '../repositories/invoice_repository.dart';
 import '../repositories/location_repository.dart';
 import '../repositories/payment_repository.dart';
+import '../repositories/room_member_repository.dart';
 import '../repositories/room_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/tenant_repository.dart';
@@ -18,6 +21,9 @@ class AppState extends ChangeNotifier {
   final SettingsRepository _settingsRepo = SettingsRepository();
   final LocationRepository _locationRepo = LocationRepository();
   final PaymentRepository _paymentRepo = PaymentRepository();
+  final ExpenseRepository _expenseRepo = ExpenseRepository();
+  final RoomMemberRepository _memberRepo = RoomMemberRepository();
+  final CheckoutRepository _checkoutRepo = CheckoutRepository();
 
   List<Location> locations = [];
   int _currentLocationId = -1;
@@ -39,6 +45,9 @@ class AppState extends ChangeNotifier {
   SettingsRepository get settingsRepo => _settingsRepo;
   LocationRepository get locationRepo => _locationRepo;
   PaymentRepository get paymentRepo => _paymentRepo;
+  ExpenseRepository get expenseRepo => _expenseRepo;
+  RoomMemberRepository get memberRepo => _memberRepo;
+  CheckoutRepository get checkoutRepo => _checkoutRepo;
 
   Location? get currentLocation => _currentLocationId == -1
       ? null

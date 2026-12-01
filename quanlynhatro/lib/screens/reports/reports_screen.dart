@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/constants.dart';
+import '../../models/expense.dart';
 import '../../models/invoice.dart';
 import '../../models/payment.dart';
 import '../../models/room.dart';
 import '../../providers/app_state.dart';
+import '../../utils/finance_calc.dart';
 import '../../utils/format_utils.dart';
 import '../../utils/report_calc.dart';
 import '../../widgets/location_selector.dart';
+import '../expenses/expenses_screen.dart';
 import '../locations/location_form_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
@@ -31,6 +34,9 @@ class _ReportsScreenState extends State<ReportsScreen>
   // Các lần thu có paid_at trong tháng đang xem (tab tổng hợp / theo địa điểm)
   List<Payment> _allPayments = [];
   List<Payment> _locationPayments = [];
+  // Chi phí của tháng đang xem (mọi địa điểm / địa điểm hiện tại)
+  List<Expense> _allExpenses = [];
+  List<Expense> _locationExpenses = [];
   // Toàn bộ phòng của mọi địa điểm (để tra tên phòng ở tab Tổng hợp)
   List<Room> _allRooms = [];
   String? _loadedKey;
@@ -64,8 +70,15 @@ class _ReportsScreenState extends State<ReportsScreen>
     final allPay = await app.paymentRepo.listPaidInMonth(_month, _year);
     final locPay = await app.paymentRepo.listPaidInMonth(_month, _year,
         roomIds: app.rooms.map((r) => r.id!).toList());
+    final allExp = await app.expenseRepo.listByMonth(_month, _year);
+    final locExp = app.currentLocationId == -1
+        ? <Expense>[]
+        : await app.expenseRepo
+            .listByLocationMonth(app.currentLocationId, _month, _year);
     if (mounted) {
       setState(() {
+        _allExpenses = allExp;
+        _locationExpenses = locExp;
         _allInvoices = all;
         _locationInvoices = loc;
         _allRooms = rooms;
@@ -87,6 +100,13 @@ class _ReportsScreenState extends State<ReportsScreen>
       });
       await _load();
     }
+  }
+
+  Future<void> _openExpenses() async {
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            ExpensesScreen(initialMonth: _month, initialYear: _year)));
+    if (mounted) await _load();
   }
 
   @override
@@ -112,6 +132,11 @@ class _ReportsScreenState extends State<ReportsScreen>
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Chi phí',
+            icon: const Icon(Icons.receipt_long),
+            onPressed: _openExpenses,
+          ),
           LocationSelector(
             locations: app.locations,
             currentLocationId: app.currentLocationId,
@@ -164,6 +189,8 @@ class _ReportsScreenState extends State<ReportsScreen>
       month: _month,
       year: _year,
       invoices: invoices,
+      expenses: _allExpenses,
+      onOpenExpenses: _openExpenses,
       roomMap: roomMap,
       locationNames: locationNames,
       summary: summary,
@@ -195,6 +222,8 @@ class _ReportsScreenState extends State<ReportsScreen>
       month: _month,
       year: _year,
       invoices: invoices,
+      expenses: _locationExpenses,
+      onOpenExpenses: _openExpenses,
       roomMap: roomMap,
       summary: summary,
       subtitle: app.currentLocation?.name ?? '—',
@@ -210,6 +239,8 @@ class _ReportContent extends StatefulWidget {
   final int month;
   final int year;
   final List<Invoice> invoices;
+  final List<Expense> expenses;
+  final VoidCallback onOpenExpenses;
   final Map<int, Room> roomMap;
   final Map<int, String> locationNames; // rỗng = không hiển thị địa điểm
   final MonthReportSummary summary;
@@ -221,6 +252,8 @@ class _ReportContent extends StatefulWidget {
     required this.month,
     required this.year,
     required this.invoices,
+    required this.expenses,
+    required this.onOpenExpenses,
     required this.roomMap,
     this.locationNames = const {},
     required this.summary,
@@ -269,6 +302,9 @@ class _ReportContentState extends State<_ReportContent> {
         padding: const EdgeInsets.all(16),
         children: [
           _summaryCard(widget.summary, diff, pct),
+          const SizedBox(height: 16),
+          _profitCard(),
+          ..._reconcileCards(),
           const SizedBox(height: 16),
           _breakdownCard(),
           const SizedBox(height: 16),
@@ -331,6 +367,133 @@ class _ReportContentState extends State<_ReportContent> {
                     fontSize: 11, color: AppColors.textSecondary)),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _profitCard() {
+    final spent = totalExpense(widget.expenses);
+    final profit =
+        netProfit(collected: widget.summary.collected, totalExpense: spent);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Thu – Chi',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+                TextButton.icon(
+                  onPressed: widget.onOpenExpenses,
+                  icon: const Icon(Icons.receipt_long, size: 18),
+                  label: const Text('Chi phí'),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                    child: _miniStat(
+                        'Thực thu',
+                        '${FormatUtils.money(widget.summary.collected)}đ',
+                        AppColors.statusOccupied)),
+                Expanded(
+                    child: _miniStat('Tổng chi',
+                        '${FormatUtils.money(spent)}đ', Colors.deepOrange)),
+              ],
+            ),
+            const Divider(height: 24),
+            const Text('Lợi nhuận ròng',
+                style: TextStyle(color: AppColors.textSecondary)),
+            Text('${FormatUtils.money(profit)}đ',
+                style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: profit >= 0
+                        ? AppColors.statusOccupied
+                        : AppColors.statusVacant)),
+            const SizedBox(height: 4),
+            const Text(
+                'Lợi nhuận ròng = Thực thu − Tổng chi. Thực thu gồm cả phần '
+                'trừ vào tiền cọc khi quyết toán trả phòng.',
+                style:
+                    TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Thẻ đối chiếu điện/nước; chỉ hiện khi có chi phí ghi số kWh / m³.
+  List<Widget> _reconcileCards() {
+    final elec = reconcileElectric(widget.invoices, widget.expenses);
+    final water = reconcileWater(widget.invoices, widget.expenses);
+    if (elec == null && water == null) return const [];
+    return [
+      const SizedBox(height: 16),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Đối chiếu điện/nước',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              if (elec != null) _reconcileRow('Điện', 'kWh', elec),
+              if (water != null) _reconcileRow('Nước', 'm³', water),
+              const SizedBox(height: 4),
+              const Text(
+                  'Chênh lệch = số trên hóa đơn nhà nước − tổng số các phòng '
+                  'đã dùng. Cảnh báo khi hao hụt trên 10%.',
+                  style:
+                      TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _reconcileRow(String name, String unit, MeterReconcile r) {
+    final color = r.isWarning ? Colors.orange.shade800 : AppColors.textPrimary;
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: r.isWarning ? Colors.orange.withValues(alpha: 0.12) : null,
+        borderRadius: BorderRadius.circular(8),
+        border:
+            Border.all(color: r.isWarning ? Colors.orange : Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text('Hóa đơn nhà nước: ${FormatUtils.money(r.billUsed)} $unit'),
+          Text('Tổng các phòng: ${FormatUtils.money(r.roomsUsed)} $unit'),
+          Text(
+              'Chênh lệch: ${r.diff >= 0 ? '' : '−'}${FormatUtils.money(r.diff.abs())} $unit '
+              '(${r.lossPercent.toStringAsFixed(1)}%)',
+              style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+          if (r.isWarning)
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded,
+                    size: 16, color: Colors.orange.shade800),
+                const SizedBox(width: 4),
+                Expanded(
+                    child: Text('Hao hụt cao, nên kiểm tra công tơ/rò rỉ.',
+                        style: TextStyle(
+                            fontSize: 12, color: Colors.orange.shade800))),
+              ],
+            ),
+        ],
       ),
     );
   }

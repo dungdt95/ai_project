@@ -8,11 +8,14 @@ import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
 import '../../utils/format_utils.dart';
+import '../../widgets/doc_photo_widgets.dart';
+import '../../widgets/room_members_section.dart';
 import '../invoices/invoice_create_screen.dart';
 import '../invoices/invoice_detail_screen.dart';
 import '../invoices/payment_actions.dart';
 import '../tenants/extend_contract.dart';
 import '../tenants/tenant_form_screen.dart';
+import 'checkout_screen.dart';
 import 'room_form_screen.dart';
 
 class RoomDetailScreen extends StatefulWidget {
@@ -92,6 +95,26 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
           _buildRoomInfo(room),
           const SizedBox(height: 16),
           _buildTenantSection(room),
+          if (_tenant?.id != null) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RoomMembersSection(
+                        key: ValueKey('members_${_tenant!.id}'),
+                        tenantId: _tenant!.id!),
+                    const Divider(height: 32),
+                    TenantDocsSection(
+                        key: ValueKey('docs_${_tenant!.id}'),
+                        tenant: _tenant!),
+                  ],
+                ),
+              ),
+            ),
+          ],
           if (_pastTenants.isNotEmpty) ...[
             const SizedBox(height: 16),
             _buildTenantHistory(),
@@ -195,6 +218,14 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
                   label: const Text('Gia hạn hợp đồng'),
                 ),
               ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _openCheckout,
+                  icon: const Icon(Icons.receipt_long, size: 18),
+                  label: const Text('Quyết toán trả phòng'),
+                ),
+              ),
               if (_tenant!.daysToExpire() != null)
                 Container(
                   margin: const EdgeInsets.only(top: 8),
@@ -227,6 +258,15 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openCheckout() async {
+    final t = _tenant;
+    final room = _room ?? widget.room;
+    if (t == null || t.id == null || !t.isCurrent) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => CheckoutScreen(room: room, tenant: t)));
+    if (mounted) await _load();
   }
 
   /// Thời gian ở: "dd/MM/yyyy - dd/MM/yyyy" (ngày trả phòng nếu có, không thì

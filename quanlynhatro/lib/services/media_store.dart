@@ -16,7 +16,8 @@ class MediaStore {
 
   MediaStore({Directory? root}) : _rootOverride = root;
 
-  static final MediaStore instance = MediaStore();
+  /// Bản dùng chung của app. Không final để test thay bằng thư mục tạm.
+  static MediaStore instance = MediaStore();
 
   Future<Directory> _docs() async {
     _root ??= _rootOverride ?? await getApplicationDocumentsDirectory();

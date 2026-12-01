@@ -191,6 +191,14 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                       'AI chỉ đọc giao dịch; bạn xác nhận từng khoản trước khi ghi thu.'),
                   contentPadding: EdgeInsets.zero,
                 ),
+                SwitchListTile(
+                  value: _flags.expenseScan,
+                  onChanged: (v) => _toggleFeature(AiFeature.expenseScan, v),
+                  title: const Text('Quét biên lai chi phí'),
+                  subtitle: const Text(
+                      'AI đọc số tiền, ngày, hạng mục từ ảnh hóa đơn; bạn kiểm tra rồi mới lưu.'),
+                  contentPadding: EdgeInsets.zero,
+                ),
                 const Divider(),
                 const SizedBox(height: 8),
                 TextField(

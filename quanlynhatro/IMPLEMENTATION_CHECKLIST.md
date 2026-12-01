@@ -63,6 +63,7 @@
 - [x] 2.9 `id_card_ocr_service` + nút Quét CCCD (DB v6 `birth_date`/`permanent_address`, hộp thoại đồng ý của khách, không lưu ảnh) + test
 - [x] 2.10 `bank_reconcile_service` (trích xuất AI + khớp thuần Dart) + test khớp + UI "Đối khớp CK" (xác nhận mới ghi)
 - [x] 2.9b Công tắc bật/tắt riêng từng tính năng AI (đọc số mặc định BẬT; CCCD + đối khớp mặc định TẮT) + `AiFeatureFlags` + test; nút AI ẩn khi tắt
+- [x] 3.3b Công tắc thứ 4 "Quét biên lai chi phí" (`AiFeature.expenseScan`, khóa `ai_feat_expense`, mặc định TẮT) + test
 - [x] 2.11a Bộ 10 ảnh công tơ ĐIỆN thật + đáp án (`docs/meter_samples/elec_2026_11_ground_truth.json`) — *chủ nhà xác nhận 3 mục needs_confirm*
 - [x] 2.11b `tool/eval_meter_ocr.dart` đạt ≥ 9/10 trên bộ ảnh điện (cần Gemini API key) — chạy thật 2026-12-01: 10/10, nhãn 10/10, model gemini-flash-lite-latest (`dart run tool/eval_meter_ocr.dart`)
 - [x] 2.11c Gợi ý phòng từ nhãn dán (T2-1 → 201)
@@ -77,13 +78,14 @@
 ## Phase 3 — Nghiệp vụ sâu (DB v4 → v5)
 - [x] 3.1 Migration v5 (`expenses`, `payments`, `prev_debt`, `debt_carried_to`, `room_members`, cột ảnh tenant, `move_out_date`) + migrate payments + test
 - [x] 3.2 Xóa cascade các bảng mới
-- [ ] 3.3 Thu–Chi: model/repo/màn hình + báo cáo lợi nhuận + đối chiếu kWh/m³
+- [x] 3.3 Thu–Chi: model/repo/màn hình + báo cáo lợi nhuận + đối chiếu kWh/m³ — `Expense`/`ExpenseRepository`, `ExpensesScreen`/`ExpenseFormScreen` (mở từ nút "Chi phí" ở Báo cáo), thẻ "Thu – Chi" + "Đối chiếu điện/nước" (cảnh báo hao hụt >10%), quét biên lai AI (công tắc thứ 4, mặc định TẮT)
 - [x] 3.4 Gia hạn HĐ nhanh
-- [ ] 3.5 Quyết toán trả phòng (`CheckoutScreen`) + ảnh phiếu
+- [x] 3.5 Quyết toán trả phòng (`CheckoutScreen`) + ảnh phiếu — transaction `CheckoutRepository.settle`, payment method `deposit` ("Trừ tiền cọc", tính vào Thực thu), phiếu xuất ảnh PNG; nút "Đánh dấu đã trả phòng" cũ giữ nguyên
 - [x] 3.6 Lịch sử khách thuê
 - [x] 3.7 Thu từng phần / công nợ / kết chuyển + test không đếm nợ 2 lần
-- [ ] 3.8 Người ở cùng & ảnh giấy tờ
+- [x] 3.8 Người ở cùng & ảnh giấy tờ — `RoomMember`/repo, section trong TenantForm + RoomDetail, ảnh CCCD/HĐ lưu `media/docs/` (cạnh dài 1600), xóa khách/phòng dọn file
 - [x] **R** Phase 3A — reviewer duyệt 2026-12-01: đã sửa QR vẫn hiện cho HĐ đã thu đủ/đã kết chuyển (nguy cơ khách trả 2 lần) + HĐ tổng 0 kẹt "Chưa thu" (4 test, tổng 118). Còn 3B: 3.3, 3.5, 3.8.
+- [x] **R** Phase 3B — reviewer duyệt 2026-12-01: quyết toán trong 1 transaction, tính lại từ DB, trừ cọc HĐ cũ trước, chặn HĐ trùng tháng; 244 test xanh. Chưa kiểm tay UI/chia sẻ phiếu/quét biên lai AI.
 
 ## Phase 4 — Báo cáo nâng cao & tự động hóa (DB v6 → v7)
 - [ ] 4.1 Migration v7 (`room_assets`, `maintenance_logs`) + cascade + test

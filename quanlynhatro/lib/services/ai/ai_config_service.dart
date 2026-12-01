@@ -19,6 +19,7 @@ class AiConfigService {
   static const String keyFeatMeter = 'ai_feat_meter';
   static const String keyFeatIdCard = 'ai_feat_idcard';
   static const String keyFeatBank = 'ai_feat_bank';
+  static const String keyFeatExpense = 'ai_feat_expense';
 
   final SettingsRepository _settings;
   final FlutterSecureStorage _secure;
@@ -96,6 +97,8 @@ class AiConfigService {
         return keyFeatIdCard;
       case AiFeature.bankReconcile:
         return keyFeatBank;
+      case AiFeature.expenseScan:
+        return keyFeatExpense;
     }
   }
 
@@ -109,13 +112,14 @@ class AiConfigService {
   Future<void> setFeatureOn(AiFeature f, bool on) =>
       _settings.set(featureKey(f), on ? '1' : '0');
 
-  /// Gom AI tổng + key + 3 công tắc để UI quyết định hiện/ẩn nút AI.
+  /// Gom AI tổng + key + các công tắc để UI quyết định hiện/ẩn nút AI.
   Future<AiFeatureFlags> getFeatureFlags() async => AiFeatureFlags(
         aiEnabled: await isEnabled(),
         hasKey: await getApiKey() != null,
         meterOcr: await isFeatureOn(AiFeature.meterOcr),
         idCardOcr: await isFeatureOn(AiFeature.idCardOcr),
         bankReconcile: await isFeatureOn(AiFeature.bankReconcile),
+        expenseScan: await isFeatureOn(AiFeature.expenseScan),
       );
 
   /// Gọi thử một câu hỏi ngắn qua chuỗi model. Trả tên model đã phản hồi.

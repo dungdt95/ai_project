@@ -3,11 +3,14 @@ class Payment {
   static const String methodTransfer = 'transfer';
   static const String methodCash = 'cash';
 
+  /// Trừ vào tiền cọc khi quyết toán trả phòng. Tính vào Thực thu của báo cáo.
+  static const String methodDeposit = 'deposit';
+
   final int? id;
   final int invoiceId;
   final int amount;
   final DateTime paidAt;
-  final String method; // transfer | cash
+  final String method; // transfer | cash | deposit
   final String? note;
 
   Payment({
@@ -19,7 +22,16 @@ class Payment {
     this.note,
   }) : paidAt = paidAt ?? DateTime.now();
 
-  String get methodLabel => method == methodCash ? 'Tiền mặt' : 'Chuyển khoản';
+  String get methodLabel {
+    switch (method) {
+      case methodCash:
+        return 'Tiền mặt';
+      case methodDeposit:
+        return 'Trừ tiền cọc';
+      default:
+        return 'Chuyển khoản';
+    }
+  }
 
   Map<String, dynamic> toMap() => {
         'id': id,

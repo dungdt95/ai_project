@@ -10,7 +10,9 @@ import '../../services/ai/gemini_client.dart';
 import '../../services/ai/id_card_ocr_service.dart';
 import '../../utils/format_utils.dart';
 import '../../widgets/ai_feature_widgets.dart';
+import '../../widgets/doc_photo_widgets.dart';
 import '../../widgets/meter_photo_widgets.dart';
+import '../../widgets/room_members_section.dart';
 
 class TenantFormScreen extends StatefulWidget {
   final int roomId;
@@ -146,6 +148,13 @@ class _TenantFormScreenState extends State<TenantFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final app = context.read<AppState>();
+    // Ảnh giấy tờ được lưu ngay khi chụp/xóa -> lấy đường dẫn mới nhất từ DB
+    // để Lưu không ghi đè bằng đường dẫn cũ.
+    final cur = widget.tenant?.id == null
+        ? null
+        : await app.tenantRepo.getById(widget.tenant!.id!);
+    if (!mounted) return;
+    final docSrc = cur ?? widget.tenant;
     final tenant = Tenant(
       id: widget.tenant?.id,
       roomId: widget.roomId,
@@ -157,9 +166,9 @@ class _TenantFormScreenState extends State<TenantFormScreen> {
       deposit: FormatUtils.parseInt(_deposit.text),
       isCurrent: widget.tenant?.isCurrent ?? true,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
-      idFrontPath: widget.tenant?.idFrontPath,
-      idBackPath: widget.tenant?.idBackPath,
-      contractImagePath: widget.tenant?.contractImagePath,
+      idFrontPath: docSrc?.idFrontPath,
+      idBackPath: docSrc?.idBackPath,
+      contractImagePath: docSrc?.contractImagePath,
       moveOutDate: widget.tenant?.moveOutDate,
       birthDate: parseVnDate(_birth.text),
       permanentAddress:
@@ -303,6 +312,16 @@ class _TenantFormScreenState extends State<TenantFormScreen> {
               decoration: const InputDecoration(labelText: 'Ghi chú'),
               maxLines: 3,
             ),
+            const SizedBox(height: 16),
+            if (widget.tenant?.id != null) ...[
+              const Divider(),
+              TenantDocsSection(tenant: widget.tenant!),
+              const Divider(height: 32),
+              RoomMembersSection(tenantId: widget.tenant!.id!),
+            ] else
+              const Text(
+                  'Lưu khách trước, sau đó mở lại để thêm ảnh giấy tờ và người ở cùng.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey)),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: _save,
