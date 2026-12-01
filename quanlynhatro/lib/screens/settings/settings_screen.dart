@@ -7,8 +7,16 @@ import '../../config/constants.dart';
 import '../../database/database_helper.dart';
 import '../../models/location.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
+import '../../services/app_lock_service.dart';
+import '../../utils/app_lock_logic.dart';
 import '../../services/backup_service.dart';
+import '../../services/notification_service.dart';
+import '../../widgets/ai_feature_widgets.dart';
+import '../ai/ai_assistant_screen.dart';
+import '../ai/ai_settings_screen.dart';
 import '../locations/location_form_screen.dart';
+import 'reminder_settings_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -19,10 +27,60 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _busy = false;
+  bool _includeMedia = true;
+  bool _lockOn = false;
+  bool _showAssistant = false;
+  int? _loadedVersion;
+  final Authenticator _authenticator = LocalAuthenticator();
+
+  /// Nạp công tắc khóa app + cờ trợ lý AI (tải lại khi dữ liệu/cài đặt AI đổi).
+  Future<void> _loadFlags() async {
+    final app = context.read<AppState>();
+    final flags = await loadAiFlags(context);
+    final lock = await AppLockSettings.isEnabled(app.settingsRepo);
+    if (!mounted) return;
+    setState(() {
+      _lockOn = lock;
+      _showAssistant = flags.isVisible(AiFeature.assistantChat);
+    });
+  }
+
+  Future<void> _toggleLock(bool on) async {
+    final settings = context.read<AppState>().settingsRepo;
+    if (!on) {
+      await AppLockSettings.setEnabled(settings, false);
+      if (mounted) setState(() => _lockOn = false);
+      return;
+    }
+    if (!await _authenticator.isSupported()) {
+      if (mounted) {
+        _showSnack(context,
+            'Máy chưa cài khóa màn hình, vân tay hoặc khuôn mặt nên chưa thể '
+            'bật Khóa app. Hãy cài khóa màn hình trong Cài đặt của điện thoại.');
+      }
+      return;
+    }
+    // Xác thực thử một lần trước khi bật để chắc chắn người dùng vào lại được.
+    final r = await _authenticator.authenticate('Xác thực để bật Khóa app');
+    if (!mounted) return;
+    if (r == AuthResult.success) {
+      await AppLockSettings.setEnabled(settings, true);
+      if (mounted) setState(() => _lockOn = true);
+    } else if (r == AuthResult.systemError) {
+      _showSnack(context,
+          'Không xác thực được trên máy này nên chưa thể bật Khóa app.');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    if (_loadedVersion != app.dataVersion) {
+      _loadedVersion = app.dataVersion;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadFlags();
+      });
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Cài đặt')),
       body: ListView(
@@ -40,13 +98,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 8),
+          _sectionHeader('Trợ lý AI'),
+          const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome, color: AppColors.primary),
+            title: const Text('Trợ lý AI (đọc số công tơ qua ảnh)'),
+            subtitle: const Text('Bật/tắt, API key, model, quyền riêng tư'),
+            trailing: const Icon(Icons.chevron_right),
+            contentPadding: EdgeInsets.zero,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const AiSettingsScreen())),
+          ),
+          if (_showAssistant)
+            ListTile(
+              leading: const Icon(Icons.chat_outlined, color: AppColors.primary),
+              title: const Text('Hỏi đáp dữ liệu bằng AI'),
+              subtitle: const Text('Hỏi về tiền nợ, hợp đồng, điện nước...'),
+              trailing: const Icon(Icons.chevron_right),
+              contentPadding: EdgeInsets.zero,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const AiAssistantScreen())),
+            ),
+          const SizedBox(height: 8),
+          const Divider(),
+          const SizedBox(height: 8),
+          _sectionHeader('Tiện ích'),
+          const SizedBox(height: 8),
+          ListTile(
+            leading:
+                const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
+            title: const Text('Nhắc lịch'),
+            subtitle: const Text(
+                'Chốt số điện nước, hợp đồng sắp hết hạn, sao lưu (Android)'),
+            trailing: const Icon(Icons.chevron_right),
+            contentPadding: EdgeInsets.zero,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const ReminderSettingsScreen())),
+          ),
+          SwitchListTile(
+            value: _lockOn,
+            onChanged: _toggleLock,
+            secondary: const Icon(Icons.lock_outline, color: AppColors.primary),
+            title: const Text('Khóa app bằng vân tay/khuôn mặt/mã máy'),
+            subtitle: const Text(
+                'Hỏi lại khi mở app hoặc quay lại sau hơn 1 phút. Mặc định tắt.'),
+            contentPadding: EdgeInsets.zero,
+          ),
+          const SizedBox(height: 8),
+          const Divider(),
+          const SizedBox(height: 8),
           _sectionHeader('Sao lưu & Khôi phục'),
           const SizedBox(height: 4),
           const Text(
-            'File backup (.zip) bao gồm toàn bộ địa điểm, phòng, khách, hóa đơn và ảnh QR.',
+            'File backup (.zip) bao gồm toàn bộ địa điểm, phòng, khách, hóa đơn, ảnh QR và (tùy chọn) ảnh công tơ.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
+          CheckboxListTile(
+            value: _includeMedia,
+            onChanged:
+                _busy ? null : (v) => setState(() => _includeMedia = v ?? true),
+            title: const Text('Bao gồm ảnh'),
+            subtitle: const Text('Ảnh công tơ đính kèm hóa đơn (file backup sẽ nặng hơn)'),
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+          ),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _backupDb(context),
             icon: const Icon(Icons.cloud_download),
@@ -145,7 +262,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _backupDb(BuildContext context) async {
     setState(() => _busy = true);
     try {
-      final zipPath = await BackupService.createBackup();
+      final zipPath = await BackupService.createBackup(
+          includeMedia: _includeMedia,
+          settings: context.read<AppState>().settingsRepo);
+      if (!context.mounted) return;
+      // Có mốc sao lưu mới -> đặt lại lịch nhắc sao lưu.
+      await context.read<ReminderService>().reschedule(skipIfDisabled: true);
       if (!context.mounted) return;
       await Share.shareXFiles([XFile(zipPath)],
           text: 'Backup quản lý nhà trọ');
@@ -191,6 +313,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await BackupService.restoreBackup(path);
       if (!context.mounted) return;
       await context.read<AppState>().loadAll();
+      // Cài đặt nhắc có thể khác sau khi khôi phục -> đặt lại lịch.
+      if (context.mounted) await context.read<ReminderService>().reschedule();
       if (context.mounted) {
         _showSnack(context, 'Đã khôi phục dữ liệu thành công.');
       }

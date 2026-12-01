@@ -1,12 +1,26 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../config/constants.dart';
+import '../../models/expense.dart';
 import '../../models/invoice.dart';
+import '../../models/payment.dart';
 import '../../models/room.dart';
 import '../../providers/app_state.dart';
+import '../../services/excel_export_service.dart';
+import '../../services/report_data_loader.dart';
+import '../../utils/chart_calc.dart';
+import '../../utils/finance_calc.dart';
 import '../../utils/format_utils.dart';
+import '../../utils/report_calc.dart';
 import '../../widgets/location_selector.dart';
+import '../../widgets/report_charts.dart';
+import '../expenses/expenses_screen.dart';
 import '../locations/location_form_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
@@ -26,6 +40,21 @@ class _ReportsScreenState extends State<ReportsScreen>
   List<Invoice> _allInvoices = [];
   // Tab theo địa điểm
   List<Invoice> _locationInvoices = [];
+  // Các lần thu có paid_at trong tháng đang xem (tab tổng hợp / theo địa điểm)
+  List<Payment> _allPayments = [];
+  List<Payment> _locationPayments = [];
+  // Chi phí của tháng đang xem (mọi địa điểm / địa điểm hiện tại)
+  List<Expense> _allExpenses = [];
+  List<Expense> _locationExpenses = [];
+  // Toàn bộ phòng của mọi địa điểm (để tra tên phòng ở tab Tổng hợp)
+  List<Room> _allRooms = [];
+  // Biểu đồ Thu/Chi/Lợi nhuận 6 tháng và tỷ lệ lấp đầy
+  List<MonthFinance> _financeAll = [];
+  List<MonthFinance> _financeLoc = [];
+  Occupancy _occupancyAll = const Occupancy(occupied: 0, total: 0);
+  Map<int, Occupancy> _occupancyByLoc = {};
+  bool _exporting = false;
+  String? _loadedKey;
 
   @override
   void initState() {
@@ -34,7 +63,6 @@ class _ReportsScreenState extends State<ReportsScreen>
     final now = DateTime.now();
     _month = now.month;
     _year = now.year;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) setState(() {});
     });
@@ -46,14 +74,42 @@ class _ReportsScreenState extends State<ReportsScreen>
     super.dispose();
   }
 
+  String _keyOf(AppState app) => '${app.currentLocationId}_${app.dataVersion}';
+
   Future<void> _load() async {
     final app = context.read<AppState>();
+    _loadedKey = _keyOf(app);
     final all = await app.invoicesOfMonthAll(_month, _year);
     final loc = await app.invoicesOfMonth(_month, _year);
+    final rooms = await app.roomRepo.getAll();
+    final allPay = await app.paymentRepo.listPaidInMonth(_month, _year);
+    final locPay = await app.paymentRepo.listPaidInMonth(_month, _year,
+        roomIds: app.rooms.map((r) => r.id!).toList());
+    final allExp = await app.expenseRepo.listByMonth(_month, _year);
+    final locExp = app.currentLocationId == -1
+        ? <Expense>[]
+        : await app.expenseRepo
+            .listByLocationMonth(app.currentLocationId, _month, _year);
+    final finAll = await ReportDataLoader.loadMonthlyFinance(app,
+        month: _month, year: _year);
+    final finLoc = app.currentLocationId == -1
+        ? <MonthFinance>[]
+        : await ReportDataLoader.loadMonthlyFinance(app,
+            month: _month, year: _year, locationId: app.currentLocationId);
+    final occ = await ReportDataLoader.loadOccupancy(app);
     if (mounted) {
       setState(() {
+        _financeAll = finAll;
+        _financeLoc = finLoc;
+        _occupancyAll = occ.overall;
+        _occupancyByLoc = occ.byLocation;
+        _allExpenses = allExp;
+        _locationExpenses = locExp;
         _allInvoices = all;
         _locationInvoices = loc;
+        _allRooms = rooms;
+        _allPayments = allPay;
+        _locationPayments = locPay;
       });
     }
   }
@@ -72,9 +128,84 @@ class _ReportsScreenState extends State<ReportsScreen>
     }
   }
 
+  Future<void> _openExpenses() async {
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            ExpensesScreen(initialMonth: _month, initialYear: _year)));
+    if (mounted) await _load();
+  }
+
+  /// Chọn phạm vi (tháng đang xem / cả năm) rồi xuất file .xlsx và chia sẻ.
+  Future<void> _exportExcel() async {
+    if (_exporting) return;
+    final scope = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('Xuất báo cáo Excel',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('Gồm 3 sheet: Tổng hợp, Theo địa điểm, Chi phí'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.calendar_view_month),
+              title: Text(
+                  'Tháng đang xem (${FormatUtils.monthYear(_month, _year)})'),
+              onTap: () => Navigator.pop(ctx, 'month'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.calendar_today),
+              title: Text('Cả năm $_year'),
+              onTap: () => Navigator.pop(ctx, 'year'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (scope == null || !mounted) return;
+    final app = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _exporting = true);
+    try {
+      final month = scope == 'month' ? _month : null;
+      final data = await ReportDataLoader.loadExportData(app,
+          year: _year, month: month);
+      final bytes = buildReportExcel(data);
+      final dir = await getTemporaryDirectory();
+      final name = month != null
+          ? 'baocao_$_year${month.toString().padLeft(2, '0')}.xlsx'
+          : 'baocao_$_year.xlsx';
+      final file = File(p.join(dir.path, name));
+      await file.writeAsBytes(bytes, flush: true);
+      if (!mounted) return;
+      await Share.shareXFiles(
+        [
+          XFile(file.path,
+              mimeType:
+                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        ],
+        text: 'Báo cáo ${data.periodLabel}',
+      );
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Không xuất được file Excel. Hãy thử lại.')));
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    if (_loadedKey != _keyOf(app)) {
+      // Gán key trước khi tải để không lặp vô hạn; tải sau frame hiện tại.
+      _loadedKey = _keyOf(app);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
     return Scaffold(
       appBar: AppBar(
         title: GestureDetector(
@@ -88,6 +219,21 @@ class _ReportsScreenState extends State<ReportsScreen>
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Xuất Excel',
+            icon: _exporting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.file_download_outlined),
+            onPressed: _exporting ? null : _exportExcel,
+          ),
+          IconButton(
+            tooltip: 'Chi phí',
+            icon: const Icon(Icons.receipt_long),
+            onPressed: _openExpenses,
+          ),
           LocationSelector(
             locations: app.locations,
             currentLocationId: app.currentLocationId,
@@ -122,12 +268,13 @@ class _ReportsScreenState extends State<ReportsScreen>
 
   Widget _buildAllTab(AppState app) {
     final invoices = _allInvoices;
-    final allRooms = app.rooms; // tất cả phòng đang load (theo location hiện tại, nhưng dùng cho hiển thị)
-    final roomMap = {for (final r in allRooms) r.id!: r};
+    final roomMap = {for (final r in _allRooms) r.id!: r};
+    final locationNames = {
+      for (final l in app.locations) l.id!: l.name,
+    };
 
-    final total = invoices.fold<int>(0, (s, i) => s + i.total);
-    final paidTotal =
-        invoices.where((i) => i.isPaid).fold<int>(0, (s, i) => s + i.total);
+    final summary = calcMonthReport(
+        month: _month, year: _year, invoices: invoices, payments: _allPayments);
 
     int prevM = _month - 1, prevY = _year;
     if (prevM == 0) {
@@ -139,9 +286,18 @@ class _ReportsScreenState extends State<ReportsScreen>
       month: _month,
       year: _year,
       invoices: invoices,
+      expenses: _allExpenses,
+      onOpenExpenses: _openExpenses,
       roomMap: roomMap,
-      total: total,
-      paidTotal: paidTotal,
+      locationNames: locationNames,
+      summary: summary,
+      finance: _financeAll,
+      occupancyRows: [
+        ('Toàn hệ thống', _occupancyAll, true),
+        for (final l in app.locations)
+          if (_occupancyByLoc[l.id] != null)
+            (l.name, _occupancyByLoc[l.id]!, false),
+      ],
       subtitle: 'Tất cả địa điểm',
       onRefresh: _load,
       prevMonthLoader: () => app.invoicesOfMonthAll(prevM, prevY),
@@ -154,9 +310,11 @@ class _ReportsScreenState extends State<ReportsScreen>
     final invoices = _locationInvoices;
     final roomMap = {for (final r in app.rooms) r.id!: r};
 
-    final total = invoices.fold<int>(0, (s, i) => s + i.total);
-    final paidTotal =
-        invoices.where((i) => i.isPaid).fold<int>(0, (s, i) => s + i.total);
+    final summary = calcMonthReport(
+        month: _month,
+        year: _year,
+        invoices: invoices,
+        payments: _locationPayments);
 
     int prevM = _month - 1, prevY = _year;
     if (prevM == 0) {
@@ -168,9 +326,19 @@ class _ReportsScreenState extends State<ReportsScreen>
       month: _month,
       year: _year,
       invoices: invoices,
+      expenses: _locationExpenses,
+      onOpenExpenses: _openExpenses,
       roomMap: roomMap,
-      total: total,
-      paidTotal: paidTotal,
+      summary: summary,
+      finance: _financeLoc,
+      occupancyRows: [
+        if (_occupancyByLoc[app.currentLocationId] != null)
+          (
+            app.currentLocation?.name ?? '—',
+            _occupancyByLoc[app.currentLocationId]!,
+            true
+          ),
+      ],
       subtitle: app.currentLocation?.name ?? '—',
       onRefresh: _load,
       prevMonthLoader: () => app.invoicesOfMonth(prevM, prevY),
@@ -184,9 +352,13 @@ class _ReportContent extends StatefulWidget {
   final int month;
   final int year;
   final List<Invoice> invoices;
+  final List<Expense> expenses;
+  final VoidCallback onOpenExpenses;
   final Map<int, Room> roomMap;
-  final int total;
-  final int paidTotal;
+  final Map<int, String> locationNames; // rỗng = không hiển thị địa điểm
+  final MonthReportSummary summary;
+  final List<MonthFinance> finance;
+  final List<(String, Occupancy, bool)> occupancyRows;
   final String subtitle;
   final Future<void> Function() onRefresh;
   final Future<List<Invoice>> Function() prevMonthLoader;
@@ -195,9 +367,13 @@ class _ReportContent extends StatefulWidget {
     required this.month,
     required this.year,
     required this.invoices,
+    required this.expenses,
+    required this.onOpenExpenses,
     required this.roomMap,
-    required this.total,
-    required this.paidTotal,
+    this.locationNames = const {},
+    required this.summary,
+    this.finance = const [],
+    this.occupancyRows = const [],
     required this.subtitle,
     required this.onRefresh,
     required this.prevMonthLoader,
@@ -234,7 +410,7 @@ class _ReportContentState extends State<_ReportContent> {
 
   @override
   Widget build(BuildContext context) {
-    final diff = widget.total - _prevTotal;
+    final diff = widget.summary.revenue - _prevTotal;
     final pct = _prevTotal == 0 ? 0.0 : (diff / _prevTotal) * 100;
 
     return RefreshIndicator(
@@ -242,7 +418,14 @@ class _ReportContentState extends State<_ReportContent> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _summaryCard(widget.total, widget.paidTotal, diff, pct),
+          _summaryCard(widget.summary, diff, pct),
+          const SizedBox(height: 16),
+          _profitCard(),
+          const SizedBox(height: 16),
+          _chartCard(),
+          const SizedBox(height: 16),
+          _occupancyCard(),
+          ..._reconcileCards(),
           const SizedBox(height: 16),
           _breakdownCard(),
           const SizedBox(height: 16),
@@ -252,7 +435,7 @@ class _ReportContentState extends State<_ReportContent> {
     );
   }
 
-  Widget _summaryCard(int total, int paid, int diff, double pct) {
+  Widget _summaryCard(MonthReportSummary s, int diff, double pct) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -262,9 +445,9 @@ class _ReportContentState extends State<_ReportContent> {
             Text(widget.subtitle,
                 style: const TextStyle(
                     fontSize: 12, color: AppColors.textSecondary)),
-            const Text('Tổng thu tháng',
+            const Text('Doanh thu tháng',
                 style: TextStyle(color: AppColors.textSecondary)),
-            Text('${FormatUtils.money(total)}đ',
+            Text('${FormatUtils.money(s.revenue)}đ',
                 style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -287,15 +470,206 @@ class _ReportContentState extends State<_ReportContent> {
             Row(
               children: [
                 Expanded(
-                    child: _miniStat('Đã thu', '${FormatUtils.money(paid)}đ',
+                    child: _miniStat(
+                        'Thực thu (trong tháng)',
+                        '${FormatUtils.money(s.collected)}đ',
                         AppColors.statusOccupied)),
                 Expanded(
-                    child: _miniStat('Chưa thu',
-                        '${FormatUtils.money(total - paid)}đ', Colors.orange)),
+                    child: _miniStat('Còn nợ',
+                        '${FormatUtils.money(s.outstanding)}đ', Colors.orange)),
               ],
             ),
+            const SizedBox(height: 8),
+            const Text(
+                'Doanh thu = tổng hóa đơn tháng (không gồm nợ cũ). '
+                'Thực thu = tiền đã thu trong tháng này. '
+                'Còn nợ = còn thiếu, đã gồm nợ cũ, không tính hóa đơn đã kết chuyển.',
+                style: TextStyle(
+                    fontSize: 11, color: AppColors.textSecondary)),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _profitCard() {
+    final spent = totalExpense(widget.expenses);
+    final profit =
+        netProfit(collected: widget.summary.collected, totalExpense: spent);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Thu – Chi',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+                TextButton.icon(
+                  onPressed: widget.onOpenExpenses,
+                  icon: const Icon(Icons.receipt_long, size: 18),
+                  label: const Text('Chi phí'),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                    child: _miniStat(
+                        'Thực thu',
+                        '${FormatUtils.money(widget.summary.collected)}đ',
+                        AppColors.statusOccupied)),
+                Expanded(
+                    child: _miniStat('Tổng chi',
+                        '${FormatUtils.money(spent)}đ', Colors.deepOrange)),
+              ],
+            ),
+            const Divider(height: 24),
+            const Text('Lợi nhuận ròng',
+                style: TextStyle(color: AppColors.textSecondary)),
+            Text('${FormatUtils.money(profit)}đ',
+                style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: profit >= 0
+                        ? AppColors.statusOccupied
+                        : AppColors.statusVacant)),
+            const SizedBox(height: 4),
+            const Text(
+                'Lợi nhuận ròng = Thực thu − Tổng chi. Thực thu gồm cả phần '
+                'trừ vào tiền cọc khi quyết toán trả phòng.',
+                style:
+                    TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chartCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Thu – Chi – Lợi nhuận 6 tháng',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text(widget.subtitle,
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary)),
+            const SizedBox(height: 12),
+            if (widget.finance.isEmpty)
+              const Text('Chưa có dữ liệu.',
+                  style: TextStyle(color: AppColors.textSecondary))
+            else
+              MonthlyFinanceChart(data: widget.finance),
+            const SizedBox(height: 4),
+            const Text('Vuốt ngang để xem hết; chạm vào cột để xem số tiền.',
+                style:
+                    TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _occupancyCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Tỷ lệ lấp đầy',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 4),
+            if (widget.occupancyRows.isEmpty)
+              const Text('Chưa có phòng nào.',
+                  style: TextStyle(color: AppColors.textSecondary))
+            else
+              for (final r in widget.occupancyRows)
+                OccupancyBar(label: r.$1, occupancy: r.$2, emphasized: r.$3),
+            const SizedBox(height: 4),
+            const Text('Lấp đầy = số phòng đang có khách / tổng số phòng.',
+                style:
+                    TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Thẻ đối chiếu điện/nước; chỉ hiện khi có chi phí ghi số kWh / m³.
+  List<Widget> _reconcileCards() {
+    final elec = reconcileElectric(widget.invoices, widget.expenses);
+    final water = reconcileWater(widget.invoices, widget.expenses);
+    if (elec == null && water == null) return const [];
+    return [
+      const SizedBox(height: 16),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Đối chiếu điện/nước',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              if (elec != null) _reconcileRow('Điện', 'kWh', elec),
+              if (water != null) _reconcileRow('Nước', 'm³', water),
+              const SizedBox(height: 4),
+              const Text(
+                  'Chênh lệch = số trên hóa đơn nhà nước − tổng số các phòng '
+                  'đã dùng. Cảnh báo khi hao hụt trên 10%.',
+                  style:
+                      TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _reconcileRow(String name, String unit, MeterReconcile r) {
+    final color = r.isWarning ? Colors.orange.shade800 : AppColors.textPrimary;
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: r.isWarning ? Colors.orange.withValues(alpha: 0.12) : null,
+        borderRadius: BorderRadius.circular(8),
+        border:
+            Border.all(color: r.isWarning ? Colors.orange : Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text('Hóa đơn nhà nước: ${FormatUtils.money(r.billUsed)} $unit'),
+          Text('Tổng các phòng: ${FormatUtils.money(r.roomsUsed)} $unit'),
+          Text(
+              'Chênh lệch: ${r.diff >= 0 ? '' : '−'}${FormatUtils.money(r.diff.abs())} $unit '
+              '(${r.lossPercent.toStringAsFixed(1)}%)',
+              style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+          if (r.isWarning)
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded,
+                    size: 16, color: Colors.orange.shade800),
+                const SizedBox(width: 4),
+                Expanded(
+                    child: Text('Hao hụt cao, nên kiểm tra công tơ/rò rỉ.',
+                        style: TextStyle(
+                            fontSize: 12, color: Colors.orange.shade800))),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -329,6 +703,9 @@ class _ReportContentState extends State<_ReportContent> {
           Colors.orange),
       ('Tiền nước', invoices.fold<int>(0, (s, i) => s + i.waterFee),
           Colors.cyan),
+      if (invoices.any((i) => i.extraFee != 0))
+        ('Phụ phí/Giảm trừ', invoices.fold<int>(0, (s, i) => s + i.extraFee),
+            Colors.deepOrange),
     ];
     return Card(
       child: Padding(
@@ -363,6 +740,13 @@ class _ReportContentState extends State<_ReportContent> {
     );
   }
 
+  String _roomLabel(int roomId) {
+    final room = widget.roomMap[roomId];
+    if (room == null) return '?';
+    final loc = widget.locationNames[room.locationId];
+    return loc == null ? room.roomNumber : '${room.roomNumber} ($loc)';
+  }
+
   Widget _detailTable() {
     return Card(
       child: Padding(
@@ -395,9 +779,7 @@ class _ReportContentState extends State<_ReportContent> {
                   for (int i = 0; i < widget.invoices.length; i++)
                     DataRow(cells: [
                       DataCell(Text('${i + 1}')),
-                      DataCell(Text(widget.roomMap[widget.invoices[i].roomId]
-                              ?.roomNumber ??
-                          '?')),
+                      DataCell(Text(_roomLabel(widget.invoices[i].roomId))),
                       DataCell(Text(
                           FormatUtils.money(widget.invoices[i].rentFee))),
                       DataCell(
@@ -407,7 +789,8 @@ class _ReportContentState extends State<_ReportContent> {
                       DataCell(Text(FormatUtils.money(
                           widget.invoices[i].internetFee +
                               widget.invoices[i].elevatorFee +
-                              widget.invoices[i].washingFee))),
+                              widget.invoices[i].washingFee +
+                              widget.invoices[i].extraFee))),
                       DataCell(Text(
                           FormatUtils.money(widget.invoices[i].total),
                           style: const TextStyle(

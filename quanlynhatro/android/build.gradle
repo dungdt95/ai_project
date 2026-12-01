@@ -9,6 +9,15 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+// Plugin cũ (file_picker 8.x) khai báo compileSdk thấp hơn yêu cầu của thư viện androidx mới
+subprojects {
+    afterEvaluate { p ->
+        if (p.plugins.hasPlugin("com.android.library")) {
+            p.android.compileSdk = 36
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(':app')
 }

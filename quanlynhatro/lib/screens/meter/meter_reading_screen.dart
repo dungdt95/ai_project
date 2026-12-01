@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../config/constants.dart';
 import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
+import '../../services/ai/gemini_client.dart';
+import '../../services/ai/meter_ocr_service.dart';
+import '../../services/ai/meter_scan_coordinator.dart';
+import '../../utils/meter_label.dart';
+import '../../widgets/ai_feature_widgets.dart';
+import '../../widgets/meter_photo_widgets.dart';
 import '../../utils/format_utils.dart';
 
 class MeterReadingScreen extends StatefulWidget {
@@ -29,6 +37,18 @@ class _RoomMeter {
   final TextEditingController waterOld;
   final TextEditingController waterNew;
 
+  // Ảnh công tơ + kết quả AI (chỉ điền sẵn)
+  String? elecImage;
+  String? waterImage;
+  List<String> elecWarn = [];
+  List<String> waterWarn = [];
+  String? elecNote;
+  String? waterNote;
+  String? elecAi; // giá trị ô khi AI điền, để biết người dùng đã sửa chưa
+  String? waterAi;
+  double? elecAvg;
+  double? waterAvg;
+
   _RoomMeter({
     required this.room,
     required this.existing,
@@ -41,7 +61,10 @@ class _RoomMeter {
         waterOld = TextEditingController(
             text: (existing?.waterOld ?? prevWater).toString()),
         waterNew = TextEditingController(
-            text: existing?.waterNew.toString() ?? '');
+            text: existing?.waterNew.toString() ?? '') {
+    elecImage = existing?.elecImagePath;
+    waterImage = existing?.waterImagePath;
+  }
 
   void dispose() {
     elecOld.dispose();
@@ -58,6 +81,11 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
   int _elecPrice = AppConstants.defaultElecPrice;
   int _waterPrice = AppConstants.defaultWaterPrice;
   bool _loading = true;
+  bool _scanning = false;
+  String _scanStatus = '';
+  int _pendingCount = 0;
+  bool _meterAi = false; // công tắc "Đọc số điện/nước qua ảnh" + AI sẵn sàng
+  MeterScanCoordinator? _coord;
 
   @override
   void initState() {
@@ -77,8 +105,10 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
 
   Future<void> _load() async {
     final app = context.read<AppState>();
-    _elecPrice = await app.settingsRepo.getElecPrice();
-    _waterPrice = await app.settingsRepo.getWaterPrice();
+    final flagsFuture = loadAiFlags(context);
+    final loc = app.currentLocation;
+    _elecPrice = loc?.elecPrice ?? AppConstants.defaultElecPrice;
+    _waterPrice = loc?.waterPrice ?? AppConstants.defaultWaterPrice;
 
     final items = <_RoomMeter>[];
     for (final room in app.rooms) {
@@ -87,17 +117,31 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
           .getByRoomAndMonth(room.id!, _month, _year);
       final prev = await app.invoiceRepo
           .getPreviousInvoice(room.id!, _month, _year);
-      items.add(_RoomMeter(
+      final history = (await app.invoiceRepo.getByRoom(room.id!))
+          .where((i) =>
+              i.year < _year || (i.year == _year && i.month < _month))
+          .take(3)
+          .toList();
+      final meter = _RoomMeter(
         room: room,
         existing: existing,
         prevElec: prev?.elecNew ?? 0,
         prevWater: prev?.waterNew ?? 0,
-      ));
+      )
+        ..elecAvg =
+            MeterScanCoordinator.averageUsage(history.map((i) => i.elecUsed))
+        ..waterAvg =
+            MeterScanCoordinator.averageUsage(history.map((i) => i.waterUsed));
+      items.add(meter);
     }
+    final flags = await flagsFuture;
+    final pending = await _c.queue.forMonth(_month, _year);
     if (mounted) {
       setState(() {
         _items = items;
+        _meterAi = flags.isVisible(AiFeature.meterOcr);
         _loading = false;
+        _pendingCount = pending.length;
       });
     }
   }
@@ -151,10 +195,265 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
   bool _hasInput(_RoomMeter m) => m.elecNew.text.trim().isNotEmpty ||
       m.waterNew.text.trim().isNotEmpty;
 
+  MeterScanCoordinator get _c => _coord ??=
+      MeterScanCoordinator(context.read<AppState>().settingsRepo);
+
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  /// Điền sẵn số AI đọc được vào ô "Số mới" + gắn ảnh + cảnh báo. KHÔNG lưu.
+  void _setResult(_RoomMeter m, MeterType type, int? reading,
+      List<String> warns, String? note, String imagePath) {
+    final isElec = type == MeterType.electric;
+    final ctrl = isElec ? m.elecNew : m.waterNew;
+    setState(() {
+      if (reading != null) ctrl.text = reading.toString();
+      if (isElec) {
+        m.elecImage = imagePath;
+        m.elecWarn = warns;
+        m.elecNote = note;
+        m.elecAi = ctrl.text;
+      } else {
+        m.waterImage = imagePath;
+        m.waterWarn = warns;
+        m.waterNote = note;
+        m.waterAi = ctrl.text;
+      }
+    });
+  }
+
+  void _applyCapture(_RoomMeter m, MeterType type, MeterCaptureResult r) {
+    final read = r.read;
+    if (read == null) {
+      setState(() {
+        if (type == MeterType.electric) {
+          m.elecImage = r.imagePath;
+        } else {
+          m.waterImage = r.imagePath;
+        }
+        if (r.queued) _pendingCount++;
+      });
+      return;
+    }
+    _setResult(m, type, read.reading, read.warnings, read.note, r.imagePath);
+  }
+
+  /// Người dùng sửa tay số do AI điền -> bỏ cảnh báo (họ đã tự kiểm tra).
+  void _clearIfEdited(_RoomMeter m) {
+    if (m.elecAi != null && m.elecNew.text != m.elecAi) {
+      m.elecWarn = [];
+      m.elecNote = null;
+      m.elecAi = null;
+    }
+    if (m.waterAi != null && m.waterNew.text != m.waterAi) {
+      m.waterWarn = [];
+      m.waterNote = null;
+      m.waterAi = null;
+    }
+  }
+
+  /// Hỏi người dùng ảnh này thuộc phòng nào (khi nhãn không khớp). null = bỏ qua.
+  Future<_RoomMeter?> _pickRoom(String? label, Uint8List? preview) {
+    return showDialog<_RoomMeter?>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(label == null
+            ? 'Không đọc được nhãn. Ảnh này của phòng nào?'
+            : 'Nhãn "$label" chưa gắn với phòng nào. Ảnh này của phòng nào?'),
+        children: [
+          if (preview != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              child: Image.memory(preview, height: 140, fit: BoxFit.contain),
+            ),
+          for (final it in _items)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, it),
+              child: Text(_roomOptionText(it),
+                  style: const TextStyle(fontSize: 15)),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, null),
+            child: const Text('Bỏ qua ảnh này',
+                style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _roomOptionText(_RoomMeter it) {
+    final label = it.room.meterLabel;
+    return label == null
+        ? 'Phòng ${it.room.roomNumber}'
+        : 'Phòng ${it.room.roomNumber}  (nhãn $label)';
+  }
+
+  /// Chọn nhiều ảnh công tơ điện -> AI đọc từng ảnh -> khớp phòng theo nhãn.
+  Future<void> _batchScan() async {
+    if (!await _c.aiReady()) {
+      _snack('Hãy bật Trợ lý AI và nhập API key trong Cài đặt trước.');
+      return;
+    }
+    if (!mounted) return;
+    if (!await _c.ensureConsent(() => askPrivacyConsent(context))) return;
+    final files = await ImagePicker().pickMultiImage();
+    if (files.isEmpty || !mounted) return;
+
+    setState(() => _scanning = true);
+    var ok = 0, skipped = 0, queued = 0;
+    try {
+      for (var i = 0; i < files.length; i++) {
+        if (!mounted) return;
+        setState(
+            () => _scanStatus = 'Đang đọc ảnh ${i + 1}/${files.length}...');
+        Uint8List bytes;
+        try {
+          bytes = await compressMeterImage(await files[i].readAsBytes());
+        } on GeminiException {
+          skipped++;
+          continue;
+        }
+        MeterReadResult r;
+        try {
+          r = await _c.read(bytes, MeterType.electric);
+        } on GeminiException catch (e) {
+          if (e.isTemporary) {
+            // AI đang bận: lưu ảnh này và các ảnh còn lại vào hàng chờ.
+            for (var j = i; j < files.length; j++) {
+              final b = j == i
+                  ? bytes
+                  : await compressMeterImage(await files[j].readAsBytes());
+              await _c.queueImage(b, null, MeterType.electric, _month, _year);
+              queued++;
+            }
+          } else {
+            _snack(e.message);
+          }
+          break;
+        }
+        if (!mounted) return;
+        var m = matchRoomByLabel<_RoomMeter>(
+            r.roomLabel, _items, (x) => x.room.meterLabel);
+        m ??= await _pickRoom(r.roomLabel, bytes);
+        if (m == null) {
+          skipped++;
+          continue;
+        }
+        final path = await _c.saveMeterImage(
+            bytes, m.room.id!, MeterType.electric, _month, _year);
+        _setResult(
+            m,
+            MeterType.electric,
+            r.reading,
+            checkMeterReading(
+                reading: r.reading,
+                prevReading: _elecOld(m),
+                avgUsage: m.elecAvg,
+                confidence: r.confidence),
+            r.note,
+            path);
+        ok++;
+      }
+    } finally {
+      final pending = await _c.queue.forMonth(_month, _year);
+      if (mounted) {
+        setState(() {
+          _scanning = false;
+          _scanStatus = '';
+          _pendingCount = pending.length;
+        });
+      }
+    }
+    var msg = 'Đã điền sẵn $ok phòng. Hãy kiểm tra các ô rồi bấm Lưu.';
+    if (skipped > 0) msg += ' Bỏ qua $skipped ảnh.';
+    if (queued > 0) {
+      msg += ' AI đang bận, $queued ảnh đã vào hàng chờ để quét sau.';
+    }
+    _snack(msg);
+  }
+
+  /// Quét AI tất cả ảnh đang chờ của tháng này.
+  Future<void> _scanPending() async {
+    if (!await _c.aiReady()) {
+      _snack('Hãy bật Trợ lý AI và nhập API key trong Cài đặt trước.');
+      return;
+    }
+    if (!mounted) return;
+    if (!await _c.ensureConsent(() => askPrivacyConsent(context))) return;
+    final list = await _c.queue.forMonth(_month, _year);
+    if (list.isEmpty || !mounted) return;
+
+    setState(() => _scanning = true);
+    var ok = 0;
+    String? stopMsg;
+    try {
+      for (var i = 0; i < list.length; i++) {
+        if (!mounted) return;
+        final item = list[i];
+        setState(() =>
+            _scanStatus = 'Đang quét ảnh chờ ${i + 1}/${list.length}...');
+        Uint8List bytes;
+        try {
+          bytes = await (await _c.media.resolve(item.imagePath)).readAsBytes();
+        } catch (_) {
+          await _c.queue.remove(item.id); // file mất -> bỏ khỏi hàng chờ
+          continue;
+        }
+        final isElec = item.meterType == MeterType.electric;
+        _RoomMeter? m = item.roomId == null
+            ? null
+            : _items.where((x) => x.room.id == item.roomId).firstOrNull;
+        MeterReadResult r;
+        try {
+          r = await _c.read(bytes, item.meterType);
+        } on GeminiException catch (e) {
+          stopMsg = e.isTemporary
+              ? 'AI vẫn đang bận, các ảnh còn lại giữ trong hàng chờ.'
+              : e.message;
+          break;
+        }
+        if (!mounted) return;
+        m ??= matchRoomByLabel<_RoomMeter>(
+            r.roomLabel, _items, (x) => x.room.meterLabel);
+        m ??= await _pickRoom(r.roomLabel, bytes);
+        if (m == null) continue; // giữ trong hàng chờ
+        _setResult(
+            m,
+            item.meterType,
+            r.reading,
+            checkMeterReading(
+                reading: r.reading,
+                prevReading: isElec ? _elecOld(m) : _waterOld(m),
+                avgUsage: isElec ? m.elecAvg : m.waterAvg,
+                confidence: r.confidence),
+            r.note,
+            item.imagePath);
+        await _c.queue.remove(item.id);
+        ok++;
+      }
+    } finally {
+      final pending = await _c.queue.forMonth(_month, _year);
+      if (mounted) {
+        setState(() {
+          _scanning = false;
+          _scanStatus = '';
+          _pendingCount = pending.length;
+        });
+      }
+    }
+    _snack(stopMsg ??
+        'Đã quét xong $ok ảnh chờ. Hãy kiểm tra các ô rồi bấm Lưu.');
+  }
+
   Future<void> _saveAll() async {
     final app = context.read<AppState>();
     int saved = 0;
     final invalidRooms = <String>[];
+    // Các HĐ đã hợp lệ, chờ ghi (để hỏi kết chuyển nợ 1 lần cho cả đợt)
+    final pending = <(_RoomMeter, Invoice)>[];
 
     for (final m in _items) {
       if (!_hasInput(m)) continue;
@@ -187,15 +486,74 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
         isPaid: m.existing?.isPaid ?? false,
         paidDate: m.existing?.paidDate,
         createdAt: m.existing?.createdAt ?? DateTime.now(),
+        extraFee: m.existing?.extraFee ?? 0,
+        extraFeeNote: m.existing?.extraFeeNote,
+        notes: m.existing?.notes,
+        elecImagePath: m.elecImage,
+        waterImagePath: m.waterImage,
+        // Giữ nguyên nợ cũ / kết chuyển khi sửa HĐ đã có
+        prevDebt: m.existing?.prevDebt ?? 0,
+        debtCarriedTo: m.existing?.debtCarriedTo,
       );
+      pending.add((m, invoice));
+    }
 
+    // Phòng tạo HĐ mới mà HĐ trước còn nợ -> hỏi 1 lần cho tất cả.
+    final carryFrom = <int, Invoice>{}; // roomId -> HĐ cũ còn nợ
+    for (final (m, inv) in pending) {
+      if (inv.id != null) continue;
+      final c = await app.invoiceRepo
+          .getCarryCandidate(m.room.id!, _month, _year);
+      if (c != null) carryFrom[m.room.id!] = c;
+    }
+    var doCarry = false;
+    if (carryFrom.isNotEmpty) {
+      if (!mounted) return;
+      final roomNames = {for (final m in _items) m.room.id!: m.room.roomNumber};
+      final ans = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Cộng nợ cũ vào hóa đơn mới?'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Các phòng sau còn nợ từ hóa đơn tháng trước:'),
+                const SizedBox(height: 8),
+                for (final e in carryFrom.entries)
+                  Text('• Phòng ${roomNames[e.key] ?? '?'}: '
+                      '${FormatUtils.money(e.value.remaining)}đ '
+                      '(${FormatUtils.monthYear(e.value.month, e.value.year)})'),
+                const SizedBox(height: 8),
+                const Text('Nếu đồng ý, hóa đơn cũ được đánh dấu "Đã kết chuyển" '
+                    'và khoản nợ chỉ tính ở hóa đơn mới.'),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Không cộng')),
+            ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Cộng nợ cũ')),
+          ],
+        ),
+      );
+      doCarry = ans == true;
+    }
+
+    for (final (m, invoice) in pending) {
       if (invoice.id == null) {
-        await app.invoiceRepo.insert(invoice);
+        await app.invoiceRepo.insertWithCarry(
+            invoice, doCarry ? carryFrom[m.room.id!]?.id : null);
       } else {
         await app.invoiceRepo.update(invoice);
       }
       saved++;
     }
+    if (saved > 0) app.notifyDataChanged();
 
     if (!mounted) return;
     final msg = invalidRooms.isNotEmpty
@@ -227,12 +585,41 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
             ],
           ),
         ),
+        actions: [
+          if (_meterAi)
+            IconButton(
+              tooltip: 'Quét ảnh hàng loạt (công tơ điện)',
+              icon: const Icon(Icons.collections_outlined),
+              onPressed: (_loading || _scanning) ? null : _batchScan,
+            ),
+          if (_meterAi && _pendingCount > 0)
+            IconButton(
+              tooltip: 'Quét AI tất cả ảnh chờ ($_pendingCount)',
+              icon: Badge(
+                label: Text('$_pendingCount'),
+                child: const Icon(Icons.hourglass_top),
+              ),
+              onPressed: (_loading || _scanning) ? null : _scanPending,
+            ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
                 _buildPriceBar(filledCount),
+                if (_scanning)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const LinearProgressIndicator(),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+                        child: Text(_scanStatus,
+                            style: const TextStyle(fontSize: 12)),
+                      ),
+                    ],
+                  ),
                 Expanded(
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -352,6 +739,8 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
               fee: _elecFee(m),
               unit: 'kWh',
               unitPrice: _elecPrice,
+              m: m,
+              type: MeterType.electric,
             ),
             const SizedBox(height: 10),
 
@@ -366,6 +755,8 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
               fee: _waterFee(m),
               unit: 'm³',
               unitPrice: _waterPrice,
+              m: m,
+              type: MeterType.water,
             ),
 
             // Breakdown chi tiết khi có input
@@ -389,7 +780,12 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
     required int fee,
     required String unit,
     required int unitPrice,
+    required _RoomMeter m,
+    required MeterType type,
   }) {
+    final isElec = type == MeterType.electric;
+    final image = isElec ? m.elecImage : m.waterImage;
+    final warns = isElec ? m.elecWarn : m.waterWarn;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -425,10 +821,29 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
                 child: Icon(Icons.arrow_forward, size: 16, color: Colors.grey),
               ),
               Expanded(
-                child: _meterInput(newCtrl, 'Số mới', iconColor),
+                child: _meterInput(newCtrl, 'Số mới', iconColor,
+                    m: m, warn: warns.isNotEmpty),
               ),
             ],
           ),
+          Row(
+            children: [
+              if (_meterAi)
+                MeterPhotoButtons(
+                  type: type,
+                  roomId: m.room.id!,
+                  month: _month,
+                  year: _year,
+                  prevReading: () => isElec ? _elecOld(m) : _waterOld(m),
+                  avgUsage: () => isElec ? m.elecAvg : m.waterAvg,
+                  onResult: (r) => _applyCapture(m, type, r),
+                ),
+              const Spacer(),
+              if (image != null) MeterThumb(relPath: image, size: 40),
+            ],
+          ),
+          MeterWarningBox(
+              warnings: warns, note: isElec ? m.elecNote : m.waterNote),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -458,8 +873,9 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
     );
   }
 
-  Widget _meterInput(
-      TextEditingController c, String hint, Color color) {
+  Widget _meterInput(TextEditingController c, String hint, Color color,
+      {_RoomMeter? m, bool warn = false}) {
+    final border = warn ? Colors.amber.shade700 : color;
     return TextField(
       controller: c,
       decoration: InputDecoration(
@@ -469,15 +885,19 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
             const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(color: color.withOpacity(0.3)),
+          borderSide: BorderSide(
+              color: border.withValues(alpha: warn ? 1 : 0.3),
+              width: warn ? 2 : 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(color: color.withOpacity(0.3)),
+          borderSide: BorderSide(
+              color: border.withValues(alpha: warn ? 1 : 0.3),
+              width: warn ? 2 : 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(color: color, width: 1.5),
+          borderSide: BorderSide(color: border, width: 1.5),
         ),
         filled: true,
         fillColor: Colors.white,
@@ -485,7 +905,9 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-      onChanged: (_) => setState(() {}),
+      onChanged: (_) => setState(() {
+        if (m != null) _clearIfEdited(m);
+      }),
     );
   }
 

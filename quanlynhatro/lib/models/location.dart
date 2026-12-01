@@ -14,6 +14,7 @@ class Location {
   final String? qrImagePath;
   final int sortOrder;
   final String? createdAt;
+  final String? bankBin; // mã BIN Napas, vd 970416 = ACB
 
   const Location({
     this.id,
@@ -31,6 +32,7 @@ class Location {
     this.qrImagePath,
     this.sortOrder = 0,
     this.createdAt,
+    this.bankBin,
   });
 
   Location copyWith({
@@ -40,6 +42,8 @@ class Location {
     String? ownerName,
     String? ownerPhone,
     String? bankName,
+    String? bankBin,
+    bool clearBankBin = false,
     String? bankAccount,
     String? bankHolder,
     String? transferTemplate,
@@ -57,6 +61,7 @@ class Location {
       ownerName: ownerName ?? this.ownerName,
       ownerPhone: ownerPhone ?? this.ownerPhone,
       bankName: bankName ?? this.bankName,
+      bankBin: clearBankBin ? null : (bankBin ?? this.bankBin),
       bankAccount: bankAccount ?? this.bankAccount,
       bankHolder: bankHolder ?? this.bankHolder,
       transferTemplate: transferTemplate ?? this.transferTemplate,
@@ -85,6 +90,7 @@ class Location {
         'qr_image_path': qrImagePath,
         'sort_order': sortOrder,
         'created_at': createdAt,
+        'bank_bin': bankBin,
       };
 
   factory Location.fromMap(Map<String, dynamic> map) => Location(
@@ -103,5 +109,6 @@ class Location {
         qrImagePath: map['qr_image_path'] as String?,
         sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
         createdAt: map['created_at'] as String?,
+        bankBin: map['bank_bin'] as String?,
       );
 }

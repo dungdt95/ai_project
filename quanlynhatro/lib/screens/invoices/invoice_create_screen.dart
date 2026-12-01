@@ -7,6 +7,11 @@ import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
+import '../../services/ai/meter_ocr_service.dart';
+import '../../services/ai/meter_scan_coordinator.dart';
+import '../../widgets/ai_feature_widgets.dart';
+import '../../widgets/meter_photo_widgets.dart';
 import '../../utils/format_utils.dart';
 import 'invoice_detail_screen.dart';
 
@@ -31,6 +36,9 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
   Tenant? _tenant;
   Invoice? _existing;
   Invoice? _previousInvoice;
+  // HĐ trước còn nợ, chưa kết chuyển (chỉ khi tạo HĐ mới) + lựa chọn của chủ nhà
+  Invoice? _carryCandidate;
+  bool _carryDebt = true;
   int _elecPrice = AppConstants.defaultElecPrice;
   int _waterPrice = AppConstants.defaultWaterPrice;
 
@@ -42,6 +50,23 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
   late TextEditingController _elecNew;
   late TextEditingController _waterOld;
   late TextEditingController _waterNew;
+  late TextEditingController _extraAmount;
+  late TextEditingController _extraNote;
+  late TextEditingController _notes;
+  bool _extraIsDiscount = false;
+
+  // Ảnh công tơ + kết quả AI (chỉ điền sẵn, người dùng bấm Lưu)
+  String? _elecImage;
+  String? _waterImage;
+  List<String> _elecWarn = [];
+  List<String> _waterWarn = [];
+  String? _elecNote;
+  String? _waterNote;
+  String? _elecAi; // số AI điền, để biết người dùng đã sửa chưa
+  String? _waterAi;
+  double? _elecAvg;
+  double? _waterAvg;
+  bool _meterAi = false; // công tắc "Đọc số điện/nước qua ảnh" + AI sẵn sàng
 
   @override
   void initState() {
@@ -54,6 +79,9 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
     _elecNew = TextEditingController();
     _waterOld = TextEditingController();
     _waterNew = TextEditingController();
+    _extraAmount = TextEditingController();
+    _extraNote = TextEditingController();
+    _notes = TextEditingController();
     WidgetsBinding.instance.addPostFrameCallback((_) => _init());
   }
 
@@ -67,6 +95,9 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
     _elecNew.dispose();
     _waterOld.dispose();
     _waterNew.dispose();
+    _extraAmount.dispose();
+    _extraNote.dispose();
+    _notes.dispose();
     super.dispose();
   }
 
@@ -90,7 +121,9 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
       final room = await app.roomRepo.getById(widget.roomId!);
       if (room != null) await _selectRoom(room);
     }
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final flags = await loadAiFlags(context);
+    if (mounted) setState(() => _meterAi = flags.isVisible(AiFeature.meterOcr));
   }
 
   Future<void> _selectRoom(Room room) async {
@@ -100,12 +133,29 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
         .getByRoomAndMonth(room.id!, widget.month, widget.year);
     final prev = await app.invoiceRepo
         .getPreviousInvoice(room.id!, widget.month, widget.year);
+    final carry = existing == null
+        ? await app.invoiceRepo
+            .getCarryCandidate(room.id!, widget.month, widget.year)
+        : null;
+    final history = (await app.invoiceRepo.getByRoom(room.id!))
+        .where((i) =>
+            i.year < widget.year ||
+            (i.year == widget.year && i.month < widget.month))
+        .take(3)
+        .toList();
+    final elecAvg =
+        MeterScanCoordinator.averageUsage(history.map((i) => i.elecUsed));
+    final waterAvg =
+        MeterScanCoordinator.averageUsage(history.map((i) => i.waterUsed));
+    if (!mounted) return;
 
     setState(() {
       _selectedRoom = room;
       _tenant = tenant;
       _existing = existing;
       _previousInvoice = prev;
+      _carryCandidate = carry;
+      _carryDebt = true;
 
       _rent.text = (existing?.rentFee ?? room.baseRent).toString();
       _internet.text =
@@ -120,6 +170,64 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
       _waterOld.text =
           (existing?.waterOld ?? prev?.waterNew ?? 0).toString();
       _waterNew.text = (existing?.waterNew ?? 0).toString();
+
+      final extra = existing?.extraFee ?? 0;
+      _extraIsDiscount = extra < 0;
+      _extraAmount.text = extra == 0 ? '' : extra.abs().toString();
+      _extraNote.text = existing?.extraFeeNote ?? '';
+      _notes.text = existing?.notes ?? '';
+
+      _elecAvg = elecAvg;
+      _waterAvg = waterAvg;
+      _elecImage = existing?.elecImagePath;
+      _waterImage = existing?.waterImagePath;
+      _elecWarn = [];
+      _waterWarn = [];
+      _elecNote = null;
+      _waterNote = null;
+      _elecAi = null;
+      _waterAi = null;
+    });
+  }
+
+  /// Người dùng sửa tay số do AI điền -> bỏ cảnh báo (họ đã tự kiểm tra).
+  void _clearIfEdited() {
+    if (_elecAi != null && _elecNew.text != _elecAi) {
+      _elecWarn = [];
+      _elecNote = null;
+      _elecAi = null;
+    }
+    if (_waterAi != null && _waterNew.text != _waterAi) {
+      _waterWarn = [];
+      _waterNote = null;
+      _waterAi = null;
+    }
+  }
+
+  /// Nhận kết quả chụp/chọn ảnh: gắn ảnh, điền sẵn số (nếu AI đọc được).
+  void _applyCapture(
+      MeterType type, TextEditingController newCtrl, MeterCaptureResult r) {
+    final isElec = type == MeterType.electric;
+    setState(() {
+      if (isElec) {
+        _elecImage = r.imagePath;
+      } else {
+        _waterImage = r.imagePath;
+      }
+      final read = r.read;
+      if (read == null) return;
+      final reading = read.reading;
+      if (reading != null) newCtrl.text = reading.toString();
+      final warns = List<String>.from(read.warnings);
+      if (isElec) {
+        _elecWarn = warns;
+        _elecNote = read.note;
+        _elecAi = newCtrl.text;
+      } else {
+        _waterWarn = warns;
+        _waterNote = read.note;
+        _waterAi = newCtrl.text;
+      }
     });
   }
 
@@ -137,9 +245,11 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
 
   int get _elecFee => _elecUsed * _elecPrice;
   int get _waterFee => _waterUsed * _waterPrice;
+  int get _extraFee =>
+      _extraIsDiscount ? -_i(_extraAmount) : _i(_extraAmount);
   int get _total =>
       _i(_rent) + _i(_internet) + _i(_elevator) + _i(_washing) +
-      _elecFee + _waterFee;
+      _elecFee + _waterFee + _extraFee;
 
   Future<void> _save() async {
     if (_selectedRoom == null) return;
@@ -149,6 +259,10 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
     }
     if (_i(_waterNew) < _i(_waterOld)) {
       _showError('Số nước mới phải >= số cũ');
+      return;
+    }
+    if (_total < 0) {
+      _showError('Giảm trừ lớn hơn tổng hóa đơn, tổng tiền không được âm');
       return;
     }
 
@@ -166,21 +280,31 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
       elecOld: _i(_elecOld),
       elecNew: _i(_elecNew),
       elecUnitPrice: _elecPrice,
+      elecImagePath: _elecImage,
+      waterImagePath: _waterImage,
       waterOld: _i(_waterOld),
       waterNew: _i(_waterNew),
       waterUnitPrice: _waterPrice,
       isPaid: _existing?.isPaid ?? false,
       paidDate: _existing?.paidDate,
       createdAt: _existing?.createdAt ?? DateTime.now(),
+      extraFee: _extraFee,
+      extraFeeNote: _extraNote.text.trim().isEmpty ? null : _extraNote.text.trim(),
+      notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      // Giữ nguyên nợ cũ / trạng thái kết chuyển khi sửa HĐ
+      prevDebt: _existing?.prevDebt ?? 0,
+      debtCarriedTo: _existing?.debtCarriedTo,
     );
 
     int id;
     if (invoice.id == null) {
-      id = await app.invoiceRepo.insert(invoice);
+      id = await app.invoiceRepo.insertWithCarry(
+          invoice, _carryDebt ? _carryCandidate?.id : null);
     } else {
       await app.invoiceRepo.update(invoice);
       id = invoice.id!;
     }
+    app.notifyDataChanged();
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -254,6 +378,7 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
           used: _elecUsed,
           fee: _elecFee,
           unit: 'kWh',
+          type: MeterType.electric,
         ),
         const SizedBox(height: 12),
         _buildSection(
@@ -266,17 +391,42 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
           used: _waterUsed,
           fee: _waterFee,
           unit: 'm³',
+          type: MeterType.water,
         ),
         const SizedBox(height: 12),
         _buildFixedFeesCard(),
         const SizedBox(height: 12),
+        _buildExtraCard(),
+        const SizedBox(height: 12),
         _buildSummaryCard(),
+        if (_carryCandidate != null) ...[
+          const SizedBox(height: 12),
+          _buildCarryCard(),
+        ],
         if (_previousInvoice != null) ...[
           const SizedBox(height: 12),
           _buildPreviousCard(),
         ],
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  Widget _buildCarryCard() {
+    final c = _carryCandidate!;
+    return Card(
+      color: Colors.orange.withValues(alpha: 0.08),
+      margin: EdgeInsets.zero,
+      child: CheckboxListTile(
+        value: _carryDebt,
+        onChanged: (v) => setState(() => _carryDebt = v ?? false),
+        title: Text('Cộng nợ cũ ${FormatUtils.money(c.remaining)}đ '
+            'từ hóa đơn ${FormatUtils.monthYear(c.month, c.year)}'),
+        subtitle: const Text(
+            'Hóa đơn tháng trước sẽ được đánh dấu "Đã kết chuyển" và không '
+            'tính nợ lần nữa.'),
+        controlAffinity: ListTileControlAffinity.leading,
+      ),
     );
   }
 
@@ -352,7 +502,11 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
     required int used,
     required int fee,
     required String unit,
+    required MeterType type,
   }) {
+    final isElec = type == MeterType.electric;
+    final image = isElec ? _elecImage : _waterImage;
+    final warns = isElec ? _elecWarn : _waterWarn;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -396,10 +550,28 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
                   child: Icon(Icons.arrow_forward, color: color),
                 ),
                 Expanded(
-                  child: _meterField(newCtrl, 'Số mới', color),
+                  child: _meterField(newCtrl, 'Số mới', color, warn: warns.isNotEmpty),
                 ),
               ],
             ),
+            Row(
+              children: [
+                if (_meterAi)
+                  MeterPhotoButtons(
+                    type: type,
+                    roomId: _selectedRoom!.id!,
+                    month: widget.month,
+                    year: widget.year,
+                    prevReading: () => _i(oldCtrl),
+                    avgUsage: () => isElec ? _elecAvg : _waterAvg,
+                    onResult: (r) => _applyCapture(type, newCtrl, r),
+                  ),
+                const Spacer(),
+                if (image != null) MeterThumb(relPath: image),
+              ],
+            ),
+            MeterWarningBox(
+                warnings: warns, note: isElec ? _elecNote : _waterNote),
             const SizedBox(height: 12),
             Container(
               padding:
@@ -442,7 +614,9 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
   }
 
   Widget _meterField(
-      TextEditingController c, String label, Color color) {
+      TextEditingController c, String label, Color color,
+      {bool warn = false}) {
+    final borderColor = warn ? Colors.amber.shade700 : color;
     return TextField(
       controller: c,
       decoration: InputDecoration(
@@ -453,22 +627,26 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
             const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: color.withOpacity(0.3)),
+          borderSide: BorderSide(
+              color: borderColor.withOpacity(warn ? 1 : 0.3),
+              width: warn ? 2 : 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: color.withOpacity(0.3)),
+          borderSide: BorderSide(
+              color: borderColor.withOpacity(warn ? 1 : 0.3),
+              width: warn ? 2 : 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: color, width: 2),
+          borderSide: BorderSide(color: borderColor, width: 2),
         ),
       ),
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       style:
           const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-      onChanged: (_) => setState(() {}),
+      onChanged: (_) => setState(_clearIfEdited),
     );
   }
 
@@ -497,6 +675,60 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
             _moneyField(_elevator, 'Thang máy, vệ sinh', Icons.elevator),
             const SizedBox(height: 10),
             _moneyField(_washing, 'Máy giặt', Icons.local_laundry_service),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExtraCard() {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.tune, color: AppColors.primary),
+                SizedBox(width: 8),
+                Text('Phụ phí / Giảm trừ',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 16)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Cộng thêm')),
+                ButtonSegment(value: true, label: Text('Giảm trừ')),
+              ],
+              selected: {_extraIsDiscount},
+              onSelectionChanged: (s) =>
+                  setState(() => _extraIsDiscount = s.first),
+            ),
+            const SizedBox(height: 10),
+            _moneyField(_extraAmount, 'Số tiền', Icons.attach_money),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _extraNote,
+              decoration: const InputDecoration(
+                labelText: 'Lý do (vd: sửa vòi nước, giảm giá)',
+                prefixIcon: Icon(Icons.notes, size: 20),
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _notes,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Ghi chú hóa đơn',
+                prefixIcon: Icon(Icons.edit_note, size: 20),
+                isDense: true,
+              ),
+            ),
           ],
         ),
       ),
@@ -532,6 +764,10 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
           _elecFee, Icons.electric_bolt, Colors.orange),
       ('Tiền nước ($_waterUsed m³ × ${FormatUtils.money(_waterPrice)}đ)',
           _waterFee, Icons.water_drop, Colors.blue),
+      if (_extraFee != 0)
+        (_extraFee > 0 ? 'Phụ phí' : 'Giảm trừ', _extraFee,
+            _extraFee > 0 ? Icons.add_circle_outline : Icons.remove_circle_outline,
+            _extraFee > 0 ? Colors.deepOrange : Colors.green),
     ];
 
     return Card(
@@ -656,6 +892,16 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary)),
+                  if (_carryCandidate != null && _carryDebt)
+                    Text(
+                        '+ nợ cũ ${FormatUtils.money(_carryCandidate!.remaining)}đ',
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary)),
+                  if (_existing != null && _existing!.prevDebt > 0)
+                    Text(
+                        '+ nợ cũ ${FormatUtils.money(_existing!.prevDebt)}đ',
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),

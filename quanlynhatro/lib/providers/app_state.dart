@@ -4,8 +4,14 @@ import '../models/invoice.dart';
 import '../models/location.dart';
 import '../models/room.dart';
 import '../models/tenant.dart';
+import '../repositories/checkout_repository.dart';
+import '../repositories/expense_repository.dart';
 import '../repositories/invoice_repository.dart';
 import '../repositories/location_repository.dart';
+import '../repositories/payment_repository.dart';
+import '../repositories/maintenance_repository.dart';
+import '../repositories/room_asset_repository.dart';
+import '../repositories/room_member_repository.dart';
 import '../repositories/room_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/tenant_repository.dart';
@@ -16,6 +22,12 @@ class AppState extends ChangeNotifier {
   final InvoiceRepository _invoiceRepo = InvoiceRepository();
   final SettingsRepository _settingsRepo = SettingsRepository();
   final LocationRepository _locationRepo = LocationRepository();
+  final PaymentRepository _paymentRepo = PaymentRepository();
+  final ExpenseRepository _expenseRepo = ExpenseRepository();
+  final RoomMemberRepository _memberRepo = RoomMemberRepository();
+  final CheckoutRepository _checkoutRepo = CheckoutRepository();
+  final RoomAssetRepository _assetRepo = RoomAssetRepository();
+  final MaintenanceRepository _maintenanceRepo = MaintenanceRepository();
 
   List<Location> locations = [];
   int _currentLocationId = -1;
@@ -25,6 +37,10 @@ class AppState extends ChangeNotifier {
   Map<String, String> settings = {};
 
   bool _loading = false;
+  int _dataVersion = 0;
+  /// Tăng mỗi khi dữ liệu (phòng/khách/hóa đơn/địa điểm) thay đổi;
+  /// các tab dùng cùng `currentLocationId` để biết khi nào cần tải lại.
+  int get dataVersion => _dataVersion;
   bool get loading => _loading;
 
   RoomRepository get roomRepo => _roomRepo;
@@ -32,6 +48,12 @@ class AppState extends ChangeNotifier {
   InvoiceRepository get invoiceRepo => _invoiceRepo;
   SettingsRepository get settingsRepo => _settingsRepo;
   LocationRepository get locationRepo => _locationRepo;
+  PaymentRepository get paymentRepo => _paymentRepo;
+  ExpenseRepository get expenseRepo => _expenseRepo;
+  RoomMemberRepository get memberRepo => _memberRepo;
+  CheckoutRepository get checkoutRepo => _checkoutRepo;
+  RoomAssetRepository get assetRepo => _assetRepo;
+  MaintenanceRepository get maintenanceRepo => _maintenanceRepo;
 
   Location? get currentLocation => _currentLocationId == -1
       ? null
@@ -54,6 +76,7 @@ class AppState extends ChangeNotifier {
     settings = await _settingsRepo.getAll();
 
     _loading = false;
+    _dataVersion++;
     notifyListeners();
   }
 
@@ -61,6 +84,7 @@ class AppState extends ChangeNotifier {
     if (_currentLocationId == locationId) return;
     _currentLocationId = locationId;
     await _loadRoomsForCurrentLocation();
+    _dataVersion++;
     notifyListeners();
   }
 
@@ -77,6 +101,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> reloadRooms() async {
     await _loadRoomsForCurrentLocation();
+    _dataVersion++;
     notifyListeners();
   }
 
@@ -88,7 +113,42 @@ class AppState extends ChangeNotifier {
       _currentLocationId = locations.first.id!;
       await _loadRoomsForCurrentLocation();
     }
+    _dataVersion++;
     notifyListeners();
+  }
+
+  /// Gọi sau mọi thao tác ghi hóa đơn/thu tiền để các tab tự tải lại.
+  void notifyDataChanged() {
+    _dataVersion++;
+    notifyListeners();
+  }
+
+  /// Thêm khách mới vào phòng: khách cũ (nếu có) đánh dấu đã rời,
+  /// phòng chuyển sang "occupied".
+  Future<int> checkInTenant(Tenant tenant) async {
+    await _tenantRepo.markPreviousAsLeft(tenant.roomId);
+    final id = await _tenantRepo.insert(tenant.copyWith(isCurrent: true));
+    await _setRoomStatus(tenant.roomId, 'occupied');
+    await reloadRooms();
+    return id;
+  }
+
+  /// Khách trả phòng: isCurrent=false và phòng chuyển sang "vacant".
+  Future<void> markTenantLeft(Tenant tenant) async {
+    await _tenantRepo.update(
+        tenant.copyWith(isCurrent: false, moveOutDate: DateTime.now()));
+    // Chỉ chuyển Trống khi phòng không còn khách hiện tại nào khác
+    if (await _tenantRepo.getCurrentByRoom(tenant.roomId) == null) {
+      await _setRoomStatus(tenant.roomId, 'vacant');
+    }
+    await reloadRooms();
+  }
+
+  Future<void> _setRoomStatus(int roomId, String status) async {
+    final room = await _roomRepo.getById(roomId);
+    if (room != null && room.status != status) {
+      await _roomRepo.update(room.copyWith(status: status));
+    }
   }
 
   Future<void> reloadSettings() async {
@@ -109,6 +169,15 @@ class AppState extends ChangeNotifier {
     if (_currentLocationId == -1) return [];
     final roomIds = await _roomRepo.getIdsByLocation(_currentLocationId);
     return _invoiceRepo.getByMonthAndRooms(month, year, roomIds);
+  }
+
+  /// Hóa đơn còn phải thu (needsPayment) của location hiện tại, từ đầu đến hết
+  /// tháng đang xem (gồm các tháng trước còn nợ). Kỳ cũ nhất trước.
+  Future<List<Invoice>> unpaidInvoicesUpTo(int month, int year) async {
+    if (_currentLocationId == -1) return [];
+    final roomIds = await _roomRepo.getIdsByLocation(_currentLocationId);
+    final all = await _invoiceRepo.getUpToMonthByRooms(month, year, roomIds);
+    return all.where((i) => i.needsPayment).toList();
   }
 
   /// Hóa đơn của TẤT CẢ location (dùng cho báo cáo tổng hợp).

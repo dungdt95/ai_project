@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../../config/constants.dart';
 import '../../models/location.dart';
 import '../../providers/app_state.dart';
+import '../../utils/vietqr_utils.dart';
 
 class LocationFormScreen extends StatefulWidget {
   final Location? location;
@@ -123,6 +124,11 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
             : _invoiceFooter.text.trim(),
         qrImagePath: _qrImagePath,
         sortOrder: widget.location?.sortOrder ?? 0,
+        // Giữ bankBin cũ nếu tên NH không đổi; nếu không thì tra theo tên
+        bankBin: findBankByName(_bankName.text)?.bin ??
+            (_bankName.text.trim() == (widget.location?.bankName ?? '')
+                ? widget.location?.bankBin
+                : null),
       );
 
       if (_isEdit) {
@@ -212,11 +218,31 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
             _field(_ownerPhone, 'SĐT / Zalo', keyboard: TextInputType.phone),
             const SizedBox(height: 16),
             _section('Thông tin thanh toán'),
-            _field(_bankName, 'Tên ngân hàng'),
+            DropdownButtonFormField<String>(
+              key: ValueKey(findBankByName(_bankName.text)?.shortName),
+              initialValue: findBankByName(_bankName.text)?.shortName,
+              decoration: const InputDecoration(
+                  labelText: 'Chọn ngân hàng (để tạo QR động)'),
+              isExpanded: true,
+              items: [
+                for (final b in kVietBanks)
+                  DropdownMenuItem(
+                      value: b.shortName,
+                      child: Text('${b.shortName} - ${b.fullName}',
+                          overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: (v) => setState(() => _bankName.text = v ?? ''),
+            ),
+            const SizedBox(height: 12),
+            _field(_bankName, 'Tên ngân hàng (có thể nhập tay)',
+                onChanged: (_) => setState(() {})),
             _field(_bankAccount, 'Số tài khoản',
                 keyboard: TextInputType.number),
             _field(_bankHolder, 'Tên chủ tài khoản'),
-            _field(_transferTemplate, 'Mẫu nội dung CK (dùng [PHONG])'),
+            _field(_transferTemplate, 'Mẫu nội dung CK',
+                hint: 'Vd: Phong [PHONG] [THANG] - [PHONG] = số phòng, [THANG] = T12 2026',
+                onChanged: (_) => setState(() {})),
+            ..._templateWarning(),
             const SizedBox(height: 16),
             _section('Ảnh QR thanh toán'),
             _buildQrPicker(),
@@ -238,6 +264,33 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
     );
   }
 
+  /// Cảnh báo nếu nội dung CK (sau khi bỏ dấu/ký tự lạ) bị cắt quá 25 ký tự.
+  List<Widget> _templateWarning() {
+    final tpl = _transferTemplate.text.trim();
+    if (tpl.isEmpty) return const [];
+    final raw = removeVietnameseDiacritics(buildTransferContent(tpl, '101', 12, 2026))
+        .replaceAll(RegExp(r'[^A-Za-z0-9 ]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final result =
+        sanitizeTransferContent(buildTransferContent(tpl, '101', 12, 2026));
+    return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          raw.length > result.length
+              ? 'Nội dung CK trong QR chỉ tối đa 25 ký tự, không dấu: "$result" (đã bị cắt bớt). Hãy rút gọn mẫu.'
+              : 'Nội dung CK trong QR (ví dụ phòng 101): "$result"',
+          style: TextStyle(
+              fontSize: 12,
+              color: raw.length > result.length
+                  ? Colors.orange.shade800
+                  : AppColors.textSecondary),
+        ),
+      ),
+    ];
+  }
+
   Widget _section(String title) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(title,
@@ -254,12 +307,15 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
     TextInputType keyboard = TextInputType.text,
     List<TextInputFormatter>? formatters,
     int maxLines = 1,
+    String? hint,
+    ValueChanged<String>? onChanged,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
         controller: ctrl,
-        decoration: InputDecoration(labelText: label),
+        decoration: InputDecoration(labelText: label, hintText: hint),
+        onChanged: onChanged,
         keyboardType: keyboard,
         inputFormatters: formatters,
         maxLines: maxLines,
@@ -302,7 +358,7 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
             label: const Text('Chọn ảnh QR'),
           ),
           const SizedBox(height: 4),
-          const Text('Nếu không chọn, sẽ dùng QR mặc định của app.',
+          const Text('Có ngân hàng + số tài khoản thì hóa đơn tự tạo QR động theo số tiền; ảnh này chỉ dùng khi chọn QR tĩnh.',
               style:
                   TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],

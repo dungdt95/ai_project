@@ -6,13 +6,17 @@ import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
 import '../../utils/format_utils.dart';
+import '../../widgets/ai_feature_widgets.dart';
 import '../../widgets/location_selector.dart';
 import '../../widgets/room_card.dart';
+import '../ai/ai_assistant_screen.dart';
 import '../invoices/invoice_create_screen.dart';
 import '../locations/location_form_screen.dart';
 import '../meter/meter_reading_screen.dart';
 import '../rooms/room_detail_screen.dart';
+import '../tenants/extend_contract.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,6 +29,8 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _month;
   late int _year;
   List<Invoice> _monthInvoices = [];
+  bool _showAssistant = false;
+  String? _loadedKey;
 
   @override
   void initState() {
@@ -32,20 +38,43 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
     _month = now.month;
     _year = now.year;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMonth());
   }
 
   Future<void> _loadMonth() async {
     final app = context.read<AppState>();
+    _loadedKey = _keyOf(app);
+    final flagsFuture = loadAiFlags(context);
     final list = await app.invoicesOfMonth(_month, _year);
-    if (mounted) setState(() => _monthInvoices = list);
+    final flags = await flagsFuture;
+    if (mounted) {
+      setState(() {
+        _monthInvoices = list;
+        _showAssistant = flags.isVisible(AiFeature.assistantChat);
+      });
+    }
   }
+
+  String _keyOf(AppState app) => '${app.currentLocationId}_${app.dataVersion}';
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    if (_loadedKey != _keyOf(app)) {
+      // Gán key trước khi tải để không lặp vô hạn; tải sau frame hiện tại.
+      _loadedKey = _keyOf(app);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadMonth();
+      });
+    }
     final totalRevenue = _monthInvoices.fold<int>(0, (s, i) => s + i.total);
-    final paidCount = _monthInvoices.where((i) => i.isPaid).length;
+    final paidCount = _monthInvoices
+        .where((i) => i.paymentStatus == PaymentStatus.paid)
+        .length;
+    final unpaidCount = _monthInvoices
+        .where((i) =>
+            i.paymentStatus == PaymentStatus.unpaid ||
+            i.paymentStatus == PaymentStatus.partial)
+        .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -65,6 +94,13 @@ class _HomeScreenState extends State<HomeScreen> {
               await _loadMonth();
             },
           ),
+          if (_showAssistant)
+            IconButton(
+              tooltip: 'Hỏi đáp dữ liệu AI',
+              icon: const Icon(Icons.auto_awesome),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const AiAssistantScreen())),
+            ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () async {
@@ -86,7 +122,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _buildHeader(app),
                   const SizedBox(height: 16),
-                  _buildSummaryCard(totalRevenue, paidCount, app.rooms.length),
+                  _buildSummaryCard(
+                      totalRevenue, paidCount, unpaidCount, app.rooms.length),
                   const SizedBox(height: 16),
                   _buildAlerts(app),
                   const SizedBox(height: 16),
@@ -131,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSummaryCard(int total, int paid, int totalRooms) {
+  Widget _buildSummaryCard(int total, int paid, int unpaid, int totalRooms) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -155,8 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _statChip('Đã thu', '$paid', Icons.check_circle,
                     color: AppColors.statusOccupied),
                 const SizedBox(width: 8),
-                _statChip('Chưa thu',
-                    '${_monthInvoices.length - paid}', Icons.pending,
+                _statChip('Chưa thu', '$unpaid', Icons.pending,
                     color: AppColors.statusExpiring),
               ],
             ),
@@ -250,6 +286,17 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 6),
           Expanded(
               child: Text('Phòng ${room.roomNumber} - ${t.fullName}: $msg')),
+          TextButton(
+            style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: () async {
+              if (await showExtendContractDialog(context, app, t) && mounted) {
+                await _loadMonth();
+              }
+            },
+            child: const Text('Gia hạn'),
+          ),
         ],
       ),
     );
