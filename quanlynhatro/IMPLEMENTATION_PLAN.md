@@ -263,6 +263,13 @@ CREATE TABLE IF NOT EXISTS maintenance_logs (
 
 ---
 
+### 4B. Ghi chú triển khai (lệch/chi tiết so với plan)
+- **Nhắc lịch**: chỉ Android (`flutter_local_notifications` 21.0.0; bản Windows chỉ hẹn 1 lần, không lặp). Múi giờ cố định `Asia/Ho_Chi_Minh` (không DST) nên không cần `flutter_timezone`; giờ nhắc tính theo giờ máy rồi đổi sang thời điểm tuyệt đối. Lịch INEXACT (`inexactAllowWhileIdle`), KHÔNG xin `SCHEDULE_EXACT_ALARM`. Chốt số đặt trước 3 kỳ kế tiếp (nhỡ vài tháng không mở app); HĐ nhắc 15 & 7 ngày lúc 9:00; sao lưu: nhắc ở ngày hạn (hoặc 9:00 kế tiếp nếu đã quá hạn) và nhắc lại sau 7 ngày. Chưa từng backup → tính từ lúc bật nhắc (`rem_since`). Đặt lại lịch khi mở app và khi dữ liệu đổi (gộp 3 giây); chỉ khi công tắc tổng BẬT.
+- **Khóa app**: `local_auth` 3.x, `biometricOnly:false`; khóa lúc mở app và khi quay lại sau > 1 phút ở nền; lỗi hệ thống (không phải người dùng hủy) → cho vào + tự tắt khóa. Bật phải xác thực thử 1 lần.
+- **Hợp đồng/biên bản bàn giao**: mẫu Dart cố định (không AI, không công tắc), chỉ là bản thảo tham khảo.
+- **Hỏi đáp AI**: Function Calling REST (`tools.functionDeclarations`), tối đa 5 lượt gọi hàm, sau đó 1 lượt `toolConfig mode NONE` để buộc trả lời; 5 hàm chỉ đọc, kết quả không có SĐT/CCCD; lịch sử chỉ trong bộ nhớ.
+- Ngày trễ của hóa đơn (soạn tin) tính từ cuối tháng của hóa đơn vì app chưa có hạn thanh toán riêng.
+
 ## Ghi chú triển khai
 - **Tương thích ngược**: migration chỉ `ALTER TABLE ADD COLUMN` (có `DEFAULT`) / `CREATE TABLE IF NOT EXISTS` / `INSERT … SELECT`; không xóa bảng/cột đang dùng. Mỗi bước migration có unit test.
 - **Chi phí**: Phase 0, 1, 3, 4 (trừ AI) chạy offline 100%. AI dùng key cá nhân (BYOK).

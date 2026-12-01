@@ -18,13 +18,23 @@ const String kAiPrivacyText =
     'sản phẩm. Đừng chụp ảnh có thông tin cá nhân nhạy cảm. AI chỉ điền sẵn, '
     'bạn luôn kiểm tra lại trước khi lưu.';
 
+/// Nội dung đồng ý cho tính năng gửi DỮ LIỆU CHỮ (soạn tin, hỏi đáp).
+const String kAiDataPrivacyText =
+    'Khi dùng tính năng này, dữ liệu phòng/khách/số tiền cần thiết (tên khách, '
+    'số phòng, số tiền, ngày tháng - KHÔNG gồm số điện thoại, CCCD) sẽ được gửi '
+    'lên máy chủ của Google (Gemini). Với gói miễn phí, Google có thể dùng dữ '
+    'liệu gửi lên để cải thiện sản phẩm. AI chỉ gợi ý/đọc dữ liệu, không tự sửa '
+    'dữ liệu hay tự gửi tin nhắn.';
+
 /// Hộp thoại đồng ý quyền riêng tư (hiện ở lần dùng AI đầu tiên).
-Future<bool> askPrivacyConsent(BuildContext context) async {
+/// Mặc định nói về ảnh; truyền [title]/[message] cho tính năng gửi dữ liệu chữ.
+Future<bool> askPrivacyConsent(BuildContext context,
+    {String title = 'Gửi ảnh cho AI?', String message = kAiPrivacyText}) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (_) => AlertDialog(
-      title: const Text('Gửi ảnh cho AI?'),
-      content: const Text(kAiPrivacyText),
+      title: Text(title),
+      content: Text(message),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context, false),

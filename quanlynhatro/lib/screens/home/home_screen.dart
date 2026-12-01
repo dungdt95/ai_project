@@ -6,9 +6,12 @@ import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
 import '../../utils/format_utils.dart';
+import '../../widgets/ai_feature_widgets.dart';
 import '../../widgets/location_selector.dart';
 import '../../widgets/room_card.dart';
+import '../ai/ai_assistant_screen.dart';
 import '../invoices/invoice_create_screen.dart';
 import '../locations/location_form_screen.dart';
 import '../meter/meter_reading_screen.dart';
@@ -26,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _month;
   late int _year;
   List<Invoice> _monthInvoices = [];
+  bool _showAssistant = false;
   String? _loadedKey;
 
   @override
@@ -39,8 +43,15 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadMonth() async {
     final app = context.read<AppState>();
     _loadedKey = _keyOf(app);
+    final flagsFuture = loadAiFlags(context);
     final list = await app.invoicesOfMonth(_month, _year);
-    if (mounted) setState(() => _monthInvoices = list);
+    final flags = await flagsFuture;
+    if (mounted) {
+      setState(() {
+        _monthInvoices = list;
+        _showAssistant = flags.isVisible(AiFeature.assistantChat);
+      });
+    }
   }
 
   String _keyOf(AppState app) => '${app.currentLocationId}_${app.dataVersion}';
@@ -83,6 +94,13 @@ class _HomeScreenState extends State<HomeScreen> {
               await _loadMonth();
             },
           ),
+          if (_showAssistant)
+            IconButton(
+              tooltip: 'Hỏi đáp dữ liệu AI',
+              icon: const Icon(Icons.auto_awesome),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const AiAssistantScreen())),
+            ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () async {

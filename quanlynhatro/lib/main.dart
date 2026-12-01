@@ -9,6 +9,8 @@ import 'database/database_helper.dart';
 import 'database/seed_data.dart';
 import 'providers/app_state.dart';
 import 'screens/main_shell.dart';
+import 'services/notification_service.dart';
+import 'widgets/app_lock_gate.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,8 +27,16 @@ class RentalApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AppState()..loadAll(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AppState()..loadAll()),
+        Provider<ReminderService>(
+          create: (ctx) => ReminderService(
+            settings: ctx.read<AppState>().settingsRepo,
+            scheduler: LocalNotificationScheduler(),
+          ),
+        ),
+      ],
       child: MaterialApp(
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
@@ -38,6 +48,9 @@ class RentalApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        // Khóa app: mặc định tắt (công tắc trong Cài đặt), tắt thì không làm gì.
+        builder: (context, child) =>
+            AppLockGate(child: child ?? const SizedBox.shrink()),
         home: const MainShell(),
       ),
     );

@@ -20,7 +20,11 @@ import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
 import '../../utils/format_utils.dart';
 import '../../utils/invoice_text_formatter.dart';
+import '../../services/ai/ai_feature_flags.dart';
+import '../../services/ai/message_composer_service.dart';
 import '../../utils/vietqr_utils.dart';
+import '../../widgets/ai_feature_widgets.dart';
+import '../ai/message_composer_screen.dart';
 import 'invoice_create_screen.dart';
 import 'payment_actions.dart';
 
@@ -42,6 +46,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   final GlobalKey _shareKey = GlobalKey();
   bool _sharing = false;
   bool _useStatic = false;
+  bool _showCompose = false;
 
   @override
   void initState() {
@@ -51,6 +56,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
 
   Future<void> _load() async {
     final app = context.read<AppState>();
+    final flagsFuture = loadAiFlags(context);
     final inv = await app.invoiceRepo.getById(widget.invoiceId);
     if (inv == null) {
       // Hóa đơn không còn tồn tại (đã xóa) -> quay lại
@@ -66,8 +72,10 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         : null;
     final settings = await app.settingsRepo.getAll();
     final payments = await app.paymentRepo.listByInvoice(inv.id!);
+    final flags = await flagsFuture;
     if (mounted) {
       setState(() {
+        _showCompose = flags.isVisible(AiFeature.messageComposer);
         _payments = payments;
         _invoice = inv;
         _room = room;
@@ -500,6 +508,14 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               icon: const Icon(Icons.notifications_active_outlined),
               label: const Text('Nhắc đóng tiền'),
             ),
+            if (_showCompose) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _composeAi,
+                icon: const Icon(Icons.auto_awesome),
+                label: const Text('Soạn tin AI'),
+              ),
+            ],
           ],
         ],
       ),
@@ -583,6 +599,32 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       footer: _location?.invoiceFooter ??
           _settings[AppConstants.keyInvoiceFooter],
     );
+  }
+
+  /// Mở màn Soạn tin AI với dữ liệu của hóa đơn này (không gửi SĐT/CCCD).
+  Future<void> _composeAi() async {
+    final inv = _invoice!;
+    final late = invoiceDaysLate(inv.month, inv.year, DateTime.now());
+    final building = _location?.name ??
+        _settings[AppConstants.keyBuildingName] ??
+        AppConstants.defaultBuildingName;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => MessageComposerScreen(
+        context: MessageContext(
+          buildingName: building,
+          roomNumber: _room!.roomNumber,
+          tenantName: _tenant?.fullName,
+          amount: inv.remaining,
+          month: inv.month,
+          year: inv.year,
+          daysLate: late,
+          contractEnd: _tenant?.contractEnd,
+        ),
+        initialScenario: late > 0
+            ? MessageScenario.overdueReminder
+            : MessageScenario.firstReminder,
+      ),
+    ));
   }
 
   Future<void> _copyText() async {

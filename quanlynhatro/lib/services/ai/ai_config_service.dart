@@ -20,6 +20,8 @@ class AiConfigService {
   static const String keyFeatIdCard = 'ai_feat_idcard';
   static const String keyFeatBank = 'ai_feat_bank';
   static const String keyFeatExpense = 'ai_feat_expense';
+  static const String keyFeatMessage = 'ai_feat_message';
+  static const String keyFeatAssistant = 'ai_feat_assistant';
 
   final SettingsRepository _settings;
   final FlutterSecureStorage _secure;
@@ -99,6 +101,10 @@ class AiConfigService {
         return keyFeatBank;
       case AiFeature.expenseScan:
         return keyFeatExpense;
+      case AiFeature.messageComposer:
+        return keyFeatMessage;
+      case AiFeature.assistantChat:
+        return keyFeatAssistant;
     }
   }
 
@@ -120,6 +126,8 @@ class AiConfigService {
         idCardOcr: await isFeatureOn(AiFeature.idCardOcr),
         bankReconcile: await isFeatureOn(AiFeature.bankReconcile),
         expenseScan: await isFeatureOn(AiFeature.expenseScan),
+        messageComposer: await isFeatureOn(AiFeature.messageComposer),
+        assistantChat: await isFeatureOn(AiFeature.assistantChat),
       );
 
   /// Gọi thử một câu hỏi ngắn qua chuỗi model. Trả tên model đã phản hồi.

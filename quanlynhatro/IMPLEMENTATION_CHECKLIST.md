@@ -89,11 +89,11 @@
 
 ## Phase 4 — Báo cáo nâng cao & tự động hóa (DB v6 → v7)
 - [x] 4.1 Migration v7 (`room_assets`, `maintenance_logs`) + cascade + test (dbVersion = 7; migration_v7_test)
-- [ ] 4.2 Gói: fl_chart 1.3.2 (đã thêm, 4A) · excel 4.0.6 (đã dùng, tương thích archive 3.6.1) · flutter_local_notifications ___ · timezone ___ · local_auth ___ (4B)
+- [x] 4.2 Gói: fl_chart 1.3.2 (4A) · excel 4.0.6 (đã dùng, tương thích archive 3.6.1) · flutter_local_notifications 21.0.0 (+ _windows 3.0.0) · timezone 0.11.2 · local_auth 3.0.2 (+ _android 2.3.1, _windows 2.0.2) (4B). Nhắc lịch chỉ bật trên Android (plugin Windows chỉ hẹn 1 lần, không lặp); khóa app dùng local_auth `biometricOnly:false`, Android cần FlutterFragmentActivity + theme AppCompat + USE_BIOMETRIC + desugaring (đã cấu hình)
 - [x] 4.3 Xuất Excel + test đọc lại (excel_export_service.dart; nút "Xuất Excel" ở Báo cáo; chưa kiểm tay mở bằng Excel/Google Sheets)
 - [x] 4.4 Biểu đồ + tỷ lệ lấp đầy (fl_chart; chưa kiểm tay trên màn nhỏ/Windows)
 - [x] 4.5 Tài sản & bảo trì (RoomDetailScreen + đối chiếu ở CheckoutScreen)
-- [ ] 4.6 Nhắc lịch (quyền Android 13+, inexact)
-- [ ] 4.7 Trợ lý AI soạn tin + hỏi đáp (Function Calling read-only)
+- [x] 4.6 Nhắc lịch (quyền Android 13+, inexact) — `notification_service.dart` + `utils/reminder_calc.dart` (hàm thuần) + màn Cài đặt > Nhắc lịch; công tắc tổng mặc định TẮT; chốt số hằng tháng / HĐ hết hạn trước 15 & 7 ngày / quá 30 ngày chưa backup (`last_backup_at`); thêm công tắc Khóa app (`app_lock_gate.dart`, mặc định TẮT, không khóa cứng); chưa kiểm tay trên điện thoại
+- [x] 4.7 Trợ lý AI soạn tin + hỏi đáp (Function Calling read-only) — công tắc `ai_feat_message` / `ai_feat_assistant` mặc định TẮT; `message_composer_service.dart` + nút Soạn tin AI (InvoiceDetail, RoomDetail); `utils/contract_template.dart` (bản thảo hợp đồng/biên bản bàn giao, mẫu cố định, không AI); `GeminiClient.generateWithTools` + `assistant_tools.dart` (5 hàm chỉ đọc) + `ai_assistant_screen.dart`; test 68 mới (tổng 341); chạy thật: xem báo cáo
 - [x] **R** Phase 4A — reviewer duyệt 2026-12-01: đã sửa lỗi sửa chi phí bảo trì về 0 vẫn giữ khoản chi cũ (sai lợi nhuận) → xóa khoản chi + gỡ liên kết (1 test; tổng 273). Chưa kiểm tay file .xlsx trên Excel/Sheets và biểu đồ trên máy thật.
-- [ ] **R** Phase 4
+- [x] **R** Phase 4B — reviewer duyệt 2026-12-02: mọi tính năng mới mặc định tắt, tắt thì không gọi plugin; trợ lý AI chạy thật đúng 4/4 câu; 341 test xanh. Hạn chế đã biết: khi BẬT khóa app, nội dung có thể lóe 1 khung hình lúc mở app trước màn khóa. Chưa kiểm tay trên điện thoại (thông báo, khóa app, splash sau khi đổi theme AppCompat).

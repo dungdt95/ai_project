@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database_helper.dart';
+import '../repositories/settings_repository.dart';
 
 /// Backup/restore toàn bộ dữ liệu app vào một file .zip gồm:
 ///  - quanlynhatro.db (SQLite database: địa điểm, phòng, khách, hóa đơn...)
@@ -17,7 +18,11 @@ class BackupService {
   static const String mediaFolder = 'media';
 
   /// Tạo file zip backup, trả về đường dẫn file zip đã ghi.
-  static Future<String> createBackup({bool includeMedia = true}) async {
+  ///
+  /// Tạo xong ghi `last_backup_at` vào `settings` (dùng cho nhắc sao lưu);
+  /// truyền [settings] để dùng chung bộ nhớ đệm với AppState.
+  static Future<String> createBackup(
+      {bool includeMedia = true, SettingsRepository? settings}) async {
     final dbPath = await DatabaseHelper.instance.getDbPath();
     final dbFile = File(dbPath);
     if (!await dbFile.exists()) {
@@ -67,6 +72,12 @@ class BackupService {
         .replaceAll('.', '-');
     final zipPath = p.join(dir.path, 'backup_$ts.zip');
     await File(zipPath).writeAsBytes(zipBytes, flush: true);
+    try {
+      await (settings ?? SettingsRepository())
+          .set('last_backup_at', DateTime.now().toIso8601String());
+    } catch (_) {
+      // Không ghi được mốc sao lưu không làm hỏng việc sao lưu.
+    }
     return zipPath;
   }
 

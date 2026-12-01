@@ -129,4 +129,43 @@ void main() {
       }
     });
   });
+
+  group('Phase 4B: Soạn tin AI + Hỏi đáp dữ liệu AI', () {
+    test('mặc định TẮT cả hai (kể cả khi AI tổng bật + có key)', () {
+      const f = AiFeatureFlags(aiEnabled: true, hasKey: true);
+      expect(f.messageComposer, isFalse);
+      expect(f.assistantChat, isFalse);
+      expect(f.isVisible(AiFeature.messageComposer), isFalse);
+      expect(f.isVisible(AiFeature.assistantChat), isFalse);
+    });
+
+    test('công tắc độc lập, lưu khóa riêng, cần AI tổng + key', () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final settings = _MemSettings();
+      final cfg = AiConfigService(settings);
+      await cfg.setEnabled(true);
+      await cfg.setApiKey('KEY-GIA');
+      await cfg.setFeatureOn(AiFeature.assistantChat, true);
+      var flags = await cfg.getFeatureFlags();
+      expect(flags.isVisible(AiFeature.assistantChat), isTrue);
+      expect(flags.isVisible(AiFeature.messageComposer), isFalse);
+      await cfg.setFeatureOn(AiFeature.messageComposer, true);
+      flags = await cfg.getFeatureFlags();
+      expect(flags.isVisible(AiFeature.messageComposer), isTrue);
+      expect(settings.store[AiConfigService.keyFeatAssistant], '1');
+      expect(settings.store[AiConfigService.keyFeatMessage], '1');
+      await cfg.setEnabled(false);
+      flags = await cfg.getFeatureFlags();
+      expect(flags.isVisible(AiFeature.assistantChat), isFalse);
+      expect(flags.isVisible(AiFeature.messageComposer), isFalse);
+    });
+
+    test('withSwitch giữ nguyên các công tắc khác', () {
+      const base = AiFeatureFlags(aiEnabled: true, hasKey: true);
+      final f = base.withSwitch(AiFeature.assistantChat, true);
+      expect(f.assistantChat, isTrue);
+      expect(f.messageComposer, isFalse);
+      expect(f.meterOcr, isTrue);
+    });
+  });
 }

@@ -7,17 +7,23 @@ import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
+import '../../services/ai/message_composer_service.dart';
+import '../../utils/contract_template.dart';
 import '../../utils/format_utils.dart';
+import '../../widgets/ai_feature_widgets.dart';
 import '../../widgets/doc_photo_widgets.dart';
 import '../../widgets/room_assets_section.dart';
 import '../../widgets/room_maintenance_section.dart';
 import '../../widgets/room_members_section.dart';
+import '../ai/message_composer_screen.dart';
 import '../invoices/invoice_create_screen.dart';
 import '../invoices/invoice_detail_screen.dart';
 import '../invoices/payment_actions.dart';
 import '../tenants/extend_contract.dart';
 import '../tenants/tenant_form_screen.dart';
 import 'checkout_screen.dart';
+import 'contract_draft_screen.dart';
 import 'room_form_screen.dart';
 
 class RoomDetailScreen extends StatefulWidget {
@@ -33,6 +39,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
   Tenant? _tenant;
   List<Tenant> _pastTenants = [];
   List<Invoice> _invoices = [];
+  bool _showCompose = false;
 
   @override
   void initState() {
@@ -43,12 +50,15 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
 
   Future<void> _load() async {
     final app = context.read<AppState>();
+    final flagsFuture = loadAiFlags(context);
     final fresh = await app.roomRepo.getById(widget.room.id!);
     final t = await app.tenantRepo.getCurrentByRoom(widget.room.id!);
     final all = await app.tenantRepo.getByRoom(widget.room.id!);
     final inv = await app.invoiceRepo.getByRoom(widget.room.id!);
+    final flags = await flagsFuture;
     if (mounted) {
       setState(() {
+        _showCompose = flags.isVisible(AiFeature.messageComposer);
         _room = fresh ?? widget.room;
         _tenant = t;
         _pastTenants = all.where((x) => !x.isCurrent).toList();
@@ -239,6 +249,23 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
+                  onPressed: _openContractDraft,
+                  icon: const Icon(Icons.description_outlined, size: 18),
+                  label: const Text('Bản thảo hợp đồng / biên bản bàn giao'),
+                ),
+              ),
+              if (_showCompose)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _composeAi,
+                    icon: const Icon(Icons.auto_awesome, size: 18),
+                    label: const Text('Soạn tin AI'),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
                   onPressed: _openCheckout,
                   icon: const Icon(Icons.receipt_long, size: 18),
                   label: const Text('Quyết toán trả phòng'),
@@ -276,6 +303,62 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
         ),
       ),
     );
+  }
+
+  /// Bản thảo hợp đồng + biên bản bàn giao từ mẫu cố định (không AI).
+  Future<void> _openContractDraft() async {
+    final room = _room;
+    final tenant = _tenant;
+    if (room == null || tenant == null) return;
+    final app = context.read<AppState>();
+    final location = await app.locationRepo.getById(room.locationId);
+    final assets = await app.assetRepo.listByRoom(room.id!);
+    if (!mounted || location == null) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ContractDraftScreen(
+        leaseText: buildLeaseContractDraft(
+            location: location, room: room, tenant: tenant, assets: assets),
+        handoverText: buildHandoverReportDraft(
+            location: location, room: room, tenant: tenant, assets: assets),
+      ),
+    ));
+  }
+
+  /// Soạn tin AI cho khách hiện tại: mặc định hỏi gia hạn nếu HĐ sắp hết,
+  /// nhắc tiền nếu còn nợ, ngược lại thông báo bảo trì.
+  Future<void> _composeAi() async {
+    final room = _room;
+    final tenant = _tenant;
+    if (room == null || tenant == null) return;
+    final app = context.read<AppState>();
+    final location = await app.locationRepo.getById(room.locationId);
+    if (!mounted) return;
+    final unpaid = _invoices.where((i) => i.needsPayment).toList();
+    final inv = unpaid.isEmpty ? null : unpaid.first;
+    final late =
+        inv == null ? 0 : invoiceDaysLate(inv.month, inv.year, DateTime.now());
+    final expiring = tenant.isExpiring || tenant.isExpired;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => MessageComposerScreen(
+        context: MessageContext(
+          buildingName: location?.name ?? AppConstants.defaultBuildingName,
+          roomNumber: room.roomNumber,
+          tenantName: tenant.fullName,
+          amount: inv?.remaining,
+          month: inv?.month,
+          year: inv?.year,
+          daysLate: late,
+          contractEnd: tenant.contractEnd,
+        ),
+        initialScenario: expiring
+            ? MessageScenario.renewalInquiry
+            : (inv != null
+                ? (late > 0
+                    ? MessageScenario.overdueReminder
+                    : MessageScenario.firstReminder)
+                : MessageScenario.maintenanceNotice),
+      ),
+    ));
   }
 
   Future<void> _openCheckout() async {

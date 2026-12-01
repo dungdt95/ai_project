@@ -39,6 +39,27 @@ class GeminiException implements Exception {
   String toString() => message;
 }
 
+/// Một lần AI gọi hàm (để hiển thị minh bạch cho người dùng).
+class GeminiToolCall {
+  final String name;
+  final Map<String, dynamic> args;
+  const GeminiToolCall(this.name, this.args);
+}
+
+/// Hàm app thực thi khi AI yêu cầu (chỉ đọc). Kết quả là JSON gọn.
+typedef GeminiToolExecutor = Future<Map<String, dynamic>> Function(
+    String name, Map<String, dynamic> args);
+
+class GeminiToolResult {
+  final String text;
+  final String model;
+  final List<GeminiToolCall> calls;
+
+  /// Toàn bộ hội thoại (gồm lượt gọi hàm) để nối tiếp ở câu hỏi sau.
+  final List<Map<String, dynamic>> contents;
+  GeminiToolResult(this.text, this.model, this.calls, this.contents);
+}
+
 class GeminiJsonResult {
   final Map<String, dynamic> json;
   final String model; // model thực sự đã trả lời
@@ -138,11 +159,106 @@ class GeminiClient {
     return r.value;
   }
 
+  /// Hỏi đáp có Function Calling: AI gọi các hàm trong [functionDeclarations],
+  /// app chạy qua [executor] rồi gửi kết quả lại, lặp tối đa [maxRounds] lượt
+  /// gọi hàm. Quá giới hạn -> một lượt cuối cấm gọi hàm để AI trả lời bằng chữ.
+  /// [contents] là hội thoại đã có (kể cả tin mới nhất của người dùng).
+  Future<GeminiToolResult> generateWithTools({
+    required String apiKey,
+    required List<String> models,
+    required String systemPrompt,
+    required List<Map<String, dynamic>> contents,
+    required List<Map<String, dynamic>> functionDeclarations,
+    required GeminiToolExecutor executor,
+    int maxRounds = 5,
+  }) async {
+    final convo = List<Map<String, dynamic>>.of(contents);
+    final calls = <GeminiToolCall>[];
+    var chain = models;
+    for (var round = 0;; round++) {
+      final forceText = round >= maxRounds;
+      final r = await _run<Map<String, dynamic>>(
+        apiKey: apiKey,
+        models: chain,
+        retryHint: 'Hãy thử lại sau ít phút.',
+        body: {
+          'system_instruction': {
+            'parts': [
+              {'text': systemPrompt}
+            ]
+          },
+          'contents': convo,
+          'tools': [
+            {'functionDeclarations': functionDeclarations}
+          ],
+          if (forceText)
+            'toolConfig': {
+              'functionCallingConfig': {'mode': 'NONE'}
+            },
+          'generationConfig': {'temperature': 0},
+        },
+        parseJson: (j) {
+          final content =
+              Map<String, dynamic>.from(j['candidates'][0]['content'] as Map);
+          final parts = content['parts'] as List;
+          final hasCall = parts.any((p) => p is Map && p['functionCall'] != null);
+          final hasText = parts.any((p) =>
+              p is Map &&
+              p['thought'] != true &&
+              (p['text'] as String?)?.isNotEmpty == true);
+          if (forceText && hasCall) {
+            throw const FormatException('AI vẫn gọi hàm sau giới hạn');
+          }
+          if (!hasCall && !hasText) {
+            throw const FormatException('không có nội dung');
+          }
+          return content;
+        },
+      );
+      final content = r.value;
+      final parts = (content['parts'] as List).whereType<Map>().toList();
+      final fcs = parts.where((p) => p['functionCall'] != null).toList();
+      chain = [r.model, ...models.where((m) => m != r.model)];
+      if (fcs.isEmpty) {
+        final text = parts
+            .where((p) => p['thought'] != true)
+            .map((p) => (p['text'] ?? '').toString())
+            .join()
+            .trim();
+        convo.add({'role': 'model', 'parts': content['parts']});
+        return GeminiToolResult(text, r.model, calls, convo);
+      }
+      // Giữ nguyên parts của AI (kể cả chữ ký suy luận) khi gửi lại.
+      convo.add({'role': 'model', 'parts': content['parts']});
+      final responses = <Map<String, dynamic>>[];
+      for (final p in fcs) {
+        final fc = Map<String, dynamic>.from(p['functionCall'] as Map);
+        final name = (fc['name'] ?? '').toString();
+        final args = fc['args'] is Map
+            ? Map<String, dynamic>.from(fc['args'] as Map)
+            : <String, dynamic>{};
+        calls.add(GeminiToolCall(name, args));
+        Map<String, dynamic> out;
+        try {
+          out = await executor(name, args);
+        } catch (_) {
+          out = {'error': 'Không chạy được hàm $name.'};
+        }
+        responses.add({
+          'functionResponse': {'name': name, 'response': out}
+        });
+      }
+      convo.add({'role': 'user', 'parts': responses});
+    }
+  }
+
   Future<_Parsed<T>> _run<T>({
     required String apiKey,
     required List<String> models,
     required Map<String, dynamic> body,
-    required T Function(String text) parse,
+    T Function(String text)? parse,
+    T Function(Map<String, dynamic> json)? parseJson,
+    String retryHint = 'Ảnh sẽ được lưu để quét lại sau.',
   }) async {
     if (apiKey.trim().isEmpty) {
       throw GeminiException(GeminiErrorKind.notConfigured,
@@ -162,7 +278,7 @@ class GeminiClient {
       for (var attempt = 0; attempt < attemptsPerModel; attempt++) {
         final remaining = totalBudget - watch.elapsed;
         if (remaining <= Duration.zero) {
-          throw _temporary('quá thời gian chờ ($lastReason)');
+          throw _temporary('quá thời gian chờ ($lastReason)', retryHint);
         }
         final callTimeout = remaining < timeout ? remaining : timeout;
 
@@ -194,10 +310,20 @@ class GeminiClient {
 
         final code = res.statusCode;
         if (code == 200) {
+          if (parseJson != null) {
+            try {
+              final j = jsonDecode(utf8.decode(res.bodyBytes));
+              return _Parsed(
+                  parseJson(Map<String, dynamic>.from(j as Map)), model);
+            } catch (_) {
+              lastReason = 'AI trả về dữ liệu không đúng định dạng';
+              break;
+            }
+          }
           final text = _extractText(res.bodyBytes);
           if (text != null) {
             try {
-              return _Parsed(parse(text), model);
+              return _Parsed(parse!(text), model);
             } catch (_) {
               lastReason = 'AI trả về dữ liệu không đúng định dạng';
               break; // model này trả rác: sang model kế
@@ -225,16 +351,15 @@ class GeminiClient {
         await _backoff(attempt);
       }
     }
-    throw _temporary(lastReason);
+    throw _temporary(lastReason, retryHint);
   }
 
   Future<void> _backoff(int attempt) async {
     if (attempt + 1 < attemptsPerModel) await _delay(retryDelay);
   }
 
-  GeminiException _temporary(String reason) => GeminiException(
-      GeminiErrorKind.temporary,
-      'AI tạm thời chưa phản hồi ($reason). Ảnh sẽ được lưu để quét lại sau.');
+  GeminiException _temporary(String reason, String hint) => GeminiException(
+      GeminiErrorKind.temporary, 'AI tạm thời chưa phản hồi ($reason). $hint');
 
   static String? _extractText(List<int> bodyBytes) {
     try {

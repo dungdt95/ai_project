@@ -199,6 +199,22 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                       'AI đọc số tiền, ngày, hạng mục từ ảnh hóa đơn; bạn kiểm tra rồi mới lưu.'),
                   contentPadding: EdgeInsets.zero,
                 ),
+                SwitchListTile(
+                  value: _flags.messageComposer,
+                  onChanged: (v) => _toggleFeature(AiFeature.messageComposer, v),
+                  title: const Text('Soạn tin nhắn AI'),
+                  subtitle: const Text(
+                      'Soạn tin nhắc tiền/gia hạn/thông báo cho khách. Gửi tên khách, số phòng, số tiền lên Google; bạn sửa rồi tự gửi.'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+                SwitchListTile(
+                  value: _flags.assistantChat,
+                  onChanged: (v) => _toggleFeature(AiFeature.assistantChat, v),
+                  title: const Text('Hỏi đáp dữ liệu AI'),
+                  subtitle: const Text(
+                      'Chat hỏi về tiền nợ, hợp đồng, điện nước. AI chỉ được đọc (không sửa dữ liệu); kết quả tra cứu (tên khách, số phòng, số tiền) được gửi lên Google.'),
+                  contentPadding: EdgeInsets.zero,
+                ),
                 const Divider(),
                 const SizedBox(height: 8),
                 TextField(

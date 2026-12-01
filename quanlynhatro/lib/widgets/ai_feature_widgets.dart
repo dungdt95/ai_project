@@ -18,6 +18,18 @@ Future<AiFeatureFlags> loadAiFlags(BuildContext context) async {
   }
 }
 
+/// Đảm bảo đã đồng ý quyền riêng tư gửi dữ liệu chữ lên Google (hỏi lần đầu).
+Future<bool> ensureDataConsent(BuildContext context) async {
+  final config = AiConfigService(context.read<AppState>().settingsRepo);
+  if (await config.hasConsent()) return true;
+  if (!context.mounted) return false;
+  final ok = await askPrivacyConsent(context,
+      title: 'Gửi dữ liệu cho AI?', message: kAiDataPrivacyText);
+  if (!ok) return false;
+  await config.recordConsent();
+  return true;
+}
+
 const String kIdCardPrivacyWarning =
     'Ảnh CCCD sẽ được gửi lên Google Gemini để đọc thông tin. Nếu dùng key '
     'gói miễn phí, Google có thể dùng dữ liệu này để cải thiện sản phẩm. '

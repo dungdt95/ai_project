@@ -1,7 +1,14 @@
 // Thuần Dart: quyết định nút AI nào được hiện. Có unit test.
 
 /// Các tính năng AI có công tắc riêng.
-enum AiFeature { meterOcr, idCardOcr, bankReconcile, expenseScan }
+enum AiFeature {
+  meterOcr,
+  idCardOcr,
+  bankReconcile,
+  expenseScan,
+  messageComposer,
+  assistantChat
+}
 
 /// Trạng thái cấu hình AI + công tắc từng tính năng.
 /// Một nút AI chỉ hiện khi AI tổng đang bật, đã có API key và công tắc của
@@ -13,6 +20,8 @@ class AiFeatureFlags {
   final bool idCardOcr;
   final bool bankReconcile;
   final bool expenseScan;
+  final bool messageComposer;
+  final bool assistantChat;
 
   const AiFeatureFlags({
     this.aiEnabled = false,
@@ -21,6 +30,8 @@ class AiFeatureFlags {
     this.idCardOcr = defaultIdCardOcr,
     this.bankReconcile = defaultBankReconcile,
     this.expenseScan = defaultExpenseScan,
+    this.messageComposer = defaultMessageComposer,
+    this.assistantChat = defaultAssistantChat,
   });
 
   /// Mặc định từng công tắc: đọc số giữ hành vi 2A (bật), các tính năng mới tắt.
@@ -28,6 +39,8 @@ class AiFeatureFlags {
   static const bool defaultIdCardOcr = false;
   static const bool defaultBankReconcile = false;
   static const bool defaultExpenseScan = false;
+  static const bool defaultMessageComposer = false;
+  static const bool defaultAssistantChat = false;
 
   /// Chưa cấu hình AI: không nút nào hiện.
   static const AiFeatureFlags off = AiFeatureFlags();
@@ -42,6 +55,10 @@ class AiFeatureFlags {
         return bankReconcile;
       case AiFeature.expenseScan:
         return expenseScan;
+      case AiFeature.messageComposer:
+        return messageComposer;
+      case AiFeature.assistantChat:
+        return assistantChat;
     }
   }
 
@@ -55,5 +72,8 @@ class AiFeatureFlags {
         idCardOcr: f == AiFeature.idCardOcr ? value : idCardOcr,
         bankReconcile: f == AiFeature.bankReconcile ? value : bankReconcile,
         expenseScan: f == AiFeature.expenseScan ? value : expenseScan,
+        messageComposer:
+            f == AiFeature.messageComposer ? value : messageComposer,
+        assistantChat: f == AiFeature.assistantChat ? value : assistantChat,
       );
 }
