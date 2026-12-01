@@ -123,7 +123,7 @@ void main() {
     expect(await BackupService.readUserVersion(databaseFactory, path), 4);
     // Mở bằng onUpgrade của app (v5 -> v6 khi app lên v6)
     final db = await DatabaseHelper.openWithFactory(databaseFactory, path);
-    expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 6);
+    expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 7);
     expect((await db.query('payments')).length, 3);
     await db.close();
   });

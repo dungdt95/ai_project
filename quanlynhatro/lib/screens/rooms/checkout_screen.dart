@@ -19,6 +19,7 @@ import '../../repositories/checkout_repository.dart';
 import '../../utils/checkout_calc.dart';
 import '../../utils/format_utils.dart';
 import '../../widgets/checkout_receipt.dart';
+import '../../widgets/room_assets_section.dart';
 
 /// Quyết toán trả phòng: tính HĐ cuối + nợ cũ + khấu trừ, so với tiền cọc,
 /// ghi sổ trong 1 transaction rồi xuất ảnh phiếu quyết toán.
@@ -468,6 +469,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             onTap: _pickDate,
           ),
         ]),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RoomAssetsSection(
+                    key: ValueKey('assets_${_room.id}'),
+                    roomId: _room.id!,
+                    readOnly: true),
+                const SizedBox(height: 4),
+                const Text(
+                    'Đối chiếu tài sản với lúc bàn giao; nếu hỏng/mất hãy '
+                    'thêm khoản khấu trừ bên dưới.',
+                    style: TextStyle(
+                        fontSize: 11, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 12),
         if (_existing != null)
           Container(

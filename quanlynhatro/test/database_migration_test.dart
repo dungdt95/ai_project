@@ -17,8 +17,8 @@ void main() {
     } catch (_) {}
   });
 
-  test('dbVersion = 6', () {
-    expect(DatabaseHelper.dbVersion, 6);
+  test('dbVersion = 7', () {
+    expect(DatabaseHelper.dbVersion, 7);
   });
 
   test('migration v1 -> v2: có bảng locations + cột rooms.location_id',

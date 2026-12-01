@@ -14,7 +14,7 @@ class DatabaseHelper {
   static Database? _db;
 
   static const String dbName = 'quanlynhatro.db';
-  static const int dbVersion = 6;
+  static const int dbVersion = 7;
 
   Future<Database> get db async {
     _db ??= await _open();
@@ -50,6 +50,7 @@ class DatabaseHelper {
     if (oldVersion < 4 && newVersion >= 4) await _upgradeV3toV4(db);
     if (oldVersion < 5 && newVersion >= 5) await _upgradeV4toV5(db);
     if (oldVersion < 6 && newVersion >= 6) await _upgradeV5toV6(db);
+    if (oldVersion < 7 && newVersion >= 7) await _upgradeV6toV7(db);
   }
 
   /// Mở DB bằng factory/đường dẫn tùy ý (test dùng sqflite_common_ffi).
@@ -189,6 +190,7 @@ class DatabaseHelper {
     );
 
     await _createV5Tables(db);
+    await _createV7Tables(db);
   }
 
   /// Các bảng mới của v5 (dùng chung cho cài mới và migration).
@@ -239,6 +241,41 @@ class DatabaseHelper {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_expense_loc_month '
       'ON expenses(location_id, year, month)',
+    );
+  }
+
+  /// Các bảng mới của v7 (dùng chung cho cài mới và migration).
+  static Future<void> _createV7Tables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS room_assets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        quantity INTEGER DEFAULT 1,
+        condition TEXT DEFAULT 'good',
+        notes TEXT,
+        FOREIGN KEY (room_id) REFERENCES rooms (id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS maintenance_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        status TEXT DEFAULT 'open',
+        cost INTEGER DEFAULT 0,
+        reported_at TEXT,
+        resolved_at TEXT,
+        expense_id INTEGER,
+        FOREIGN KEY (room_id) REFERENCES rooms (id)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_asset_room ON room_assets(room_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_maint_room ON maintenance_logs(room_id)',
     );
   }
 
@@ -357,6 +394,9 @@ class DatabaseHelper {
     await db.execute('ALTER TABLE tenants ADD COLUMN birth_date TEXT');
     await db.execute('ALTER TABLE tenants ADD COLUMN permanent_address TEXT');
   }
+
+  /// v7: tài sản bàn giao + nhật ký bảo trì của phòng.
+  static Future<void> _upgradeV6toV7(Database db) => _createV7Tables(db);
 
   Future<void> resetDatabase() async {
     final database = await db;

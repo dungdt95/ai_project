@@ -47,7 +47,7 @@ void main() {
     await before.close();
 
     final db = await DatabaseHelper.openWithFactory(databaseFactory, path);
-    expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 6);
+    expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 7);
     final schema = await readSchema(db);
     expect(schema['tenants']!['birth_date'], 'TEXT|0|null|0');
     expect(schema['tenants']!['permanent_address'], 'TEXT|0|null|0');

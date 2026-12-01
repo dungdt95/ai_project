@@ -57,6 +57,11 @@ class RoomRepository {
       await txn.delete('room_members',
           where: 'tenant_id IN (SELECT id FROM tenants WHERE room_id = ?)',
           whereArgs: [id]);
+      // Tài sản + bảo trì theo phòng (khoản chi đã tạo từ bảo trì được giữ lại
+      // vì thuộc sổ chi của địa điểm).
+      await txn.delete('room_assets', where: 'room_id = ?', whereArgs: [id]);
+      await txn
+          .delete('maintenance_logs', where: 'room_id = ?', whereArgs: [id]);
       await txn.delete('tenants', where: 'room_id = ?', whereArgs: [id]);
       await txn.delete('invoices', where: 'room_id = ?', whereArgs: [id]);
       return txn.delete('rooms', where: 'id = ?', whereArgs: [id]);

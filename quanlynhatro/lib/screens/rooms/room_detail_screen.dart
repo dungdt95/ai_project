@@ -9,6 +9,8 @@ import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
 import '../../utils/format_utils.dart';
 import '../../widgets/doc_photo_widgets.dart';
+import '../../widgets/room_assets_section.dart';
+import '../../widgets/room_maintenance_section.dart';
 import '../../widgets/room_members_section.dart';
 import '../invoices/invoice_create_screen.dart';
 import '../invoices/invoice_detail_screen.dart';
@@ -115,6 +117,22 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RoomAssetsSection(
+                      key: ValueKey('assets_${room.id}'), roomId: room.id!),
+                  const Divider(height: 32),
+                  RoomMaintenanceSection(
+                      key: ValueKey('maint_${room.id}'), room: room),
+                ],
+              ),
+            ),
+          ),
           if (_pastTenants.isNotEmpty) ...[
             const SizedBox(height: 16),
             _buildTenantHistory(),

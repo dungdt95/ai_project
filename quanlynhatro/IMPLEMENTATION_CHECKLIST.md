@@ -88,11 +88,12 @@
 - [x] **R** Phase 3B — reviewer duyệt 2026-12-01: quyết toán trong 1 transaction, tính lại từ DB, trừ cọc HĐ cũ trước, chặn HĐ trùng tháng; 244 test xanh. Chưa kiểm tay UI/chia sẻ phiếu/quét biên lai AI.
 
 ## Phase 4 — Báo cáo nâng cao & tự động hóa (DB v6 → v7)
-- [ ] 4.1 Migration v7 (`room_assets`, `maintenance_logs`) + cascade + test
-- [ ] 4.2 Gói: fl_chart ___ · flutter_local_notifications ___ · timezone ___ · local_auth ___
-- [ ] 4.3 Xuất Excel + test đọc lại
-- [ ] 4.4 Biểu đồ + tỷ lệ lấp đầy
-- [ ] 4.5 Tài sản & bảo trì
+- [x] 4.1 Migration v7 (`room_assets`, `maintenance_logs`) + cascade + test (dbVersion = 7; migration_v7_test)
+- [ ] 4.2 Gói: fl_chart 1.3.2 (đã thêm, 4A) · excel 4.0.6 (đã dùng, tương thích archive 3.6.1) · flutter_local_notifications ___ · timezone ___ · local_auth ___ (4B)
+- [x] 4.3 Xuất Excel + test đọc lại (excel_export_service.dart; nút "Xuất Excel" ở Báo cáo; chưa kiểm tay mở bằng Excel/Google Sheets)
+- [x] 4.4 Biểu đồ + tỷ lệ lấp đầy (fl_chart; chưa kiểm tay trên màn nhỏ/Windows)
+- [x] 4.5 Tài sản & bảo trì (RoomDetailScreen + đối chiếu ở CheckoutScreen)
 - [ ] 4.6 Nhắc lịch (quyền Android 13+, inexact)
 - [ ] 4.7 Trợ lý AI soạn tin + hỏi đáp (Function Calling read-only)
+- [x] **R** Phase 4A — reviewer duyệt 2026-12-01: đã sửa lỗi sửa chi phí bảo trì về 0 vẫn giữ khoản chi cũ (sai lợi nhuận) → xóa khoản chi + gỡ liên kết (1 test; tổng 273). Chưa kiểm tay file .xlsx trên Excel/Sheets và biểu đồ trên máy thật.
 - [ ] **R** Phase 4

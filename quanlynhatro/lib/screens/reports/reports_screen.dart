@@ -1,5 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../config/constants.dart';
 import '../../models/expense.dart';
@@ -7,10 +12,14 @@ import '../../models/invoice.dart';
 import '../../models/payment.dart';
 import '../../models/room.dart';
 import '../../providers/app_state.dart';
+import '../../services/excel_export_service.dart';
+import '../../services/report_data_loader.dart';
+import '../../utils/chart_calc.dart';
 import '../../utils/finance_calc.dart';
 import '../../utils/format_utils.dart';
 import '../../utils/report_calc.dart';
 import '../../widgets/location_selector.dart';
+import '../../widgets/report_charts.dart';
 import '../expenses/expenses_screen.dart';
 import '../locations/location_form_screen.dart';
 
@@ -39,6 +48,12 @@ class _ReportsScreenState extends State<ReportsScreen>
   List<Expense> _locationExpenses = [];
   // Toàn bộ phòng của mọi địa điểm (để tra tên phòng ở tab Tổng hợp)
   List<Room> _allRooms = [];
+  // Biểu đồ Thu/Chi/Lợi nhuận 6 tháng và tỷ lệ lấp đầy
+  List<MonthFinance> _financeAll = [];
+  List<MonthFinance> _financeLoc = [];
+  Occupancy _occupancyAll = const Occupancy(occupied: 0, total: 0);
+  Map<int, Occupancy> _occupancyByLoc = {};
+  bool _exporting = false;
   String? _loadedKey;
 
   @override
@@ -75,8 +90,19 @@ class _ReportsScreenState extends State<ReportsScreen>
         ? <Expense>[]
         : await app.expenseRepo
             .listByLocationMonth(app.currentLocationId, _month, _year);
+    final finAll = await ReportDataLoader.loadMonthlyFinance(app,
+        month: _month, year: _year);
+    final finLoc = app.currentLocationId == -1
+        ? <MonthFinance>[]
+        : await ReportDataLoader.loadMonthlyFinance(app,
+            month: _month, year: _year, locationId: app.currentLocationId);
+    final occ = await ReportDataLoader.loadOccupancy(app);
     if (mounted) {
       setState(() {
+        _financeAll = finAll;
+        _financeLoc = finLoc;
+        _occupancyAll = occ.overall;
+        _occupancyByLoc = occ.byLocation;
         _allExpenses = allExp;
         _locationExpenses = locExp;
         _allInvoices = all;
@@ -109,6 +135,67 @@ class _ReportsScreenState extends State<ReportsScreen>
     if (mounted) await _load();
   }
 
+  /// Chọn phạm vi (tháng đang xem / cả năm) rồi xuất file .xlsx và chia sẻ.
+  Future<void> _exportExcel() async {
+    if (_exporting) return;
+    final scope = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('Xuất báo cáo Excel',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('Gồm 3 sheet: Tổng hợp, Theo địa điểm, Chi phí'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.calendar_view_month),
+              title: Text(
+                  'Tháng đang xem (${FormatUtils.monthYear(_month, _year)})'),
+              onTap: () => Navigator.pop(ctx, 'month'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.calendar_today),
+              title: Text('Cả năm $_year'),
+              onTap: () => Navigator.pop(ctx, 'year'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (scope == null || !mounted) return;
+    final app = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _exporting = true);
+    try {
+      final month = scope == 'month' ? _month : null;
+      final data = await ReportDataLoader.loadExportData(app,
+          year: _year, month: month);
+      final bytes = buildReportExcel(data);
+      final dir = await getTemporaryDirectory();
+      final name = month != null
+          ? 'baocao_$_year${month.toString().padLeft(2, '0')}.xlsx'
+          : 'baocao_$_year.xlsx';
+      final file = File(p.join(dir.path, name));
+      await file.writeAsBytes(bytes, flush: true);
+      if (!mounted) return;
+      await Share.shareXFiles(
+        [
+          XFile(file.path,
+              mimeType:
+                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        ],
+        text: 'Báo cáo ${data.periodLabel}',
+      );
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Không xuất được file Excel. Hãy thử lại.')));
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
@@ -132,6 +219,16 @@ class _ReportsScreenState extends State<ReportsScreen>
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Xuất Excel',
+            icon: _exporting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.file_download_outlined),
+            onPressed: _exporting ? null : _exportExcel,
+          ),
           IconButton(
             tooltip: 'Chi phí',
             icon: const Icon(Icons.receipt_long),
@@ -194,6 +291,13 @@ class _ReportsScreenState extends State<ReportsScreen>
       roomMap: roomMap,
       locationNames: locationNames,
       summary: summary,
+      finance: _financeAll,
+      occupancyRows: [
+        ('Toàn hệ thống', _occupancyAll, true),
+        for (final l in app.locations)
+          if (_occupancyByLoc[l.id] != null)
+            (l.name, _occupancyByLoc[l.id]!, false),
+      ],
       subtitle: 'Tất cả địa điểm',
       onRefresh: _load,
       prevMonthLoader: () => app.invoicesOfMonthAll(prevM, prevY),
@@ -226,6 +330,15 @@ class _ReportsScreenState extends State<ReportsScreen>
       onOpenExpenses: _openExpenses,
       roomMap: roomMap,
       summary: summary,
+      finance: _financeLoc,
+      occupancyRows: [
+        if (_occupancyByLoc[app.currentLocationId] != null)
+          (
+            app.currentLocation?.name ?? '—',
+            _occupancyByLoc[app.currentLocationId]!,
+            true
+          ),
+      ],
       subtitle: app.currentLocation?.name ?? '—',
       onRefresh: _load,
       prevMonthLoader: () => app.invoicesOfMonth(prevM, prevY),
@@ -244,6 +357,8 @@ class _ReportContent extends StatefulWidget {
   final Map<int, Room> roomMap;
   final Map<int, String> locationNames; // rỗng = không hiển thị địa điểm
   final MonthReportSummary summary;
+  final List<MonthFinance> finance;
+  final List<(String, Occupancy, bool)> occupancyRows;
   final String subtitle;
   final Future<void> Function() onRefresh;
   final Future<List<Invoice>> Function() prevMonthLoader;
@@ -257,6 +372,8 @@ class _ReportContent extends StatefulWidget {
     required this.roomMap,
     this.locationNames = const {},
     required this.summary,
+    this.finance = const [],
+    this.occupancyRows = const [],
     required this.subtitle,
     required this.onRefresh,
     required this.prevMonthLoader,
@@ -304,6 +421,10 @@ class _ReportContentState extends State<_ReportContent> {
           _summaryCard(widget.summary, diff, pct),
           const SizedBox(height: 16),
           _profitCard(),
+          const SizedBox(height: 16),
+          _chartCard(),
+          const SizedBox(height: 16),
+          _occupancyCard(),
           ..._reconcileCards(),
           const SizedBox(height: 16),
           _breakdownCard(),
@@ -421,6 +542,61 @@ class _ReportContentState extends State<_ReportContent> {
             const Text(
                 'Lợi nhuận ròng = Thực thu − Tổng chi. Thực thu gồm cả phần '
                 'trừ vào tiền cọc khi quyết toán trả phòng.',
+                style:
+                    TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chartCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Thu – Chi – Lợi nhuận 6 tháng',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text(widget.subtitle,
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary)),
+            const SizedBox(height: 12),
+            if (widget.finance.isEmpty)
+              const Text('Chưa có dữ liệu.',
+                  style: TextStyle(color: AppColors.textSecondary))
+            else
+              MonthlyFinanceChart(data: widget.finance),
+            const SizedBox(height: 4),
+            const Text('Vuốt ngang để xem hết; chạm vào cột để xem số tiền.',
+                style:
+                    TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _occupancyCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Tỷ lệ lấp đầy',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 4),
+            if (widget.occupancyRows.isEmpty)
+              const Text('Chưa có phòng nào.',
+                  style: TextStyle(color: AppColors.textSecondary))
+            else
+              for (final r in widget.occupancyRows)
+                OccupancyBar(label: r.$1, occupancy: r.$2, emphasized: r.$3),
+            const SizedBox(height: 4),
+            const Text('Lấp đầy = số phòng đang có khách / tổng số phòng.',
                 style:
                     TextStyle(fontSize: 11, color: AppColors.textSecondary)),
           ],
