@@ -34,6 +34,9 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
   Tenant? _tenant;
   Invoice? _existing;
   Invoice? _previousInvoice;
+  // HĐ trước còn nợ, chưa kết chuyển (chỉ khi tạo HĐ mới) + lựa chọn của chủ nhà
+  Invoice? _carryCandidate;
+  bool _carryDebt = true;
   int _elecPrice = AppConstants.defaultElecPrice;
   int _waterPrice = AppConstants.defaultWaterPrice;
 
@@ -125,6 +128,10 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
         .getByRoomAndMonth(room.id!, widget.month, widget.year);
     final prev = await app.invoiceRepo
         .getPreviousInvoice(room.id!, widget.month, widget.year);
+    final carry = existing == null
+        ? await app.invoiceRepo
+            .getCarryCandidate(room.id!, widget.month, widget.year)
+        : null;
     final history = (await app.invoiceRepo.getByRoom(room.id!))
         .where((i) =>
             i.year < widget.year ||
@@ -142,6 +149,8 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
       _tenant = tenant;
       _existing = existing;
       _previousInvoice = prev;
+      _carryCandidate = carry;
+      _carryDebt = true;
 
       _rent.text = (existing?.rentFee ?? room.baseRent).toString();
       _internet.text =
@@ -277,11 +286,15 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
       extraFee: _extraFee,
       extraFeeNote: _extraNote.text.trim().isEmpty ? null : _extraNote.text.trim(),
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      // Giữ nguyên nợ cũ / trạng thái kết chuyển khi sửa HĐ
+      prevDebt: _existing?.prevDebt ?? 0,
+      debtCarriedTo: _existing?.debtCarriedTo,
     );
 
     int id;
     if (invoice.id == null) {
-      id = await app.invoiceRepo.insert(invoice);
+      id = await app.invoiceRepo.insertWithCarry(
+          invoice, _carryDebt ? _carryCandidate?.id : null);
     } else {
       await app.invoiceRepo.update(invoice);
       id = invoice.id!;
@@ -381,12 +394,34 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
         _buildExtraCard(),
         const SizedBox(height: 12),
         _buildSummaryCard(),
+        if (_carryCandidate != null) ...[
+          const SizedBox(height: 12),
+          _buildCarryCard(),
+        ],
         if (_previousInvoice != null) ...[
           const SizedBox(height: 12),
           _buildPreviousCard(),
         ],
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  Widget _buildCarryCard() {
+    final c = _carryCandidate!;
+    return Card(
+      color: Colors.orange.withValues(alpha: 0.08),
+      margin: EdgeInsets.zero,
+      child: CheckboxListTile(
+        value: _carryDebt,
+        onChanged: (v) => setState(() => _carryDebt = v ?? false),
+        title: Text('Cộng nợ cũ ${FormatUtils.money(c.remaining)}đ '
+            'từ hóa đơn ${FormatUtils.monthYear(c.month, c.year)}'),
+        subtitle: const Text(
+            'Hóa đơn tháng trước sẽ được đánh dấu "Đã kết chuyển" và không '
+            'tính nợ lần nữa.'),
+        controlAffinity: ListTileControlAffinity.leading,
+      ),
     );
   }
 
@@ -851,6 +886,16 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary)),
+                  if (_carryCandidate != null && _carryDebt)
+                    Text(
+                        '+ nợ cũ ${FormatUtils.money(_carryCandidate!.remaining)}đ',
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary)),
+                  if (_existing != null && _existing!.prevDebt > 0)
+                    Text(
+                        '+ nợ cũ ${FormatUtils.money(_existing!.prevDebt)}đ',
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),

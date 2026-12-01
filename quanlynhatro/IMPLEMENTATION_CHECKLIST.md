@@ -71,18 +71,18 @@
 - [x] 2.15 Nguyên mẫu prompt đạt 10/10 (`docs/meter_samples/prototype/`)
 > **Phạm vi 2A** (đang làm): 2.1–2.8, 2.11b, 2.11c, 2.13, 2.14. **2B** (sau): 2.9, 2.10.
 - [x] **R** Phase 2A (code) — reviewer duyệt 2026-12-01: eval chạy lại 10/10; đã sửa lỗi chụp lại cùng phòng ghi đè file → thumbnail hiện ảnh cũ do cache (tên file duy nhất + 2 test, tổng 91 test); loại `docs/**` khỏi analyze. Chờ kiểm tay trên điện thoại.
-- [ ] **R** Phase 2B (CCCD + đối khớp CK) — chưa làm
+- [ ] **R** Phase 2B (CCCD + đối khớp CK) — **ĐANG LÀM** (người dùng 2026-12-01: làm trước, không được ảnh hưởng chức năng cũ, có công tắc bật/tắt riêng từng tính năng AI). Lưu ý: máy nhận tiền có thể khác máy cài app → đối khớp CK chỉ dựa trên ảnh chụp màn hình, không dựa vào thông báo. Trước khi làm cần chốt: gói Gemini (miễn phí/trả phí) cho ảnh CCCD, đồng ý của khách thuê, cột ngày sinh/địa chỉ, quy tắc khớp.
 
 ## Phase 3 — Nghiệp vụ sâu (DB v4 → v5)
-- [ ] 3.1 Migration v5 (`expenses`, `payments`, `prev_debt`, `debt_carried_to`, `room_members`, cột ảnh tenant, `move_out_date`) + migrate payments + test
-- [ ] 3.2 Xóa cascade các bảng mới
+- [x] 3.1 Migration v5 (`expenses`, `payments`, `prev_debt`, `debt_carried_to`, `room_members`, cột ảnh tenant, `move_out_date`) + migrate payments + test
+- [x] 3.2 Xóa cascade các bảng mới
 - [ ] 3.3 Thu–Chi: model/repo/màn hình + báo cáo lợi nhuận + đối chiếu kWh/m³
-- [ ] 3.4 Gia hạn HĐ nhanh
+- [x] 3.4 Gia hạn HĐ nhanh
 - [ ] 3.5 Quyết toán trả phòng (`CheckoutScreen`) + ảnh phiếu
-- [ ] 3.6 Lịch sử khách thuê
-- [ ] 3.7 Thu từng phần / công nợ / kết chuyển + test không đếm nợ 2 lần
+- [x] 3.6 Lịch sử khách thuê
+- [x] 3.7 Thu từng phần / công nợ / kết chuyển + test không đếm nợ 2 lần
 - [ ] 3.8 Người ở cùng & ảnh giấy tờ
-- [ ] **R** Phase 3
+- [x] **R** Phase 3A — reviewer duyệt 2026-12-01: đã sửa QR vẫn hiện cho HĐ đã thu đủ/đã kết chuyển (nguy cơ khách trả 2 lần) + HĐ tổng 0 kẹt "Chưa thu" (4 test, tổng 118). Còn 3B: 3.3, 3.5, 3.8.
 
 ## Phase 4 — Báo cáo nâng cao & tự động hóa (DB v5 → v6)
 - [ ] 4.1 Migration v6 (`room_assets`, `maintenance_logs`) + cascade + test

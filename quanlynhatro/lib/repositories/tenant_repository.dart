@@ -57,7 +57,10 @@ class TenantRepository {
 
   Future<int> delete(int id) async {
     final db = await DatabaseHelper.instance.db;
-    return db.delete('tenants', where: 'id = ?', whereArgs: [id]);
+    return db.transaction((txn) async {
+      await txn.delete('room_members', where: 'tenant_id = ?', whereArgs: [id]);
+      return txn.delete('tenants', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<void> markPreviousAsLeft(int roomId) async {

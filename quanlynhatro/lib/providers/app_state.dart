@@ -6,6 +6,7 @@ import '../models/room.dart';
 import '../models/tenant.dart';
 import '../repositories/invoice_repository.dart';
 import '../repositories/location_repository.dart';
+import '../repositories/payment_repository.dart';
 import '../repositories/room_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/tenant_repository.dart';
@@ -16,6 +17,7 @@ class AppState extends ChangeNotifier {
   final InvoiceRepository _invoiceRepo = InvoiceRepository();
   final SettingsRepository _settingsRepo = SettingsRepository();
   final LocationRepository _locationRepo = LocationRepository();
+  final PaymentRepository _paymentRepo = PaymentRepository();
 
   List<Location> locations = [];
   int _currentLocationId = -1;
@@ -36,6 +38,7 @@ class AppState extends ChangeNotifier {
   InvoiceRepository get invoiceRepo => _invoiceRepo;
   SettingsRepository get settingsRepo => _settingsRepo;
   LocationRepository get locationRepo => _locationRepo;
+  PaymentRepository get paymentRepo => _paymentRepo;
 
   Location? get currentLocation => _currentLocationId == -1
       ? null
@@ -117,7 +120,8 @@ class AppState extends ChangeNotifier {
 
   /// Khách trả phòng: isCurrent=false và phòng chuyển sang "vacant".
   Future<void> markTenantLeft(Tenant tenant) async {
-    await _tenantRepo.update(tenant.copyWith(isCurrent: false));
+    await _tenantRepo.update(
+        tenant.copyWith(isCurrent: false, moveOutDate: DateTime.now()));
     // Chỉ chuyển Trống khi phòng không còn khách hiện tại nào khác
     if (await _tenantRepo.getCurrentByRoom(tenant.roomId) == null) {
       await _setRoomStatus(tenant.roomId, 'vacant');

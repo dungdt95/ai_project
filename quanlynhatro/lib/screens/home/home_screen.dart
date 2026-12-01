@@ -13,6 +13,7 @@ import '../invoices/invoice_create_screen.dart';
 import '../locations/location_form_screen.dart';
 import '../meter/meter_reading_screen.dart';
 import '../rooms/room_detail_screen.dart';
+import '../tenants/extend_contract.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -55,7 +56,14 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     }
     final totalRevenue = _monthInvoices.fold<int>(0, (s, i) => s + i.total);
-    final paidCount = _monthInvoices.where((i) => i.isPaid).length;
+    final paidCount = _monthInvoices
+        .where((i) => i.paymentStatus == PaymentStatus.paid)
+        .length;
+    final unpaidCount = _monthInvoices
+        .where((i) =>
+            i.paymentStatus == PaymentStatus.unpaid ||
+            i.paymentStatus == PaymentStatus.partial)
+        .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -96,7 +104,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _buildHeader(app),
                   const SizedBox(height: 16),
-                  _buildSummaryCard(totalRevenue, paidCount, app.rooms.length),
+                  _buildSummaryCard(
+                      totalRevenue, paidCount, unpaidCount, app.rooms.length),
                   const SizedBox(height: 16),
                   _buildAlerts(app),
                   const SizedBox(height: 16),
@@ -141,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSummaryCard(int total, int paid, int totalRooms) {
+  Widget _buildSummaryCard(int total, int paid, int unpaid, int totalRooms) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -165,8 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _statChip('Đã thu', '$paid', Icons.check_circle,
                     color: AppColors.statusOccupied),
                 const SizedBox(width: 8),
-                _statChip('Chưa thu',
-                    '${_monthInvoices.length - paid}', Icons.pending,
+                _statChip('Chưa thu', '$unpaid', Icons.pending,
                     color: AppColors.statusExpiring),
               ],
             ),
@@ -260,6 +268,17 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 6),
           Expanded(
               child: Text('Phòng ${room.roomNumber} - ${t.fullName}: $msg')),
+          TextButton(
+            style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: () async {
+              if (await showExtendContractDialog(context, app, t) && mounted) {
+                await _loadMonth();
+              }
+            },
+            child: const Text('Gia hạn'),
+          ),
         ],
       ),
     );

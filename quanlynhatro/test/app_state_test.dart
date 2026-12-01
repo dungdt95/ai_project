@@ -90,13 +90,13 @@ void main() {
     final roomId = await addRoom('occupied');
     final inv = Invoice(roomId: roomId, month: 12, year: 2026, rentFee: 1);
     final iid = await app.invoiceRepo.insert(inv);
-    final paid = (await app.invoiceRepo.getById(iid))!
-        .copyWith(isPaid: true, paidDate: DateTime(2026, 12, 5));
-    await app.invoiceRepo.update(paid);
-    expect((await db.query('invoices')).single['paid_date'], isNotNull);
+    // Từ Phase 3: payments là nguồn sự thật, is_paid/paid_date đồng bộ theo đó.
+    await app.paymentRepo.markPaidQuick(iid);
+    final paidRow = (await db.query('invoices')).single;
+    expect(paidRow['paid_date'], isNotNull);
+    expect(paidRow['is_paid'], 1);
 
-    await app.invoiceRepo
-        .update(paid.copyWith(isPaid: false, clearPaidDate: true));
+    await app.paymentRepo.deleteByInvoice(iid);
     final row = (await db.query('invoices')).single;
     expect(row['paid_date'], isNull);
     expect(row['is_paid'], 0);

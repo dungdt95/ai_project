@@ -9,6 +9,10 @@ class Tenant {
   final int deposit;
   final bool isCurrent;
   final String? notes;
+  final String? idFrontPath; // đường dẫn tương đối dưới media/
+  final String? idBackPath;
+  final String? contractImagePath;
+  final DateTime? moveOutDate; // ngày trả phòng
 
   Tenant({
     this.id,
@@ -21,6 +25,10 @@ class Tenant {
     this.deposit = 0,
     this.isCurrent = true,
     this.notes,
+    this.idFrontPath,
+    this.idBackPath,
+    this.contractImagePath,
+    this.moveOutDate,
   });
 
   int? daysToExpire() {
@@ -52,6 +60,10 @@ class Tenant {
     int? deposit,
     bool? isCurrent,
     String? notes,
+    String? idFrontPath,
+    String? idBackPath,
+    String? contractImagePath,
+    DateTime? moveOutDate,
   }) {
     return Tenant(
       id: id ?? this.id,
@@ -64,6 +76,10 @@ class Tenant {
       deposit: deposit ?? this.deposit,
       isCurrent: isCurrent ?? this.isCurrent,
       notes: notes ?? this.notes,
+      idFrontPath: idFrontPath ?? this.idFrontPath,
+      idBackPath: idBackPath ?? this.idBackPath,
+      contractImagePath: contractImagePath ?? this.contractImagePath,
+      moveOutDate: moveOutDate ?? this.moveOutDate,
     );
   }
 
@@ -78,6 +94,10 @@ class Tenant {
         'deposit': deposit,
         'is_current': isCurrent ? 1 : 0,
         'notes': notes,
+        'id_front_path': idFrontPath,
+        'id_back_path': idBackPath,
+        'contract_image_path': contractImagePath,
+        'move_out_date': moveOutDate?.toIso8601String(),
       };
 
   factory Tenant.fromMap(Map<String, dynamic> map) => Tenant(
@@ -95,5 +115,11 @@ class Tenant {
         deposit: (map['deposit'] as num?)?.toInt() ?? 0,
         isCurrent: (map['is_current'] as int? ?? 1) == 1,
         notes: map['notes'] as String?,
+        idFrontPath: map['id_front_path'] as String?,
+        idBackPath: map['id_back_path'] as String?,
+        contractImagePath: map['contract_image_path'] as String?,
+        moveOutDate: map['move_out_date'] != null
+            ? DateTime.tryParse(map['move_out_date'] as String)
+            : null,
       );
 }

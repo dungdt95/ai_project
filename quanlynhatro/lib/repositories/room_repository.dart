@@ -43,8 +43,17 @@ class RoomRepository {
 
   Future<int> delete(int id) async {
     final db = await DatabaseHelper.instance.db;
-    await db.delete('tenants', where: 'room_id = ?', whereArgs: [id]);
-    await db.delete('invoices', where: 'room_id = ?', whereArgs: [id]);
-    return db.delete('rooms', where: 'id = ?', whereArgs: [id]);
+    return db.transaction((txn) async {
+      // Bảng con: payments (qua invoice), room_members (qua tenant).
+      await txn.delete('payments',
+          where: 'invoice_id IN (SELECT id FROM invoices WHERE room_id = ?)',
+          whereArgs: [id]);
+      await txn.delete('room_members',
+          where: 'tenant_id IN (SELECT id FROM tenants WHERE room_id = ?)',
+          whereArgs: [id]);
+      await txn.delete('tenants', where: 'room_id = ?', whereArgs: [id]);
+      await txn.delete('invoices', where: 'room_id = ?', whereArgs: [id]);
+      return txn.delete('rooms', where: 'id = ?', whereArgs: [id]);
+    });
   }
 }

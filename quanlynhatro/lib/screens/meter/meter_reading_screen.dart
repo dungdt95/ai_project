@@ -446,6 +446,8 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
     final app = context.read<AppState>();
     int saved = 0;
     final invalidRooms = <String>[];
+    // Các HĐ đã hợp lệ, chờ ghi (để hỏi kết chuyển nợ 1 lần cho cả đợt)
+    final pending = <(_RoomMeter, Invoice)>[];
 
     for (final m in _items) {
       if (!_hasInput(m)) continue;
@@ -483,10 +485,63 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
         notes: m.existing?.notes,
         elecImagePath: m.elecImage,
         waterImagePath: m.waterImage,
+        // Giữ nguyên nợ cũ / kết chuyển khi sửa HĐ đã có
+        prevDebt: m.existing?.prevDebt ?? 0,
+        debtCarriedTo: m.existing?.debtCarriedTo,
       );
+      pending.add((m, invoice));
+    }
 
+    // Phòng tạo HĐ mới mà HĐ trước còn nợ -> hỏi 1 lần cho tất cả.
+    final carryFrom = <int, Invoice>{}; // roomId -> HĐ cũ còn nợ
+    for (final (m, inv) in pending) {
+      if (inv.id != null) continue;
+      final c = await app.invoiceRepo
+          .getCarryCandidate(m.room.id!, _month, _year);
+      if (c != null) carryFrom[m.room.id!] = c;
+    }
+    var doCarry = false;
+    if (carryFrom.isNotEmpty) {
+      if (!mounted) return;
+      final roomNames = {for (final m in _items) m.room.id!: m.room.roomNumber};
+      final ans = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Cộng nợ cũ vào hóa đơn mới?'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Các phòng sau còn nợ từ hóa đơn tháng trước:'),
+                const SizedBox(height: 8),
+                for (final e in carryFrom.entries)
+                  Text('• Phòng ${roomNames[e.key] ?? '?'}: '
+                      '${FormatUtils.money(e.value.remaining)}đ '
+                      '(${FormatUtils.monthYear(e.value.month, e.value.year)})'),
+                const SizedBox(height: 8),
+                const Text('Nếu đồng ý, hóa đơn cũ được đánh dấu "Đã kết chuyển" '
+                    'và khoản nợ chỉ tính ở hóa đơn mới.'),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Không cộng')),
+            ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Cộng nợ cũ')),
+          ],
+        ),
+      );
+      doCarry = ans == true;
+    }
+
+    for (final (m, invoice) in pending) {
       if (invoice.id == null) {
-        await app.invoiceRepo.insert(invoice);
+        await app.invoiceRepo.insertWithCarry(
+            invoice, doCarry ? carryFrom[m.room.id!]?.id : null);
       } else {
         await app.invoiceRepo.update(invoice);
       }

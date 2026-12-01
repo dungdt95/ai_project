@@ -82,6 +82,10 @@ class _TenantFormScreenState extends State<TenantFormScreen> {
       deposit: FormatUtils.parseInt(_deposit.text),
       isCurrent: widget.tenant?.isCurrent ?? true,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      idFrontPath: widget.tenant?.idFrontPath,
+      idBackPath: widget.tenant?.idBackPath,
+      contractImagePath: widget.tenant?.contractImagePath,
+      moveOutDate: widget.tenant?.moveOutDate,
     );
     if (tenant.id == null) {
       await app.checkInTenant(tenant);

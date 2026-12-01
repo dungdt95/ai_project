@@ -1,3 +1,6 @@
+/// Trạng thái thanh toán của hóa đơn (suy ra từ payments + kết chuyển nợ).
+enum PaymentStatus { unpaid, partial, paid, carried }
+
 class Invoice {
   final int? id;
   final int roomId;
@@ -23,6 +26,16 @@ class Invoice {
   final String? elecImagePath; // đường dẫn tương đối dưới media/
   final String? waterImagePath;
 
+  /// Nợ cũ được kết chuyển vào hóa đơn này (từ hóa đơn trước).
+  final int prevDebt;
+
+  /// id hóa đơn đã nhận kết chuyển nợ của hóa đơn này; khác null = đã "đóng".
+  final int? debtCarriedTo;
+
+  /// Tổng đã thu = SUM(payments). KHÔNG phải cột của bảng invoices: được nạp
+  /// khi query (cột ảo `paid_amount`) và không bao giờ ghi trong [toMap].
+  final int paidAmount;
+
   Invoice({
     this.id,
     required this.roomId,
@@ -47,6 +60,9 @@ class Invoice {
     this.notes,
     this.elecImagePath,
     this.waterImagePath,
+    this.prevDebt = 0,
+    this.debtCarriedTo,
+    this.paidAmount = 0,
   }) : createdAt = createdAt ?? DateTime.now();
 
   int get elecUsed => (elecNew - elecOld).clamp(0, 999999);
@@ -62,6 +78,31 @@ class Invoice {
       elecFee +
       waterFee +
       extraFee;
+
+  /// Số phải trả = tiền tháng này + nợ cũ kết chuyển.
+  int get amountDue => total + prevDebt;
+
+  /// Còn thiếu (không âm).
+  int get remaining {
+    final r = amountDue - paidAmount;
+    return r < 0 ? 0 : r;
+  }
+
+  PaymentStatus get paymentStatus {
+    if (debtCarriedTo != null) return PaymentStatus.carried;
+    // HĐ không phải trả gì (vd giảm trừ hết) coi như đã thu, tránh kẹt "Chưa thu".
+    if (amountDue <= 0) return PaymentStatus.paid;
+    if (paidAmount <= 0) return PaymentStatus.unpaid;
+    return paidAmount >= amountDue
+        ? PaymentStatus.paid
+        : PaymentStatus.partial;
+  }
+
+  /// Còn phải thu tiền (dùng để quyết định có hiện QR / nhắc nợ không).
+  /// HĐ đã thu đủ hoặc đã kết chuyển nợ sang HĐ sau → false.
+  bool get needsPayment =>
+      paymentStatus != PaymentStatus.carried && remaining > 0;
+
 
   Invoice copyWith({
     int? id,
@@ -92,6 +133,10 @@ class Invoice {
     bool clearElecImage = false,
     String? waterImagePath,
     bool clearWaterImage = false,
+    int? prevDebt,
+    int? debtCarriedTo,
+    bool clearDebtCarriedTo = false,
+    int? paidAmount,
   }) {
     return Invoice(
       id: id ?? this.id,
@@ -120,6 +165,10 @@ class Invoice {
           clearElecImage ? null : (elecImagePath ?? this.elecImagePath),
       waterImagePath:
           clearWaterImage ? null : (waterImagePath ?? this.waterImagePath),
+      prevDebt: prevDebt ?? this.prevDebt,
+      debtCarriedTo:
+          clearDebtCarriedTo ? null : (debtCarriedTo ?? this.debtCarriedTo),
+      paidAmount: paidAmount ?? this.paidAmount,
     );
   }
 
@@ -147,6 +196,8 @@ class Invoice {
         'notes': notes,
         'elec_image_path': elecImagePath,
         'water_image_path': waterImagePath,
+        'prev_debt': prevDebt,
+        'debt_carried_to': debtCarriedTo,
       };
 
   factory Invoice.fromMap(Map<String, dynamic> map) => Invoice(
@@ -177,5 +228,11 @@ class Invoice {
         notes: map['notes'] as String?,
         elecImagePath: map['elec_image_path'] as String?,
         waterImagePath: map['water_image_path'] as String?,
+        prevDebt: (map['prev_debt'] as num?)?.toInt() ?? 0,
+        debtCarriedTo: map['debt_carried_to'] as int?,
+        paidAmount: (map['paid_amount'] as num?)?.toInt() ?? 0,
       );
 }
+
+/// Hàm tiện dụng (để màn hình và test dùng chung một quy tắc).
+bool invoiceNeedsPayment(Invoice inv) => inv.needsPayment;

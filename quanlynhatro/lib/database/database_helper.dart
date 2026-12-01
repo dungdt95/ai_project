@@ -14,7 +14,7 @@ class DatabaseHelper {
   static Database? _db;
 
   static const String dbName = 'quanlynhatro.db';
-  static const int dbVersion = 4;
+  static const int dbVersion = 5;
 
   Future<Database> get db async {
     _db ??= await _open();
@@ -45,9 +45,10 @@ class DatabaseHelper {
   @visibleForTesting
   static Future<void> onUpgradeSchema(
       Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) await _upgradeV1toV2(db);
-    if (oldVersion < 3) await _upgradeV2toV3(db);
-    if (oldVersion < 4) await _upgradeV3toV4(db);
+    if (oldVersion < 2 && newVersion >= 2) await _upgradeV1toV2(db);
+    if (oldVersion < 3 && newVersion >= 3) await _upgradeV2toV3(db);
+    if (oldVersion < 4 && newVersion >= 4) await _upgradeV3toV4(db);
+    if (oldVersion < 5 && newVersion >= 5) await _upgradeV4toV5(db);
   }
 
   /// Mở DB bằng factory/đường dẫn tùy ý (test dùng sqflite_common_ffi).
@@ -140,6 +141,10 @@ class DatabaseHelper {
         deposit INTEGER DEFAULT 0,
         is_current INTEGER DEFAULT 1,
         notes TEXT,
+        id_front_path TEXT,
+        id_back_path TEXT,
+        contract_image_path TEXT,
+        move_out_date TEXT,
         FOREIGN KEY (room_id) REFERENCES rooms (id)
       )
     ''');
@@ -169,6 +174,8 @@ class DatabaseHelper {
         notes TEXT,
         elec_image_path TEXT,
         water_image_path TEXT,
+        prev_debt INTEGER DEFAULT 0,
+        debt_carried_to INTEGER,
         FOREIGN KEY (room_id) REFERENCES rooms (id),
         FOREIGN KEY (tenant_id) REFERENCES tenants (id)
       )
@@ -176,6 +183,59 @@ class DatabaseHelper {
 
     await db.execute(
       'CREATE INDEX idx_invoice_room_month ON invoices(room_id, year, month)',
+    );
+
+    await _createV5Tables(db);
+  }
+
+  /// Các bảng mới của v5 (dùng chung cho cài mới và migration).
+  static Future<void> _createV5Tables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS expenses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        location_id INTEGER NOT NULL,
+        month INTEGER NOT NULL,
+        year INTEGER NOT NULL,
+        category TEXT NOT NULL,
+        title TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        meter_used INTEGER,
+        expense_date TEXT,
+        receipt_image_path TEXT,
+        notes TEXT,
+        created_at TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        invoice_id INTEGER NOT NULL,
+        amount INTEGER NOT NULL,
+        paid_at TEXT NOT NULL,
+        method TEXT DEFAULT 'transfer',
+        note TEXT,
+        FOREIGN KEY (invoice_id) REFERENCES invoices (id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS room_members (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        tenant_id INTEGER NOT NULL,
+        full_name TEXT NOT NULL,
+        phone TEXT,
+        id_card TEXT,
+        id_front_path TEXT,
+        id_back_path TEXT,
+        notes TEXT,
+        FOREIGN KEY (tenant_id) REFERENCES tenants (id)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_payment_invoice ON payments(invoice_id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_expense_loc_month '
+      'ON expenses(location_id, year, month)',
     );
   }
 
@@ -256,6 +316,37 @@ class DatabaseHelper {
       await db.update('rooms', {'meter_label': label},
           where: 'id = ?', whereArgs: [r['id']]);
     }
+  }
+
+  /// v5: thu nhiều lần (payments), kết chuyển nợ, thu–chi, người ở cùng,
+  /// ảnh giấy tờ + ngày trả phòng của khách.
+  static Future<void> _upgradeV4toV5(Database db) async {
+    await db.execute(
+        'ALTER TABLE invoices ADD COLUMN prev_debt INTEGER DEFAULT 0');
+    await db.execute('ALTER TABLE invoices ADD COLUMN debt_carried_to INTEGER');
+    await db.execute('ALTER TABLE tenants ADD COLUMN id_front_path TEXT');
+    await db.execute('ALTER TABLE tenants ADD COLUMN id_back_path TEXT');
+    await db.execute('ALTER TABLE tenants ADD COLUMN contract_image_path TEXT');
+    await db.execute('ALTER TABLE tenants ADD COLUMN move_out_date TEXT');
+    await _createV5Tables(db);
+
+    // HĐ đã thu (is_paid=1) -> 1 payment bằng đúng Invoice.total (tính lại
+    // bằng SQL vì total không lưu; khớp getter: số dùng không âm, tối đa
+    // 999999, đơn giá NULL -> mặc định, có extra_fee).
+    await db.execute('''
+      INSERT INTO payments (invoice_id, amount, paid_at, method)
+      SELECT id,
+        COALESCE(rent_fee,0) + COALESCE(internet_fee,0)
+        + COALESCE(elevator_fee,0) + COALESCE(washing_fee,0)
+        + COALESCE(extra_fee,0)
+        + MIN(MAX(COALESCE(elec_new,0) - COALESCE(elec_old,0), 0), 999999)
+          * COALESCE(elec_unit_price, 3500)
+        + MIN(MAX(COALESCE(water_new,0) - COALESCE(water_old,0), 0), 999999)
+          * COALESCE(water_unit_price, 32000),
+        COALESCE(paid_date, created_at, strftime('%Y-%m-%dT%H:%M:%f','now')),
+        'transfer'
+      FROM invoices WHERE is_paid = 1
+    ''');
   }
 
   Future<void> resetDatabase() async {

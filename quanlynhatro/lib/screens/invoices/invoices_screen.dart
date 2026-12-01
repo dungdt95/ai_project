@@ -11,6 +11,7 @@ import '../locations/location_form_screen.dart';
 import '../meter/meter_reading_screen.dart';
 import 'invoice_create_screen.dart';
 import 'invoice_detail_screen.dart';
+import 'payment_actions.dart';
 
 class InvoicesScreen extends StatefulWidget {
   const InvoicesScreen({super.key});
@@ -24,7 +25,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   late int _year;
   List<Invoice> _invoices = [];
   String? _loadedKey;
-  String _filter = 'all'; // all / unpaid / paid / missing
+  String _filter = 'all'; // all / unpaid / partial / paid / missing
 
   @override
   void initState() {
@@ -57,29 +58,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   Future<void> _quickToggle(Invoice inv) async {
     final app = context.read<AppState>();
-    final old = inv;
-    final updated = inv.copyWith(
-      isPaid: !inv.isPaid,
-      paidDate: !inv.isPaid ? DateTime.now() : null,
-      clearPaidDate: inv.isPaid,
-    );
-    await app.invoiceRepo.update(updated);
-    app.notifyDataChanged();
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(
-      content: Text(updated.isPaid
-          ? 'Đã đánh dấu đã thu'
-          : 'Đã đánh dấu chưa thu'),
-      action: SnackBarAction(
-        label: 'Hoàn tác',
-        onPressed: () async {
-          await app.invoiceRepo.update(old);
-          app.notifyDataChanged();
-        },
-      ),
-    ));
+    await togglePaidQuick(context, app, inv);
   }
 
   String _keyOf(AppState app) => '${app.currentLocationId}_${app.dataVersion}';
@@ -95,8 +74,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       });
     }
     final shownInvoices = _invoices.where((i) {
-      if (_filter == 'unpaid') return !i.isPaid;
-      if (_filter == 'paid') return i.isPaid;
+      final st = i.paymentStatus;
+      if (_filter == 'unpaid') {
+        return st == PaymentStatus.unpaid || st == PaymentStatus.partial;
+      }
+      if (_filter == 'partial') return st == PaymentStatus.partial;
+      if (_filter == 'paid') return st == PaymentStatus.paid;
       if (_filter == 'missing') return false;
       return true;
     }).toList();
@@ -187,6 +170,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 for (final c in const [
                   ('all', 'Tất cả'),
                   ('unpaid', 'Chưa thu'),
+                  ('partial', 'Thu 1 phần'),
                   ('paid', 'Đã thu'),
                   ('missing', 'Chưa tạo'),
                 ])
@@ -255,30 +239,40 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   }
 
   Widget _invoiceTile(Invoice inv, Room? room) {
+    final st = inv.paymentStatus;
+    final style = paymentStatusStyle(st);
+    final isPaid = st == PaymentStatus.paid;
     return ListTile(
       leading: IconButton(
-        tooltip: inv.isPaid ? 'Bỏ đánh dấu đã thu' : 'Đánh dấu đã thu',
+        tooltip: isPaid ? 'Bỏ đánh dấu đã thu' : 'Đánh dấu đã thu',
         onPressed: () => _quickToggle(inv),
         icon: Icon(
-          inv.isPaid ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: inv.isPaid ? AppColors.statusOccupied : Colors.orange,
+          isPaid
+              ? Icons.check_circle
+              : (st == PaymentStatus.partial
+                  ? Icons.timelapse
+                  : (st == PaymentStatus.carried
+                      ? Icons.redo
+                      : Icons.radio_button_unchecked)),
+          color: style.color,
           size: 30,
         ),
       ),
       title: Text('Phòng ${room?.roomNumber ?? '?'}'),
-      subtitle: Text('Điện ${inv.elecUsed}kWh • Nước ${inv.waterUsed}m³'),
+      subtitle: Text(
+          'Điện ${inv.elecUsed}kWh • Nước ${inv.waterUsed}m³'
+          '${inv.prevDebt > 0 ? ' • Nợ cũ ${FormatUtils.money(inv.prevDebt)}đ' : ''}'),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text('${FormatUtils.money(inv.total)}đ',
+          Text('${FormatUtils.money(inv.amountDue)}đ',
               style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(inv.isPaid ? 'Đã thu' : 'Chưa thu',
-              style: TextStyle(
-                  fontSize: 11,
-                  color: inv.isPaid
-                      ? AppColors.statusOccupied
-                      : Colors.orange)),
+          Text(
+              st == PaymentStatus.partial
+                  ? 'Thu 1 phần • còn ${FormatUtils.money(inv.remaining)}đ'
+                  : style.label,
+              style: TextStyle(fontSize: 11, color: style.color)),
         ],
       ),
       onTap: () async {

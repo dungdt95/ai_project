@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../config/constants.dart';
 import '../../models/invoice.dart';
 import '../../models/location.dart';
+import '../../models/payment.dart';
 import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
@@ -21,6 +22,7 @@ import '../../utils/format_utils.dart';
 import '../../utils/invoice_text_formatter.dart';
 import '../../utils/vietqr_utils.dart';
 import 'invoice_create_screen.dart';
+import 'payment_actions.dart';
 
 class InvoiceDetailScreen extends StatefulWidget {
   final int invoiceId;
@@ -35,6 +37,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   Room? _room;
   Tenant? _tenant;
   Location? _location;
+  List<Payment> _payments = [];
   Map<String, String> _settings = {};
   final GlobalKey _shareKey = GlobalKey();
   bool _sharing = false;
@@ -62,8 +65,10 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         ? await app.locationRepo.getById(room.locationId)
         : null;
     final settings = await app.settingsRepo.getAll();
+    final payments = await app.paymentRepo.listByInvoice(inv.id!);
     if (mounted) {
       setState(() {
+        _payments = payments;
         _invoice = inv;
         _room = room;
         _tenant = tenant;
@@ -75,22 +80,55 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
 
   Future<void> _togglePaid() async {
     final app = context.read<AppState>();
-    final updated = _invoice!.copyWith(
-      isPaid: !_invoice!.isPaid,
-      paidDate: !_invoice!.isPaid ? DateTime.now() : null,
-      clearPaidDate: _invoice!.isPaid,
-    );
-    await app.invoiceRepo.update(updated);
+    await togglePaidQuick(context, app, _invoice!);
+    if (mounted) await _load();
+  }
+
+  Future<void> _recordPayment() async {
+    final app = context.read<AppState>();
+    final payment = await showRecordPaymentDialog(context, _invoice!);
+    if (payment == null || !mounted) return;
+    await app.paymentRepo.add(payment);
     app.notifyDataChanged();
-    if (mounted) setState(() => _invoice = updated);
+    if (mounted) await _load();
+  }
+
+  Future<void> _deletePayment(Payment p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa lần thanh toán'),
+        content: Text('Xóa lần thu ${FormatUtils.moneyVnd(p.amount)} '
+            'ngày ${FormatUtils.date(p.paidAt)}?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Hủy')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Xóa', style: TextStyle(color: Colors.red))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final app = context.read<AppState>();
+    await app.paymentRepo.deleteById(p.id!);
+    app.notifyDataChanged();
+    if (mounted) await _load();
   }
 
   Future<void> _delete() async {
+    final inv = _invoice!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Xóa hóa đơn'),
-        content: const Text('Xóa hóa đơn này?'),
+        content: Text(inv.debtCarriedTo != null
+            ? 'Xóa hóa đơn này? Hóa đơn này đã kết chuyển nợ sang tháng sau; '
+                'khoản nợ cũ vẫn nằm ở hóa đơn tháng sau.'
+            : (_payments.isNotEmpty
+                ? 'Xóa hóa đơn này cùng ${_payments.length} lần thanh toán đã ghi?'
+                : 'Xóa hóa đơn này?')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -160,7 +198,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     final payment = _paymentInfo();
     final transferContent = _transferContent();
     final qrPayload = _dynamicQrPayload(payment, transferContent);
-    final staticQr = _staticQrImage();
+    final staticQr = _needsPayment ? _staticQrImage() : null;
     final showStatic = staticQr != null && (qrPayload == null || _useStatic);
     final showDynamic = qrPayload != null && !showStatic;
 
@@ -264,18 +302,39 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                           const Divider(height: 24),
                           Row(
                             children: [
-                              const Text('TỔNG CỘNG',
-                                  style: TextStyle(
+                              Text(
+                                  inv.prevDebt > 0
+                                      ? 'CỘNG THÁNG NÀY'
+                                      : 'TỔNG CỘNG',
+                                  style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold)),
                               const Spacer(),
                               Text('${FormatUtils.money(inv.total)}đ',
-                                  style: const TextStyle(
-                                      fontSize: 20,
+                                  style: TextStyle(
+                                      fontSize: inv.prevDebt > 0 ? 16 : 20,
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.primary)),
                             ],
                           ),
+                          if (inv.prevDebt > 0) ...[
+                            _itemRow('Nợ cũ (kết chuyển)', inv.prevDebt),
+                            const Divider(height: 16),
+                            Row(
+                              children: [
+                                const Text('CẦN THANH TOÁN',
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold)),
+                                const Spacer(),
+                                Text('${FormatUtils.money(inv.amountDue)}đ',
+                                    style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.primary)),
+                              ],
+                            ),
+                          ],
                           if ((inv.notes ?? '').trim().isNotEmpty) ...[
                             const SizedBox(height: 8),
                             Align(
@@ -394,25 +453,28 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               onChanged: (v) => setState(() => _useStatic = v),
             ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: _togglePaid,
-                  icon: Icon(inv.isPaid
-                      ? Icons.undo
-                      : Icons.check_circle_outline),
-                  label: Text(inv.isPaid
-                      ? 'Đánh dấu chưa thu'
-                      : 'Đánh dấu đã thu'),
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: inv.isPaid
-                          ? Colors.grey
-                          : AppColors.statusOccupied),
-                ),
+          _paymentCard(inv),
+          const SizedBox(height: 8),
+          if (inv.paymentStatus != PaymentStatus.carried) ...[
+            if (inv.remaining > 0)
+              ElevatedButton.icon(
+                onPressed: _recordPayment,
+                icon: const Icon(Icons.payments_outlined),
+                label: const Text('Ghi nhận thanh toán'),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.statusOccupied),
               ),
-            ],
-          ),
+            if (inv.remaining > 0 || _payments.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: _togglePaid,
+                icon: Icon(inv.paymentStatus == PaymentStatus.paid
+                    ? Icons.undo
+                    : Icons.check_circle_outline),
+                label: Text(inv.paymentStatus == PaymentStatus.paid
+                    ? 'Bỏ đánh dấu đã thu (xóa các lần thu)'
+                    : 'Đánh dấu đã thu hết'),
+              ),
+          ],
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _sharing ? null : _shareAsImage,
@@ -430,7 +492,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
             icon: const Icon(Icons.copy),
             label: const Text('Copy nội dung'),
           ),
-          if (!inv.isPaid) ...[
+          if (inv.remaining > 0 &&
+              inv.paymentStatus != PaymentStatus.carried) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _remind,
@@ -456,12 +519,19 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         _invoice!.year));
   }
 
+  /// Chỉ hiện QR (động hoặc tĩnh) khi HĐ còn tiền phải thu.
+  /// HĐ đã thu đủ / đã kết chuyển nợ sang HĐ sau → KHÔNG hiện QR, tránh khách
+  /// quét ảnh hóa đơn cũ và chuyển tiền lần 2.
+  bool get _needsPayment => invoiceNeedsPayment(_invoice!);
+
   String? _dynamicQrPayload(PaymentInfo? payment, String content) {
+    if (!_needsPayment) return null;
     if (payment == null || !payment.canBuildQr) return null;
     return buildVietQrPayload(
       bankBin: payment.bankBin!,
       accountNumber: payment.accountNumber,
-      amount: _invoice!.total,
+      // Số cần thu thực tế (đã gồm nợ cũ, trừ phần đã thu).
+      amount: _invoice!.remaining,
       description: content,
     );
   }
@@ -559,6 +629,89 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     } else {
       await Share.share(text);
     }
+  }
+
+  Widget _paymentCard(Invoice inv) {
+    final style = paymentStatusStyle(inv.paymentStatus);
+    Widget line(String label, int value, {Color? color, bool bold = false}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              Text('${FormatUtils.money(value)}đ',
+                  style: TextStyle(
+                      color: color,
+                      fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
+            ],
+          ),
+        );
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Text('Thanh toán',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: style.color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(style.label,
+                      style: TextStyle(
+                          color: style.color,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12)),
+                ),
+              ],
+            ),
+            const Divider(),
+            line('Tiền tháng này', inv.total),
+            if (inv.prevDebt > 0) line('Nợ cũ', inv.prevDebt),
+            line('Phải trả', inv.amountDue, bold: true),
+            line('Đã trả', inv.paidAmount, color: AppColors.statusOccupied),
+            line('Còn thiếu', inv.remaining,
+                color: inv.remaining > 0 ? Colors.orange.shade800 : null,
+                bold: true),
+            if (inv.paymentStatus == PaymentStatus.carried)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text(
+                    'Khoản còn thiếu đã được cộng vào hóa đơn tháng sau.',
+                    style: TextStyle(
+                        fontSize: 12, color: AppColors.textSecondary)),
+              ),
+            if (_payments.isNotEmpty) ...[
+              const Divider(),
+              const Text('Các lần thanh toán',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              for (final p in _payments)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                      '${FormatUtils.money(p.amount)}đ • ${p.methodLabel}'),
+                  subtitle: Text(FormatUtils.date(p.paidAt) +
+                      ((p.note ?? '').isEmpty ? '' : ' • ${p.note}')),
+                  trailing: IconButton(
+                    tooltip: 'Xóa lần thu này',
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    onPressed: () => _deletePayment(p),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _extraRow(Invoice inv) {

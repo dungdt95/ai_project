@@ -39,6 +39,9 @@ class LocationRepository {
 
   Future<int> delete(int id) async {
     final db = await DatabaseHelper.instance.db;
-    return db.delete('locations', where: 'id = ?', whereArgs: [id]);
+    return db.transaction((txn) async {
+      await txn.delete('expenses', where: 'location_id = ?', whereArgs: [id]);
+      return txn.delete('locations', where: 'id = ?', whereArgs: [id]);
+    });
   }
 }

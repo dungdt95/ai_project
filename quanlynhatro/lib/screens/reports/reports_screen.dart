@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../config/constants.dart';
 import '../../models/invoice.dart';
+import '../../models/payment.dart';
 import '../../models/room.dart';
 import '../../providers/app_state.dart';
 import '../../utils/format_utils.dart';
+import '../../utils/report_calc.dart';
 import '../../widgets/location_selector.dart';
 import '../locations/location_form_screen.dart';
 
@@ -26,6 +28,9 @@ class _ReportsScreenState extends State<ReportsScreen>
   List<Invoice> _allInvoices = [];
   // Tab theo địa điểm
   List<Invoice> _locationInvoices = [];
+  // Các lần thu có paid_at trong tháng đang xem (tab tổng hợp / theo địa điểm)
+  List<Payment> _allPayments = [];
+  List<Payment> _locationPayments = [];
   // Toàn bộ phòng của mọi địa điểm (để tra tên phòng ở tab Tổng hợp)
   List<Room> _allRooms = [];
   String? _loadedKey;
@@ -56,11 +61,16 @@ class _ReportsScreenState extends State<ReportsScreen>
     final all = await app.invoicesOfMonthAll(_month, _year);
     final loc = await app.invoicesOfMonth(_month, _year);
     final rooms = await app.roomRepo.getAll();
+    final allPay = await app.paymentRepo.listPaidInMonth(_month, _year);
+    final locPay = await app.paymentRepo.listPaidInMonth(_month, _year,
+        roomIds: app.rooms.map((r) => r.id!).toList());
     if (mounted) {
       setState(() {
         _allInvoices = all;
         _locationInvoices = loc;
         _allRooms = rooms;
+        _allPayments = allPay;
+        _locationPayments = locPay;
       });
     }
   }
@@ -141,9 +151,8 @@ class _ReportsScreenState extends State<ReportsScreen>
       for (final l in app.locations) l.id!: l.name,
     };
 
-    final total = invoices.fold<int>(0, (s, i) => s + i.total);
-    final paidTotal =
-        invoices.where((i) => i.isPaid).fold<int>(0, (s, i) => s + i.total);
+    final summary = calcMonthReport(
+        month: _month, year: _year, invoices: invoices, payments: _allPayments);
 
     int prevM = _month - 1, prevY = _year;
     if (prevM == 0) {
@@ -157,8 +166,7 @@ class _ReportsScreenState extends State<ReportsScreen>
       invoices: invoices,
       roomMap: roomMap,
       locationNames: locationNames,
-      total: total,
-      paidTotal: paidTotal,
+      summary: summary,
       subtitle: 'Tất cả địa điểm',
       onRefresh: _load,
       prevMonthLoader: () => app.invoicesOfMonthAll(prevM, prevY),
@@ -171,9 +179,11 @@ class _ReportsScreenState extends State<ReportsScreen>
     final invoices = _locationInvoices;
     final roomMap = {for (final r in app.rooms) r.id!: r};
 
-    final total = invoices.fold<int>(0, (s, i) => s + i.total);
-    final paidTotal =
-        invoices.where((i) => i.isPaid).fold<int>(0, (s, i) => s + i.total);
+    final summary = calcMonthReport(
+        month: _month,
+        year: _year,
+        invoices: invoices,
+        payments: _locationPayments);
 
     int prevM = _month - 1, prevY = _year;
     if (prevM == 0) {
@@ -186,8 +196,7 @@ class _ReportsScreenState extends State<ReportsScreen>
       year: _year,
       invoices: invoices,
       roomMap: roomMap,
-      total: total,
-      paidTotal: paidTotal,
+      summary: summary,
       subtitle: app.currentLocation?.name ?? '—',
       onRefresh: _load,
       prevMonthLoader: () => app.invoicesOfMonth(prevM, prevY),
@@ -203,8 +212,7 @@ class _ReportContent extends StatefulWidget {
   final List<Invoice> invoices;
   final Map<int, Room> roomMap;
   final Map<int, String> locationNames; // rỗng = không hiển thị địa điểm
-  final int total;
-  final int paidTotal;
+  final MonthReportSummary summary;
   final String subtitle;
   final Future<void> Function() onRefresh;
   final Future<List<Invoice>> Function() prevMonthLoader;
@@ -215,8 +223,7 @@ class _ReportContent extends StatefulWidget {
     required this.invoices,
     required this.roomMap,
     this.locationNames = const {},
-    required this.total,
-    required this.paidTotal,
+    required this.summary,
     required this.subtitle,
     required this.onRefresh,
     required this.prevMonthLoader,
@@ -253,7 +260,7 @@ class _ReportContentState extends State<_ReportContent> {
 
   @override
   Widget build(BuildContext context) {
-    final diff = widget.total - _prevTotal;
+    final diff = widget.summary.revenue - _prevTotal;
     final pct = _prevTotal == 0 ? 0.0 : (diff / _prevTotal) * 100;
 
     return RefreshIndicator(
@@ -261,7 +268,7 @@ class _ReportContentState extends State<_ReportContent> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _summaryCard(widget.total, widget.paidTotal, diff, pct),
+          _summaryCard(widget.summary, diff, pct),
           const SizedBox(height: 16),
           _breakdownCard(),
           const SizedBox(height: 16),
@@ -271,7 +278,7 @@ class _ReportContentState extends State<_ReportContent> {
     );
   }
 
-  Widget _summaryCard(int total, int paid, int diff, double pct) {
+  Widget _summaryCard(MonthReportSummary s, int diff, double pct) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -281,9 +288,9 @@ class _ReportContentState extends State<_ReportContent> {
             Text(widget.subtitle,
                 style: const TextStyle(
                     fontSize: 12, color: AppColors.textSecondary)),
-            const Text('Tổng thu tháng',
+            const Text('Doanh thu tháng',
                 style: TextStyle(color: AppColors.textSecondary)),
-            Text('${FormatUtils.money(total)}đ',
+            Text('${FormatUtils.money(s.revenue)}đ',
                 style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -306,13 +313,22 @@ class _ReportContentState extends State<_ReportContent> {
             Row(
               children: [
                 Expanded(
-                    child: _miniStat('Đã thu', '${FormatUtils.money(paid)}đ',
+                    child: _miniStat(
+                        'Thực thu (trong tháng)',
+                        '${FormatUtils.money(s.collected)}đ',
                         AppColors.statusOccupied)),
                 Expanded(
-                    child: _miniStat('Chưa thu',
-                        '${FormatUtils.money(total - paid)}đ', Colors.orange)),
+                    child: _miniStat('Còn nợ',
+                        '${FormatUtils.money(s.outstanding)}đ', Colors.orange)),
               ],
             ),
+            const SizedBox(height: 8),
+            const Text(
+                'Doanh thu = tổng hóa đơn tháng (không gồm nợ cũ). '
+                'Thực thu = tiền đã thu trong tháng này. '
+                'Còn nợ = còn thiếu, đã gồm nợ cũ, không tính hóa đơn đã kết chuyển.',
+                style: TextStyle(
+                    fontSize: 11, color: AppColors.textSecondary)),
           ],
         ),
       ),

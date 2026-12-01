@@ -55,7 +55,14 @@ String formatInvoiceText({
           '${(inv.extraFeeNote ?? '').trim().isEmpty ? '' : ' (${inv.extraFeeNote!.trim()})'}'
           ': ${inv.extraFee > 0 ? '' : '-'}${_vnd(inv.extraFee.abs())}',
     '',
-    'TỔNG CỘNG: ${_vnd(inv.total)}',
+    if (inv.prevDebt == 0 && inv.paidAmount == 0)
+      'TỔNG CỘNG: ${_vnd(inv.total)}'
+    else ...[
+      'Cộng tháng này: ${_vnd(inv.total)}',
+      if (inv.prevDebt > 0) 'Nợ cũ: ${_vnd(inv.prevDebt)}',
+      if (inv.paidAmount > 0) 'Đã thu: ${_vnd(inv.paidAmount)}',
+      'CÒN PHẢI TRẢ: ${_vnd(inv.remaining)}',
+    ],
     if ((inv.notes ?? '').trim().isNotEmpty) 'Ghi chú: ${inv.notes!.trim()}',
   ];
   final pay = _paymentLines(
@@ -83,7 +90,8 @@ String formatReminderText({
   final lines = <String>[
     'Chào${name.isEmpty ? '' : ' $name'}, $buildingName xin nhắc phòng $roomNumber '
         'đóng tiền nhà ${FormatUtils.monthName(inv.month, inv.year).toLowerCase()}.',
-    'Số tiền: ${_vnd(inv.total)}',
+    'Số tiền: ${_vnd(inv.remaining)}'
+        '${inv.prevDebt > 0 ? ' (gồm nợ cũ ${_vnd(inv.prevDebt)})' : ''}',
     ..._paymentLines(
       bankName: bankName,
       bankAccount: bankAccount,

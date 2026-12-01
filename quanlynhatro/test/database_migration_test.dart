@@ -17,8 +17,8 @@ void main() {
     } catch (_) {}
   });
 
-  test('dbVersion = 4', () {
-    expect(DatabaseHelper.dbVersion, 4);
+  test('dbVersion = 5', () {
+    expect(DatabaseHelper.dbVersion, 5);
   });
 
   test('migration v1 -> v2: có bảng locations + cột rooms.location_id',
@@ -49,7 +49,8 @@ void main() {
     final path = dbPathIn(dir);
     await buildV1File(path);
 
-    final db = await DatabaseHelper.openWithFactory(databaseFactory, path);
+    final db =
+        await DatabaseHelper.openWithFactory(databaseFactory, path, version: 4);
     expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 4);
 
     final inv = (await db.query('invoices')).single;
@@ -166,7 +167,7 @@ void main() {
     await db.close();
   });
 
-  test('schema cài mới v4 == schema sau migration v1 -> v4', () async {
+  test('schema cài mới v5 == schema sau migration v1 -> v5', () async {
     final freshPath = dbPathIn(dir, 'fresh.db');
     final migPath = dbPathIn(dir, 'mig.db');
     await buildV1File(migPath);

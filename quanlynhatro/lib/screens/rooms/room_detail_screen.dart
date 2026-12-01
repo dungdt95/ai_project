@@ -10,6 +10,8 @@ import '../../providers/app_state.dart';
 import '../../utils/format_utils.dart';
 import '../invoices/invoice_create_screen.dart';
 import '../invoices/invoice_detail_screen.dart';
+import '../invoices/payment_actions.dart';
+import '../tenants/extend_contract.dart';
 import '../tenants/tenant_form_screen.dart';
 import 'room_form_screen.dart';
 
@@ -24,6 +26,7 @@ class RoomDetailScreen extends StatefulWidget {
 class _RoomDetailScreenState extends State<RoomDetailScreen> {
   Room? _room;
   Tenant? _tenant;
+  List<Tenant> _pastTenants = [];
   List<Invoice> _invoices = [];
 
   @override
@@ -37,11 +40,13 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
     final app = context.read<AppState>();
     final fresh = await app.roomRepo.getById(widget.room.id!);
     final t = await app.tenantRepo.getCurrentByRoom(widget.room.id!);
+    final all = await app.tenantRepo.getByRoom(widget.room.id!);
     final inv = await app.invoiceRepo.getByRoom(widget.room.id!);
     if (mounted) {
       setState(() {
         _room = fresh ?? widget.room;
         _tenant = t;
+        _pastTenants = all.where((x) => !x.isCurrent).toList();
         _invoices = inv;
       });
     }
@@ -87,6 +92,10 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
           _buildRoomInfo(room),
           const SizedBox(height: 16),
           _buildTenantSection(room),
+          if (_pastTenants.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _buildTenantHistory(),
+          ],
           const SizedBox(height: 16),
           _buildInvoiceList(),
         ],
@@ -171,6 +180,21 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
               _row('Ngày hết HĐ', FormatUtils.date(_tenant!.contractEnd)),
               if (_tenant!.deposit > 0)
                 _row('Tiền cọc', '${FormatUtils.money(_tenant!.deposit)}đ'),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final app = context.read<AppState>();
+                    if (await showExtendContractDialog(
+                            context, app, _tenant!) &&
+                        mounted) {
+                      await _load();
+                    }
+                  },
+                  icon: const Icon(Icons.event_repeat, size: 18),
+                  label: const Text('Gia hạn hợp đồng'),
+                ),
+              ),
               if (_tenant!.daysToExpire() != null)
                 Container(
                   margin: const EdgeInsets.only(top: 8),
@@ -205,6 +229,42 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
     );
   }
 
+  /// Thời gian ở: "dd/MM/yyyy - dd/MM/yyyy" (ngày trả phòng nếu có, không thì
+  /// ngày hết hạn HĐ).
+  String _stayRange(Tenant t) {
+    final from = FormatUtils.date(t.contractStart);
+    final toDate = t.moveOutDate ?? t.contractEnd;
+    final to = FormatUtils.date(toDate);
+    if (from.isEmpty && to.isEmpty) return 'Không rõ thời gian ở';
+    return '${from.isEmpty ? '?' : from} - ${to.isEmpty ? '?' : to}';
+  }
+
+  Widget _buildTenantHistory() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Lịch sử khách thuê',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const Divider(),
+            for (final t in _pastTenants)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+                title: Text(t.fullName),
+                subtitle: Text('${(t.phone ?? '').isEmpty ? 'Chưa có SĐT' : t.phone}\n'
+                    'Ở: ${_stayRange(t)}'
+                    '${t.moveOutDate != null ? '\nTrả phòng: ${FormatUtils.date(t.moveOutDate)}' : ''}'),
+                isThreeLine: true,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildInvoiceList() {
     return Card(
       child: Padding(
@@ -222,21 +282,22 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
               ..._invoices.map((inv) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
-                      backgroundColor: inv.isPaid
-                          ? AppColors.statusOccupied.withOpacity(0.15)
-                          : Colors.orange.withOpacity(0.15),
+                      backgroundColor: paymentStatusStyle(inv.paymentStatus)
+                          .color
+                          .withValues(alpha: 0.15),
                       child: Icon(
-                        inv.isPaid ? Icons.check : Icons.pending,
-                        color: inv.isPaid
-                            ? AppColors.statusOccupied
-                            : Colors.orange,
+                        inv.paymentStatus == PaymentStatus.paid
+                            ? Icons.check
+                            : Icons.pending,
+                        color: paymentStatusStyle(inv.paymentStatus).color,
                       ),
                     ),
                     title:
                         Text(FormatUtils.monthName(inv.month, inv.year)),
                     subtitle: Text(
-                        'Điện ${inv.elecUsed}kWh • Nước ${inv.waterUsed}m³'),
-                    trailing: Text('${FormatUtils.money(inv.total)}đ',
+                        'Điện ${inv.elecUsed}kWh • Nước ${inv.waterUsed}m³'
+                        ' • ${paymentStatusStyle(inv.paymentStatus).label}'),
+                    trailing: Text('${FormatUtils.money(inv.amountDue)}đ',
                         style:
                             const TextStyle(fontWeight: FontWeight.bold)),
                     onTap: () async {
