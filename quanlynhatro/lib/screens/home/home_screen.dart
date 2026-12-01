@@ -25,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _month;
   late int _year;
   List<Invoice> _monthInvoices = [];
+  String? _loadedKey;
 
   @override
   void initState() {
@@ -32,18 +33,27 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
     _month = now.month;
     _year = now.year;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMonth());
   }
 
   Future<void> _loadMonth() async {
     final app = context.read<AppState>();
+    _loadedKey = _keyOf(app);
     final list = await app.invoicesOfMonth(_month, _year);
     if (mounted) setState(() => _monthInvoices = list);
   }
 
+  String _keyOf(AppState app) => '${app.currentLocationId}_${app.dataVersion}';
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    if (_loadedKey != _keyOf(app)) {
+      // Gán key trước khi tải để không lặp vô hạn; tải sau frame hiện tại.
+      _loadedKey = _keyOf(app);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadMonth();
+      });
+    }
     final totalRevenue = _monthInvoices.fold<int>(0, (s, i) => s + i.total);
     final paidCount = _monthInvoices.where((i) => i.isPaid).length;
 

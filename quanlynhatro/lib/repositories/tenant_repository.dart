@@ -12,6 +12,14 @@ class TenantRepository {
     return rows.map(Tenant.fromMap).toList();
   }
 
+  Future<Tenant?> getById(int id) async {
+    final db = await DatabaseHelper.instance.db;
+    final rows =
+        await db.query('tenants', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) return null;
+    return Tenant.fromMap(rows.first);
+  }
+
   Future<Tenant?> getCurrentByRoom(int roomId) async {
     final db = await DatabaseHelper.instance.db;
     final rows = await db.query(

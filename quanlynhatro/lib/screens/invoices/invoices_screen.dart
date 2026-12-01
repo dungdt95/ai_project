@@ -23,6 +23,8 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   late int _month;
   late int _year;
   List<Invoice> _invoices = [];
+  String? _loadedKey;
+  String _filter = 'all'; // all / unpaid / paid / missing
 
   @override
   void initState() {
@@ -30,11 +32,11 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     final now = DateTime.now();
     _month = now.month;
     _year = now.year;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
   Future<void> _load() async {
     final app = context.read<AppState>();
+    _loadedKey = _keyOf(app);
     final list = await app.invoicesOfMonth(_month, _year);
     if (mounted) setState(() => _invoices = list);
   }
@@ -53,9 +55,52 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     }
   }
 
+  Future<void> _quickToggle(Invoice inv) async {
+    final app = context.read<AppState>();
+    final old = inv;
+    final updated = inv.copyWith(
+      isPaid: !inv.isPaid,
+      paidDate: !inv.isPaid ? DateTime.now() : null,
+      clearPaidDate: inv.isPaid,
+    );
+    await app.invoiceRepo.update(updated);
+    app.notifyDataChanged();
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      content: Text(updated.isPaid
+          ? 'Đã đánh dấu đã thu'
+          : 'Đã đánh dấu chưa thu'),
+      action: SnackBarAction(
+        label: 'Hoàn tác',
+        onPressed: () async {
+          await app.invoiceRepo.update(old);
+          app.notifyDataChanged();
+        },
+      ),
+    ));
+  }
+
+  String _keyOf(AppState app) => '${app.currentLocationId}_${app.dataVersion}';
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    if (_loadedKey != _keyOf(app)) {
+      // Gán key trước khi tải để không lặp vô hạn; tải sau frame hiện tại.
+      _loadedKey = _keyOf(app);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
+    final shownInvoices = _invoices.where((i) {
+      if (_filter == 'unpaid') return !i.isPaid;
+      if (_filter == 'paid') return i.isPaid;
+      if (_filter == 'missing') return false;
+      return true;
+    }).toList();
+    final showMissing = _filter == 'all' || _filter == 'missing';
     final total = _invoices.fold<int>(0, (s, i) => s + i.total);
     final roomMap = {for (final r in app.rooms) r.id!: r};
     final roomsWithoutInvoice = app.rooms
@@ -134,21 +179,44 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
               ],
             ),
           ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                for (final c in const [
+                  ('all', 'Tất cả'),
+                  ('unpaid', 'Chưa thu'),
+                  ('paid', 'Đã thu'),
+                  ('missing', 'Chưa tạo'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(c.$2),
+                      selected: _filter == c.$1,
+                      onSelected: (_) => setState(() => _filter = c.$1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
           Expanded(
-            child: _invoices.isEmpty && roomsWithoutInvoice.isEmpty
-                ? const Center(child: Text('Chưa có dữ liệu'))
+            child: shownInvoices.isEmpty &&
+                    (!showMissing || roomsWithoutInvoice.isEmpty)
+                ? const Center(child: Text('Không có dữ liệu'))
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(
                       children: [
-                        if (_invoices.isNotEmpty) ...[
+                        if (shownInvoices.isNotEmpty) ...[
                           const _SectionHeader('Đã có hóa đơn'),
-                          ..._invoices.map((inv) {
+                          ...shownInvoices.map((inv) {
                             final room = roomMap[inv.roomId];
                             return _invoiceTile(inv, room);
                           }),
                         ],
-                        if (roomsWithoutInvoice.isNotEmpty) ...[
+                        if (showMissing && roomsWithoutInvoice.isNotEmpty) ...[
                           const _SectionHeader('Chưa nhập hóa đơn'),
                           ...roomsWithoutInvoice.map((r) => ListTile(
                                 leading: CircleAvatar(
@@ -188,13 +256,13 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   Widget _invoiceTile(Invoice inv, Room? room) {
     return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: inv.isPaid
-            ? AppColors.statusOccupied.withOpacity(0.15)
-            : Colors.orange.withOpacity(0.15),
-        child: Icon(
-          inv.isPaid ? Icons.check : Icons.pending,
+      leading: IconButton(
+        tooltip: inv.isPaid ? 'Bỏ đánh dấu đã thu' : 'Đánh dấu đã thu',
+        onPressed: () => _quickToggle(inv),
+        icon: Icon(
+          inv.isPaid ? Icons.check_circle : Icons.radio_button_unchecked,
           color: inv.isPaid ? AppColors.statusOccupied : Colors.orange,
+          size: 30,
         ),
       ),
       title: Text('Phòng ${room?.roomNumber ?? '?'}'),

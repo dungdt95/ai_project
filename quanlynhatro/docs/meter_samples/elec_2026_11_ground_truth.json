@@ -1,0 +1,24 @@
+{
+  "description": "Bộ ảnh mẫu công tơ điện (chụp 2026-11-30) dùng nghiệm thu Phase 2 - đọc số điện qua ảnh. Ảnh KHÔNG đưa vào repo (27MB), nằm ở image_dir. reading = 5 chữ số đen (bỏ ô đỏ 1/10). Đáp án do reviewer đọc, chủ nhà đã xác nhận 2026-12-01.",
+  "image_dir": "C:/Users/User/Downloads/Photos-1-001",
+  "meter_type": "electric",
+  "meter_model": "GELEX EMIC CV140 - công tơ cơ 1 pha, 5 trống số đen + 1 trống đỏ (1/10 kWh)",
+  "distractors": [
+    "Ô số đỏ 1/10 ngay sau dãy số đen - phải bỏ qua",
+    "Tem kiểm định '25009' / '65713' nằm sát dãy số - không phải chỉ số",
+    "Số SX (serial) 8 chữ số in mờ - không phải chỉ số",
+    "Nhãn giấy viết tay T1, T2-1... = mã phòng (có thể dùng để tự gợi ý phòng)"
+  ],
+  "samples": [
+    {"file": "20261130_180752.jpg", "label": "T1",   "room": "101", "reading": 6684},
+    {"file": "20261130_180756.jpg", "label": "T2-1", "room": "201", "reading": 5735, "note": "Công tơ khác loại (10(40)A, 450 vòng/kWh), tem 65713 nằm bên trái dãy số"},
+    {"file": "20261130_180801.jpg", "label": "T2-2", "room": "202", "reading": 13151},
+    {"file": "20261130_180806.jpg", "label": "T3-1", "room": "301", "reading": 10456, "note": "chữ số hàng đơn vị đang lăn - chủ nhà xác nhận 10456"},
+    {"file": "20261130_180810.jpg", "label": "T3-2", "room": "302", "reading": 10923, "note": "chữ số hàng đơn vị đang lăn - chủ nhà xác nhận 10923"},
+    {"file": "20261130_180815.jpg", "label": "T4-1", "room": "401", "reading": 11711},
+    {"file": "20261130_180819.jpg", "label": "T4-2", "room": "402", "reading": 11481},
+    {"file": "20261130_180823.jpg", "label": "T5-1", "room": "501", "reading": 12417},
+    {"file": "20261130_180826.jpg", "label": "T5-2", "room": "502", "reading": 12081},
+    {"file": "20261130_180830.jpg", "label": "T6-2", "room": "601", "reading": 11592, "note": "nhãn ghi T6-2 nhưng là phòng 601 (chủ nhà xác nhận) - quy tắc nhãn→phòng phải có ngoại lệ"}
+  ]
+}

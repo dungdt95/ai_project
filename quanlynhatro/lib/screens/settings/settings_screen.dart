@@ -8,6 +8,7 @@ import '../../database/database_helper.dart';
 import '../../models/location.dart';
 import '../../providers/app_state.dart';
 import '../../services/backup_service.dart';
+import '../ai/ai_settings_screen.dart';
 import '../locations/location_form_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _busy = false;
+  bool _includeMedia = true;
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +42,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 8),
+          _sectionHeader('Trợ lý AI'),
+          const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome, color: AppColors.primary),
+            title: const Text('Trợ lý AI (đọc số công tơ qua ảnh)'),
+            subtitle: const Text('Bật/tắt, API key, model, quyền riêng tư'),
+            trailing: const Icon(Icons.chevron_right),
+            contentPadding: EdgeInsets.zero,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const AiSettingsScreen())),
+          ),
+          const SizedBox(height: 8),
+          const Divider(),
+          const SizedBox(height: 8),
           _sectionHeader('Sao lưu & Khôi phục'),
           const SizedBox(height: 4),
           const Text(
-            'File backup (.zip) bao gồm toàn bộ địa điểm, phòng, khách, hóa đơn và ảnh QR.',
+            'File backup (.zip) bao gồm toàn bộ địa điểm, phòng, khách, hóa đơn, ảnh QR và (tùy chọn) ảnh công tơ.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
+          CheckboxListTile(
+            value: _includeMedia,
+            onChanged:
+                _busy ? null : (v) => setState(() => _includeMedia = v ?? true),
+            title: const Text('Bao gồm ảnh'),
+            subtitle: const Text('Ảnh công tơ đính kèm hóa đơn (file backup sẽ nặng hơn)'),
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+          ),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _backupDb(context),
             icon: const Icon(Icons.cloud_download),
@@ -145,7 +171,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _backupDb(BuildContext context) async {
     setState(() => _busy = true);
     try {
-      final zipPath = await BackupService.createBackup();
+      final zipPath = await BackupService.createBackup(includeMedia: _includeMedia);
       if (!context.mounted) return;
       await Share.shareXFiles([XFile(zipPath)],
           text: 'Backup quản lý nhà trọ');

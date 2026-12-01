@@ -25,6 +25,10 @@ class AppState extends ChangeNotifier {
   Map<String, String> settings = {};
 
   bool _loading = false;
+  int _dataVersion = 0;
+  /// Tăng mỗi khi dữ liệu (phòng/khách/hóa đơn/địa điểm) thay đổi;
+  /// các tab dùng cùng `currentLocationId` để biết khi nào cần tải lại.
+  int get dataVersion => _dataVersion;
   bool get loading => _loading;
 
   RoomRepository get roomRepo => _roomRepo;
@@ -54,6 +58,7 @@ class AppState extends ChangeNotifier {
     settings = await _settingsRepo.getAll();
 
     _loading = false;
+    _dataVersion++;
     notifyListeners();
   }
 
@@ -61,6 +66,7 @@ class AppState extends ChangeNotifier {
     if (_currentLocationId == locationId) return;
     _currentLocationId = locationId;
     await _loadRoomsForCurrentLocation();
+    _dataVersion++;
     notifyListeners();
   }
 
@@ -77,6 +83,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> reloadRooms() async {
     await _loadRoomsForCurrentLocation();
+    _dataVersion++;
     notifyListeners();
   }
 
@@ -88,7 +95,41 @@ class AppState extends ChangeNotifier {
       _currentLocationId = locations.first.id!;
       await _loadRoomsForCurrentLocation();
     }
+    _dataVersion++;
     notifyListeners();
+  }
+
+  /// Gọi sau mọi thao tác ghi hóa đơn/thu tiền để các tab tự tải lại.
+  void notifyDataChanged() {
+    _dataVersion++;
+    notifyListeners();
+  }
+
+  /// Thêm khách mới vào phòng: khách cũ (nếu có) đánh dấu đã rời,
+  /// phòng chuyển sang "occupied".
+  Future<int> checkInTenant(Tenant tenant) async {
+    await _tenantRepo.markPreviousAsLeft(tenant.roomId);
+    final id = await _tenantRepo.insert(tenant.copyWith(isCurrent: true));
+    await _setRoomStatus(tenant.roomId, 'occupied');
+    await reloadRooms();
+    return id;
+  }
+
+  /// Khách trả phòng: isCurrent=false và phòng chuyển sang "vacant".
+  Future<void> markTenantLeft(Tenant tenant) async {
+    await _tenantRepo.update(tenant.copyWith(isCurrent: false));
+    // Chỉ chuyển Trống khi phòng không còn khách hiện tại nào khác
+    if (await _tenantRepo.getCurrentByRoom(tenant.roomId) == null) {
+      await _setRoomStatus(tenant.roomId, 'vacant');
+    }
+    await reloadRooms();
+  }
+
+  Future<void> _setRoomStatus(int roomId, String status) async {
+    final room = await _roomRepo.getById(roomId);
+    if (room != null && room.status != status) {
+      await _roomRepo.update(room.copyWith(status: status));
+    }
   }
 
   Future<void> reloadSettings() async {

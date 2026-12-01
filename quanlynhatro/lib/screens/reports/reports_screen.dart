@@ -26,6 +26,9 @@ class _ReportsScreenState extends State<ReportsScreen>
   List<Invoice> _allInvoices = [];
   // Tab theo địa điểm
   List<Invoice> _locationInvoices = [];
+  // Toàn bộ phòng của mọi địa điểm (để tra tên phòng ở tab Tổng hợp)
+  List<Room> _allRooms = [];
+  String? _loadedKey;
 
   @override
   void initState() {
@@ -34,7 +37,6 @@ class _ReportsScreenState extends State<ReportsScreen>
     final now = DateTime.now();
     _month = now.month;
     _year = now.year;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) setState(() {});
     });
@@ -46,14 +48,19 @@ class _ReportsScreenState extends State<ReportsScreen>
     super.dispose();
   }
 
+  String _keyOf(AppState app) => '${app.currentLocationId}_${app.dataVersion}';
+
   Future<void> _load() async {
     final app = context.read<AppState>();
+    _loadedKey = _keyOf(app);
     final all = await app.invoicesOfMonthAll(_month, _year);
     final loc = await app.invoicesOfMonth(_month, _year);
+    final rooms = await app.roomRepo.getAll();
     if (mounted) {
       setState(() {
         _allInvoices = all;
         _locationInvoices = loc;
+        _allRooms = rooms;
       });
     }
   }
@@ -75,6 +82,13 @@ class _ReportsScreenState extends State<ReportsScreen>
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    if (_loadedKey != _keyOf(app)) {
+      // Gán key trước khi tải để không lặp vô hạn; tải sau frame hiện tại.
+      _loadedKey = _keyOf(app);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
     return Scaffold(
       appBar: AppBar(
         title: GestureDetector(
@@ -122,8 +136,10 @@ class _ReportsScreenState extends State<ReportsScreen>
 
   Widget _buildAllTab(AppState app) {
     final invoices = _allInvoices;
-    final allRooms = app.rooms; // tất cả phòng đang load (theo location hiện tại, nhưng dùng cho hiển thị)
-    final roomMap = {for (final r in allRooms) r.id!: r};
+    final roomMap = {for (final r in _allRooms) r.id!: r};
+    final locationNames = {
+      for (final l in app.locations) l.id!: l.name,
+    };
 
     final total = invoices.fold<int>(0, (s, i) => s + i.total);
     final paidTotal =
@@ -140,6 +156,7 @@ class _ReportsScreenState extends State<ReportsScreen>
       year: _year,
       invoices: invoices,
       roomMap: roomMap,
+      locationNames: locationNames,
       total: total,
       paidTotal: paidTotal,
       subtitle: 'Tất cả địa điểm',
@@ -185,6 +202,7 @@ class _ReportContent extends StatefulWidget {
   final int year;
   final List<Invoice> invoices;
   final Map<int, Room> roomMap;
+  final Map<int, String> locationNames; // rỗng = không hiển thị địa điểm
   final int total;
   final int paidTotal;
   final String subtitle;
@@ -196,6 +214,7 @@ class _ReportContent extends StatefulWidget {
     required this.year,
     required this.invoices,
     required this.roomMap,
+    this.locationNames = const {},
     required this.total,
     required this.paidTotal,
     required this.subtitle,
@@ -329,6 +348,9 @@ class _ReportContentState extends State<_ReportContent> {
           Colors.orange),
       ('Tiền nước', invoices.fold<int>(0, (s, i) => s + i.waterFee),
           Colors.cyan),
+      if (invoices.any((i) => i.extraFee != 0))
+        ('Phụ phí/Giảm trừ', invoices.fold<int>(0, (s, i) => s + i.extraFee),
+            Colors.deepOrange),
     ];
     return Card(
       child: Padding(
@@ -363,6 +385,13 @@ class _ReportContentState extends State<_ReportContent> {
     );
   }
 
+  String _roomLabel(int roomId) {
+    final room = widget.roomMap[roomId];
+    if (room == null) return '?';
+    final loc = widget.locationNames[room.locationId];
+    return loc == null ? room.roomNumber : '${room.roomNumber} ($loc)';
+  }
+
   Widget _detailTable() {
     return Card(
       child: Padding(
@@ -395,9 +424,7 @@ class _ReportContentState extends State<_ReportContent> {
                   for (int i = 0; i < widget.invoices.length; i++)
                     DataRow(cells: [
                       DataCell(Text('${i + 1}')),
-                      DataCell(Text(widget.roomMap[widget.invoices[i].roomId]
-                              ?.roomNumber ??
-                          '?')),
+                      DataCell(Text(_roomLabel(widget.invoices[i].roomId))),
                       DataCell(Text(
                           FormatUtils.money(widget.invoices[i].rentFee))),
                       DataCell(
@@ -407,7 +434,8 @@ class _ReportContentState extends State<_ReportContent> {
                       DataCell(Text(FormatUtils.money(
                           widget.invoices[i].internetFee +
                               widget.invoices[i].elevatorFee +
-                              widget.invoices[i].washingFee))),
+                              widget.invoices[i].washingFee +
+                              widget.invoices[i].extraFee))),
                       DataCell(Text(
                           FormatUtils.money(widget.invoices[i].total),
                           style: const TextStyle(

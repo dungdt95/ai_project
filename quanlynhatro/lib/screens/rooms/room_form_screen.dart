@@ -24,6 +24,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
   late TextEditingController _elevator;
   late TextEditingController _washing;
   late TextEditingController _notes;
+  late TextEditingController _meterLabel;
   late String _status;
 
   @override
@@ -37,6 +38,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
     _elevator = TextEditingController(text: r?.elevatorFee.toString() ?? '0');
     _washing = TextEditingController(text: r?.washingFee.toString() ?? '0');
     _notes = TextEditingController(text: r?.notes ?? '');
+    _meterLabel = TextEditingController(text: r?.meterLabel ?? '');
     _status = r?.status ?? 'occupied';
   }
 
@@ -49,6 +51,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
     _elevator.dispose();
     _washing.dispose();
     _notes.dispose();
+    _meterLabel.dispose();
     super.dispose();
   }
 
@@ -66,6 +69,8 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
       washingFee: FormatUtils.parseInt(_washing.text),
       status: _status,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      meterLabel:
+          _meterLabel.text.trim().isEmpty ? null : _meterLabel.text.trim(),
     );
     if (room.id == null) {
       await app.roomRepo.insert(room);
@@ -146,6 +151,17 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
                 DropdownMenuItem(value: 'vacant', child: Text('Trống')),
               ],
               onChanged: (v) => setState(() => _status = v ?? 'occupied'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _meterLabel,
+              decoration: const InputDecoration(
+                labelText: 'Nhãn công tơ',
+                helperText:
+                    'Mã dán trên công tơ điện (vd T2-1), để AI tự khớp ảnh với phòng',
+                helperMaxLines: 2,
+              ),
+              textCapitalization: TextCapitalization.characters,
             ),
             const SizedBox(height: 12),
             TextFormField(

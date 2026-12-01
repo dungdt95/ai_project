@@ -5,13 +5,16 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter/foundation.dart';
 
+import '../utils/meter_label.dart';
+import '../utils/vietqr_utils.dart';
+
 class DatabaseHelper {
   DatabaseHelper._();
   static final DatabaseHelper instance = DatabaseHelper._();
   static Database? _db;
 
   static const String dbName = 'quanlynhatro.db';
-  static const int dbVersion = 2;
+  static const int dbVersion = 4;
 
   Future<Database> get db async {
     _db ??= await _open();
@@ -28,13 +31,46 @@ class DatabaseHelper {
     return openDatabase(
       path,
       version: dbVersion,
-      onCreate: (db, version) async {
-        await _createSchema(db);
-      },
-      onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2) await _upgradeV1toV2(db);
-      },
+      onCreate: onCreateSchema,
+      onUpgrade: onUpgradeSchema,
     );
+  }
+
+  /// Callback onCreate dùng chung cho app và test.
+  @visibleForTesting
+  static Future<void> onCreateSchema(Database db, int version) =>
+      _createSchema(db);
+
+  /// Callback onUpgrade: chuỗi `if` tuần tự, không dùng else.
+  @visibleForTesting
+  static Future<void> onUpgradeSchema(
+      Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) await _upgradeV1toV2(db);
+    if (oldVersion < 3) await _upgradeV2toV3(db);
+    if (oldVersion < 4) await _upgradeV3toV4(db);
+  }
+
+  /// Mở DB bằng factory/đường dẫn tùy ý (test dùng sqflite_common_ffi).
+  @visibleForTesting
+  static Future<Database> openWithFactory(
+    DatabaseFactory factory,
+    String path, {
+    int version = dbVersion,
+  }) {
+    return factory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: version,
+        onCreate: onCreateSchema,
+        onUpgrade: onUpgradeSchema,
+      ),
+    );
+  }
+
+  /// Gán DB đã mở sẵn (test) để các repository dùng chung.
+  @visibleForTesting
+  void setDatabaseForTest(Database? database) {
+    _db = database;
   }
 
   bool get _isDesktop {
@@ -47,7 +83,7 @@ class DatabaseHelper {
     return p.join(dir.path, dbName);
   }
 
-  Future<void> _createSchema(Database db) async {
+  static Future<void> _createSchema(Database db) async {
     await db.execute('''
       CREATE TABLE settings (
         key TEXT PRIMARY KEY,
@@ -71,7 +107,8 @@ class DatabaseHelper {
         invoice_footer   TEXT,
         qr_image_path    TEXT,
         sort_order       INTEGER DEFAULT 0,
-        created_at       TEXT
+        created_at       TEXT,
+        bank_bin         TEXT
       )
     ''');
 
@@ -86,7 +123,8 @@ class DatabaseHelper {
         elevator_fee INTEGER DEFAULT 0,
         washing_fee INTEGER DEFAULT 0,
         status TEXT DEFAULT 'occupied',
-        notes TEXT
+        notes TEXT,
+        meter_label TEXT
       )
     ''');
 
@@ -126,6 +164,11 @@ class DatabaseHelper {
         is_paid INTEGER DEFAULT 0,
         paid_date TEXT,
         created_at TEXT,
+        extra_fee INTEGER DEFAULT 0,
+        extra_fee_note TEXT,
+        notes TEXT,
+        elec_image_path TEXT,
+        water_image_path TEXT,
         FOREIGN KEY (room_id) REFERENCES rooms (id),
         FOREIGN KEY (tenant_id) REFERENCES tenants (id)
       )
@@ -136,7 +179,7 @@ class DatabaseHelper {
     );
   }
 
-  Future<void> _upgradeV1toV2(Database db) async {
+  static Future<void> _upgradeV1toV2(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS locations (
         id               INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -181,6 +224,38 @@ class DatabaseHelper {
     await db.execute(
       'ALTER TABLE rooms ADD COLUMN location_id INTEGER NOT NULL DEFAULT 1',
     );
+  }
+
+  static Future<void> _upgradeV2toV3(Database db) async {
+    await db.execute('ALTER TABLE locations ADD COLUMN bank_bin TEXT');
+    await db.execute(
+        'ALTER TABLE invoices ADD COLUMN extra_fee INTEGER DEFAULT 0');
+    await db.execute('ALTER TABLE invoices ADD COLUMN extra_fee_note TEXT');
+    await db.execute('ALTER TABLE invoices ADD COLUMN notes TEXT');
+
+    // Điền bank_bin theo bank_name (không phân biệt hoa thường/dấu)
+    final locs = await db.query('locations', columns: ['id', 'bank_name']);
+    for (final l in locs) {
+      final bank = findBankByName(l['bank_name'] as String?);
+      if (bank == null) continue;
+      await db.update('locations', {'bank_bin': bank.bin},
+          where: 'id = ?', whereArgs: [l['id']]);
+    }
+  }
+
+  static Future<void> _upgradeV3toV4(Database db) async {
+    await db.execute('ALTER TABLE invoices ADD COLUMN elec_image_path TEXT');
+    await db.execute('ALTER TABLE invoices ADD COLUMN water_image_path TEXT');
+    await db.execute('ALTER TABLE rooms ADD COLUMN meter_label TEXT');
+
+    // Gợi ý nhãn công tơ theo số phòng (chủ nhà sẽ sửa tay nếu khác).
+    final rooms = await db.query('rooms', columns: ['id', 'room_number']);
+    for (final r in rooms) {
+      final label = suggestMeterLabel(r['room_number'] as String?);
+      if (label == null) continue;
+      await db.update('rooms', {'meter_label': label},
+          where: 'id = ?', whereArgs: [r['id']]);
+    }
   }
 
   Future<void> resetDatabase() async {

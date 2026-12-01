@@ -80,16 +80,15 @@ class _TenantFormScreenState extends State<TenantFormScreen> {
       contractStart: _start,
       contractEnd: _end,
       deposit: FormatUtils.parseInt(_deposit.text),
-      isCurrent: true,
+      isCurrent: widget.tenant?.isCurrent ?? true,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
     );
     if (tenant.id == null) {
-      await app.tenantRepo.markPreviousAsLeft(widget.roomId);
-      await app.tenantRepo.insert(tenant);
+      await app.checkInTenant(tenant);
     } else {
       await app.tenantRepo.update(tenant);
+      await app.reloadRooms();
     }
-    await app.reloadRooms();
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -110,11 +109,9 @@ class _TenantFormScreenState extends State<TenantFormScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     final app = context.read<AppState>();
-    await app.tenantRepo
-        .update(widget.tenant!.copyWith(isCurrent: false));
-    await app.reloadRooms();
+    await app.markTenantLeft(widget.tenant!);
     if (mounted) Navigator.of(context).pop(true);
   }
 

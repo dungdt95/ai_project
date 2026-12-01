@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 class FormatUtils {
   static final NumberFormat _vndFormat = NumberFormat.decimalPattern('vi_VN');
   static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
-  static final DateFormat _monthFormat = DateFormat('MM/yyyy');
 
   static String money(num? value) {
     if (value == null) return '0';

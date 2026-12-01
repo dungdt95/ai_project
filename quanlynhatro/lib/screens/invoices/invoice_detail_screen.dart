@@ -3,10 +3,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/constants.dart';
 import '../../models/invoice.dart';
@@ -15,6 +18,8 @@ import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
 import '../../utils/format_utils.dart';
+import '../../utils/invoice_text_formatter.dart';
+import '../../utils/vietqr_utils.dart';
 import 'invoice_create_screen.dart';
 
 class InvoiceDetailScreen extends StatefulWidget {
@@ -33,6 +38,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   Map<String, String> _settings = {};
   final GlobalKey _shareKey = GlobalKey();
   bool _sharing = false;
+  bool _useStatic = false;
 
   @override
   void initState() {
@@ -42,17 +48,15 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
 
   Future<void> _load() async {
     final app = context.read<AppState>();
-    final invoices = await app.invoiceRepo.getAll();
-    final inv = invoices.firstWhere(
-      (i) => i.id == widget.invoiceId,
-      orElse: () => Invoice(roomId: 0, month: 1, year: 2026, rentFee: 0),
-    );
+    final inv = await app.invoiceRepo.getById(widget.invoiceId);
+    if (inv == null) {
+      // Hóa đơn không còn tồn tại (đã xóa) -> quay lại
+      if (mounted) Navigator.pop(context, true);
+      return;
+    }
     final room = await app.roomRepo.getById(inv.roomId);
     final tenant = inv.tenantId != null
-        ? (await app.tenantRepo.getAll())
-            .where((t) => t.id == inv.tenantId)
-            .cast<Tenant?>()
-            .firstWhere((_) => true, orElse: () => null)
+        ? await app.tenantRepo.getById(inv.tenantId!)
         : await app.tenantRepo.getCurrentByRoom(inv.roomId);
     final location = room != null
         ? await app.locationRepo.getById(room.locationId)
@@ -74,9 +78,11 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     final updated = _invoice!.copyWith(
       isPaid: !_invoice!.isPaid,
       paidDate: !_invoice!.isPaid ? DateTime.now() : null,
+      clearPaidDate: _invoice!.isPaid,
     );
     await app.invoiceRepo.update(updated);
-    setState(() => _invoice = updated);
+    app.notifyDataChanged();
+    if (mounted) setState(() => _invoice = updated);
   }
 
   Future<void> _delete() async {
@@ -95,9 +101,10 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     final app = context.read<AppState>();
     await app.invoiceRepo.delete(widget.invoiceId);
+    app.notifyDataChanged();
     if (mounted) Navigator.pop(context, true);
   }
 
@@ -143,19 +150,19 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
     final ownerName = _location?.ownerName ??
         _settings[AppConstants.keyOwnerName] ??
         AppConstants.defaultOwnerName;
-    final bankAccount = _location?.bankAccount ??
-        _settings[AppConstants.keyBankAccount] ??
-        AppConstants.defaultBankAccount;
-    final bankName = _location?.bankName ??
-        _settings[AppConstants.keyBankName] ??
-        AppConstants.defaultBankName;
-    final transferTemplate = (_location?.transferTemplate ??
-            _settings[AppConstants.keyTransferTemplate] ??
-            AppConstants.defaultTransferTemplate)
-        .replaceAll('[PHONG]', room.roomNumber);
     final ownerPhone = _location?.ownerPhone ??
         _settings[AppConstants.keyOwnerPhone] ??
         AppConstants.defaultOwnerPhone;
+    final footer = (_location?.invoiceFooter ??
+            _settings[AppConstants.keyInvoiceFooter] ??
+            '')
+        .trim();
+    final payment = _paymentInfo();
+    final transferContent = _transferContent();
+    final qrPayload = _dynamicQrPayload(payment, transferContent);
+    final staticQr = _staticQrImage();
+    final showStatic = staticQr != null && (qrPayload == null || _useStatic);
+    final showDynamic = qrPayload != null && !showStatic;
 
     return Scaffold(
       appBar: AppBar(
@@ -252,6 +259,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                             inv.waterFee,
                             'm³',
                           ),
+                          if (inv.extraFee != 0)
+                            _extraRow(inv),
                           const Divider(height: 24),
                           Row(
                             children: [
@@ -267,6 +276,16 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                                       color: AppColors.primary)),
                             ],
                           ),
+                          if ((inv.notes ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Ghi chú: ${inv.notes!.trim()}',
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary)),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -288,50 +307,92 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                                         fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 8),
                                 Text('Chủ nhà: $ownerName'),
-                                Text('Ngân hàng: $bankName'),
-                                Text('STK: $bankAccount'),
-                                Text('Nội dung CK: "$transferTemplate"'),
+                                if (payment != null) ...[
+                                  if (payment.bankName.isNotEmpty)
+                                    Text('Ngân hàng: ${payment.bankName}'),
+                                  Text('STK: ${payment.accountNumber}'),
+                                  if (payment.holder.isNotEmpty)
+                                    Text('Chủ TK: ${payment.holder}'),
+                                  if (transferContent.isNotEmpty)
+                                    Text('Nội dung CK: "$transferContent"'),
+                                ] else
+                                  const Text(
+                                    'Địa điểm chưa cấu hình tài khoản ngân hàng',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary),
+                                  ),
+                                if (payment != null && !payment.canBuildQr)
+                                  const Text(
+                                    'Chưa xác định được mã ngân hàng để tạo QR',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary),
+                                  ),
                                 Text('Zalo: $ownerPhone'),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Column(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                      color: Colors.grey.shade300),
-                                  borderRadius: BorderRadius.circular(6),
+                          if (showDynamic || showStatic) ...[
+                            const SizedBox(width: 8),
+                            Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(
+                                        color: Colors.grey.shade300),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: showDynamic
+                                      ? QrImageView(
+                                          data: qrPayload,
+                                          version: QrVersions.auto,
+                                          size: 130,
+                                          backgroundColor: Colors.white,
+                                        )
+                                      : staticQr,
                                 ),
-                                child: _location?.qrImagePath != null
-                                    ? Image.file(
-                                        File(_location!.qrImagePath!),
-                                        width: 110,
-                                        height: 110,
-                                        fit: BoxFit.contain,
-                                      )
-                                    : Image.asset('assets/images/qr.png',
-                                        width: 110,
-                                        height: 110,
-                                        fit: BoxFit.contain),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text('Quét QR thanh toán',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textSecondary)),
-                            ],
-                          ),
+                                const SizedBox(height: 4),
+                                Text(
+                                    showDynamic
+                                        ? 'Quét QR (đã gồm số tiền)'
+                                        : 'Quét QR thanh toán',
+                                    style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.textSecondary)),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ),
+                  if (footer.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        footer,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
+          if (qrPayload != null && staticQr != null)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: const Text('Dùng ảnh QR tĩnh'),
+              value: _useStatic,
+              onChanged: (v) => setState(() => _useStatic = v),
+            ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -363,6 +424,155 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                 : const Icon(Icons.share),
             label: Text(_sharing ? 'Đang tạo ảnh...' : 'Chia sẻ ảnh hóa đơn'),
           ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _copyText,
+            icon: const Icon(Icons.copy),
+            label: const Text('Copy nội dung'),
+          ),
+          if (!inv.isPaid) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _remind,
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: const Text('Nhắc đóng tiền'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Thông tin thanh toán CHỈ của địa điểm này (không fallback địa điểm khác).
+  PaymentInfo? _paymentInfo() => resolvePaymentInfo(_location);
+
+  /// Nội dung CK đã sanitize (dùng thống nhất cho dòng hiển thị, QR, text).
+  String _transferContent() {
+    final tpl = (_location?.transferTemplate ?? '').trim();
+    return sanitizeTransferContent(buildTransferContent(
+        tpl.isEmpty ? 'Phòng [PHONG] [THANG]' : tpl,
+        _room!.roomNumber,
+        _invoice!.month,
+        _invoice!.year));
+  }
+
+  String? _dynamicQrPayload(PaymentInfo? payment, String content) {
+    if (payment == null || !payment.canBuildQr) return null;
+    return buildVietQrPayload(
+      bankBin: payment.bankBin!,
+      accountNumber: payment.accountNumber,
+      amount: _invoice!.total,
+      description: content,
+    );
+  }
+
+  /// Ảnh QR tĩnh: ưu tiên ảnh riêng của địa điểm. Ảnh mặc định trong asset
+  /// (VietQR tĩnh ACB 970416 / STK 658746 — đã giải mã kiểm tra) CHỈ dùng khi
+  /// địa điểm đúng là tài khoản đó. Địa điểm chưa có STK → không hiện QR nào,
+  /// tránh khách chuyển nhầm vào tài khoản của nhà khác.
+  Widget? _staticQrImage() {
+    final path = _location?.qrImagePath;
+    if (path != null && path.isNotEmpty && File(path).existsSync()) {
+      return Image.file(File(path),
+          width: 110, height: 110, fit: BoxFit.contain);
+    }
+    if (isDefaultStaticQrAccount(_location)) {
+      return Image.asset('assets/images/qr.png',
+          width: 110, height: 110, fit: BoxFit.contain);
+    }
+    return null;
+  }
+
+  String _plainText({bool reminder = false}) {
+    final inv = _invoice!;
+    final pay = _paymentInfo();
+    final building = _location?.name ??
+        _settings[AppConstants.keyBuildingName] ??
+        AppConstants.defaultBuildingName;
+    if (reminder) {
+      return formatReminderText(
+        inv: inv,
+        roomNumber: _room!.roomNumber,
+        buildingName: building,
+        tenantName: _tenant?.fullName,
+        bankName: pay?.bankName,
+        bankAccount: pay?.accountNumber,
+        bankHolder: pay?.holder,
+        transferContent: _transferContent(),
+      );
+    }
+    return formatInvoiceText(
+      inv: inv,
+      roomNumber: _room!.roomNumber,
+      buildingName: building,
+      tenantName: _tenant?.fullName,
+      bankName: pay?.bankName,
+      bankAccount: pay?.accountNumber,
+      bankHolder: pay?.holder,
+      transferContent: _transferContent(),
+      footer: _location?.invoiceFooter ??
+          _settings[AppConstants.keyInvoiceFooter],
+    );
+  }
+
+  Future<void> _copyText() async {
+    await Clipboard.setData(ClipboardData(text: _plainText()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Đã copy nội dung hóa đơn')));
+  }
+
+  Future<void> _remind() async {
+    final text = _plainText(reminder: true);
+    final phone = _tenant?.phone?.trim() ?? '';
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (phone.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.sms_outlined),
+                title: const Text('Gửi SMS'),
+                subtitle: Text(phone),
+                onTap: () => Navigator.pop(ctx, 'sms'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.share),
+              title: const Text('Chia sẻ (Zalo…)'),
+              onTap: () => Navigator.pop(ctx, 'share'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'sms') {
+      final uri =
+          Uri(scheme: 'sms', path: phone, queryParameters: {'body': text});
+      final ok = await launchUrl(uri);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Không mở được ứng dụng tin nhắn')));
+      }
+    } else {
+      await Share.share(text);
+    }
+  }
+
+  Widget _extraRow(Invoice inv) {
+    final isPlus = inv.extraFee > 0;
+    final note = (inv.extraFeeNote ?? '').trim();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+              child: Text(
+                  '${isPlus ? 'Phụ phí' : 'Giảm trừ'}${note.isEmpty ? '' : ' ($note)'}')),
+          Text('${isPlus ? '' : '-'}${FormatUtils.money(inv.extraFee.abs())}đ',
+              style: TextStyle(color: isPlus ? null : Colors.green.shade700)),
         ],
       ),
     );

@@ -8,6 +8,14 @@ class InvoiceRepository {
     return rows.map(Invoice.fromMap).toList();
   }
 
+  Future<Invoice?> getById(int id) async {
+    final db = await DatabaseHelper.instance.db;
+    final rows =
+        await db.query('invoices', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) return null;
+    return Invoice.fromMap(rows.first);
+  }
+
   Future<List<Invoice>> getByMonth(int month, int year) async {
     final db = await DatabaseHelper.instance.db;
     final rows = await db.query(
