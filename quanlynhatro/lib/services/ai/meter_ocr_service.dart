@@ -98,12 +98,13 @@ List<String> checkMeterReading({
   return w;
 }
 
-/// Nén ảnh gửi AI/lưu trữ: cạnh dài 1024px, JPG 80%, đã xoay theo EXIF.
+/// Nén ảnh gửi AI/lưu trữ: cạnh dài tối đa [maxSide] px (mặc định 1024), JPG 80%,
+/// đã xoay theo EXIF.
 /// Chạy trong Isolate để không đứng UI.
-Future<Uint8List> compressMeterImage(Uint8List bytes) =>
-    Isolate.run(() => _compressSync(bytes));
+Future<Uint8List> compressMeterImage(Uint8List bytes, {int maxSide = 1024}) =>
+    Isolate.run(() => _compressSync(bytes, maxSide));
 
-Uint8List _compressSync(Uint8List bytes) {
+Uint8List _compressSync(Uint8List bytes, int maxSide) {
   img.Image? decoded;
   try {
     decoded = img.decodeImage(bytes);
@@ -115,10 +116,10 @@ Uint8List _compressSync(Uint8List bytes) {
         'Không đọc được file ảnh này. Hãy chọn ảnh JPG hoặc PNG.');
   }
   var image = img.bakeOrientation(decoded);
-  if (image.width > 1024 || image.height > 1024) {
+  if (image.width > maxSide || image.height > maxSide) {
     image = image.width >= image.height
-        ? img.copyResize(image, width: 1024)
-        : img.copyResize(image, height: 1024);
+        ? img.copyResize(image, width: maxSide)
+        : img.copyResize(image, height: maxSide);
   }
   return Uint8List.fromList(img.encodeJpg(image, quality: 80));
 }

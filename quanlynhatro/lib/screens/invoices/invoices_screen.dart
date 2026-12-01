@@ -5,10 +5,13 @@ import '../../config/constants.dart';
 import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
 import '../../utils/format_utils.dart';
+import '../../widgets/ai_feature_widgets.dart';
 import '../../widgets/location_selector.dart';
 import '../locations/location_form_screen.dart';
 import '../meter/meter_reading_screen.dart';
+import 'bank_reconcile_flow.dart';
 import 'invoice_create_screen.dart';
 import 'invoice_detail_screen.dart';
 import 'payment_actions.dart';
@@ -26,6 +29,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   List<Invoice> _invoices = [];
   String? _loadedKey;
   String _filter = 'all'; // all / unpaid / partial / paid / missing
+  bool _showReconcile = false; // công tắc "Đối khớp chuyển khoản" + AI sẵn sàng
 
   @override
   void initState() {
@@ -38,8 +42,14 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   Future<void> _load() async {
     final app = context.read<AppState>();
     _loadedKey = _keyOf(app);
+    final flagsFuture = loadAiFlags(context);
     final list = await app.invoicesOfMonth(_month, _year);
-    if (mounted) setState(() => _invoices = list);
+    final flags = await flagsFuture;
+    if (!mounted) return;
+    setState(() {
+      _invoices = list;
+      _showReconcile = flags.isVisible(AiFeature.bankReconcile);
+    });
   }
 
   Future<void> _changeMonth() async {
@@ -113,6 +123,13 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
               builder: (_) => const LocationFormScreen(),
             )),
           ),
+          if (_showReconcile)
+            IconButton(
+              tooltip: 'Đối khớp CK (AI)',
+              icon: const Icon(Icons.account_balance_outlined),
+              onPressed: () => startBankReconcile(context,
+                  month: _month, year: _year),
+            ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),

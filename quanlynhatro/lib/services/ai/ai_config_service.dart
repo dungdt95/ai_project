@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../repositories/settings_repository.dart';
+import 'ai_feature_flags.dart';
 import 'gemini_client.dart';
 
 /// Cấu hình trợ lý AI. API key nằm trong flutter_secure_storage; các thiết lập
@@ -15,6 +16,9 @@ class AiConfigService {
   static const String keyEnabled = 'ai_enabled';
   static const String keyModels = 'ai_models';
   static const String keyConsentAt = 'ai_privacy_consent_at';
+  static const String keyFeatMeter = 'ai_feat_meter';
+  static const String keyFeatIdCard = 'ai_feat_idcard';
+  static const String keyFeatBank = 'ai_feat_bank';
 
   final SettingsRepository _settings;
   final FlutterSecureStorage _secure;
@@ -83,6 +87,36 @@ class AiConfigService {
   /// Đã bật + có key: đủ điều kiện gọi AI (chưa tính đồng ý quyền riêng tư).
   Future<bool> isReady() async =>
       await isEnabled() && await getApiKey() != null;
+
+  static String featureKey(AiFeature f) {
+    switch (f) {
+      case AiFeature.meterOcr:
+        return keyFeatMeter;
+      case AiFeature.idCardOcr:
+        return keyFeatIdCard;
+      case AiFeature.bankReconcile:
+        return keyFeatBank;
+    }
+  }
+
+  /// Công tắc riêng của một tính năng (chưa lưu -> giá trị mặc định).
+  Future<bool> isFeatureOn(AiFeature f) async {
+    final v = await _settings.get(featureKey(f));
+    if (v == null) return const AiFeatureFlags().isSwitchOn(f);
+    return v == '1';
+  }
+
+  Future<void> setFeatureOn(AiFeature f, bool on) =>
+      _settings.set(featureKey(f), on ? '1' : '0');
+
+  /// Gom AI tổng + key + 3 công tắc để UI quyết định hiện/ẩn nút AI.
+  Future<AiFeatureFlags> getFeatureFlags() async => AiFeatureFlags(
+        aiEnabled: await isEnabled(),
+        hasKey: await getApiKey() != null,
+        meterOcr: await isFeatureOn(AiFeature.meterOcr),
+        idCardOcr: await isFeatureOn(AiFeature.idCardOcr),
+        bankReconcile: await isFeatureOn(AiFeature.bankReconcile),
+      );
 
   /// Gọi thử một câu hỏi ngắn qua chuỗi model. Trả tên model đã phản hồi.
   /// Ném [GeminiException] (tiếng Việt) khi lỗi.

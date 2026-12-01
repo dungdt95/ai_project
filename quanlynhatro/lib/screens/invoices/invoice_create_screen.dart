@@ -7,8 +7,10 @@ import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
 import '../../services/ai/meter_ocr_service.dart';
 import '../../services/ai/meter_scan_coordinator.dart';
+import '../../widgets/ai_feature_widgets.dart';
 import '../../widgets/meter_photo_widgets.dart';
 import '../../utils/format_utils.dart';
 import 'invoice_detail_screen.dart';
@@ -64,6 +66,7 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
   String? _waterAi;
   double? _elecAvg;
   double? _waterAvg;
+  bool _meterAi = false; // công tắc "Đọc số điện/nước qua ảnh" + AI sẵn sàng
 
   @override
   void initState() {
@@ -118,7 +121,9 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
       final room = await app.roomRepo.getById(widget.roomId!);
       if (room != null) await _selectRoom(room);
     }
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final flags = await loadAiFlags(context);
+    if (mounted) setState(() => _meterAi = flags.isVisible(AiFeature.meterOcr));
   }
 
   Future<void> _selectRoom(Room room) async {
@@ -551,15 +556,16 @@ class _InvoiceCreateScreenState extends State<InvoiceCreateScreen> {
             ),
             Row(
               children: [
-                MeterPhotoButtons(
-                  type: type,
-                  roomId: _selectedRoom!.id!,
-                  month: widget.month,
-                  year: widget.year,
-                  prevReading: () => _i(oldCtrl),
-                  avgUsage: () => isElec ? _elecAvg : _waterAvg,
-                  onResult: (r) => _applyCapture(type, newCtrl, r),
-                ),
+                if (_meterAi)
+                  MeterPhotoButtons(
+                    type: type,
+                    roomId: _selectedRoom!.id!,
+                    month: widget.month,
+                    year: widget.year,
+                    prevReading: () => _i(oldCtrl),
+                    avgUsage: () => isElec ? _elecAvg : _waterAvg,
+                    onResult: (r) => _applyCapture(type, newCtrl, r),
+                  ),
                 const Spacer(),
                 if (image != null) MeterThumb(relPath: image),
               ],

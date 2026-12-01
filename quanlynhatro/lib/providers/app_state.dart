@@ -156,6 +156,15 @@ class AppState extends ChangeNotifier {
     return _invoiceRepo.getByMonthAndRooms(month, year, roomIds);
   }
 
+  /// Hóa đơn còn phải thu (needsPayment) của location hiện tại, từ đầu đến hết
+  /// tháng đang xem (gồm các tháng trước còn nợ). Kỳ cũ nhất trước.
+  Future<List<Invoice>> unpaidInvoicesUpTo(int month, int year) async {
+    if (_currentLocationId == -1) return [];
+    final roomIds = await _roomRepo.getIdsByLocation(_currentLocationId);
+    final all = await _invoiceRepo.getUpToMonthByRooms(month, year, roomIds);
+    return all.where((i) => i.needsPayment).toList();
+  }
+
   /// Hóa đơn của TẤT CẢ location (dùng cho báo cáo tổng hợp).
   Future<List<Invoice>> invoicesOfMonthAll(int month, int year) =>
       _invoiceRepo.getByMonth(month, year);

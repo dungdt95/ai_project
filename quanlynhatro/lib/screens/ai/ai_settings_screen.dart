@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../config/constants.dart';
 import '../../providers/app_state.dart';
 import '../../services/ai/ai_config_service.dart';
+import '../../services/ai/ai_feature_flags.dart';
 import '../../services/ai/gemini_client.dart';
 import '../../services/ai/pending_scan_queue.dart';
 import '../../widgets/meter_photo_widgets.dart';
@@ -22,6 +23,7 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
   final _keyCtrl = TextEditingController();
   final _modelsCtrl = TextEditingController();
   bool _enabled = false;
+  AiFeatureFlags _flags = AiFeatureFlags.off;
   bool _showKey = false;
   bool _loading = true;
   bool _testing = false;
@@ -54,10 +56,12 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
     final key = await _config.getApiKey();
     final models = await _config.getModels();
     final consent = await _config.getConsentAt();
+    final flags = await _config.getFeatureFlags();
     final pending = await _queue.all();
     if (!mounted) return;
     setState(() {
       _enabled = enabled;
+      _flags = flags;
       _keyCtrl.text = key ?? '';
       _modelsCtrl.text = models.join('\n');
       _consentAt = consent;
@@ -70,12 +74,27 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
     await _config.setApiKey(_keyCtrl.text);
     await _config.setModels(AiConfigService.parseModels(_modelsCtrl.text));
     await _config.setEnabled(_enabled);
+    await _refreshFlags();
+  }
+
+  /// Nạp lại cờ hiển thị và báo các tab đang mở cập nhật nút AI.
+  Future<void> _refreshFlags() async {
+    final flags = await _config.getFeatureFlags();
+    if (!mounted) return;
+    setState(() => _flags = flags);
+    context.read<AppState>().notifyDataChanged();
   }
 
   Future<void> _toggle(bool v) async {
     if (v && !await _confirmConsentIfNeeded()) return;
     setState(() => _enabled = v);
     await _config.setEnabled(v);
+    await _refreshFlags();
+  }
+
+  Future<void> _toggleFeature(AiFeature f, bool v) async {
+    await _config.setFeatureOn(f, v);
+    await _refreshFlags();
   }
 
   Future<bool> _confirmConsentIfNeeded() async {
@@ -138,6 +157,41 @@ class _AiSettingsScreenState extends State<AiSettingsScreen> {
                       'Đọc số công tơ điện/nước từ ảnh chụp. AI chỉ điền sẵn, bạn vẫn kiểm tra và bấm Lưu.'),
                   contentPadding: EdgeInsets.zero,
                 ),
+                const Divider(),
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text('Tính năng AI',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                const Text(
+                    'Mỗi tính năng bật/tắt riêng. Tắt thì nút tương ứng được ẩn, '
+                    'app hoạt động như chưa có AI. Cần bật Trợ lý AI và có API key.',
+                    style: TextStyle(
+                        fontSize: 12, color: AppColors.textSecondary)),
+                SwitchListTile(
+                  value: _flags.meterOcr,
+                  onChanged: (v) => _toggleFeature(AiFeature.meterOcr, v),
+                  title: const Text('Đọc số điện/nước qua ảnh'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+                SwitchListTile(
+                  value: _flags.idCardOcr,
+                  onChanged: (v) => _toggleFeature(AiFeature.idCardOcr, v),
+                  title: const Text('Quét CCCD khi thêm khách'),
+                  subtitle: const Text(
+                      'Cần khách đồng ý cho chụp. Ảnh không được lưu lại.'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+                SwitchListTile(
+                  value: _flags.bankReconcile,
+                  onChanged: (v) => _toggleFeature(AiFeature.bankReconcile, v),
+                  title: const Text(
+                      'Đối khớp chuyển khoản từ ảnh chụp màn hình'),
+                  subtitle: const Text(
+                      'AI chỉ đọc giao dịch; bạn xác nhận từng khoản trước khi ghi thu.'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+                const Divider(),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _keyCtrl,

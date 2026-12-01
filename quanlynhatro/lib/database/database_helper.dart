@@ -14,7 +14,7 @@ class DatabaseHelper {
   static Database? _db;
 
   static const String dbName = 'quanlynhatro.db';
-  static const int dbVersion = 5;
+  static const int dbVersion = 6;
 
   Future<Database> get db async {
     _db ??= await _open();
@@ -49,6 +49,7 @@ class DatabaseHelper {
     if (oldVersion < 3 && newVersion >= 3) await _upgradeV2toV3(db);
     if (oldVersion < 4 && newVersion >= 4) await _upgradeV3toV4(db);
     if (oldVersion < 5 && newVersion >= 5) await _upgradeV4toV5(db);
+    if (oldVersion < 6 && newVersion >= 6) await _upgradeV5toV6(db);
   }
 
   /// Mở DB bằng factory/đường dẫn tùy ý (test dùng sqflite_common_ffi).
@@ -145,6 +146,8 @@ class DatabaseHelper {
         id_back_path TEXT,
         contract_image_path TEXT,
         move_out_date TEXT,
+        birth_date TEXT,
+        permanent_address TEXT,
         FOREIGN KEY (room_id) REFERENCES rooms (id)
       )
     ''');
@@ -347,6 +350,12 @@ class DatabaseHelper {
         'transfer'
       FROM invoices WHERE is_paid = 1
     ''');
+  }
+
+  /// v6: thông tin đọc từ CCCD (ngày sinh, hộ khẩu thường trú) của khách.
+  static Future<void> _upgradeV5toV6(Database db) async {
+    await db.execute('ALTER TABLE tenants ADD COLUMN birth_date TEXT');
+    await db.execute('ALTER TABLE tenants ADD COLUMN permanent_address TEXT');
   }
 
   Future<void> resetDatabase() async {

@@ -12,9 +12,10 @@ import '../services/ai/meter_scan_coordinator.dart';
 import '../services/media_store.dart';
 
 const String kAiPrivacyText =
-    'Khi dùng AI, ảnh công tơ sẽ được gửi lên máy chủ của Google (Gemini) để '
-    'đọc số. Với gói miễn phí, Google có thể dùng dữ liệu gửi lên để cải thiện '
-    'sản phẩm. Đừng chụp ảnh có thông tin cá nhân nhạy cảm. AI chỉ điền sẵn số, '
+    'Khi dùng AI, ảnh (công tơ, CCCD, ảnh chụp màn hình giao dịch) sẽ được gửi '
+    'lên máy chủ của Google (Gemini) để '
+    'đọc thông tin. Với gói miễn phí, Google có thể dùng dữ liệu gửi lên để cải thiện '
+    'sản phẩm. Đừng chụp ảnh có thông tin cá nhân nhạy cảm. AI chỉ điền sẵn, '
     'bạn luôn kiểm tra lại trước khi lưu.';
 
 /// Hộp thoại đồng ý quyền riêng tư (hiện ở lần dùng AI đầu tiên).
@@ -42,11 +43,13 @@ bool get supportsCamera =>
 
 /// Chọn ảnh từ camera/thư viện và nén (cạnh dài 1024, JPG 80).
 /// Trả null nếu người dùng hủy. Hiện snackbar nếu ảnh lỗi.
-Future<Uint8List?> pickAndCompress(BuildContext context, ImageSource source) async {
+Future<Uint8List?> pickAndCompress(BuildContext context, ImageSource source,
+    {int maxSide = 1024}) async {
   final picked = await ImagePicker().pickImage(source: source);
   if (picked == null) return null;
   try {
-    return await compressMeterImage(await picked.readAsBytes());
+    return await compressMeterImage(await picked.readAsBytes(),
+        maxSide: maxSide);
   } on GeminiException catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));

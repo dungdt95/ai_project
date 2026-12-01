@@ -42,6 +42,22 @@ class InvoiceRepository {
     return rows.map(Invoice.fromMap).toList();
   }
 
+  /// Hóa đơn của các phòng trong [roomIds] từ đầu đến hết tháng [month]/[year]
+  /// (kỳ cũ nhất trước). Dùng cho đối khớp chuyển khoản.
+  Future<List<Invoice>> getUpToMonthByRooms(
+      int month, int year, List<int> roomIds) async {
+    if (roomIds.isEmpty) return [];
+    final db = await DatabaseHelper.instance.db;
+    final placeholders = roomIds.map((_) => '?').join(',');
+    final rows = await db.rawQuery(
+      '$_select WHERE i.room_id IN ($placeholders) '
+      'AND (i.year < ? OR (i.year = ? AND i.month <= ?)) '
+      'ORDER BY i.year ASC, i.month ASC, i.room_id ASC',
+      [...roomIds, year, year, month],
+    );
+    return rows.map(Invoice.fromMap).toList();
+  }
+
   Future<List<Invoice>> getByRoom(int roomId) async {
     final db = await DatabaseHelper.instance.db;
     final rows = await db.rawQuery(

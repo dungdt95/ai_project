@@ -26,9 +26,9 @@
 |-------|---------------|------------|-------------|
 | **Phase 0** | Nâng toolchain, dọn analyze, hạ tầng test (DB in-memory + test migration) | giữ `v2` | Thấp |
 | **Phase 1** | Vá 8 lỗi + VietQR động + Phụ phí/Giảm trừ + Thu tiền 1 chạm + Lọc/Tìm + Copy text & nhắc nợ | `v2 → v3` | Trung bình |
-| **Phase 2** | AI (Gemini BYOK) + Đọc số điện/nước qua ảnh + Quét CCCD + Đối khớp CK | `v3 → v4` | Cao |
+| **Phase 2** | AI (Gemini BYOK) + Đọc số điện/nước qua ảnh + Quét CCCD + Đối khớp CK | `v3 → v4` (2A); `v5 → v6` (2B: `tenants.birth_date`, `tenants.permanent_address`) | Cao |
 | **Phase 3** | Thu–Chi & Lợi nhuận + Quyết toán trả phòng + Gia hạn HĐ + Lịch sử khách + Công nợ/Thu từng phần + Người ở cùng & Ảnh giấy tờ | `v4 → v5` | Cao |
-| **Phase 4** | Xuất Excel + Biểu đồ + Tài sản & Bảo trì + Nhắc lịch + Trợ lý AI | `v5 → v6` | Trung bình–Cao |
+| **Phase 4** | Xuất Excel + Biểu đồ + Tài sản & Bảo trì + Nhắc lịch + Trợ lý AI | `v6 → v7` | Trung bình–Cao |
 
 ---
 
@@ -151,6 +151,12 @@ ALTER TABLE rooms    ADD COLUMN meter_label TEXT;       -- nhãn dán trên côn
   - Prompt và schema lấy đúng như nguyên mẫu (đã kiểm chứng), đặt trong code dưới dạng hằng số có test snapshot.
 - **Chia Phase 2:** **2A** = nền tảng AI + đọc số điện + hàng đợi + lưu ảnh/backup (làm ngay). **2B** = quét CCCD + đối khớp chuyển khoản (làm sau khi 2A được nghiệm thu).
 
+### 2.4c Phạm vi 2B đã chốt (2026-12-01) — Quét CCCD + Đối khớp CK, DB v5 → v6
+- **Công tắc riêng từng tính năng AI** (`AiSettingsScreen` > "Tính năng AI", lưu qua `AiConfigService`, hàm thuần `AiFeatureFlags.isVisible`): *Đọc số điện/nước qua ảnh* (mặc định BẬT, giữ hành vi 2A) · *Quét CCCD khi thêm khách* (mặc định TẮT) · *Đối khớp chuyển khoản từ ảnh chụp màn hình* (mặc định TẮT). Nút AI chỉ hiện khi AI tổng bật + có key + công tắc của tính năng bật; ngược lại màn hình y như khi chưa có AI (kể cả nút camera/quét hàng loạt/quét ảnh chờ của 2A).
+- **DB v6** (không sửa migration v5): `tenants.birth_date TEXT`, `tenants.permanent_address TEXT` (tùy chọn). *(Phase 4 dời thành v6 → v7.)*
+- **Quét CCCD** (`id_card_ocr_service`): chỉ mặt trước; số CCCD 12 chữ số (CMND 9 số cảnh báo nhẹ), ngày sinh `dd/MM/yyyy` hợp lệ, họ tên không rỗng — kiểm tra bằng code. Hộp thoại bắt buộc tick *"Khách thuê đã đồng ý cho chụp và xử lý ảnh CCCD"* + cảnh báo gửi Google Gemini; chỉ điền sẵn form, **không lưu ảnh**.
+- **Đối khớp CK** (`bank_reconcile_service`): AI chỉ trích xuất giao dịch tiền VÀO từ ảnh chụp màn hình; khớp thuần Dart: mã phòng (token riêng) + đúng số tiền → *strong*; mã phòng + thiếu → *partial*; mã phòng + dư → *review*; không mã phòng + đúng số tiền của duy nhất 1 HĐ → *amountOnly*; còn lại không gợi ý. Mỗi giao dịch ≤ 1 HĐ, mỗi HĐ ≤ 1 giao dịch. Chỉ strong/partial tick sẵn; chỉ ghi `payments` (transfer, note "Đối khớp CK: …") sau khi người dùng bấm xác nhận. Không có hàng đợi offline cho 2 tính năng này.
+
 ### 2.5. Nghiệm thu Phase 2
 - [ ] Bộ 10 ảnh công tơ điện mẫu: đọc đúng ≥ 9/10 (dùng `tool/eval_meter_ocr.dart`); ảnh sai phải có cảnh báo vàng hoặc lệch dễ nhận ra. *(Nước: pending ảnh.)*
 - [ ] Tắt mạng vẫn chụp/lưu; có mạng quét hàng loạt thành công.
@@ -222,7 +228,7 @@ ALTER TABLE tenants ADD COLUMN move_out_date TEXT;
 
 ---
 
-## PHASE 4 — Báo Cáo Nâng Cao, Tự Động Hóa & Trợ Lý AI (DB v5 → v6)
+## PHASE 4 — Báo Cáo Nâng Cao, Tự Động Hóa & Trợ Lý AI (DB v6 → v7)
 
 ### 4.1. Database
 ```sql
@@ -253,7 +259,7 @@ CREATE TABLE IF NOT EXISTS maintenance_logs (
 - [ ] File `.xlsx` mở đúng trên Excel / Google Sheets, đúng số liệu, có dấu.
 - [ ] Biểu đồ hiển thị tốt trên màn nhỏ và Windows.
 - [ ] Trợ lý AI trả lời dựa trên dữ liệu thật (mỗi câu trả lời số liệu đến từ tool call).
-- [ ] Backup/Restore DB v6 + ảnh QR + ảnh `media/` trên thiết bị khác giữ nguyên.
+- [ ] Backup/Restore DB v7 + ảnh QR + ảnh `media/` trên thiết bị khác giữ nguyên.
 
 ---
 

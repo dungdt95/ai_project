@@ -60,8 +60,9 @@
 - [x] 2.6 `AiSettingsScreen` + thông báo quyền riêng tư
 - [x] 2.7 `meter_ocr_service` + kiểm tra hợp lý bằng code + UI ghi số / tạo HĐ
 - [x] 2.8 Hàng đợi "chụp trước, quét sau"
-- [ ] 2.9 `id_card_ocr_service` + nút Quét CCCD
-- [ ] 2.10 `bank_reconcile_service` (trích xuất AI + khớp thuần Dart) + test khớp + UI
+- [x] 2.9 `id_card_ocr_service` + nút Quét CCCD (DB v6 `birth_date`/`permanent_address`, hộp thoại đồng ý của khách, không lưu ảnh) + test
+- [x] 2.10 `bank_reconcile_service` (trích xuất AI + khớp thuần Dart) + test khớp + UI "Đối khớp CK" (xác nhận mới ghi)
+- [x] 2.9b Công tắc bật/tắt riêng từng tính năng AI (đọc số mặc định BẬT; CCCD + đối khớp mặc định TẮT) + `AiFeatureFlags` + test; nút AI ẩn khi tắt
 - [x] 2.11a Bộ 10 ảnh công tơ ĐIỆN thật + đáp án (`docs/meter_samples/elec_2026_11_ground_truth.json`) — *chủ nhà xác nhận 3 mục needs_confirm*
 - [x] 2.11b `tool/eval_meter_ocr.dart` đạt ≥ 9/10 trên bộ ảnh điện (cần Gemini API key) — chạy thật 2026-12-01: 10/10, nhãn 10/10, model gemini-flash-lite-latest (`dart run tool/eval_meter_ocr.dart`)
 - [x] 2.11c Gợi ý phòng từ nhãn dán (T2-1 → 201)
@@ -69,9 +70,9 @@
 - [x] 2.13 `rooms.meter_label` (migration v4 gợi ý theo số phòng, sửa được ở RoomFormScreen) + khớp nhãn đã chuẩn hóa + test
 - [x] 2.14 Chuỗi model dự phòng (503/429/timeout) + timeout 30s + test bằng client giả
 - [x] 2.15 Nguyên mẫu prompt đạt 10/10 (`docs/meter_samples/prototype/`)
-> **Phạm vi 2A** (đang làm): 2.1–2.8, 2.11b, 2.11c, 2.13, 2.14. **2B** (sau): 2.9, 2.10.
+> **Phạm vi 2A**: 2.1–2.8, 2.11b, 2.11c, 2.13, 2.14. **2B** (code xong, chờ kiểm tay): 2.9, 2.10, 2.9b (DB v6).
 - [x] **R** Phase 2A (code) — reviewer duyệt 2026-12-01: eval chạy lại 10/10; đã sửa lỗi chụp lại cùng phòng ghi đè file → thumbnail hiện ảnh cũ do cache (tên file duy nhất + 2 test, tổng 91 test); loại `docs/**` khỏi analyze. Chờ kiểm tay trên điện thoại.
-- [ ] **R** Phase 2B (CCCD + đối khớp CK) — **ĐANG LÀM** (người dùng 2026-12-01: làm trước, không được ảnh hưởng chức năng cũ, có công tắc bật/tắt riêng từng tính năng AI). Lưu ý: máy nhận tiền có thể khác máy cài app → đối khớp CK chỉ dựa trên ảnh chụp màn hình, không dựa vào thông báo. Trước khi làm cần chốt: gói Gemini (miễn phí/trả phí) cho ảnh CCCD, đồng ý của khách thuê, cột ngày sinh/địa chỉ, quy tắc khớp.
+- [x] **R** Phase 2B — reviewer duyệt 2026-12-01: đã sửa lỗi quét lại cùng ảnh sao kê ghi thu 2 lần (dấu vân tay giao dịch trong ghi chú payment + lọc trước khi khớp + chặn ở writer, 2 test; tổng 184). Chất lượng đọc CCCD/sao kê thật chưa nghiệm thu (chưa có ảnh mẫu).
 
 ## Phase 3 — Nghiệp vụ sâu (DB v4 → v5)
 - [x] 3.1 Migration v5 (`expenses`, `payments`, `prev_debt`, `debt_carried_to`, `room_members`, cột ảnh tenant, `move_out_date`) + migrate payments + test
@@ -84,8 +85,8 @@
 - [ ] 3.8 Người ở cùng & ảnh giấy tờ
 - [x] **R** Phase 3A — reviewer duyệt 2026-12-01: đã sửa QR vẫn hiện cho HĐ đã thu đủ/đã kết chuyển (nguy cơ khách trả 2 lần) + HĐ tổng 0 kẹt "Chưa thu" (4 test, tổng 118). Còn 3B: 3.3, 3.5, 3.8.
 
-## Phase 4 — Báo cáo nâng cao & tự động hóa (DB v5 → v6)
-- [ ] 4.1 Migration v6 (`room_assets`, `maintenance_logs`) + cascade + test
+## Phase 4 — Báo cáo nâng cao & tự động hóa (DB v6 → v7)
+- [ ] 4.1 Migration v7 (`room_assets`, `maintenance_logs`) + cascade + test
 - [ ] 4.2 Gói: fl_chart ___ · flutter_local_notifications ___ · timezone ___ · local_auth ___
 - [ ] 4.3 Xuất Excel + test đọc lại
 - [ ] 4.4 Biểu đồ + tỷ lệ lấp đầy

@@ -17,8 +17,8 @@ void main() {
     } catch (_) {}
   });
 
-  test('dbVersion = 5', () {
-    expect(DatabaseHelper.dbVersion, 5);
+  test('dbVersion = 6', () {
+    expect(DatabaseHelper.dbVersion, 6);
   });
 
   test('migration v1 -> v2: có bảng locations + cột rooms.location_id',
@@ -167,7 +167,7 @@ void main() {
     await db.close();
   });
 
-  test('schema cài mới v5 == schema sau migration v1 -> v5', () async {
+  test('schema cài mới v6 == schema sau migration v1 -> v6', () async {
     final freshPath = dbPathIn(dir, 'fresh.db');
     final migPath = dbPathIn(dir, 'mig.db');
     await buildV1File(migPath);

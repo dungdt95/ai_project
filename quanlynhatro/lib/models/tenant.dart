@@ -13,6 +13,8 @@ class Tenant {
   final String? idBackPath;
   final String? contractImagePath;
   final DateTime? moveOutDate; // ngày trả phòng
+  final DateTime? birthDate; // ngày sinh (từ CCCD, tùy chọn)
+  final String? permanentAddress; // hộ khẩu thường trú (từ CCCD, tùy chọn)
 
   Tenant({
     this.id,
@@ -29,6 +31,8 @@ class Tenant {
     this.idBackPath,
     this.contractImagePath,
     this.moveOutDate,
+    this.birthDate,
+    this.permanentAddress,
   });
 
   int? daysToExpire() {
@@ -64,6 +68,8 @@ class Tenant {
     String? idBackPath,
     String? contractImagePath,
     DateTime? moveOutDate,
+    DateTime? birthDate,
+    String? permanentAddress,
   }) {
     return Tenant(
       id: id ?? this.id,
@@ -80,6 +86,8 @@ class Tenant {
       idBackPath: idBackPath ?? this.idBackPath,
       contractImagePath: contractImagePath ?? this.contractImagePath,
       moveOutDate: moveOutDate ?? this.moveOutDate,
+      birthDate: birthDate ?? this.birthDate,
+      permanentAddress: permanentAddress ?? this.permanentAddress,
     );
   }
 
@@ -98,6 +106,8 @@ class Tenant {
         'id_back_path': idBackPath,
         'contract_image_path': contractImagePath,
         'move_out_date': moveOutDate?.toIso8601String(),
+        'birth_date': birthDate?.toIso8601String(),
+        'permanent_address': permanentAddress,
       };
 
   factory Tenant.fromMap(Map<String, dynamic> map) => Tenant(
@@ -121,5 +131,9 @@ class Tenant {
         moveOutDate: map['move_out_date'] != null
             ? DateTime.tryParse(map['move_out_date'] as String)
             : null,
+        birthDate: map['birth_date'] != null
+            ? DateTime.tryParse(map['birth_date'] as String)
+            : null,
+        permanentAddress: map['permanent_address'] as String?,
       );
 }

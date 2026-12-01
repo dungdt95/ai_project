@@ -58,7 +58,8 @@ void main() {
   test('migration v4 -> v5: HĐ đã thu có đúng 1 payment bằng Invoice.total',
       () async {
     final path = await buildV4File();
-    final db = await DatabaseHelper.openWithFactory(databaseFactory, path);
+    final db = await DatabaseHelper.openWithFactory(databaseFactory, path,
+        version: 5);
     expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 5);
 
     final invoices = await db.query('invoices', orderBy: 'id');
@@ -120,9 +121,9 @@ void main() {
     // Bước kiểm tra của BackupService.restore
     await BackupService.assertBackupDbCompatible(databaseFactory, path);
     expect(await BackupService.readUserVersion(databaseFactory, path), 4);
-    // Mở bằng onUpgrade của app -> v5
+    // Mở bằng onUpgrade của app (v5 -> v6 khi app lên v6)
     final db = await DatabaseHelper.openWithFactory(databaseFactory, path);
-    expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 5);
+    expect((await db.rawQuery('PRAGMA user_version')).first.values.first, 6);
     expect((await db.query('payments')).length, 3);
     await db.close();
   });

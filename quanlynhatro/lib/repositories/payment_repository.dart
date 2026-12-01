@@ -64,6 +64,18 @@ class PaymentRepository {
     return rows.map(Payment.fromMap).toList();
   }
 
+  /// Các ghi chú payment đã tồn tại trong [notes] (dùng chống ghi trùng khi
+  /// đối khớp chuyển khoản: mỗi giao dịch ngân hàng có ghi chú riêng).
+  Future<Set<String>> existingNotes(Iterable<String> notes) async {
+    final list = notes.toSet().toList();
+    if (list.isEmpty) return {};
+    final db = await DatabaseHelper.instance.db;
+    final ph = List.filled(list.length, '?').join(',');
+    final rows = await db.rawQuery(
+        'SELECT DISTINCT note FROM payments WHERE note IN ($ph)', list);
+    return {for (final r in rows) r['note'] as String};
+  }
+
   /// Ghi 1 lần thu rồi đồng bộ is_paid. Trả id payment.
   Future<int> add(Payment payment) async {
     final db = await DatabaseHelper.instance.db;

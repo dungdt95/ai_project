@@ -7,10 +7,12 @@ import '../../config/constants.dart';
 import '../../models/invoice.dart';
 import '../../models/room.dart';
 import '../../providers/app_state.dart';
+import '../../services/ai/ai_feature_flags.dart';
 import '../../services/ai/gemini_client.dart';
 import '../../services/ai/meter_ocr_service.dart';
 import '../../services/ai/meter_scan_coordinator.dart';
 import '../../utils/meter_label.dart';
+import '../../widgets/ai_feature_widgets.dart';
 import '../../widgets/meter_photo_widgets.dart';
 import '../../utils/format_utils.dart';
 
@@ -82,6 +84,7 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
   bool _scanning = false;
   String _scanStatus = '';
   int _pendingCount = 0;
+  bool _meterAi = false; // công tắc "Đọc số điện/nước qua ảnh" + AI sẵn sàng
   MeterScanCoordinator? _coord;
 
   @override
@@ -102,6 +105,7 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
 
   Future<void> _load() async {
     final app = context.read<AppState>();
+    final flagsFuture = loadAiFlags(context);
     final loc = app.currentLocation;
     _elecPrice = loc?.elecPrice ?? AppConstants.defaultElecPrice;
     _waterPrice = loc?.waterPrice ?? AppConstants.defaultWaterPrice;
@@ -130,10 +134,12 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
             MeterScanCoordinator.averageUsage(history.map((i) => i.waterUsed));
       items.add(meter);
     }
+    final flags = await flagsFuture;
     final pending = await _c.queue.forMonth(_month, _year);
     if (mounted) {
       setState(() {
         _items = items;
+        _meterAi = flags.isVisible(AiFeature.meterOcr);
         _loading = false;
         _pendingCount = pending.length;
       });
@@ -580,12 +586,13 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Quét ảnh hàng loạt (công tơ điện)',
-            icon: const Icon(Icons.collections_outlined),
-            onPressed: (_loading || _scanning) ? null : _batchScan,
-          ),
-          if (_pendingCount > 0)
+          if (_meterAi)
+            IconButton(
+              tooltip: 'Quét ảnh hàng loạt (công tơ điện)',
+              icon: const Icon(Icons.collections_outlined),
+              onPressed: (_loading || _scanning) ? null : _batchScan,
+            ),
+          if (_meterAi && _pendingCount > 0)
             IconButton(
               tooltip: 'Quét AI tất cả ảnh chờ ($_pendingCount)',
               icon: Badge(
@@ -821,15 +828,16 @@ class _MeterReadingScreenState extends State<MeterReadingScreen> {
           ),
           Row(
             children: [
-              MeterPhotoButtons(
-                type: type,
-                roomId: m.room.id!,
-                month: _month,
-                year: _year,
-                prevReading: () => isElec ? _elecOld(m) : _waterOld(m),
-                avgUsage: () => isElec ? m.elecAvg : m.waterAvg,
-                onResult: (r) => _applyCapture(m, type, r),
-              ),
+              if (_meterAi)
+                MeterPhotoButtons(
+                  type: type,
+                  roomId: m.room.id!,
+                  month: _month,
+                  year: _year,
+                  prevReading: () => isElec ? _elecOld(m) : _waterOld(m),
+                  avgUsage: () => isElec ? m.elecAvg : m.waterAvg,
+                  onResult: (r) => _applyCapture(m, type, r),
+                ),
               const Spacer(),
               if (image != null) MeterThumb(relPath: image, size: 40),
             ],
