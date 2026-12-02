@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:palette_generator/palette_generator.dart';
 import '../../../core/audio/player_provider.dart';
+import 'sleep_timer_button.dart';
 
 class NowPlayingScreen extends ConsumerStatefulWidget {
   const NowPlayingScreen({super.key});
@@ -75,6 +76,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             style: TextStyle(fontSize: 14, color: Colors.white60)),
         centerTitle: true,
         actions: [
+          const SleepTimerButton(),
           IconButton(
             icon: Icon(_showQueue ? Icons.queue_music : Icons.queue_music_outlined,
                 color: _showQueue ? const Color(0xFF1DB954) : Colors.white60),
@@ -170,12 +172,22 @@ class _QueueView extends ConsumerWidget {
                   fontWeight: FontWeight.bold)),
         ),
         Expanded(
-          child: ListView.builder(
+          child: ReorderableListView.builder(
+            buildDefaultDragHandles: false,
             itemCount: state.queue.length,
+            // onReorderItem đã trừ 1 khi kéo xuống nên newIndex là chỉ số cuối cùng.
+            onReorderItem: (oldIndex, newIndex) => ref
+                .read(playerProvider.notifier)
+                .moveQueueItem(oldIndex, newIndex),
             itemBuilder: (ctx, i) {
               final song = state.queue[i];
               final isCurrent = i == state.currentIndex;
               return ListTile(
+                key: ValueKey(song.filePath),
+                trailing: ReorderableDragStartListener(
+                  index: i,
+                  child: const Icon(Icons.drag_handle, color: Colors.white38),
+                ),
                 leading: isCurrent
                     ? const Icon(Icons.equalizer, color: Color(0xFF1DB954))
                     : Text('${i + 1}',

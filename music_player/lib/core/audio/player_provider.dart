@@ -9,6 +9,7 @@ import '../../features/library/domain/song.dart';
 import '../../core/database/hive_boxes.dart';
 import 'audio_handler.dart';
 import 'playback_resume.dart';
+import 'queue_ops.dart';
 
 final audioHandlerProvider = Provider<MusicAudioHandler>((ref) {
   throw UnimplementedError('Must be overridden in main');
@@ -198,6 +199,9 @@ class PlayResult {
   final bool selectedMissing;
 }
 
+/// Kết quả "Phát tiếp theo / Thêm vào hàng đợi" để UI báo người dùng.
+enum QueueAddResult { started, added, moved, unchanged, duplicate, missingFile }
+
 Future<bool> _fileExists(String path) => File(path).exists();
 
 class PlayerNotifier extends StateNotifier<PlayerState> {
@@ -357,6 +361,64 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       // Bài đang phát bị xoá: player tự sang bài kế, duration cập nhật theo stream.
       duration: wasCurrent ? Duration.zero : state.duration,
     );
+  }
+
+  /// Đổi thứ tự hàng đợi: bài [oldIndex] tới chỉ số cuối [newIndex] (đã quy đổi theo
+  /// ReorderableListView, xem [reorderTargetIndex]). Bài đang phát giữ nguyên.
+  Future<void> moveQueueItem(int oldIndex, int newIndex) async {
+    final r = moveItem(state.queue, state.currentIndex, oldIndex, newIndex);
+    if (r == null) return;
+    // Cập nhật state trước: sự kiện currentIndex từ player sẽ tra theo queue mới.
+    state = state.copyWith(queue: r.list, currentIndex: r.currentIndex);
+    await _handler.moveQueueItem(oldIndex, newIndex);
+    _persist();
+  }
+
+  /// "Phát tiếp theo". Khi shuffle bật, bài được đặt ngay sau bài đang phát cả trong
+  /// thứ tự xáo trộn (xem AnchoredShuffleOrder), nên thật sự phát kế tiếp.
+  Future<QueueAddResult> playNext(Song song) async {
+    if (state.queue.isEmpty) return _startWith(song);
+    final plan = planPlayNext(
+        state.queue.map((s) => s.filePath).toList(), state.currentIndex, song.filePath);
+    switch (plan.kind) {
+      case QueueOpKind.none:
+        return QueueAddResult.unchanged;
+      case QueueOpKind.move:
+        final r = moveItem(state.queue, state.currentIndex, plan.from, plan.to)!;
+        state = state.copyWith(queue: r.list, currentIndex: r.currentIndex);
+        await _handler.moveQueueItem(plan.from, plan.to, afterCurrent: true);
+        _persist();
+        return QueueAddResult.moved;
+      case QueueOpKind.insert:
+        return _insert(plan.to, song, afterCurrent: true);
+      case QueueOpKind.duplicate:
+        return QueueAddResult.duplicate;
+    }
+  }
+
+  /// "Thêm vào hàng đợi": thêm cuối, không cho trùng.
+  Future<QueueAddResult> addToQueue(Song song) async {
+    if (state.queue.isEmpty) return _startWith(song);
+    final plan = planAddToQueue(state.queue.map((s) => s.filePath).toList(), song.filePath);
+    if (plan.kind == QueueOpKind.duplicate) return QueueAddResult.duplicate;
+    return _insert(plan.to, song);
+  }
+
+  Future<QueueAddResult> _startWith(Song song) async {
+    final r = await playSong([song], 0);
+    return r.selectedMissing ? QueueAddResult.missingFile : QueueAddResult.started;
+  }
+
+  Future<QueueAddResult> _insert(int index, Song song, {bool afterCurrent = false}) async {
+    if (!await fileExists(song.filePath)) return QueueAddResult.missingFile;
+    // Đã await: hàng đợi có thể đổi trong lúc kiểm tra file; tính lại trước khi chèn.
+    if (state.queue.any((s) => s.filePath == song.filePath)) return QueueAddResult.duplicate;
+    final at = index.clamp(0, state.queue.length);
+    final r = insertItem(state.queue, state.currentIndex, at, song);
+    state = state.copyWith(queue: r.list, currentIndex: r.currentIndex);
+    await _handler.insertSongAt(at, song, afterCurrent: afterCurrent);
+    _persist();
+    return QueueAddResult.added;
   }
 
   Future<void> togglePlay() async =>

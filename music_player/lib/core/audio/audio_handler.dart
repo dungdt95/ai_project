@@ -3,11 +3,13 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../features/library/domain/song.dart';
+import 'queue_ops.dart';
 
 class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   final _player = AudioPlayer();
   // Giữ tham chiếu để xoá phần tử mà không phải nạp lại cả hàng đợi.
   ConcatenatingAudioSource? _source;
+  var _shuffleOrder = AnchoredShuffleOrder();
 
   MusicAudioHandler() {
     _player.playbackEventStream.listen(_broadcastState);
@@ -43,7 +45,9 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     mediaItem.add(items[startIndex]);
 
     final sources = songs.map((s) => AudioSource.uri(Uri.file(s.filePath))).toList();
-    final source = ConcatenatingAudioSource(children: sources);
+    // Mỗi nguồn cần ShuffleOrder riêng (nó giữ danh sách chỉ số theo nguồn).
+    _shuffleOrder = AnchoredShuffleOrder();
+    final source = ConcatenatingAudioSource(children: sources, shuffleOrder: _shuffleOrder);
     _source = source;
     await _player.setAudioSource(source,
         initialIndex: startIndex, initialPosition: initialPosition);
@@ -72,6 +76,45 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     queue.add(items);
     final cur = _player.currentIndex;
     if (cur != null && cur >= 0 && cur < items.length) mediaItem.add(items[cur]);
+  }
+
+  /// Chuyển bài [oldIndex] tới chỉ số cuối [newIndex] (đã trừ 1 theo quy ước
+  /// ReorderableListView). [afterCurrent]: khi shuffle, đặt bài ngay sau bài đang phát
+  /// trong thứ tự xáo trộn (dùng cho "Phát tiếp theo").
+  Future<void> moveQueueItem(int oldIndex, int newIndex, {bool afterCurrent = false}) async {
+    final cur = _player.currentIndex ?? 0;
+    final r = moveItem(queue.value, cur, oldIndex, newIndex);
+    if (r == null) return;
+    // Cập nhật queue trước để sự kiện currentIndex phát ra trong lúc move tra đúng bài.
+    queue.add(r.list);
+    // Phần đồng bộ của move (cập nhật shuffleOrder) chạy ngay khi gọi nên đặt/xoá cờ quanh lời gọi.
+    _shuffleOrder.anchor = afterCurrent ? r.currentIndex : null;
+    final f = _source?.move(oldIndex, newIndex);
+    _shuffleOrder.anchor = null;
+    await f;
+    _refreshMediaItem();
+  }
+
+  /// Chèn [song] tại [index]. [afterCurrent] như ở [moveQueueItem].
+  Future<void> insertSongAt(int index, Song song, {bool afterCurrent = false}) async {
+    final items = queue.value;
+    if (index < 0 || index > items.length || _source == null) return;
+    final cur = _player.currentIndex ?? 0;
+    final r = insertItem(items, cur, index, _songToMediaItem(song));
+    queue.add(r.list);
+    // Phần đồng bộ của insert (cập nhật shuffleOrder) chạy ngay khi gọi, nên đặt cờ trước
+    // và xoá ngay sau lời gọi, không cần giữ qua await.
+    _shuffleOrder.anchor = afterCurrent ? r.currentIndex : null;
+    final f = _source!.insert(index, AudioSource.uri(Uri.file(song.filePath)));
+    _shuffleOrder.anchor = null;
+    await f;
+    _refreshMediaItem();
+  }
+
+  void _refreshMediaItem() {
+    final cur = _player.currentIndex;
+    final q = queue.value;
+    if (cur != null && cur >= 0 && cur < q.length) mediaItem.add(q[cur]);
   }
 
   // ── Controls ─────────────────────────────────────────────────────────────────
@@ -139,6 +182,9 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   bool get playing => _player.playing;
   Duration get position => _player.position;
   int? get currentIndex => _player.currentIndex;
+  Duration? get duration => _player.duration;
+  Stream<void> get completedStream =>
+      _player.processingStateStream.where((s) => s == ProcessingState.completed);
 
   void _broadcastState(PlaybackEvent event) {
     final isPlaying = _player.playing;
@@ -177,4 +223,22 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         duration: Duration(milliseconds: s.durationMs),
         artUri: s.artworkPath != null ? Uri.file(s.artworkPath!) : null,
       );
+}
+
+/// Thứ tự xáo trộn của just_audio chèn phần tử mới ở vị trí ngẫu nhiên. Khi [anchor]
+/// được đặt (chỉ số, theo đánh số sau thao tác, của bài đang phát), phần tử mới được
+/// đặt ngay sau bài đó trong thứ tự phát để "Phát tiếp theo" đúng cả khi shuffle.
+class AnchoredShuffleOrder extends DefaultShuffleOrder {
+  int? anchor;
+
+  @override
+  void insert(int index, int count) {
+    final a = anchor;
+    if (a == null) return super.insert(index, count);
+    for (var i = 0; i < indices.length; i++) {
+      if (indices[i] >= index) indices[i] += count;
+    }
+    final pos = indices.indexOf(a) + 1;
+    indices.insertAll(pos, List.generate(count, (i) => index + i));
+  }
 }

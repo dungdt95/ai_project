@@ -50,7 +50,16 @@ class SongTile extends ConsumerWidget {
             color: const Color(0xFF282828),
             icon: const Icon(Icons.more_vert, color: Colors.white38, size: 18),
             onSelected: (v) async {
-              if (v == 'remove') {
+              if (v == 'next' || v == 'queue') {
+                final n = ref.read(playerProvider.notifier);
+                final r = v == 'next' ? await n.playNext(song) : await n.addToQueue(song);
+                final msg = _queueMessage(v == 'next', r);
+                if (msg != null && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(msg), duration: const Duration(seconds: 1)),
+                  );
+                }
+              } else if (v == 'remove') {
                 onRemove();
               } else if (v.startsWith('pl:')) {
                 final playlistId = v.substring(3);
@@ -66,6 +75,23 @@ class SongTile extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: 'next',
+                child: Row(children: [
+                  Icon(Icons.playlist_play, color: Colors.white70, size: 18),
+                  SizedBox(width: 8),
+                  Text('Phát tiếp theo', style: TextStyle(color: Colors.white)),
+                ]),
+              ),
+              const PopupMenuItem(
+                value: 'queue',
+                child: Row(children: [
+                  Icon(Icons.queue_music, color: Colors.white70, size: 18),
+                  SizedBox(width: 8),
+                  Text('Thêm vào hàng đợi', style: TextStyle(color: Colors.white)),
+                ]),
+              ),
+              const PopupMenuDivider(),
               // Add to playlist submenu
               if (playlists.isNotEmpty) ...[
                 const PopupMenuItem(
@@ -144,3 +170,12 @@ class _ArtPlaceholder extends StatelessWidget {
         child: const Icon(Icons.music_note, color: Colors.white38, size: 28),
       );
 }
+
+/// Thông báo cho kết quả thao tác hàng đợi; null nếu không cần báo.
+String? _queueMessage(bool playNext, QueueAddResult r) => switch (r) {
+      QueueAddResult.duplicate => 'Bài đã có trong hàng đợi',
+      QueueAddResult.missingFile => 'Không tìm thấy file bài hát',
+      QueueAddResult.added => playNext ? 'Sẽ phát tiếp theo' : 'Đã thêm vào hàng đợi',
+      QueueAddResult.moved => 'Sẽ phát tiếp theo',
+      QueueAddResult.started || QueueAddResult.unchanged => null,
+    };
