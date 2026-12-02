@@ -71,6 +71,10 @@ final libraryProvider = StateNotifierProvider<LibraryNotifier, List<Song>>(
 
 // ── Playlists ─────────────────────────────────────────────────────────────────
 
+/// Danh sách id sau khi gỡ mọi lần xuất hiện của [songId].
+List<String> withoutSongId(List<String> songIds, String songId) =>
+    songIds.where((id) => id != songId).toList();
+
 class PlaylistNotifier extends StateNotifier<List<Playlist>> {
   PlaylistNotifier() : super(HiveBoxes.playlists.values.toList());
 
@@ -99,8 +103,18 @@ class PlaylistNotifier extends StateNotifier<List<Playlist>> {
   Future<void> removeSong(String playlistId, String songId) async {
     final p = HiveBoxes.playlists.get(playlistId);
     if (p == null) return;
-    p.songIds = p.songIds.where((id) => id != songId).toList();
+    p.songIds = withoutSongId(p.songIds, songId);
     await p.save();
+    state = [...state];
+  }
+
+  /// Gỡ [songId] khỏi mọi playlist (Hive + state) khi bài bị xoá khỏi thư viện.
+  Future<void> removeSongEverywhere(String songId) async {
+    for (final p in HiveBoxes.playlists.values.toList()) {
+      if (!p.songIds.contains(songId)) continue;
+      p.songIds = withoutSongId(p.songIds, songId);
+      await p.save();
+    }
     state = [...state];
   }
 
@@ -158,8 +172,9 @@ class PlayerState {
     Duration? duration,
     bool? shuffle,
     AudioServiceRepeatMode? repeatMode,
+    bool clearCurrentSong = false,
   }) => PlayerState(
-    currentSong: currentSong ?? this.currentSong,
+    currentSong: clearCurrentSong ? null : (currentSong ?? this.currentSong),
     queue: queue ?? this.queue,
     currentIndex: currentIndex ?? this.currentIndex,
     isPlaying: isPlaying ?? this.isPlaying,
@@ -223,6 +238,33 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     state = state.copyWith(queue: queue, currentIndex: index, currentSong: queue[index]);
     await _handler.setQueueFromSongs(queue, index);
     await _handler.play();
+  }
+
+  /// Gỡ bài có [filePath] khỏi hàng đợi đang phát (gọi trước khi xoá file).
+  Future<void> removeFromQueue(String filePath) async {
+    final idx = state.queue.indexWhere((s) => s.filePath == filePath);
+    if (idx < 0) return;
+    final newQueue = [...state.queue]..removeAt(idx);
+    if (newQueue.isEmpty) {
+      await _handler.removeQueueItemAt(idx);
+      state = state.copyWith(
+          queue: const [],
+          currentIndex: 0,
+          clearCurrentSong: true,
+          duration: Duration.zero);
+      return;
+    }
+    final wasCurrent = idx == state.currentIndex;
+    // Cập nhật queue trước để _onIndex (player phát lại chỉ số) tra đúng bài.
+    state = state.copyWith(queue: newQueue);
+    await _handler.removeQueueItemAt(idx);
+    final cur = (_handler.currentIndex ?? 0).clamp(0, newQueue.length - 1);
+    state = state.copyWith(
+      currentIndex: cur,
+      currentSong: newQueue[cur],
+      // Bài đang phát bị xoá: player tự sang bài kế, duration cập nhật theo stream.
+      duration: wasCurrent ? Duration.zero : state.duration,
+    );
   }
 
   Future<void> togglePlay() async =>

@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import '../../../core/database/hive_boxes.dart';
+import '../../../core/storage/app_dirs.dart';
 import '../../library/domain/song.dart';
 
 /// Turns exceptions from `youtube_explode_dart`/`dio`/`dart:io` into a short
@@ -41,6 +41,10 @@ class YoutubeRepo {
   YoutubeRepo() : _yt = YoutubeExplode();
 
   final YoutubeExplode _yt;
+  final _dio = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 15),
+  ));
 
   // ── Search ────────────────────────────────────────────────────────────────
 
@@ -96,7 +100,7 @@ class YoutubeRepo {
     final ext = chosen.container.name.toLowerCase() == 'mp4' ? 'm4a' : 'webm';
 
     // 2. Prepare output path
-    final dir = await _musicDir();
+    final dir = await AppDirs.musicDir();
     final safeName = _safeName(video.title);
     final filePath = p.join(dir.path, '$safeName.${video.id.value}.$ext');
 
@@ -171,7 +175,8 @@ class YoutubeRepo {
       rethrow;
     }
 
-    // 4. Build Song and save to Hive
+    // 4. Ảnh bìa (lỗi không được làm hỏng lần tải nhạc), rồi tạo Song và lưu Hive
+    final artworkPath = await _downloadArtwork(video);
     final song = Song(
       id: video.id.value,
       title: video.title,
@@ -179,6 +184,7 @@ class YoutubeRepo {
       album: 'YouTube',
       filePath: filePath,
       durationMs: video.duration?.inMilliseconds ?? 0,
+      artworkPath: artworkPath,
       addedAt: DateTime.now(),
     );
 
@@ -190,16 +196,27 @@ class YoutubeRepo {
     token.cancel('Người dùng huỷ');
   }
 
-  Future<Directory> _musicDir() async {
-    // The app's own external-files directory (e.g.
-    // /storage/emulated/0/Android/data/<package>/files) needs no runtime
-    // storage permission and is always writable, unlike the public Music
-    // folder, which Scoped Storage blocks writes to on Android 11+ without
-    // MANAGE_EXTERNAL_STORAGE (not something a normal app should request).
-    final base = await getExternalStorageDirectory() ?? await getApplicationDocumentsDirectory();
-    final dir = Directory(p.join(base.path, 'MusicPlayer'));
-    if (!dir.existsSync()) await dir.create(recursive: true);
-    return dir;
+  /// Tải thumbnail về artworkDir, thử độ phân giải cao → thấp. Mọi lỗi chỉ log, trả null.
+  Future<String?> _downloadArtwork(Video video) async {
+    final thumbs = video.thumbnails;
+    final urls = [thumbs.highResUrl, thumbs.standardResUrl, thumbs.lowResUrl];
+    try {
+      final dir = await AppDirs.artworkDir();
+      final target = p.join(dir.path, '${video.id.value}.jpg');
+      for (final url in urls) {
+        try {
+          await _dio.download(url, target);
+          return target;
+        } catch (e) {
+          debugPrint('Tải ảnh bìa lỗi ($url): $e');
+          final f = File(target);
+          if (f.existsSync()) await f.delete();
+        }
+      }
+    } catch (e) {
+      debugPrint('Ảnh bìa YouTube lỗi: $e');
+    }
+    return null;
   }
 
   String _safeName(String name) =>
@@ -207,5 +224,6 @@ class YoutubeRepo {
 
   void dispose() {
     _yt.close();
+    _dio.close();
   }
 }

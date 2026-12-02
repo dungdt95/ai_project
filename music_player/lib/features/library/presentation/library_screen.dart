@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audio/player_provider.dart';
+import '../../../core/storage/app_dirs.dart';
 import '../data/local_music_repo.dart';
 import '../domain/song.dart';
 import '../../player/presentation/now_playing_screen.dart';
@@ -57,6 +58,25 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final added = await _repo.pickFiles();
     if (added.isNotEmpty) ref.read(libraryProvider.notifier).addSongs(added);
     setState(() => _loading = false);
+  }
+
+  Future<void> _removeSong(Song song) async {
+    final musicDir = await AppDirs.musicDir();
+    if (!mounted) return;
+    // Chỉ file nằm trong thư mục app mới được phép xoá khỏi máy.
+    final canDeleteFile = isAppOwnedFile(song.filePath, musicDir.path);
+    final result = await showDialog<({bool deleteFile})>(
+      context: context,
+      builder: (_) => _RemoveSongDialog(title: song.title, canDeleteFile: canDeleteFile),
+    );
+    if (result == null || !mounted) return;
+
+    // Phải gỡ khỏi hàng đợi player trước khi xoá file.
+    await ref.read(playerProvider.notifier).removeFromQueue(song.filePath);
+    await _repo.removeSong(song, deleteFile: result.deleteFile && canDeleteFile);
+    await ref.read(playlistProvider.notifier).removeSongEverywhere(song.id);
+    if (!mounted) return;
+    ref.read(libraryProvider.notifier).removeSong(song.id);
   }
 
   void _playSong(List<Song> songs, int index) {
@@ -173,10 +193,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                           song: songs[i],
                           isPlaying: playingId == songs[i].id,
                           onTap: () => _playSong(songs, i),
-                          onRemove: () async {
-                            await _repo.removeSong(songs[i].id);
-                            ref.read(libraryProvider.notifier).removeSong(songs[i].id);
-                          },
+                          onRemove: () => _removeSong(songs[i]),
                         ),
                       ),
 
@@ -200,6 +217,53 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           Text(label, style: const TextStyle(color: Colors.white)),
         ]),
       );
+}
+
+class _RemoveSongDialog extends StatefulWidget {
+  const _RemoveSongDialog({required this.title, required this.canDeleteFile});
+  final String title;
+  final bool canDeleteFile;
+
+  @override
+  State<_RemoveSongDialog> createState() => _RemoveSongDialogState();
+}
+
+class _RemoveSongDialogState extends State<_RemoveSongDialog> {
+  bool _deleteFile = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: const Color(0xFF282828),
+      title: const Text('Xoá khỏi thư viện?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('"${widget.title}" sẽ bị gỡ khỏi thư viện và mọi playlist.'),
+          if (widget.canDeleteFile)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: const Color(0xFF1DB954),
+              value: _deleteFile,
+              onChanged: (v) => setState(() => _deleteFile = v ?? false),
+              title: const Text('Xoá cả file trên máy'),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Huỷ'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, (deleteFile: _deleteFile)),
+          child: const Text('Xoá', style: TextStyle(color: Colors.redAccent)),
+        ),
+      ],
+    );
+  }
 }
 
 class _EmptyState extends StatelessWidget {

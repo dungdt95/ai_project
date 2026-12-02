@@ -6,6 +6,8 @@ import '../../features/library/domain/song.dart';
 
 class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   final _player = AudioPlayer();
+  // Giữ tham chiếu để xoá phần tử mà không phải nạp lại cả hàng đợi.
+  ConcatenatingAudioSource? _source;
 
   MusicAudioHandler() {
     _player.playbackEventStream.listen(_broadcastState);
@@ -39,10 +41,34 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     mediaItem.add(items[startIndex]);
 
     final sources = songs.map((s) => AudioSource.uri(Uri.file(s.filePath))).toList();
-    await _player.setAudioSource(
-      ConcatenatingAudioSource(children: sources),
-      initialIndex: startIndex,
-    );
+    final source = ConcatenatingAudioSource(children: sources);
+    _source = source;
+    await _player.setAudioSource(source, initialIndex: startIndex);
+  }
+
+  /// Gỡ bài theo `MediaItem.id` (= đường dẫn file) khỏi player và `queue`.
+  Future<void> removeQueueItemWhere(String filePath) async {
+    final idx = queue.value.indexWhere((m) => m.id == filePath);
+    if (idx >= 0) await removeQueueItemAt(idx);
+  }
+
+  /// Gỡ bài ở [index]. Hàng đợi rỗng thì dừng hẳn và xoá mediaItem.
+  @override
+  Future<void> removeQueueItemAt(int index) async {
+    final items = [...queue.value];
+    if (index < 0 || index >= items.length) return;
+    items.removeAt(index);
+    if (items.isEmpty) {
+      await _player.stop();
+      _source = null;
+      queue.add(const []);
+      mediaItem.add(null);
+      return;
+    }
+    await _source?.removeAt(index);
+    queue.add(items);
+    final cur = _player.currentIndex;
+    if (cur != null && cur >= 0 && cur < items.length) mediaItem.add(items[cur]);
   }
 
   // ── Controls ─────────────────────────────────────────────────────────────────
