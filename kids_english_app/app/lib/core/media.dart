@@ -5,25 +5,22 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// Phát giọng đọc: ưu tiên file thật (asset hoặc file trong gói chủ đề),
-/// thiếu file thì tự động đọc bằng TTS en-US để không chặn việc dev.
-class AudioService {
-  AudioService({required bool Function() viHintsEnabled}) : _viEnabled = viHintsEnabled;
+import '../data/languages.dart';
 
-  final bool Function() _viEnabled;
-  final AudioPlayer _voice = AudioPlayer();
+/// Lớp mỏng bọc bộ đọc TTS để logic đổi locale test được bằng bản giả.
+abstract class TtsEngine {
+  /// Cấu hình một lần (iOS: category playback để không bị tắt tiếng khi gạt công tắc im lặng).
+  Future<void> prepare();
+  Future<void> setLanguage(String locale);
+  Future<void> setSpeechRate(double rate);
+  Future<void> setPitch(double pitch);
+  Future<void> awaitSpeakCompletion(bool value);
+  Future<void> speak(String text);
+  Future<void> stop();
+}
+
+class FlutterTtsEngine implements TtsEngine {
   final FlutterTts _tts = FlutterTts();
-  bool _ttsReady = false;
-
-  /// Luồng cập nhật thời gian phát hiện tại cho màn hình Karaoke.
-  Stream<Duration> get positionStream => _voice.positionStream;
-
-  /// Trạng thái phát của AudioPlayer.
-  Stream<PlayerState> get playerStateStream => _voice.playerStateStream;
-
-  /// Độ dài bài hát hiện tại.
-  Duration? get duration => _voice.duration;
-
   bool _iosTtsConfigured = false;
 
   /// iOS: mặc định TTS bị tắt tiếng khi gạt công tắc im lặng → đặt category playback (như just_audio)
@@ -41,22 +38,91 @@ class AudioService {
     } catch (_) {}
   }
 
-  Future<void> _initTts() async {
-    if (_ttsReady) return;
-    await _configureIosTts();
-    await _tts.setLanguage('en-US');
-    await _tts.setSpeechRate(0.4);
-    await _tts.setPitch(1.1);
-    await _tts.awaitSpeakCompletion(true);
-    _ttsReady = true;
+  @override
+  Future<void> prepare() => _configureIosTts();
+  @override
+  Future<void> setLanguage(String locale) => _tts.setLanguage(locale);
+  @override
+  Future<void> setSpeechRate(double rate) => _tts.setSpeechRate(rate);
+  @override
+  Future<void> setPitch(double pitch) => _tts.setPitch(pitch);
+  @override
+  Future<void> awaitSpeakCompletion(bool value) => _tts.awaitSpeakCompletion(value);
+  @override
+  Future<void> speak(String text) => _tts.speak(text);
+  @override
+  Future<void> stop() => _tts.stop();
+}
+
+/// Đọc bằng TTS theo ngôn ngữ đang học; chỉ đặt lại locale khi khác locale đang đặt.
+/// Đọc gợi ý tiếng Việt (vi-VN) xong thì lần đọc kế tiếp tự đặt lại locale của ngôn ngữ học.
+class TtsSpeaker {
+  TtsSpeaker(this._engine, this._languageCode);
+
+  final TtsEngine _engine;
+  final String Function() _languageCode;
+  String? _activeLocale;
+
+  /// Locale đang đặt trên bộ đọc (null = chưa đặt / buộc đặt lại).
+  String? get activeLocale => _activeLocale;
+
+  Future<void> _ensure(String locale, {required double rate, required double pitch}) async {
+    if (_activeLocale == locale) return;
+    _activeLocale = null; // lỗi giữa chừng → lần sau đặt lại từ đầu
+    await _engine.prepare();
+    await _engine.setLanguage(locale);
+    await _engine.setSpeechRate(rate);
+    await _engine.setPitch(pitch);
+    await _engine.awaitSpeakCompletion(true);
+    _activeLocale = locale;
   }
+
+  /// Đọc bằng ngôn ngữ đang học.
+  Future<void> speak(String text) async {
+    final cfg = LanguageRegistry.of(_languageCode());
+    await _ensure(cfg.ttsLocale, rate: cfg.ttsRate, pitch: 1.1);
+    await _engine.speak(text);
+  }
+
+  /// Đọc gợi ý tiếng Việt (vi-VN).
+  Future<void> speakVietnamese(String text) async {
+    await _ensure('vi-VN', rate: 0.4, pitch: 1.0);
+    await _engine.speak(text);
+  }
+
+  Future<void> stop() => _engine.stop();
+}
+
+/// Phát giọng đọc: ưu tiên file thật (asset hoặc file trong gói chủ đề),
+/// thiếu file thì tự động đọc bằng TTS theo ngôn ngữ đang học (en-US, ja-JP...) để không chặn việc dev.
+class AudioService {
+  AudioService({required bool Function() viHintsEnabled, String Function()? activeLanguageCode, TtsEngine? tts})
+    : _viEnabled = viHintsEnabled,
+      _speaker = TtsSpeaker(tts ?? FlutterTtsEngine(), activeLanguageCode ?? (() => kEnglish.code));
+
+  final bool Function() _viEnabled;
+  final AudioPlayer _voice = AudioPlayer();
+  final TtsSpeaker _speaker;
+
+  /// Luồng cập nhật thời gian phát hiện tại cho màn hình Karaoke.
+  Stream<Duration> get positionStream => _voice.positionStream;
+
+  /// Trạng thái phát của AudioPlayer.
+  Stream<PlayerState> get playerStateStream => _voice.playerStateStream;
+
+  /// Độ dài bài hát hiện tại.
+  Duration? get duration => _voice.duration;
+
+  /// Tăng mỗi khi có lần phát mới hoặc stop(): lần phát nối tiếp (đọc nghĩa tiếng Việt) cũ thấy lệch số thì bỏ.
+  int _seq = 0;
 
   Future<void> stop() async {
+    _seq++;
     await _voice.stop();
-    await _tts.stop();
+    await _speaker.stop();
   }
 
-  /// Phát một đoạn giọng tiếng Anh. [path] tương đối so với assets/ (hoặc [baseDir] của gói).
+  /// Phát một đoạn giọng của ngôn ngữ đang học. [path] tương đối so với assets/ (hoặc [baseDir] của gói).
   Future<void> play(String? path, String fallbackText, {String? baseDir}) async {
     await stop();
     if (path != null && path.isNotEmpty) {
@@ -88,17 +154,20 @@ class AudioService {
     if (fallbackText.isEmpty) return;
     try {
       print('>>> [AudioService] FALLBACK TO TTS: $fallbackText');
-      await _initTts();
-      await _tts.speak(fallbackText);
+      await _speaker.speak(fallbackText);
     } catch (_) {}
   }
 
-  /// Phát từ vựng: tiếng Anh trước (bằng audio asset hoặc TTS en-US).
+  /// Phát từ vựng: ngôn ngữ học trước (audio asset hoặc TTS theo ngôn ngữ đang học).
   /// Nếu [_viEnabled] là true và [viText] không rỗng, phát nối tiếp giọng đọc tiếng Việt bằng TTS vi-VN.
   Future<void> playWord(String? path, String enText, {String? viText, String? baseDir}) async {
+    final seq = _seq + 1; // play() gọi stop() đồng bộ → _seq đúng bằng giá trị này khi lần phát của ta bắt đầu
     await play(path, enText, baseDir: baseDir);
+    // Nếu trong lúc phát đã có stop()/phát từ khác chen vào thì không đọc nghĩa tiếng Việt nữa.
+    if (seq != _seq) return;
     if (_viEnabled() && viText != null && viText.isNotEmpty) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
+      if (seq != _seq) return;
       await _playVi(null, viText);
     }
   }
@@ -124,20 +193,13 @@ class AudioService {
     }
     if (text.isEmpty) return;
     try {
-      await _configureIosTts();
-      await _tts.setLanguage('vi-VN');
-      await _tts.setSpeechRate(0.4);
-      await _tts.setPitch(1.0);
-      await _tts.awaitSpeakCompletion(true);
-      await _tts.speak(text);
-    } catch (_) {} finally {
-      _ttsReady = false; // buộc đặt lại en-US lần sau
-    }
+      await _speaker.speakVietnamese(text);
+    } catch (_) {}
   }
 
   Future<void> dispose() async {
     await _voice.dispose();
-    await _tts.stop();
+    await _speaker.stop();
   }
 }
 
@@ -476,6 +538,7 @@ const Map<String, String> wordEmojiMap = {
   'cool jobs': '👨‍⚕️',
   'party & holidays': '🎉',
   'sticker': '🌟',
+  'シール': '🌟', // nhãn sticker của tiếng Nhật (LanguagePrompts.stickerLabel)
 };
 
 class _Placeholder extends StatelessWidget {
@@ -490,38 +553,35 @@ class _Placeholder extends StatelessWidget {
     final hue = (label.codeUnits.fold<int>(0, (a, b) => a + b) * 37) % 360;
     final color = HSLColor.fromAHSL(1, hue.toDouble(), 0.6, 0.88).toColor();
 
-    return LayoutBuilder(builder: (context, c) {
-      final side = c.biggest.shortestSide.isFinite ? c.biggest.shortestSide : 120.0;
-      return Center(
-        child: Container(
-          width: side,
-          height: side,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(side * 0.2),
-            boxShadow: const [
-              BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
-            ],
-          ),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.all(8),
-          child: emoji != null
-              ? Text(
-                  emoji,
-                  style: TextStyle(fontSize: side * 0.52),
-                )
-              : FittedBox(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: side * 0.22,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF3D2C2E),
+    return LayoutBuilder(
+      builder: (context, c) {
+        final side = c.biggest.shortestSide.isFinite ? c.biggest.shortestSide : 120.0;
+        return Center(
+          child: Container(
+            width: side,
+            height: side,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(side * 0.2),
+              boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3))],
+            ),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(8),
+            child: emoji != null
+                ? Text(emoji, style: TextStyle(fontSize: side * 0.52))
+                : FittedBox(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: side * 0.22,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF3D2C2E),
+                      ),
                     ),
                   ),
-                ),
-        ),
-      );
-    });
+          ),
+        );
+      },
+    );
   }
 }

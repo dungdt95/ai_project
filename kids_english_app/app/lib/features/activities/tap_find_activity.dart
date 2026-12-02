@@ -1,7 +1,13 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
+import '../../core/fit_content.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 
 class TapFindActivity extends StatefulWidget {
@@ -15,6 +21,7 @@ class TapFindActivity extends StatefulWidget {
     required this.onFinished,
     required this.playAudio,
     this.wordBaseDirs,
+    this.lang = kEnglish,
   });
 
   final List<Word> words;
@@ -24,6 +31,9 @@ class TapFindActivity extends StatefulWidget {
 
   /// Thư mục gói theo từng từ (ôn tập đa chủ đề). null → dùng [baseDir]; giá trị null = built-in.
   final Map<String, String?>? wordBaseDirs;
+
+  /// Ngôn ngữ đang học: câu của Momo và locale vẽ chữ (chốt một lần khi mở hoạt động).
+  final LanguageConfig lang;
   final void Function(String wordId, bool isCorrect) onWordAttempt;
   final VoidCallback onFinished;
   final void Function(String? path, String text) playAudio;
@@ -33,6 +43,8 @@ class TapFindActivity extends StatefulWidget {
 }
 
 class _TapFindActivityState extends State<TapFindActivity> {
+  LanguagePrompts get _p => widget.lang.prompts;
+
   String? _dirFor(Word w) => widget.wordBaseDirs != null ? widget.wordBaseDirs![w.id] : widget.baseDir;
 
   final _random = Random();
@@ -65,10 +77,7 @@ class _TapFindActivityState extends State<TapFindActivity> {
     _choices = choices;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.playAudio(
-        _targetWord.audio,
-        "Where is ${_targetWord.text}?",
-      );
+      widget.playAudio(_targetWord.audio, _p.fill(_p.tapFindSpeech, _targetWord.text));
     });
   }
 
@@ -77,7 +86,7 @@ class _TapFindActivityState extends State<TapFindActivity> {
     widget.onWordAttempt(_targetWord.id, isCorrect);
 
     if (isCorrect) {
-      widget.playAudio(null, "Good job! That's ${_targetWord.text}!");
+      widget.playAudio(null, _p.fill(_p.tapFindCorrect, _targetWord.text));
       setState(() {
         _consecutiveCorrect++;
         _consecutiveWrong = 0;
@@ -99,7 +108,7 @@ class _TapFindActivityState extends State<TapFindActivity> {
         }
       });
     } else {
-      widget.playAudio(null, "Oops! Try again!");
+      widget.playAudio(null, _p.tryAgainSpeech);
       setState(() {
         _consecutiveWrong++;
         _consecutiveCorrect = 0;
@@ -113,8 +122,8 @@ class _TapFindActivityState extends State<TapFindActivity> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
+    return FitContent(
+      child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Column(
@@ -127,12 +136,22 @@ class _TapFindActivityState extends State<TapFindActivity> {
                     iconSize: 40,
                     style: IconButton.styleFrom(backgroundColor: const Color(0xFFFF9F1C)),
                     icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
-                    onPressed: () => widget.playAudio(_targetWord.audio, "Where is ${_targetWord.text}?"),
+                    onPressed: () => widget.playAudio(_targetWord.audio, _p.fill(_p.tapFindSpeech, _targetWord.text)),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    "Find: ${_targetWord.text}",
-                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: Color(0xFF3D2C2E)),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _p.fill(_p.tapFindLabel, _targetWord.text),
+                        style: TextStyle(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF3D2C2E),
+                          locale: widget.lang.locale,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -156,20 +175,16 @@ class _TapFindActivityState extends State<TapFindActivity> {
                           color: _showHint && isTarget ? const Color(0xFFFFD23F) : Colors.transparent,
                           width: 4,
                         ),
-                        boxShadow: const [
-                          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4)),
-                        ],
+                        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))],
                       ),
                       child: MediaImage(w.image, baseDir: _dirFor(w), label: w.text),
                     ),
                   );
 
                   if (_showHint && isTarget) {
-                    card = card.animate(onPlay: (c) => c.repeat(reverse: true)).scale(
-                      begin: const Offset(1, 1),
-                      end: const Offset(1.08, 1.08),
-                      duration: 500.ms,
-                    );
+                    card = card
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .scale(begin: const Offset(1, 1), end: const Offset(1.08, 1.08), duration: 500.ms);
                   }
                   return card;
                 }).toList(),

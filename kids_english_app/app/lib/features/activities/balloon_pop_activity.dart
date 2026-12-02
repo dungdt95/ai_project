@@ -1,7 +1,10 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../app/theme.dart';
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 
 /// Bóng bay: bé chạm vào quả bóng có hình đúng từ được đọc. Bóng bay từ dưới lên, lắc nhẹ;
@@ -17,6 +20,7 @@ class BalloonPopActivity extends StatefulWidget {
     required this.playAudio,
     this.rounds = 6,
     this.wordBaseDirs,
+    this.lang = kEnglish,
   });
 
   final List<Word> words;
@@ -26,6 +30,9 @@ class BalloonPopActivity extends StatefulWidget {
 
   /// Thư mục gói theo từng từ (ôn tập đa chủ đề). null → dùng [baseDir]; giá trị null = built-in.
   final Map<String, String?>? wordBaseDirs;
+
+  /// Ngôn ngữ đang học: câu của Momo và locale vẽ chữ (chốt một lần khi mở hoạt động).
+  final LanguageConfig lang;
   final void Function(String wordId, bool isCorrect) onWordAttempt;
   final VoidCallback onFinished;
   final void Function(String? path, String text) playAudio;
@@ -37,7 +44,15 @@ class BalloonPopActivity extends StatefulWidget {
 class _BalloonPopActivityState extends State<BalloonPopActivity> with TickerProviderStateMixin {
   static const _balloonW = 130.0;
   static const _balloonH = 160.0;
-  static const _colors = [Color(0xFFFFB3C7), Color(0xFFB9E4FF), Color(0xFFFFE08A), Color(0xFFC4F0C5), Color(0xFFD9C7FF)];
+  static const _colors = [
+    Color(0xFFFFB3C7),
+    Color(0xFFB9E4FF),
+    Color(0xFFFFE08A),
+    Color(0xFFC4F0C5),
+    Color(0xFFD9C7FF),
+  ];
+
+  LanguagePrompts get _p => widget.lang.prompts;
 
   String? _dirFor(Word w) => widget.wordBaseDirs != null ? widget.wordBaseDirs![w.id] : widget.baseDir;
 
@@ -82,7 +97,7 @@ class _BalloonPopActivityState extends State<BalloonPopActivity> with TickerProv
     final n = list.length;
     _phases = List.generate(n, (i) => 0.2 + 0.6 * i / max(1, n - 1))..shuffle(_random);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.playAudio(_target.audio, 'Pop ${_target.text}!');
+      widget.playAudio(_target.audio, _p.fill(_p.balloonSpeech, _target.text));
     });
   }
 
@@ -93,7 +108,7 @@ class _BalloonPopActivityState extends State<BalloonPopActivity> with TickerProv
 
     if (isCorrect) {
       _locked = true;
-      widget.playAudio(null, "Pop! Good job! That's ${_target.text}!");
+      widget.playAudio(null, _p.fill(_p.balloonCorrect, _target.text));
       setState(() {});
       Future.delayed(const Duration(milliseconds: 1000), () {
         if (!mounted) return;
@@ -110,7 +125,7 @@ class _BalloonPopActivityState extends State<BalloonPopActivity> with TickerProv
       final round = _round;
       Future.delayed(const Duration(milliseconds: 900), () {
         if (!mounted || _locked || _round != round) return;
-        widget.playAudio(_target.audio, 'Find ${_target.text}!');
+        widget.playAudio(_target.audio, _p.fill(_p.balloonFind, _target.text));
       });
       setState(() {
         _wrongs++;
@@ -161,7 +176,10 @@ class _BalloonPopActivityState extends State<BalloonPopActivity> with TickerProv
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Opacity(opacity: 1 - t, child: Transform.scale(scale: 1 + 0.5 * t, child: balloon)),
+          Opacity(
+            opacity: 1 - t,
+            child: Transform.scale(scale: 1 + 0.5 * t, child: balloon),
+          ),
           for (var i = 0; i < 6; i++)
             Transform.translate(
               offset: Offset(cos(i * pi / 3) * 90 * t, sin(i * pi / 3) * 90 * t),
@@ -200,12 +218,22 @@ class _BalloonPopActivityState extends State<BalloonPopActivity> with TickerProv
                     minimumSize: const Size.square(kKidTouch),
                   ),
                   icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
-                  onPressed: () => widget.playAudio(_target.audio, 'Pop ${_target.text}!'),
+                  onPressed: () => widget.playAudio(_target.audio, _p.fill(_p.balloonSpeech, _target.text)),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  'Pop: ${_target.text}',
-                  style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: AppColors.ink),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _p.fill(_p.balloonLabel, _target.text),
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.ink,
+                        locale: widget.lang.locale,
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Container(
@@ -230,12 +258,7 @@ class _BalloonPopActivityState extends State<BalloonPopActivity> with TickerProv
                   return AnimatedBuilder(
                     animation: Listenable.merge([_float, _bounce]),
                     builder: (context, _) {
-                      return Stack(
-                        children: [
-                          for (var i = 0; i < n; i++)
-                            _positioned(i, w, h, n),
-                        ],
-                      );
+                      return Stack(children: [for (var i = 0; i < n; i++) _positioned(i, w, h, n)]);
                     },
                   );
                 },

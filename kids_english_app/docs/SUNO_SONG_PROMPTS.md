@@ -215,7 +215,7 @@ Khi thêm chủ đề mới (ví dụ Chủ đề 6: Trái cây, Chủ đề 7: 
 ## 4. Quy Trình Cập Nhật Sau Khi Tải File MP3 Về Máy
 
 1. Đặt file tải về vào thư mục:
-   `c:\workspace\ai_project\kids_english_app\app\assets\audio\songs\<tên_file>.mp3`
+   `D:\workspace\ai_project\kids_english_app\app\assets\audio\songs\<tên_file>.mp3`
 2. Mở file JSON chủ đề tương ứng trong `app/assets/content/topics/` (hoặc gửi thông báo cho Antigravity).
 3. Kiểm tra mảng `song.lyrics` trong JSON để đảm bảo trường `"t"` (mốc giây bắt đầu hát của từng câu) khớp với file âm thanh thực tế.
 4. Chạy app trên máy ảo hoặc thiết bị thật để thưởng thức màn hình Karaoke đồng bộ hoàn hảo!

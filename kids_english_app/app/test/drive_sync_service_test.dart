@@ -291,6 +291,59 @@ void main() {
     expect(d.headers.every((h) => !h.containsKey('Authorization')), isTrue);
   });
 
+  test('allowedLangs: theo index bỏ qua gói ngôn ngữ khác (đếm skipped, không phải lỗi); thiếu lang = en', () async {
+    final d = FakeDrive({
+      'i': idx('2026-01-01T00:00:00Z', [
+        {'id': 't06_fruits', 'version': 1, 'file': 't06_fruits.bvpack'}, // thiếu lang -> en
+        {'id': 'ja_t01_hello', 'lang': 'ja', 'version': 1, 'file': 'ja_t01_hello.bvpack'},
+      ]),
+      'p6': (name: 't06_fruits.bvpack', modified: '2026-01-01T00:00:00Z', bytes: pack('t06_fruits')),
+      'pj': (name: 'ja_t01_hello.bvpack', modified: '2026-01-01T00:00:00Z', bytes: pack('ja_t01_hello')),
+    });
+    final s = svc(d);
+    await s.signInSilently();
+    var r = await s.syncNow(allowedLangs: {'en'});
+    expect(r.status, DriveAccessStatus.ready);
+    expect(r.installed, 1);
+    expect(r.skipped, 1);
+    expect(r.errors, isEmpty);
+    expect(installer.isInstalled('t06_fruits'), isTrue);
+    expect(installer.isInstalled('ja_t01_hello'), isFalse);
+
+    // Bật thêm 'ja' -> gói ja được cài; không truyền allowedLangs (null) = cài tất cả.
+    r = await s.syncNow(allowedLangs: {'en', 'ja'});
+    expect(r.installed, 1);
+    expect(r.skipped, 0);
+    expect(installer.isInstalled('ja_t01_hello'), isTrue);
+  });
+
+  test('allowedLangs: file ngoài index suy lang từ tiền tố tên file (<code>_), mặc định en', () async {
+    final d = FakeDrive({
+      'a': (name: 'ja_t02_colors.bvpack', modified: '2026-03-01T00:00:00Z', bytes: pack('ja_t02_colors')),
+      'b': (name: 't07_zoo.bvpack', modified: '2026-03-01T00:00:00Z', bytes: pack('t07_zoo')),
+      'c': (name: 'xx_t01_other.bvpack', modified: '2026-03-01T00:00:00Z', bytes: pack('xx_t01_other')), // xx không hỗ trợ -> en
+    });
+    final s = svc(d);
+    await s.signInSilently();
+    final r = await s.syncNow(allowedLangs: {'ja'});
+    expect(r.installed, 1);
+    expect(r.skipped, 2);
+    expect(installer.isInstalled('ja_t02_colors'), isTrue);
+    expect(installer.isInstalled('t07_zoo'), isFalse);
+    expect(installer.isInstalled('xx_t01_other'), isFalse);
+  });
+
+  test('syncInBackground truyền allowedLangs', () async {
+    final d = FakeDrive({
+      'a': (name: 'ja_t02_colors.bvpack', modified: '2026-03-01T00:00:00Z', bytes: pack('ja_t02_colors')),
+    });
+    final s = svc(d);
+    expect(await s.syncInBackground(allowedLangs: {'en'}), 0);
+    expect(installer.isInstalled('ja_t02_colors'), isFalse);
+    expect(await s.syncInBackground(allowedLangs: {'ja'}), 1);
+    expect(installer.isInstalled('ja_t02_colors'), isTrue);
+  });
+
   test('cài đặt Drive: mặc định, lưu và đọc lại, version map đọc an toàn', () async {
     final dir = await Directory.systemTemp.createTemp('settings_test_');
     final st = await Storage.open(path: dir.path);

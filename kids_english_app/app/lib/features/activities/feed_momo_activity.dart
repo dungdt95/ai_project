@@ -1,7 +1,11 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../app/theme.dart';
+import '../../core/fit_content.dart';
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 
 /// Cho Momo ăn: Momo đòi một món ("Give me... apple!"), bé kéo đúng thẻ vào miệng Momo.
@@ -16,6 +20,7 @@ class FeedMomoActivity extends StatefulWidget {
     required this.playAudio,
     this.rounds = 4,
     this.wordBaseDirs,
+    this.lang = kEnglish,
   });
 
   final List<Word> words;
@@ -24,6 +29,9 @@ class FeedMomoActivity extends StatefulWidget {
 
   /// Thư mục gói theo từng từ (ôn tập đa chủ đề). null → dùng [baseDir]; giá trị null = built-in.
   final Map<String, String?>? wordBaseDirs;
+
+  /// Ngôn ngữ đang học: câu của Momo và locale vẽ chữ (chốt một lần khi mở hoạt động).
+  final LanguageConfig lang;
   final void Function(String wordId, bool isCorrect) onWordAttempt;
   final VoidCallback onFinished;
   final void Function(String? path, String text) playAudio;
@@ -33,6 +41,8 @@ class FeedMomoActivity extends StatefulWidget {
 }
 
 class _FeedMomoActivityState extends State<FeedMomoActivity> {
+  LanguagePrompts get _p => widget.lang.prompts;
+
   String? _dirFor(Word w) => widget.wordBaseDirs != null ? widget.wordBaseDirs![w.id] : widget.baseDir;
 
   final _random = Random();
@@ -56,7 +66,7 @@ class _FeedMomoActivityState extends State<FeedMomoActivity> {
     final others = widget.words.where((w) => w.id != _target.id).toList()..shuffle(_random);
     _cards = <Word>[_target, ...others.take(3)]..shuffle(_random); // 3–4 thẻ
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.playAudio(_target.audio, 'Give me... ${_target.text}!');
+      widget.playAudio(_target.audio, _p.fill(_p.feedSpeech, _target.text));
     });
   }
 
@@ -67,7 +77,7 @@ class _FeedMomoActivityState extends State<FeedMomoActivity> {
 
     if (isCorrect) {
       _locked = true;
-      widget.playAudio(null, 'Yummy! Thank you! ${_target.text}!');
+      widget.playAudio(null, _p.fill(_p.feedCorrect, _target.text));
       setState(() {});
       Future.delayed(const Duration(milliseconds: 1000), () {
         if (!mounted) return;
@@ -84,23 +94,23 @@ class _FeedMomoActivityState extends State<FeedMomoActivity> {
       final round = _round;
       Future.delayed(const Duration(milliseconds: 900), () {
         if (!mounted || _locked || _round != round) return;
-        widget.playAudio(_target.audio, 'Give me... ${_target.text}!');
+        widget.playAudio(_target.audio, _p.fill(_p.feedSpeech, _target.text));
       });
       setState(() => _shakes++);
     }
   }
 
   Widget _card(Word w, double size, {double alpha = 1}) => Container(
-        width: size,
-        height: size,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: alpha),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
-        ),
-        child: MediaImage(w.image, baseDir: _dirFor(w), label: w.text),
-      );
+    width: size,
+    height: size,
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: alpha),
+      borderRadius: BorderRadius.circular(18),
+      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
+    ),
+    child: MediaImage(w.image, baseDir: _dirFor(w), label: w.text),
+  );
 
   Widget _momo(double size) {
     final cheer = _locked;
@@ -117,7 +127,8 @@ class _FeedMomoActivityState extends State<FeedMomoActivity> {
       key: ValueKey('shake_$_shakes'),
       tween: Tween(begin: 0, end: _shakes == 0 ? 0 : 1),
       duration: const Duration(milliseconds: 500),
-      builder: (context, t, child) => Transform.translate(offset: Offset(sin(t * pi * 6) * (1 - t) * 16, 0), child: child),
+      builder: (context, t, child) =>
+          Transform.translate(offset: Offset(sin(t * pi * 6) * (1 - t) * 16, 0), child: child),
       child: image,
     );
     return Stack(
@@ -158,8 +169,8 @@ class _FeedMomoActivityState extends State<FeedMomoActivity> {
       builder: (context, box) {
         // Nhường chỗ cho bong bóng + hàng thẻ.
         final momoSize = (box.maxHeight - 270).clamp(100.0, 220.0);
-        return Center(
-          child: SingleChildScrollView(
+        return FitContent(
+          child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -183,13 +194,23 @@ class _FeedMomoActivityState extends State<FeedMomoActivity> {
                           minimumSize: const Size.square(kKidTouch),
                         ),
                         icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
-                        onPressed: () => widget.playAudio(_target.audio, 'Give me... ${_target.text}!'),
+                        onPressed: () => widget.playAudio(_target.audio, _p.fill(_p.feedSpeech, _target.text)),
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        'Give me... ${_target.text}!',
-                        key: const Key('momo_prompt'),
-                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.ink),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _p.fill(_p.feedSpeech, _target.text),
+                            key: const Key('momo_prompt'),
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.ink,
+                              locale: widget.lang.locale,
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Text(

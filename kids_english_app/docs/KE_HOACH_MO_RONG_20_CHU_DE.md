@@ -2,10 +2,10 @@
 ## Ứng dụng "Bé Vui Tiếng Anh" (Lộ trình Toàn diện 25 Chủ đề: `t01` → `t25`)
 
 > **Tài liệu liên quan:**
-> - [BAO_CAO_PHAN_TICH.md](file:///c:/workspace/ai_project/kids_english_app/docs/BAO_CAO_PHAN_TICH.md)
-> - [KE_HOACH_TRIEN_KHAI.md](file:///c:/workspace/ai_project/kids_english_app/docs/KE_HOACH_TRIEN_KHAI.md)
-> - [ASSET_SPEC.md](file:///c:/workspace/ai_project/kids_english_app/docs/ASSET_SPEC.md)
-> - [KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md](file:///c:/workspace/ai_project/kids_english_app/docs/KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md)
+> - [BAO_CAO_PHAN_TICH.md](file:///d:/workspace/ai_project/kids_english_app/docs/BAO_CAO_PHAN_TICH.md)
+> - [KE_HOACH_TRIEN_KHAI.md](file:///d:/workspace/ai_project/kids_english_app/docs/KE_HOACH_TRIEN_KHAI.md)
+> - [ASSET_SPEC.md](file:///d:/workspace/ai_project/kids_english_app/docs/ASSET_SPEC.md)
+> - [KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md](file:///d:/workspace/ai_project/kids_english_app/docs/KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md)
 
 ---
 
@@ -511,7 +511,7 @@ flowchart LR
 ```
 
 ### 4.1. Chiến lược Phân phối: Tích hợp sẵn (Built-in) vs. Gói Google Drive (`.bvpack`)
-Kết hợp trực tiếp với tính năng **Nạp chủ đề từ Google Drive** ([KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md](file:///c:/workspace/ai_project/kids_english_app/docs/KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md)):
+Kết hợp trực tiếp với tính năng **Nạp chủ đề từ Google Drive** ([KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md](file:///d:/workspace/ai_project/kids_english_app/docs/KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md)):
 * **Giữ trong APK gốc (Built-in):** 5 chủ đề Level 1 (`t01` → `t05`) giúp APK cài đặt ban đầu gọn nhẹ (`~45MB`), mở lên chơi được ngay lập tức không cần mạng.
 * **Đóng gói `.bvpack` đưa lên Folder Google Drive (`10d5w1ZMGNRy4OmdX6_6nnhpaIu1H6hHm`):**
   * Toàn bộ **20 chủ đề mở rộng (`t06` → `t25`)** được đóng gói thành 20 file `t06_family.bvpack` ... `t25_party_holidays.bvpack` kèm file danh mục `index.json`.

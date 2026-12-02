@@ -10,6 +10,9 @@ class Word {
   final String sentenceAudio;
   final String? vi;
 
+  /// Phiên âm (Romaji/Pinyin...) cho ngôn ngữ phi Latin; null/rỗng = không có.
+  final String? reading;
+
   const Word({
     required this.id,
     required this.text,
@@ -18,6 +21,7 @@ class Word {
     required this.sentence,
     required this.sentenceAudio,
     this.vi,
+    this.reading,
   });
 
   factory Word.fromJson(Map<String, dynamic> j) => Word(
@@ -28,6 +32,7 @@ class Word {
         sentence: (j['sentence'] ?? '') as String,
         sentenceAudio: (j['sentence_audio'] ?? '') as String,
         vi: j['vi'] as String?,
+        reading: (j['reading'] ?? j['romaji'] ?? j['pinyin']) as String?,
       );
 }
 
@@ -58,7 +63,10 @@ class Sentence {
 class LyricLine {
   final num t;
   final String text;
-  const LyricLine(this.t, this.text);
+
+  /// Phiên âm tuỳ chọn (Romaji/Pinyin) hiện nhỏ dưới dòng lời.
+  final String? reading;
+  const LyricLine(this.t, this.text, {this.reading});
 }
 
 class Song {
@@ -83,7 +91,11 @@ class Song {
         cover: (j['cover'] ?? '') as String,
         lyrics: [
           for (final l in (j['lyrics'] as List? ?? const []))
-            LyricLine(l['t'] as num, l['text'] as String),
+            LyricLine(
+              l['t'] as num,
+              l['text'] as String,
+              reading: (l['reading'] ?? l['romaji'] ?? l['pinyin']) as String?,
+            ),
         ],
       );
 }
@@ -162,8 +174,13 @@ class Lesson {
       );
 }
 
+String _langOf(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : 'en';
+
 class Topic {
   final String id;
+
+  /// Mã ngôn ngữ học của chủ đề ('en', 'ja', ...). JSON không có `lang` = 'en'.
+  final String lang;
   final int level;
   final int order;
   final String titleEn;
@@ -191,6 +208,7 @@ class Topic {
     required this.lessons,
     required this.commands,
     this.baseDir,
+    this.lang = 'en',
   });
 
   Word? wordById(String id) {
@@ -209,9 +227,10 @@ class Topic {
 
   factory Topic.fromJson(Map<String, dynamic> j, {String? baseDir}) => Topic(
         id: j['id'] as String,
+        lang: _langOf(j['lang']),
         level: (j['level'] as num?)?.toInt() ?? 1,
         order: (j['order'] as num?)?.toInt() ?? 0,
-        titleEn: j['title_en'] as String,
+        titleEn: (j['title_en'] ?? j['title']) as String,
         titleVi: (j['title_vi'] ?? '') as String,
         mapIcon: (j['map_icon'] ?? '') as String,
         song: j['song'] == null ? null : Song.fromJson(j['song'] as Map<String, dynamic>),

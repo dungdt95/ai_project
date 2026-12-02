@@ -3,9 +3,9 @@
 
 > **Ngày lập:** 25/11/2026
 > **Tài liệu liên quan:**
-> - [BAO_CAO_PHAN_TICH.md](file:///c:/workspace/ai_project/kids_english_app/docs/BAO_CAO_PHAN_TICH.md)
-> - [KE_HOACH_TRIEN_KHAI.md](file:///c:/workspace/ai_project/kids_english_app/docs/KE_HOACH_TRIEN_KHAI.md)
-> - [KE_HOACH_MO_RONG_20_CHU_DE.md](file:///c:/workspace/ai_project/kids_english_app/docs/KE_HOACH_MO_RONG_20_CHU_DE.md)
+> - [BAO_CAO_PHAN_TICH.md](file:///d:/workspace/ai_project/kids_english_app/docs/BAO_CAO_PHAN_TICH.md)
+> - [KE_HOACH_TRIEN_KHAI.md](file:///d:/workspace/ai_project/kids_english_app/docs/KE_HOACH_TRIEN_KHAI.md)
+> - [KE_HOACH_MO_RONG_20_CHU_DE.md](file:///d:/workspace/ai_project/kids_english_app/docs/KE_HOACH_MO_RONG_20_CHU_DE.md)
 
 ---
 

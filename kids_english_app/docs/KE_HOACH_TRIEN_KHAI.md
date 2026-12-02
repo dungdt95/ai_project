@@ -1,8 +1,8 @@
 # KẾ HOẠCH TRIỂN KHAI CHI TIẾT – App "Bé Vui Tiếng Anh" (Flutter)
 
-> Dựa trên: [BAO_CAO_PHAN_TICH.md](file:///c:/workspace/ai_project/kids_english_app/BAO_CAO_PHAN_TICH.md)
+> Dựa trên: [BAO_CAO_PHAN_TICH.md](file:///d:/workspace/ai_project/kids_english_app/BAO_CAO_PHAN_TICH.md)
 > Phạm vi kế hoạch: **MVP** (5 chủ đề Level 1) + khung kiến trúc sẵn sàng mở rộng lên 15 chủ đề.
-> Thư mục dự án: `c:\workspace\ai_project\kids_english_app\app\` (báo cáo & tài liệu giữ ở `kids_english_app\docs\`)
+> Thư mục dự án: `D:\workspace\ai_project\kids_english_app\app\` (báo cáo & tài liệu giữ ở `kids_english_app\docs\`)
 
 ---
 
@@ -301,7 +301,7 @@ Mỗi giai đoạn kết thúc bằng app **chạy được** và có kiểm th�
 
 ### Giai đoạn 1 – Nội dung & dữ liệu (ĐÃ HOÀN THÀNH ✅)
 - [x] Models (`Word`, `Sentence`, `Song`, `Command`, `Lesson`, `Topic`, `ChildProfile`, `WordStat`, `LessonStep`, `ParentTip`).
-- [x] Viết công cụ `tools/gen_content.dart` và sinh **đầy đủ JSON 5 chủ đề × 4 bài** (từ vựng, câu, bước, bài hát, thẻ phụ huynh) theo đúng chuẩn [ASSET_SPEC.md](file:///c:/workspace/ai_project/kids_english_app/docs/ASSET_SPEC.md).
+- [x] Viết công cụ `tools/gen_content.dart` và sinh **đầy đủ JSON 5 chủ đề × 4 bài** (từ vựng, câu, bước, bài hát, thẻ phụ huynh) theo đúng chuẩn [ASSET_SPEC.md](file:///d:/workspace/ai_project/kids_english_app/docs/ASSET_SPEC.md).
 - [x] Kiến trúc nạp gói nội dung động: `ContentSource`, `AssetContentSource`, `ContentRegistry`, hàm kiểm tra tính toàn vẹn `validateTopic`.
 - [x] Lưu trữ Hive (`Storage`): hồ sơ bé, tiến độ bài học, thống kê từ vựng theo thuật toán Leitner 5 box, đếm giờ chơi, cài đặt.
 - [x] `AudioService` đa kênh với cơ chế tự động fallback sang `flutter_tts` (en-US) khi chưa có file thu âm thật; công tắc "Gợi ý tiếng Việt" kích hoạt tức thì.
@@ -351,7 +351,7 @@ Mỗi giai đoạn kết thúc bằng app **chạy được** và có kiểm th�
 - **Kết quả:** `flutter analyze` sạch 100% (No issues found!).
 
 ### Giai đoạn 6 – Hoàn thiện, Đánh bóng & Kiểm thử (ĐÃ HOÀN THÀNH ✅)
-- [x] Soạn thảo chính sách quyền riêng tư [PRIVACY_POLICY.md](file:///c:/workspace/ai_project/kids_english_app/docs/PRIVACY_POLICY.md) chuẩn *Designed for Families* & Nghị định 13/2023/NĐ-CP (cam kết 100% không quảng cáo, lưu trữ hoàn toàn offline cục bộ).
+- [x] Soạn thảo chính sách quyền riêng tư [PRIVACY_POLICY.md](file:///d:/workspace/ai_project/kids_english_app/docs/PRIVACY_POLICY.md) chuẩn *Designed for Families* & Nghị định 13/2023/NĐ-CP (cam kết 100% không quảng cáo, lưu trữ hoàn toàn offline cục bộ).
 - [x] Tạo công cụ đóng gói chủ đề `tools/build_pack.dart` hỗ trợ đóng gói nhanh thư mục thành `.bvpack`.
 - [x] Xây dựng bộ kiểm thử nạp gói `test/pack_test.dart` xác minh toàn bộ chu trình đóng gói Zip -> giải nén -> nạp dữ liệu động.
 - [x] Tối ưu hóa giao diện và chuyển cảnh mượt mà.

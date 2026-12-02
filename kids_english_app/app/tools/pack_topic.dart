@@ -111,9 +111,10 @@ void main(List<String> args) {
   final newVersion = version ?? (idx >= 0 ? oldVersion + 1 : 1);
   final entry = <String, dynamic>{
     'id': topicId,
+    'lang': topic['lang'] ?? 'en',
     'version': newVersion,
     'file': packName,
-    'title_en': topic['title_en'],
+    'title_en': topic['title_en'] ?? topic['title'],
     'title_vi': topic['title_vi'] ?? '',
     'word_count': (topic['words'] as List).length,
   };

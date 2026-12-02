@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../core/fit_content.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 
 class DiscoverActivity extends StatefulWidget {
@@ -11,6 +16,7 @@ class DiscoverActivity extends StatefulWidget {
     required this.onFinished,
     required this.playAudio,
     this.showViHint = false,
+    this.lang = kEnglish,
   });
 
   final List<Word> words;
@@ -18,6 +24,9 @@ class DiscoverActivity extends StatefulWidget {
   final VoidCallback onFinished;
   final void Function(String? path, String text, {String? viText}) playAudio;
   final bool showViHint;
+
+  /// Ngôn ngữ đang học: quyết định locale vẽ chữ và có hiện dòng phiên âm không.
+  final LanguageConfig lang;
 
   @override
   State<DiscoverActivity> createState() => _DiscoverActivityState();
@@ -61,8 +70,11 @@ class _DiscoverActivityState extends State<DiscoverActivity> {
           },
           itemBuilder: (ctx, i) {
             final w = widget.words[i];
-            return Center(
-              child: SingleChildScrollView(
+            return FitContent(
+              // chừa chỗ cho nút "tiếp" ở góc phải
+              padding: const EdgeInsets.fromLTRB(16, 8, 104, 8),
+              designWidth: 560,
+              child: Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: GestureDetector(
@@ -72,13 +84,7 @@ class _DiscoverActivityState extends State<DiscoverActivity> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(28),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 16,
-                            offset: Offset(0, 6),
-                          ),
-                        ],
+                        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 16, offset: Offset(0, 6))],
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -92,18 +98,33 @@ class _DiscoverActivityState extends State<DiscoverActivity> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                w.text,
-                                style: const TextStyle(
-                                  fontSize: 42,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFF3D2C2E),
+                              // Từ dài (Strawberry, アイスクリーム…) tự co trên một dòng thay vì tràn khung.
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    w.text,
+                                    style: TextStyle(
+                                      fontSize: 42,
+                                      fontWeight: FontWeight.w900,
+                                      color: const Color(0xFF3D2C2E),
+                                      locale: widget.lang.locale,
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               const Icon(Icons.volume_up_rounded, color: Color(0xFFFF9F1C), size: 34),
                             ],
                           ),
+                          if (widget.lang.showReading && (w.reading ?? '').isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              w.reading!,
+                              key: const Key('word_reading'),
+                              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.grey.shade600),
+                            ),
+                          ],
                           if (widget.showViHint && w.vi != null && w.vi!.isNotEmpty) ...[
                             const SizedBox(height: 4),
                             Text(
@@ -123,6 +144,7 @@ class _DiscoverActivityState extends State<DiscoverActivity> {
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.grey.shade700,
+                                locale: widget.lang.locale,
                               ),
                             ),
                           ],

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../core/media.dart';
 import '../data/content_repository.dart';
 import '../data/drive_sync_service.dart';
+import '../data/languages.dart';
 import '../data/pack_installer.dart';
 import '../data/models.dart';
 import '../data/review_planner.dart';
@@ -48,7 +49,18 @@ class _FlagNotifier extends Notifier<bool> {
 }
 
 
-final topicsProvider = FutureProvider<List<Topic>>((ref) => ContentRegistry(ref.watch(contentSourcesProvider)).load());
+/// Toàn bộ chủ đề đã cài của MỌI ngôn ngữ (dùng cho Khu phụ huynh: Gói chủ đề, xoá gói, đồng bộ Drive).
+/// Sau khi cài/xoá gói: invalidate provider này ([topicsProvider] tự tính lại).
+final allTopicsProvider =
+    FutureProvider<List<Topic>>((ref) => ContentRegistry(ref.watch(contentSourcesProvider)).load());
+
+/// Chủ đề của ngôn ngữ đang học — dùng cho Bản đồ, bài học, bài hát, Ôn tập, Học cùng con, Báo cáo.
+final topicsProvider = FutureProvider<List<Topic>>((ref) async {
+  // Theo dõi ngôn ngữ TRƯỚC await để đổi ngôn ngữ luôn làm danh sách tính lại.
+  final lang = ref.watch(settingsProvider.select((s) => s.activeLanguage));
+  final all = await ref.watch(allTopicsProvider.future);
+  return [for (final t in all) if (t.lang == lang) t];
+});
 
 // ---------------- Cài đặt ----------------
 class AppSettings {
@@ -58,14 +70,18 @@ class AppSettings {
   final bool autoSyncDrive;
   final String driveFolderId;
   final String? lastDriveSyncAt;
-  const AppSettings({
+  final String activeLanguage;
+  final List<String> enabledSyncLanguages;
+  AppSettings({
     this.viHints = false,
     this.dailyLimitMin = 60,
     this.musicOn = true,
     this.autoSyncDrive = false,
     this.driveFolderId = SettingKeys.defaultDriveFolderId,
     this.lastDriveSyncAt,
-  });
+    this.activeLanguage = 'en',
+    List<String>? enabledSyncLanguages,
+  }) : enabledSyncLanguages = enabledSyncLanguages ?? LanguageRegistry.codes;
 
   AppSettings copyWith({
     bool? viHints,
@@ -74,6 +90,8 @@ class AppSettings {
     bool? autoSyncDrive,
     String? driveFolderId,
     String? lastDriveSyncAt,
+    String? activeLanguage,
+    List<String>? enabledSyncLanguages,
   }) =>
       AppSettings(
         viHints: viHints ?? this.viHints,
@@ -82,6 +100,8 @@ class AppSettings {
         autoSyncDrive: autoSyncDrive ?? this.autoSyncDrive,
         driveFolderId: driveFolderId ?? this.driveFolderId,
         lastDriveSyncAt: lastDriveSyncAt ?? this.lastDriveSyncAt,
+        activeLanguage: activeLanguage ?? this.activeLanguage,
+        enabledSyncLanguages: enabledSyncLanguages ?? this.enabledSyncLanguages,
       );
 }
 
@@ -96,7 +116,48 @@ class SettingsNotifier extends Notifier<AppSettings> {
       autoSyncDrive: s.setting(SettingKeys.autoSyncDrive, false),
       driveFolderId: s.setting(SettingKeys.driveFolderId, SettingKeys.defaultDriveFolderId),
       lastDriveSyncAt: s.setting<String?>(SettingKeys.lastDriveSyncAt, null),
+      activeLanguage: _readActiveLanguage(s),
+      enabledSyncLanguages: _readSyncLanguages(s),
     );
+  }
+
+  /// Đọc phòng thủ: giá trị hỏng / không hỗ trợ → 'en'.
+  static String _readActiveLanguage(Storage s) {
+    try {
+      final v = s.setting<Object?>(SettingKeys.activeLanguage, null);
+      return v is String && LanguageRegistry.isSupported(v) ? v : kEnglish.code;
+    } catch (_) {
+      return kEnglish.code;
+    }
+  }
+
+  /// Đọc phòng thủ: không có / hỏng → mọi ngôn ngữ hỗ trợ; bỏ mã lạ.
+  static List<String> _readSyncLanguages(Storage s) {
+    try {
+      final v = s.setting<Object?>(SettingKeys.enabledSyncLanguages, null);
+      if (v is List) {
+        return [
+          for (final c in LanguageRegistry.codes)
+            if (v.contains(c)) c,
+        ];
+      }
+    } catch (_) {}
+    return LanguageRegistry.codes;
+  }
+
+  Future<void> setActiveLanguage(String code) async {
+    final lang = LanguageRegistry.of(code).code;
+    state = state.copyWith(activeLanguage: lang);
+    await ref.read(storageProvider).putSetting(SettingKeys.activeLanguage, lang);
+  }
+
+  Future<void> setEnabledSyncLanguages(List<String> codes) async {
+    final clean = [
+      for (final c in LanguageRegistry.codes)
+        if (codes.contains(c)) c,
+    ];
+    state = state.copyWith(enabledSyncLanguages: clean);
+    await ref.read(storageProvider).putSetting(SettingKeys.enabledSyncLanguages, clean);
   }
 
   Future<void> setViHints(bool v) async {
@@ -197,8 +258,17 @@ final reviewSummaryProvider = Provider<ReviewSummary>((ref) {
 
 // ---------------- Âm thanh ----------------
 final audioProvider = Provider<AudioService>((ref) {
-  // Đọc cài đặt tại thời điểm phát → bật/tắt gợi ý tiếng Việt có hiệu lực ngay.
-  final svc = AudioService(viHintsEnabled: () => ref.read(settingsProvider).viHints);
+  // Đọc cài đặt tại thời điểm phát → bật/tắt gợi ý tiếng Việt và đổi ngôn ngữ học có hiệu lực ngay.
+  final svc = AudioService(
+    viHintsEnabled: () => ref.read(settingsProvider).viHints,
+    activeLanguageCode: () => ref.read(settingsProvider).activeLanguage,
+  );
   ref.onDispose(svc.dispose);
   return svc;
 });
+
+// ---------------- Ngôn ngữ học ----------------
+/// Cấu hình (câu Momo, TTS, cờ...) của ngôn ngữ bé đang học.
+final activeLanguageConfigProvider = Provider<LanguageConfig>(
+  (ref) => LanguageRegistry.of(ref.watch(settingsProvider.select((s) => s.activeLanguage))),
+);

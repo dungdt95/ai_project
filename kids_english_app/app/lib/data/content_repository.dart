@@ -85,6 +85,9 @@ class ContentRegistry {
 List<String> validateTopic(Topic t) {
   final errors = <String>[];
   final ids = <String>{};
+  if (t.lang != 'en' && !t.id.startsWith('${t.lang}_')) {
+    errors.add('${t.id}: chủ đề ngôn ngữ "${t.lang}" phải có id bắt đầu bằng "${t.lang}_"');
+  }
   for (final w in t.words) {
     if (!ids.add(w.id)) errors.add('${t.id}: từ trùng id ${w.id}');
   }
