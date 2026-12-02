@@ -184,6 +184,7 @@ class LocalMusicRepo {
   /// MediaStore/người dùng không bao giờ bị xoá.
   Future<void> removeSong(Song song, {bool deleteFile = false}) async {
     await HiveBoxes.songs.delete(song.id);
+    await HiveBoxes.lyrics.delete(song.id);
     try {
       final art = song.artworkPath;
       if (art != null) {

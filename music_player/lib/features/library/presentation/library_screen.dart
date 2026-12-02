@@ -5,6 +5,7 @@ import '../../../core/storage/app_dirs.dart';
 import '../data/local_music_repo.dart';
 import '../domain/song.dart';
 import '../../player/presentation/now_playing_screen.dart';
+import '../../settings/presentation/settings_screen.dart';
 import 'playlist/playlist_screen.dart';
 import 'widgets/play_feedback.dart';
 import 'widgets/song_tile.dart';
@@ -144,6 +145,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 tooltip: 'Quét nhạc',
                 onPressed: _scan),
           ],
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Cài đặt AI & Sao lưu',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
         ],
       ),
       body: Column(

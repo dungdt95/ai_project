@@ -5,8 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart' as p;
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import '../../../core/ai/ai_settings.dart';
+import '../../../core/ai/gemini_client.dart';
 import '../../../core/database/hive_boxes.dart';
 import '../../../core/storage/app_dirs.dart';
+import '../../library/data/ai_metadata_service.dart';
 import '../../library/domain/song.dart';
 import 'audio_downloader.dart';
 import 'ytdlp_service.dart';
@@ -130,10 +133,30 @@ class YoutubeRepo {
 
     // 4. Ảnh bìa (lỗi không được làm hỏng lần tải nhạc), rồi tạo Song và lưu Hive
     final artworkPath = await _downloadArtwork(video);
+    var title = video.title;
+    var artist = video.author;
+
+    // 5. Nếu người dùng bật tự chuẩn hoá bằng AI trong Cài đặt: gọi nhanh (tối đa 8s).
+    final aiSettings = AiSettings.fromMap(HiveBoxes.settings.get('ai_settings'));
+    if (aiSettings.autoCleanOnDownload && aiSettings.hasApiKey) {
+      try {
+        final cleaned = await AiMetadataService(GeminiClient()).cleanSingle(
+          settings: aiSettings,
+          title: title,
+          artist: artist,
+          timeout: const Duration(seconds: 8),
+        );
+        title = cleaned.title;
+        artist = cleaned.artist;
+      } catch (e) {
+        debugPrint('AI tự chuẩn hoá tiêu đề lỗi (giữ tên gốc): $e');
+      }
+    }
+
     final song = Song(
       id: video.id.value,
-      title: video.title,
-      artist: video.author,
+      title: title,
+      artist: artist,
       album: 'YouTube',
       filePath: filePath,
       durationMs: video.duration?.inMilliseconds ?? 0,

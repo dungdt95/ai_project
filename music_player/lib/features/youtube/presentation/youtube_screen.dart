@@ -5,6 +5,7 @@ import '../data/youtube_repo.dart' show YoutubeRepo, friendlyYoutubeErrorMessage
 import '../data/ytdlp_service.dart';
 import '../domain/youtube_link.dart';
 import 'download_notifier.dart';
+import 'widgets/ai_recommend_sheet.dart';
 import 'widgets/video_result_tile.dart';
 import 'widgets/download_list.dart';
 
@@ -149,6 +150,13 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
     ));
   }
 
+  Future<void> _openAiRecommend() async {
+    final query = await showAiRecommendSheet(context);
+    if (query == null || query.trim().isEmpty || !mounted) return;
+    _searchCtrl.text = query;
+    await _search(query);
+  }
+
   @override
   Widget build(BuildContext context) {
     final downloads = ref.watch(downloadProvider);
@@ -157,6 +165,11 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
       appBar: AppBar(
         title: const Text('YouTube'),
         actions: [
+          IconButton(
+            tooltip: 'Gợi ý bài hát bằng AI',
+            icon: const Icon(Icons.auto_awesome, color: Colors.amber),
+            onPressed: _openAiRecommend,
+          ),
           if (_ytdlp.isSupported)
             _updatingCore
                 ? const Padding(
