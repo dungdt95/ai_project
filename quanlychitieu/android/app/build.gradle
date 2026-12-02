@@ -4,6 +4,17 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+// Ký bản release: đọc android/key.properties (KHÔNG commit, đã nằm trong .gitignore).
+// Mất keystore = không cài đè được bản cập nhật nữa. Xem docs/RELEASE_BUILD.md.
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def hasReleaseKey = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every {
+    keystoreProperties[it]
+}
+
 android {
     namespace "com.quanlychitieu.app"
     compileSdk 36
@@ -27,9 +38,26 @@ android {
         jvmTarget = '1.8'
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            if (hasReleaseKey) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn("CẢNH BÁO: thiếu android/key.properties — bản release ký bằng khóa DEBUG, " +
+                        "không cài đè được lên bản đã cài từ trước. Xem docs/RELEASE_BUILD.md.")
+                signingConfig signingConfigs.debug
+            }
             minifyEnabled false
             shrinkResources false
         }
