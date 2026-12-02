@@ -1,7 +1,9 @@
 name: quanlychitieu
 description: Quản lý Thu Chi Cá Nhân - offline app
 publish_to: 'none'
-version: 1.0.0+1
+# Đổi version ở đây; Android lấy versionName/versionCode từ dòng này.
+# Nhớ cập nhật kAppVersion trong lib/core/constants/app_info.dart.
+version: 2.0.1+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -18,16 +20,38 @@ dependencies:
   fl_chart: ^0.68.0
   flutter_local_notifications: ^17.2.2
   permission_handler: ^11.3.1
-  share_plus: ^9.0.0
-  local_auth: ^2.3.0
-  file_picker: ^7.0.2
+  share_plus: ^13.3.1
+  local_auth: ^3.0.2
+  file_picker: ^13.1.0
   timezone: ^0.9.4
   table_calendar: ^3.1.2
+  url_launcher: ^6.3.3
+  speech_to_text: ^7.5.0
+  excel: ^4.0.6
+  http: ^1.6.0
+  flutter_secure_storage: ^11.2.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  # <2.4.0: bản 2.4+ dùng sqlite3 3.x, tạo DLL native bị Windows App Control chặn khi chạy test
+  sqflite_common_ffi: '>=2.3.5 <2.4.0'
+  flutter_launcher_icons: ^0.14.4
+  image: ^4.3.0
+
+# Icon app: ảnh nguồn sinh bằng `dart run tool/gen_icon.dart`,
+# rồi `dart run flutter_launcher_icons` để tạo mipmap Android.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: assets/icon/icon_background.png
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
+  # Ảnh nguồn đã vẽ sẵn trong vùng an toàn, không thu nhỏ thêm
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 24
 
 flutter:
   uses-material-design: true

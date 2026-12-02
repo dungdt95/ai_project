@@ -2,43 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/data_version_provider.dart';
+import '../../../core/providers/finance_providers.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/month_year_picker.dart';
+import '../../../core/widgets/net_worth_card.dart';
+import '../../../data/models/loan.dart' show LoanDirection;
+import '../../../data/repositories/finance_summary_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
-import '../../../data/repositories/deposit_repository.dart';
-import '../../../data/repositories/loan_repository.dart';
+import '../../ai/presentation/ai_insight_card.dart';
+import '../../loans/presentation/loans_screen.dart';
+import '../../settings/presentation/export_flow.dart';
 
 final _txRepo = TransactionRepository();
-final _depRepo = DepositRepository();
-final _loanRepo = LoanRepository();
 
-// Tăng counter này để force refresh Reports
-final reportsRefreshProvider = StateProvider<int>((ref) => 0);
+/// Key là record (start, end) dạng yyyy-MM-dd để so sánh bằng giá trị.
+final pieCategoryProvider =
+    FutureProvider.family<List<Map<String, dynamic>>, (String, String)>((ref, period) {
+  ref.watch(dataVersionProvider);
+  return _txRepo.getCategoryTotals('expense', period.$1, period.$2);
+});
 
-// Provider riêng cho pie chart — tham số: "start|end"
-final pieCategoryProvider = FutureProvider.family<List<Map<String, dynamic>>, String>(
-  (ref, periodKey) async {
-    ref.watch(reportsRefreshProvider);
-    final parts = periodKey.split('|');
-    return _txRepo.getCategoryTotals('expense', parts[0], parts[1]);
-  },
-);
+final monthlyTotalsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+  ref.watch(dataVersionProvider);
+  return _txRepo.getMonthlyTotals(12);
+});
 
 /// Tính Thứ 2 đầu tuần của ngày bất kỳ
 DateTime mondayOf(DateTime d) => DateTime(d.year, d.month, d.day)
     .subtract(Duration(days: d.weekday - 1));
 
-/// Period key Tuần (Thứ 2 → Chủ nhật) cho ngày bất kỳ
-String weekPeriodKeyOf(DateTime d) {
+/// Khoảng Tuần (Thứ 2 → Chủ nhật) cho ngày bất kỳ
+(String, String) weekPeriodOf(DateTime d) {
   final monday = mondayOf(d);
   final sunday = monday.add(const Duration(days: 6));
-  return '${toIso(monday)}|${toIso(sunday)}';
+  return (toIso(monday), toIso(sunday));
 }
 
-/// Period key Tháng cho 1 tháng bất kỳ
-String monthPeriodKeyOf(DateTime d) {
+/// Khoảng Tháng cho 1 tháng bất kỳ
+(String, String) monthPeriodOf(DateTime d) {
   final start = DateTime(d.year, d.month, 1);
   final end = DateTime(d.year, d.month + 1, 0);
-  return '${toIso(start)}|${toIso(end)}';
+  return (toIso(start), toIso(end));
 }
 
 /// Label hiển thị cho tuần
@@ -47,37 +52,6 @@ String weekLabel(DateTime d) {
   final sunday = monday.add(const Duration(days: 6));
   return '${formatDate(monday)} → ${formatDate(sunday)}';
 }
-
-// Dùng String "start|end" thay Map để Riverpod so sánh được bằng ==
-final reportsProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, periodKey) async {
-  ref.watch(reportsRefreshProvider); // re-fetch khi counter thay đổi
-  final parts = periodKey.split('|');
-  final start = parts[0];
-  final end = parts[1];
-
-  final results = await Future.wait([
-    _txRepo.getSummary(start, end),
-    _txRepo.getCategoryTotals('expense', start, end),
-    _txRepo.getMonthlyTotals(12),
-    _depRepo.getTotalActive(),
-    _loanRepo.getTotalOutstanding(),
-    _loanRepo.getBorrowerSummary(),
-    _txRepo.getSummary('2000-01-01', end), // all-time cho tổng tài sản
-  ]);
-
-  final allSummary = results[6] as Map<String, double>;
-  final cashBalance = (allSummary['income'] ?? 0) - (allSummary['expense'] ?? 0);
-
-  return {
-    'summary': results[0],
-    'categoryTotals': results[1],
-    'monthly': results[2],
-    'depositTotal': results[3],
-    'loanOutstanding': results[4],
-    'cashBalance': cashBalance,
-    'borrowerSummary': results[5],
-  };
-});
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -102,74 +76,102 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     _periodLabel = 'T${m.month}/${m.year}';
   }
 
-  String get _periodKey => '${toIso(_start)}|${toIso(_end)}';
+  (String, String) get _period => (toIso(_start), toIso(_end));
 
   @override
   Widget build(BuildContext context) {
-    final asyncData = ref.watch(reportsProvider(_periodKey));
+    final summaryAsync = ref.watch(periodSummaryProvider(_period));
+    final monthlyAsync = ref.watch(monthlyTotalsProvider);
+    final borrowersAsync = ref.watch(borrowerSummaryProvider(LoanDirection.lend));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Báo cáo'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.file_download_outlined),
+            tooltip: 'Xuất Excel',
+            onPressed: () => startExportFlow(context),
+          ),
           TextButton(
             onPressed: _pickPeriod,
             child: Text(_periodLabel, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
-      body: asyncData.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
-        data: (data) => RefreshIndicator(
-          onRefresh: () async => ref.refresh(reportsProvider(_periodKey)),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _SummaryCards(data: data),
-              const SizedBox(height: 16),
-              _TotalAssetCard(data: data),
-              const SizedBox(height: 16),
-              _PieChartCard(monthPeriodKey: _periodKey, monthLabel: _periodLabel),
-              const SizedBox(height: 16),
-              _BarChartCard(monthly: data['monthly'] as List),
-              const SizedBox(height: 16),
-              _BorrowerRankCard(borrowers: data['borrowerSummary'] as List),
-            ],
-          ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          bumpDataVersion(ref);
+          await ref.read(periodSummaryProvider(_period).future);
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            summaryAsync.when(
+              loading: () => const SizedBox(
+                  height: 100, child: Center(child: CircularProgressIndicator())),
+              error: (e, _) {
+                debugPrint('Báo cáo lỗi: ${e.runtimeType}');
+                return const Text('Không tải được số liệu thu chi');
+              },
+              data: (summary) => _SummaryCards(summary: summary),
+            ),
+            const SizedBox(height: 16),
+            const NetWorthCard(),
+            const SizedBox(height: 16),
+            const AiInsightCard(),
+            const _PieChartCard(),
+            const SizedBox(height: 16),
+            monthlyAsync.maybeWhen(
+              data: (monthly) => _BarChartCard(monthly: monthly),
+              orElse: () => const SizedBox.shrink(),
+            ),
+            const SizedBox(height: 16),
+            borrowersAsync.maybeWhen(
+              data: (borrowers) => _BorrowerRankCard(borrowers: borrowers),
+              orElse: () => const SizedBox.shrink(),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Future<void> _pickPeriod() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _start,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      helpText: 'Chọn tháng để xem báo cáo',
-    );
-    if (picked != null) setState(() => _setMonth(picked));
+    final picked = await showMonthYearPicker(context, _start);
+    if (picked != null && mounted) setState(() => _setMonth(picked));
   }
 }
 
 class _SummaryCards extends StatelessWidget {
-  final Map<String, dynamic> data;
-  const _SummaryCards({required this.data});
+  final PeriodSummary summary;
+  const _SummaryCards({required this.summary});
 
   @override
   Widget build(BuildContext context) {
-    final summary = data['summary'] as Map<String, double>;
-    final income = summary['income'] ?? 0;
-    final expense = summary['expense'] ?? 0;
-    final balance = income - expense;
-    return Row(
+    final balance = summary.balance;
+    return Column(
       children: [
-        Expanded(child: _StatCard('Thu nhập', income, AppColors.income, Icons.arrow_upward)),
-        const SizedBox(width: 8),
-        Expanded(child: _StatCard('Chi tiêu', expense, AppColors.expense, Icons.arrow_downward)),
-        const SizedBox(width: 8),
-        Expanded(child: _StatCard('Số dư', balance, balance >= 0 ? AppColors.income : AppColors.expense, Icons.account_balance_wallet)),
+        Row(
+          children: [
+            Expanded(child: _StatCard('Thu nhập', summary.income, AppColors.income, Icons.arrow_upward)),
+            const SizedBox(width: 8),
+            Expanded(child: _StatCard('Chi tiêu', summary.expense, AppColors.expense, Icons.arrow_downward)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatCard('Chênh lệch', balance,
+                  balance >= 0 ? AppColors.income : AppColors.expense, Icons.account_balance_wallet),
+            ),
+          ],
+        ),
+        if (summary.creditExpense > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'Trong đó chi bằng tín dụng: ${formatCurrency(summary.creditExpense)}',
+              style: TextStyle(
+                  fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          ),
       ],
     );
   }
@@ -190,70 +192,23 @@ class _StatCard extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 20),
               const SizedBox(height: 4),
-              Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               const SizedBox(height: 2),
-              Text(formatCurrency(amount.abs()), style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 12)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(formatCurrency(amount.abs()),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 12)),
+              ),
             ],
           ),
         ),
       );
 }
 
-class _TotalAssetCard extends StatelessWidget {
-  final Map<String, dynamic> data;
-  const _TotalAssetCard({required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    final cashBalance = data['cashBalance'] as double;
-    final depositTotal = data['depositTotal'] as double;
-    final loanOutstanding = data['loanOutstanding'] as double;
-    final totalAsset = cashBalance + depositTotal + loanOutstanding;
-    return Card(
-      color: AppColors.primary.withOpacity(0.05),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Tổng tài sản', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-            const SizedBox(height: 4),
-            Text(formatCurrency(totalAsset),
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary)),
-            const Divider(height: 16),
-            _AssetRow('Tiền mặt/TK', cashBalance, AppColors.income),
-            _AssetRow('Tiền gửi NH', depositTotal, AppColors.deposit),
-            _AssetRow('Đang cho vay', loanOutstanding, AppColors.loan),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AssetRow extends StatelessWidget {
-  final String label;
-  final double amount;
-  final Color color;
-  const _AssetRow(this.label, this.amount, this.color);
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label),
-            Text(formatCurrency(amount), style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-          ],
-        ),
-      );
-}
-
 class _PieChartCard extends ConsumerStatefulWidget {
-  final String monthPeriodKey;
-  final String monthLabel;
-  const _PieChartCard({required this.monthPeriodKey, required this.monthLabel});
+  const _PieChartCard();
 
   @override
   ConsumerState<_PieChartCard> createState() => _PieChartCardState();
@@ -273,9 +228,8 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
     _selectedWeekDate = DateTime.now();
   }
 
-  String get _activePeriodKey => _isWeek
-      ? weekPeriodKeyOf(_selectedWeekDate)
-      : monthPeriodKeyOf(_selectedMonth);
+  (String, String) get _activePeriod =>
+      _isWeek ? weekPeriodOf(_selectedWeekDate) : monthPeriodOf(_selectedMonth);
 
   String get _activeLabel => _isWeek
       ? weekLabel(_selectedWeekDate)
@@ -290,21 +244,15 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
         lastDate: DateTime.now().add(const Duration(days: 30)),
         helpText: 'Chọn 1 ngày trong tuần',
       );
-      if (picked != null) {
+      if (picked != null && mounted) {
         setState(() {
           _selectedWeekDate = picked;
           _touchedIndex = -1;
         });
       }
     } else {
-      final picked = await showDatePicker(
-        context: context,
-        initialDate: _selectedMonth,
-        firstDate: DateTime(2000),
-        lastDate: DateTime.now(),
-        helpText: 'Chọn tháng',
-      );
-      if (picked != null) {
+      final picked = await showMonthYearPicker(context, _selectedMonth);
+      if (picked != null && mounted) {
         setState(() {
           _selectedMonth = picked;
           _touchedIndex = -1;
@@ -330,7 +278,8 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
 
   @override
   Widget build(BuildContext context) {
-    final asyncData = ref.watch(pieCategoryProvider(_activePeriodKey));
+    final asyncData = ref.watch(pieCategoryProvider(_activePeriod));
+    final primary = Theme.of(context).colorScheme.primary;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -340,7 +289,10 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Chi tiêu theo danh mục', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Flexible(
+                  child: Text('Chi tiêu theo danh mục',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
                 SegmentedButton<bool>(
                   style: SegmentedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -363,7 +315,7 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
             // Selector: prev | label (tap để chọn) | next
             Container(
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withOpacity(0.06),
+                color: primary.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
@@ -385,15 +337,18 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
                             Icon(
                               _isWeek ? Icons.date_range : Icons.calendar_month,
                               size: 16,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: primary,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              _activeLabel,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.primary,
+                            Flexible(
+                              child: Text(
+                                _activeLabel,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: primary,
+                                ),
                               ),
                             ),
                           ],
@@ -415,20 +370,25 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
                 height: 200,
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (e, _) => Text('Lỗi: $e'),
+              error: (e, _) {
+                debugPrint('Biểu đồ danh mục lỗi: ${e.runtimeType}');
+                return const Text('Không tải được biểu đồ');
+              },
               data: (categoryTotals) {
                 if (categoryTotals.isEmpty) {
-                  return const SizedBox(
+                  return SizedBox(
                     height: 80,
                     child: Center(
-                      child: Text('Không có dữ liệu chi tiêu', style: TextStyle(color: Colors.grey)),
+                      child: Text('Không có dữ liệu chi tiêu',
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     ),
                   );
                 }
                 final total = categoryTotals.fold<double>(0, (s, c) => s + (c['total'] as num).toDouble());
                 final sections = categoryTotals.asMap().entries.map((entry) {
                   final i = entry.key;
-                  final c = entry.value as Map<String, dynamic>;
+                  final c = entry.value;
                   final value = (c['total'] as num).toDouble();
                   final pct = value / total * 100;
                   final isTouched = i == _touchedIndex;
@@ -461,7 +421,7 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
                       runSpacing: 4,
                       children: categoryTotals.asMap().entries.map((entry) {
                         final i = entry.key;
-                        final c = entry.value as Map<String, dynamic>;
+                        final c = entry.value;
                         return Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -493,7 +453,7 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
 }
 
 class _BarChartCard extends StatelessWidget {
-  final List monthly;
+  final List<Map<String, dynamic>> monthly;
   const _BarChartCard({required this.monthly});
 
   @override
@@ -502,7 +462,7 @@ class _BarChartCard extends StatelessWidget {
 
     final groups = monthly.asMap().entries.map((entry) {
       final i = entry.key;
-      final m = entry.value as Map<String, dynamic>;
+      final m = entry.value;
       final income = (m['income'] as num? ?? 0).toDouble();
       final expense = (m['expense'] as num? ?? 0).toDouble();
       return BarChartGroupData(x: i, barRods: [
@@ -519,9 +479,9 @@ class _BarChartCard extends StatelessWidget {
           children: [
             const Text('Thu/Chi theo tháng (12 tháng)', style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            Row(children: [
+            const Row(children: [
               _Legend('Thu nhập', AppColors.income),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               _Legend('Chi tiêu', AppColors.expense),
             ]),
             const SizedBox(height: 12),
@@ -535,7 +495,7 @@ class _BarChartCard extends StatelessWidget {
                     getTitlesWidget: (value, _) {
                       final i = value.toInt();
                       if (i < 0 || i >= monthly.length) return const Text('');
-                      final month = (monthly[i] as Map)['month'] as String? ?? '';
+                      final month = monthly[i]['month'] as String? ?? '';
                       final parts = month.split('-');
                       return Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -543,12 +503,35 @@ class _BarChartCard extends StatelessWidget {
                       );
                     },
                   )),
-                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 44,
+                    getTitlesWidget: (value, meta) {
+                      // Bỏ nhãn ở mép trên trục để không chồng chữ.
+                      if (value == meta.max) return const SizedBox.shrink();
+                      return Text(formatCompact(value), style: const TextStyle(fontSize: 9));
+                    },
+                  )),
                   topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 ),
                 borderData: FlBorderData(show: false),
-                gridData: FlGridData(show: true, drawVerticalLine: false),
+                gridData: const FlGridData(show: true, drawVerticalLine: false),
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipItem: (group, _, __, ___) {
+                      final m = monthly[group.x];
+                      final parts = (m['month'] as String? ?? '').split('-');
+                      final title = parts.length >= 2 ? 'T${parts[1]}/${parts[0]}' : '';
+                      final income = (m['income'] as num? ?? 0).toDouble();
+                      final expense = (m['expense'] as num? ?? 0).toDouble();
+                      return BarTooltipItem(
+                        '$title\nThu: ${formatCurrency(income)}\nChi: ${formatCurrency(expense)}',
+                        const TextStyle(color: Colors.white, fontSize: 11),
+                      );
+                    },
+                  ),
+                ),
               )),
             ),
           ],
@@ -575,12 +558,11 @@ class _Legend extends StatelessWidget {
 }
 
 class _BorrowerRankCard extends StatelessWidget {
-  final List borrowers;
+  final List<Map<String, dynamic>> borrowers;
   const _BorrowerRankCard({required this.borrowers});
 
   @override
   Widget build(BuildContext context) {
-    if (borrowers.isEmpty) return const SizedBox.shrink();
     final sorted = borrowers.where((b) => (b['outstanding'] as num? ?? 0) > 0).toList();
     if (sorted.isEmpty) return const SizedBox.shrink();
     return Card(
@@ -593,7 +575,7 @@ class _BorrowerRankCard extends StatelessWidget {
             const SizedBox(height: 8),
             ...sorted.asMap().entries.map((entry) {
               final i = entry.key + 1;
-              final b = entry.value as Map<String, dynamic>;
+              final b = entry.value;
               return ListTile(
                 dense: true,
                 leading: CircleAvatar(radius: 14, backgroundColor: AppColors.loanLight,

@@ -123,7 +123,7 @@ class _MonthYearPickerState extends State<MonthYearPicker> {
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? color : color.withOpacity(0.08),
+                      color: isSelected ? color : color.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isSelected ? color : Colors.transparent,
@@ -168,4 +168,12 @@ class _MonthYearPickerState extends State<MonthYearPicker> {
       ],
     );
   }
+}
+
+/// Hiện hộp thoại chọn tháng/năm; trả về ngày mùng 1 của tháng được chọn (null nếu hủy).
+Future<DateTime?> showMonthYearPicker(BuildContext context, DateTime initial) {
+  return showDialog<DateTime>(
+    context: context,
+    builder: (_) => MonthYearPicker(initialDate: initial),
+  );
 }

@@ -52,17 +52,17 @@ ThemeData buildAppTheme(Color seed, Brightness brightness) {
       filled: true,
       fillColor: isDark ? const Color(0xFF1E1E1E) : Colors.grey[50],
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       elevation: isDark ? 0 : 2,
       color: isDark ? const Color(0xFF1E1E1E) : null,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     navigationBarTheme: NavigationBarThemeData(
       indicatorColor: scheme.primaryContainer,
-      labelTextStyle: MaterialStateProperty.resolveWith((states) {
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
         return TextStyle(
           fontSize: 11,
-          fontWeight: states.contains(MaterialState.selected)
+          fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w600
               : FontWeight.normal,
         );

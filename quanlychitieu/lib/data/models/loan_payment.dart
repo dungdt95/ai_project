@@ -26,6 +26,6 @@ class LoanPayment {
         'loan_id': loanId,
         'amount': amount,
         'paid_date': paidDate,
-        if (note != null) 'note': note,
+        'note': note,
       };
 }

@@ -10,6 +10,8 @@ class BankDeposit {
   final int? termMonths;
   final String status; // 'active' | 'closed'
   final String? note;
+  final String? closedDate;
+  final double? actualInterest;
   final String createdAt;
   final String updatedAt;
   Bank? bank;
@@ -24,10 +26,21 @@ class BankDeposit {
     this.termMonths,
     this.status = 'active',
     this.note,
+    this.closedDate,
+    this.actualInterest,
     required this.createdAt,
     required this.updatedAt,
     this.bank,
   });
+
+  /// Số ngày từ ngày gửi đến ngày đáo hạn (không âm).
+  int get termDays => depositDays(startDate, dueDate);
+
+  /// Lãi dự kiến = gốc × lãi suất/100 × số ngày/365 (lãi đơn, không kỳ hạn gộp).
+  double get estimatedInterest =>
+      estimateDepositInterest(amount, interestRate, termDays);
+
+  double get estimatedMaturityTotal => amount + estimatedInterest;
 
   factory BankDeposit.fromMap(Map<String, dynamic> m) => BankDeposit(
         id: m['id'] as int?,
@@ -39,6 +52,8 @@ class BankDeposit {
         termMonths: m['term_months'] as int?,
         status: m['status'] as String? ?? 'active',
         note: m['note'] as String?,
+        closedDate: m['closed_date'] as String?,
+        actualInterest: (m['actual_interest'] as num?)?.toDouble(),
         createdAt: m['created_at'] as String? ?? DateTime.now().toIso8601String(),
         updatedAt: m['updated_at'] as String? ?? DateTime.now().toIso8601String(),
       );
@@ -47,20 +62,31 @@ class BankDeposit {
         if (id != null) 'id': id,
         'bank_id': bankId,
         'amount': amount,
-        if (interestRate != null) 'interest_rate': interestRate,
+        'interest_rate': interestRate,
         'start_date': startDate,
         'due_date': dueDate,
-        if (termMonths != null) 'term_months': termMonths,
+        'term_months': termMonths,
         'status': status,
-        if (note != null) 'note': note,
+        'note': note,
+        'closed_date': closedDate,
+        'actual_interest': actualInterest,
         'created_at': createdAt,
         'updated_at': updatedAt,
       };
+}
 
-  BankDeposit copyWith({String? status}) => BankDeposit(
-        id: id, bankId: bankId, amount: amount, interestRate: interestRate,
-        startDate: startDate, dueDate: dueDate, termMonths: termMonths,
-        status: status ?? this.status, note: note, createdAt: createdAt,
-        updatedAt: updatedAt, bank: bank,
-      );
+/// Số ngày giữa hai ngày `yyyy-MM-dd` (tính theo UTC để không lệch vì giờ mùa hè).
+int depositDays(String startDate, String dueDate) {
+  final s = DateTime.parse(startDate);
+  final e = DateTime.parse(dueDate);
+  final days = DateTime.utc(e.year, e.month, e.day)
+      .difference(DateTime.utc(s.year, s.month, s.day))
+      .inDays;
+  return days < 0 ? 0 : days;
+}
+
+/// Lãi đơn: [amount] × [ratePercent]/100 × [days]/365; không có lãi suất → 0.
+double estimateDepositInterest(double amount, double? ratePercent, int days) {
+  if (ratePercent == null || ratePercent <= 0 || days <= 0) return 0;
+  return amount * ratePercent / 100 * days / 365;
 }
