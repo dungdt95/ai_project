@@ -1,3 +1,4 @@
+import '../../../core/constants/app_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/data_version_provider.dart';
@@ -211,7 +212,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const ListTile(
             leading: Icon(Icons.info_outline),
             title: Text('Phiên bản'),
-            trailing: Text('1.0.0'),
+            trailing: Text(kAppVersion),
           ),
         ],
       ),
