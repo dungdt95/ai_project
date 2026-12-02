@@ -17,7 +17,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const WORKSPACE_ROOT = 'c:\\workspace\\ai_project';
+// Gốc repo tính từ vị trí script (.agents/skills/integrate-song/scripts) → không phụ thuộc ổ đĩa/thư mục.
+const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const APP_ROOT = path.join(WORKSPACE_ROOT, 'kids_english_app', 'app');
 const TOPICS_DIR = path.join(APP_ROOT, 'assets', 'content', 'topics');
 // Chủ đề chỉ phát hành qua gói (t06..t25) nằm ở content_packs/<id>/topic.json, media cùng thư mục.
