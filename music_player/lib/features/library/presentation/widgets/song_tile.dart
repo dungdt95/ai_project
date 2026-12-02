@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
 import '../../domain/song.dart';
+import 'edit_song_dialog.dart';
 
 class SongTile extends ConsumerWidget {
   const SongTile({
@@ -50,7 +51,25 @@ class SongTile extends ConsumerWidget {
             color: const Color(0xFF282828),
             icon: const Icon(Icons.more_vert, color: Colors.white38, size: 18),
             onSelected: (v) async {
-              if (v == 'remove') {
+              if (v == 'next' || v == 'queue') {
+                final n = ref.read(playerProvider.notifier);
+                final r = v == 'next' ? await n.playNext(song) : await n.addToQueue(song);
+                final msg = _queueMessage(v == 'next', r);
+                if (msg != null && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(msg), duration: const Duration(seconds: 1)),
+                  );
+                }
+              } else if (v == 'edit') {
+                final r = await showEditSongDialog(context, song);
+                if (r == null || !context.mounted) return;
+                final updated = ref
+                    .read(libraryProvider.notifier)
+                    .updateMetadata(song.id, title: r.title, artist: r.artist);
+                if (updated != null) {
+                  ref.read(playerProvider.notifier).refreshSongInfo(updated);
+                }
+              } else if (v == 'remove') {
                 onRemove();
               } else if (v.startsWith('pl:')) {
                 final playlistId = v.substring(3);
@@ -66,6 +85,31 @@ class SongTile extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: 'next',
+                child: Row(children: [
+                  Icon(Icons.playlist_play, color: Colors.white70, size: 18),
+                  SizedBox(width: 8),
+                  Text('Phát tiếp theo', style: TextStyle(color: Colors.white)),
+                ]),
+              ),
+              const PopupMenuItem(
+                value: 'queue',
+                child: Row(children: [
+                  Icon(Icons.queue_music, color: Colors.white70, size: 18),
+                  SizedBox(width: 8),
+                  Text('Thêm vào hàng đợi', style: TextStyle(color: Colors.white)),
+                ]),
+              ),
+              const PopupMenuItem(
+                value: 'edit',
+                child: Row(children: [
+                  Icon(Icons.edit_outlined, color: Colors.white70, size: 18),
+                  SizedBox(width: 8),
+                  Text('Sửa thông tin', style: TextStyle(color: Colors.white)),
+                ]),
+              ),
+              const PopupMenuDivider(),
               // Add to playlist submenu
               if (playlists.isNotEmpty) ...[
                 const PopupMenuItem(
@@ -105,13 +149,15 @@ class _Artwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget art;
-    if (path != null && File(path!).existsSync()) {
-      art = Image.file(File(path!), fit: BoxFit.cover);
-    } else {
-      art = Container(
-        color: const Color(0xFF333333),
-        child: const Icon(Icons.music_note, color: Colors.white38, size: 28),
+    if (path != null) {
+      art = Image.file(
+        File(path!),
+        fit: BoxFit.cover,
+        cacheWidth: 144,
+        errorBuilder: (_, __, ___) => const _ArtPlaceholder(),
       );
+    } else {
+      art = const _ArtPlaceholder();
     }
 
     return ClipRRect(
@@ -132,3 +178,22 @@ class _Artwork extends StatelessWidget {
     );
   }
 }
+
+class _ArtPlaceholder extends StatelessWidget {
+  const _ArtPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: const Color(0xFF333333),
+        child: const Icon(Icons.music_note, color: Colors.white38, size: 28),
+      );
+}
+
+/// Thông báo cho kết quả thao tác hàng đợi; null nếu không cần báo.
+String? _queueMessage(bool playNext, QueueAddResult r) => switch (r) {
+      QueueAddResult.duplicate => 'Bài đã có trong hàng đợi',
+      QueueAddResult.missingFile => 'Không tìm thấy file bài hát',
+      QueueAddResult.added => playNext ? 'Sẽ phát tiếp theo' : 'Đã thêm vào hàng đợi',
+      QueueAddResult.moved => 'Sẽ phát tiếp theo',
+      QueueAddResult.started || QueueAddResult.unchanged => null,
+    };

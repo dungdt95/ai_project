@@ -1,4 +1,5 @@
-enum DownloadStatus { pending, downloading, done, error }
+/// `queued`: đang chờ trong hàng đợi tải playlist (chưa bắt đầu tải).
+enum DownloadStatus { pending, queued, downloading, done, error }
 
 class DownloadTask {
   DownloadTask({
@@ -25,7 +26,10 @@ class DownloadTask {
   String? filePath;
 
   bool get isDone => status == DownloadStatus.done;
-  bool get isActive => status == DownloadStatus.downloading || status == DownloadStatus.pending;
+  bool get isActive =>
+      status == DownloadStatus.downloading ||
+      status == DownloadStatus.pending ||
+      status == DownloadStatus.queued;
 
   String get durationLabel {
     if (durationSeconds == null) return '';

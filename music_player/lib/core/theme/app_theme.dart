@@ -4,14 +4,12 @@ class AppTheme {
   static ThemeData get dark => ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    colorScheme: ColorScheme.dark(
-      primary: const Color(0xFF1DB954),
-      secondary: const Color(0xFF1DB954),
-      surface: const Color(0xFF121212),
-      background: const Color(0xFF121212),
-      onBackground: Colors.white,
+    colorScheme: const ColorScheme.dark(
+      primary: Color(0xFF1DB954),
+      secondary: Color(0xFF1DB954),
+      surface: Color(0xFF121212),
       onSurface: Colors.white,
-      surfaceVariant: const Color(0xFF282828),
+      surfaceContainerHighest: Color(0xFF282828),
     ),
     scaffoldBackgroundColor: const Color(0xFF121212),
     cardColor: const Color(0xFF282828),

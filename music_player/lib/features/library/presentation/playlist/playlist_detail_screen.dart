@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
 import '../../domain/playlist.dart';
 import '../../../player/presentation/now_playing_screen.dart';
+import '../widgets/play_feedback.dart';
 import '../widgets/song_tile.dart';
 
 class PlaylistDetailScreen extends ConsumerWidget {
@@ -14,7 +15,8 @@ class PlaylistDetailScreen extends ConsumerWidget {
     ref.watch(playlistProvider); // rebuild on changes
     final allSongs = ref.watch(libraryProvider);
     final songs = ref.read(playlistProvider.notifier).getSongs(playlist.id, allSongs);
-    final player = ref.watch(playerProvider);
+    final playingId =
+        ref.watch(playerProvider.select((s) => s.isPlaying ? s.currentSong?.id : null));
 
     return Scaffold(
       appBar: AppBar(
@@ -25,8 +27,8 @@ class PlaylistDetailScreen extends ConsumerWidget {
               icon: const Icon(Icons.shuffle),
               onPressed: () async {
                 songs.shuffle();
-                await ref.read(playerProvider.notifier).playSong(songs, 0);
-                if (context.mounted) {
+                final result = await ref.read(playerProvider.notifier).playSong(songs, 0);
+                if (context.mounted && showPlayFeedback(context, result)) {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const NowPlayingScreen()),
                   );
@@ -45,10 +47,10 @@ class PlaylistDetailScreen extends ConsumerWidget {
               itemCount: songs.length,
               itemBuilder: (ctx, i) => SongTile(
                 song: songs[i],
-                isPlaying: player.currentSong?.id == songs[i].id && player.isPlaying,
+                isPlaying: playingId == songs[i].id,
                 onTap: () async {
-                  await ref.read(playerProvider.notifier).playSong(songs, i);
-                  if (ctx.mounted) {
+                  final result = await ref.read(playerProvider.notifier).playSong(songs, i);
+                  if (ctx.mounted && showPlayFeedback(ctx, result)) {
                     Navigator.of(ctx).push(
                       MaterialPageRoute(builder: (_) => const NowPlayingScreen()),
                     );

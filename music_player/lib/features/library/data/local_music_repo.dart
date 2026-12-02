@@ -1,11 +1,12 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import '../../../core/database/hive_boxes.dart';
+import '../../../core/storage/app_dirs.dart';
+import '../domain/file_id.dart';
 import '../domain/song.dart';
 
 class LocalMusicRepo {
@@ -37,7 +38,7 @@ class LocalMusicRepo {
       if (existing.contains(model.id.toString())) continue;
       // Skip very short clips (< 30s) — ringtones, notif sounds etc.
       if ((model.duration ?? 0) < 30000) continue;
-      if (model.data == null || !File(model.data!).existsSync()) continue;
+      if (!File(model.data).existsSync()) continue;
 
       final artPath = await _saveArtwork(model.id);
       final song = Song(
@@ -45,7 +46,7 @@ class LocalMusicRepo {
         title: model.title,
         artist: model.artist ?? 'Unknown',
         album: model.album ?? 'Unknown Album',
-        filePath: model.data!,
+        filePath: model.data,
         durationMs: model.duration ?? 0,
         artworkPath: artPath,
         addedAt: DateTime.now(),
@@ -59,18 +60,19 @@ class LocalMusicRepo {
   // ── Pick individual files ─────────────────────────────────────────────────
 
   Future<List<Song>> pickFiles() async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.audio,
-      allowMultiple: true,
-    );
+    // pickFiles cho chọn nhiều file theo mặc định (tham số allowMultiple đã
+    // deprecated, v12 chưa có API thay thế cho chọn nhiều).
+    final files = await FilePicker.pickFiles(type: FileType.audio);
 
     final added = <Song>[];
     for (final f in files) {
-      final path = f.path;
-      if (path == null) continue;
+      final original = f.path;
+      if (original == null) continue;
+      final path = await _persistIfCached(original);
 
-      final id = path.hashCode.abs().toString();
-      if (HiveBoxes.songs.containsKey(id)) continue;
+      // Id cũ (không tiền tố) vẫn được xét để không nhập lại file đã có từ trước.
+      if (manualFileExists(path, HiveBoxes.songs.containsKey)) continue;
+      final id = manualFileId(path);
 
       final name = p.basenameWithoutExtension(path);
       String title = name, artist = 'Unknown';
@@ -95,6 +97,52 @@ class LocalMusicRepo {
     return added;
   }
 
+  /// file_picker (Android) copy file vào cache; cache có thể bị hệ thống dọn nên
+  /// sao chép sang thư mục imported/ của app. Lỗi thì giữ đường dẫn gốc.
+  Future<String> _persistIfCached(String path) async {
+    try {
+      final caches = [
+        (await getTemporaryDirectory()).path,
+        (await getApplicationCacheDirectory()).path,
+      ];
+      if (!caches.any((c) => p.isWithin(p.normalize(c), p.normalize(path)))) {
+        return path;
+      }
+      final dir = await AppDirs.importedDir();
+      final source = File(path);
+      // Chọn lại đúng file đã nhập trước đó (cùng tên, cùng dung lượng): dùng lại
+      // bản cũ để id (băm từ đường dẫn) trùng → pickFiles bỏ qua, không nhân bản.
+      final existing = File(p.join(dir.path, p.basename(path)));
+      final String target;
+      if (existing.existsSync() &&
+          await existing.length() == await source.length()) {
+        target = existing.path;
+      } else {
+        target = _uniquePath(dir.path, p.basename(path));
+        await source.copy(target);
+      }
+      try {
+        await source.delete();
+      } catch (e) {
+        debugPrint('Không xoá được bản cache $path: $e');
+      }
+      return target;
+    } catch (e) {
+      debugPrint('Không sao chép được file đã chọn: $e');
+      return path;
+    }
+  }
+
+  static String _uniquePath(String dir, String name) {
+    final base = p.basenameWithoutExtension(name);
+    final ext = p.extension(name);
+    var candidate = p.join(dir, name);
+    for (var i = 1; File(candidate).existsSync(); i++) {
+      candidate = p.join(dir, '$base ($i)$ext');
+    }
+    return candidate;
+  }
+
   // ── Artwork ───────────────────────────────────────────────────────────────
 
   Future<String?> _saveArtwork(int songId) async {
@@ -106,22 +154,21 @@ class LocalMusicRepo {
         size: 300,
       );
       if (bytes == null || bytes.isEmpty) return null;
-      return await _writeBytesToCache(songId.toString(), bytes);
+      return await _writeArtwork(songId.toString(), bytes);
     } catch (e) {
       debugPrint('Artwork error for $songId: $e');
       return null;
     }
   }
 
-  static Future<String?> _writeBytesToCache(String id, Uint8List bytes) async {
+  static Future<String?> _writeArtwork(String id, Uint8List bytes) async {
     try {
-      final dir = await getApplicationCacheDirectory();
-      final artDir = Directory(p.join(dir.path, 'artworks'));
-      if (!artDir.existsSync()) artDir.createSync();
-      final file = File(p.join(artDir.path, '$id.jpg'));
+      final dir = await AppDirs.artworkDir();
+      final file = File(p.join(dir.path, '$id.jpg'));
       await file.writeAsBytes(bytes);
       return file.path;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Không lưu được ảnh bìa $id: $e');
       return null;
     }
   }
@@ -132,7 +179,30 @@ class LocalMusicRepo {
     return HiveBoxes.songs.values.toList();
   }
 
-  Future<void> removeSong(String id) async {
-    await HiveBoxes.songs.delete(id);
+  /// Xoá bài khỏi Hive, xoá ảnh bìa do app tạo, và (nếu [deleteFile]) xoá file
+  /// audio — chỉ khi file nằm trong thư mục MusicPlayer/ của app. File của
+  /// MediaStore/người dùng không bao giờ bị xoá.
+  Future<void> removeSong(Song song, {bool deleteFile = false}) async {
+    await HiveBoxes.songs.delete(song.id);
+    try {
+      final art = song.artworkPath;
+      if (art != null) {
+        final artDir = await AppDirs.artworkDir();
+        if (isAppOwnedFile(art, artDir.path)) await _deleteIfExists(art);
+      }
+      if (deleteFile) {
+        final musicDir = await AppDirs.musicDir();
+        if (isAppOwnedFile(song.filePath, musicDir.path)) {
+          await _deleteIfExists(song.filePath);
+        }
+      }
+    } catch (e) {
+      debugPrint('Lỗi dọn file của bài ${song.id}: $e');
+    }
+  }
+
+  static Future<void> _deleteIfExists(String path) async {
+    final f = File(path);
+    if (await f.exists()) await f.delete();
   }
 }

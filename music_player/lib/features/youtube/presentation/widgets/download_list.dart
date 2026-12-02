@@ -48,9 +48,11 @@ class _DownloadItem extends ConsumerWidget {
               minHeight: 2,
             )
           : Text(
-              task.status == DownloadStatus.done
-                  ? 'Đã xong • ${task.author}'
-                  : task.errorMsg ?? 'Lỗi',
+              switch (task.status) {
+                DownloadStatus.done => 'Đã xong • ${task.author}',
+                DownloadStatus.queued => 'Đang chờ',
+                _ => task.errorMsg ?? 'Lỗi',
+              },
               style: TextStyle(
                 color: task.status == DownloadStatus.error
                     ? Colors.redAccent
@@ -58,7 +60,8 @@ class _DownloadItem extends ConsumerWidget {
                 fontSize: 11,
               ),
             ),
-      trailing: task.status != DownloadStatus.downloading
+      trailing: task.status != DownloadStatus.downloading &&
+              task.status != DownloadStatus.queued
           ? IconButton(
               icon: const Icon(Icons.close, size: 18, color: Colors.white38),
               onPressed: () => ref.read(downloadProvider.notifier).remove(task.videoId),
@@ -76,7 +79,8 @@ class _DownloadItem extends ConsumerWidget {
       DownloadStatus.error      => const Icon(Icons.error_outline, color: Colors.redAccent, size: 22),
       DownloadStatus.downloading => const SizedBox(width: 22, height: 22,
           child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF1DB954))),
-      DownloadStatus.pending    => const Icon(Icons.schedule, color: Colors.white38, size: 22),
+      DownloadStatus.pending ||
+      DownloadStatus.queued     => const Icon(Icons.schedule, color: Colors.white38, size: 22),
     };
   }
 }

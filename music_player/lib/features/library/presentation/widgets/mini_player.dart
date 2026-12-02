@@ -9,26 +9,25 @@ class MiniPlayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(playerProvider);
-    final song = state.currentSong;
+    final song = ref.watch(playerProvider.select((s) => s.currentSong));
+    final isPlaying = ref.watch(playerProvider.select((s) => s.isPlaying));
     if (song == null) return const SizedBox.shrink();
 
     return GestureDetector(
       onTap: onTap,
+      // Vuốt trái → bài kế, vuốt phải → bài trước; ngưỡng vận tốc tránh kích hoạt nhầm.
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() < 300) return;
+        final player = ref.read(playerProvider.notifier);
+        v < 0 ? player.next() : player.previous();
+      },
       child: Container(
         color: const Color(0xFF181818),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Thin progress line
-            LinearProgressIndicator(
-              value: state.duration.inMilliseconds > 0
-                  ? state.position.inMilliseconds / state.duration.inMilliseconds
-                  : 0,
-              minHeight: 2,
-              backgroundColor: Colors.white12,
-              valueColor: const AlwaysStoppedAnimation(Color(0xFF1DB954)),
-            ),
+            const _MiniProgress(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
@@ -38,12 +37,14 @@ class MiniPlayer extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(4),
                     child: SizedBox(
                       width: 40, height: 40,
-                      child: song.artworkPath != null && File(song.artworkPath!).existsSync()
-                          ? Image.file(File(song.artworkPath!), fit: BoxFit.cover)
-                          : Container(
-                              color: const Color(0xFF333333),
-                              child: const Icon(Icons.music_note, color: Colors.white38, size: 22),
-                            ),
+                      child: song.artworkPath != null
+                          ? Image.file(
+                              File(song.artworkPath!),
+                              fit: BoxFit.cover,
+                              cacheWidth: 120,
+                              errorBuilder: (_, __, ___) => const _ArtPlaceholder(),
+                            )
+                          : const _ArtPlaceholder(),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -67,7 +68,7 @@ class MiniPlayer extends ConsumerWidget {
                   // Controls
                   IconButton(
                     icon: Icon(
-                      state.isPlaying ? Icons.pause : Icons.play_arrow,
+                      isPlaying ? Icons.pause : Icons.play_arrow,
                       color: Colors.white,
                     ),
                     onPressed: () => ref.read(playerProvider.notifier).togglePlay(),
@@ -84,4 +85,32 @@ class MiniPlayer extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Thanh tiến độ mỏng: widget duy nhất của mini player watch vị trí phát.
+class _MiniProgress extends ConsumerWidget {
+  const _MiniProgress();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final duration = ref.watch(playerProvider.select((s) => s.duration));
+    final position = ref.watch(playerPositionProvider).valueOrNull ?? Duration.zero;
+    final total = duration.inMilliseconds;
+    return LinearProgressIndicator(
+      value: total > 0 ? (position.inMilliseconds / total).clamp(0.0, 1.0) : 0,
+      minHeight: 2,
+      backgroundColor: Colors.white12,
+      valueColor: const AlwaysStoppedAnimation(Color(0xFF1DB954)),
+    );
+  }
+}
+
+class _ArtPlaceholder extends StatelessWidget {
+  const _ArtPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: const Color(0xFF333333),
+        child: const Icon(Icons.music_note, color: Colors.white38, size: 22),
+      );
 }

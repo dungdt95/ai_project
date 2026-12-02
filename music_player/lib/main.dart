@@ -7,6 +7,9 @@ import 'core/audio/player_provider.dart';
 import 'core/database/hive_boxes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/library/presentation/library_screen.dart';
+import 'features/library/presentation/widgets/mini_player.dart';
+import 'features/player/presentation/now_playing_screen.dart';
+import 'features/youtube/presentation/preview_player.dart';
 import 'features/youtube/presentation/youtube_screen.dart';
 
 Future<void> main() async {
@@ -54,15 +57,25 @@ class MusicPlayerApp extends StatelessWidget {
   }
 }
 
-class _HomeShell extends StatefulWidget {
+class _HomeShell extends ConsumerStatefulWidget {
   const _HomeShell();
 
   @override
-  State<_HomeShell> createState() => _HomeShellState();
+  ConsumerState<_HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<_HomeShell> {
+class _HomeShellState extends ConsumerState<_HomeShell> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Thư viện đã nạp đồng bộ từ Hive trong provider; khôi phục sau frame đầu, không trong build.
+    Future.microtask(() {
+      if (!mounted) return;
+      ref.read(playerProvider.notifier).restore(ref.read(libraryProvider));
+    });
+  }
 
   static const _screens = [
     LibraryScreen(),
@@ -71,19 +84,41 @@ class _HomeShellState extends State<_HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Lỗi phát nhạc từ bất kỳ đâu (tự chuyển bài, màn hình khoá...) hiện ở đây.
+    ref.listen<AsyncValue<String>>(playerErrorProvider, (_, next) {
+      final msg = next.valueOrNull;
+      if (msg == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 6)));
+    });
     return Scaffold(
       body: IndexedStack(index: _tab, children: _screens),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _tab,
-        onTap: (i) => setState(() => _tab = i),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.library_music),
-            label: 'Thư viện',
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // MiniPlayer tự ẩn khi chưa có bài; đặt ở đây để dùng chung cho mọi tab.
+          MiniPlayer(
+            onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const NowPlayingScreen())),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.download),
-            label: 'YouTube',
+          BottomNavigationBar(
+            currentIndex: _tab,
+            onTap: (i) {
+              // Rời tab YouTube thì dừng nghe thử.
+              if (i != 1) ref.read(previewPlayerProvider.notifier).stop();
+              setState(() => _tab = i);
+            },
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.library_music),
+                label: 'Thư viện',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.download),
+                label: 'YouTube',
+              ),
+            ],
           ),
         ],
       ),
