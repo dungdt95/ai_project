@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
-import '../../../core/audio/player_provider.dart';
 import '../data/youtube_repo.dart' show YoutubeRepo, friendlyYoutubeErrorMessage;
-import '../../player/presentation/now_playing_screen.dart';
-import '../../library/presentation/widgets/mini_player.dart';
 import 'download_notifier.dart';
 import 'widgets/video_result_tile.dart';
 import 'widgets/download_list.dart';
@@ -56,7 +53,6 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final player = ref.watch(playerProvider);
     final downloads = ref.watch(downloadProvider);
 
     return Scaffold(
@@ -103,7 +99,7 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
       body: Column(
         children: [
           // Active / completed downloads
-          DownloadList(),
+          const DownloadList(),
 
           // Error message
           if (_error != null)
@@ -115,7 +111,7 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
           // Search results
           Expanded(
             child: _results.isEmpty && !_loading
-                ? _EmptyHint()
+                ? const _EmptyHint()
                 : ListView.builder(
                     itemCount: _results.length,
                     itemBuilder: (ctx, i) {
@@ -130,13 +126,6 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
                     },
                   ),
           ),
-
-          if (player.currentSong != null)
-            MiniPlayer(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const NowPlayingScreen()),
-              ),
-            ),
         ],
       ),
     );
@@ -144,18 +133,20 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
 }
 
 class _EmptyHint extends StatelessWidget {
+  const _EmptyHint();
+
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.play_circle_outline, size: 72, color: Colors.white12),
-          const SizedBox(height: 16),
-          const Text('Tìm bài hát trên YouTube',
+          Icon(Icons.play_circle_outline, size: 72, color: Colors.white12),
+          SizedBox(height: 16),
+          Text('Tìm bài hát trên YouTube',
               style: TextStyle(color: Colors.white38, fontSize: 15)),
-          const SizedBox(height: 8),
-          const Text('Hoặc dán link video để tải về',
+          SizedBox(height: 8),
+          Text('Hoặc dán link video để tải về',
               style: TextStyle(color: Colors.white24, fontSize: 13)),
         ],
       ),

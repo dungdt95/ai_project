@@ -7,6 +7,8 @@ import 'core/audio/player_provider.dart';
 import 'core/database/hive_boxes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/library/presentation/library_screen.dart';
+import 'features/library/presentation/widgets/mini_player.dart';
+import 'features/player/presentation/now_playing_screen.dart';
 import 'features/youtube/presentation/youtube_screen.dart';
 
 Future<void> main() async {
@@ -73,17 +75,27 @@ class _HomeShellState extends State<_HomeShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _tab, children: _screens),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _tab,
-        onTap: (i) => setState(() => _tab = i),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.library_music),
-            label: 'Thư viện',
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // MiniPlayer tự ẩn khi chưa có bài; đặt ở đây để dùng chung cho mọi tab.
+          MiniPlayer(
+            onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const NowPlayingScreen())),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.download),
-            label: 'YouTube',
+          BottomNavigationBar(
+            currentIndex: _tab,
+            onTap: (i) => setState(() => _tab = i),
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.library_music),
+                label: 'Thư viện',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.download),
+                label: 'YouTube',
+              ),
+            ],
           ),
         ],
       ),

@@ -1,4 +1,6 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:audio_session/audio_session.dart';
+import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../features/library/domain/song.dart';
 
@@ -7,9 +9,26 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   MusicAudioHandler() {
     _player.playbackEventStream.listen(_broadcastState);
-    _player.processingStateStream.listen((state) {
-      if (state == ProcessingState.completed) skipToNext();
-    });
+    _player.currentIndexStream.listen(_onCurrentIndex);
+    _configureSession();
+  }
+
+  Future<void> _configureSession() async {
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+    } catch (e) {
+      debugPrint('Không cấu hình được AudioSession: $e');
+    }
+  }
+
+  // currentIndex của just_audio là chỉ số trong danh sách gốc (kể cả khi shuffle),
+  // khớp với thứ tự của `queue`.
+  void _onCurrentIndex(int? index) {
+    final q = queue.value;
+    if (index != null && index >= 0 && index < q.length) {
+      mediaItem.add(q[index]);
+    }
   }
 
   // ── Queue management ─────────────────────────────────────────────────────────
@@ -47,9 +66,6 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> skipToNext() async {
     if (_player.hasNext) {
       await _player.seekToNext();
-      final idx = _player.currentIndex ?? 0;
-      final q = queue.value;
-      if (idx < q.length) mediaItem.add(q[idx]);
     }
   }
 
@@ -60,17 +76,12 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       await _player.seek(Duration.zero);
     } else if (_player.hasPrevious) {
       await _player.seekToPrevious();
-      final idx = _player.currentIndex ?? 0;
-      final q = queue.value;
-      if (idx < q.length) mediaItem.add(q[idx]);
     }
   }
 
   @override
   Future<void> skipToQueueItem(int index) async {
     await _player.seek(Duration.zero, index: index);
-    final q = queue.value;
-    if (index < q.length) mediaItem.add(q[index]);
   }
 
   @override
@@ -94,6 +105,7 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   // ── Streams ───────────────────────────────────────────────────────────────────
 
   Stream<Duration> get positionStream => _player.positionStream;
+  Stream<int?> get currentIndexStream => _player.currentIndexStream;
   Stream<Duration?> get durationStream => _player.durationStream;
   bool get playing => _player.playing;
   Duration get position => _player.position;

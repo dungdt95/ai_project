@@ -13,44 +13,51 @@ class NowPlayingScreen extends ConsumerStatefulWidget {
 }
 
 class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
-  Color _bgColor = const Color(0xFF1A3A2A);
+  static const _defaultBg = Color(0xFF1A3A2A);
+
+  Color _bgColor = _defaultBg;
   String? _lastArtPath;
   bool _showQueue = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _updateBgColor();
+  void initState() {
+    super.initState();
+    _updateBgColor(ref.read(playerProvider).currentSong?.artworkPath);
   }
 
-  Future<void> _updateBgColor() async {
-    final song = ref.read(playerProvider).currentSong;
-    final artPath = song?.artworkPath;
-    if (artPath == null || artPath == _lastArtPath) return;
-    if (!File(artPath).existsSync()) return;
+  /// Chỉ tính palette khi đường dẫn ảnh bìa đổi; không có ảnh thì về màu mặc định.
+  Future<void> _updateBgColor(String? artPath) async {
+    if (artPath == _lastArtPath) return;
     _lastArtPath = artPath;
 
+    if (artPath == null) {
+      if (_bgColor != _defaultBg) setState(() => _bgColor = _defaultBg);
+      return;
+    }
+
     try {
+      final file = File(artPath);
+      if (!await file.exists()) throw const FileSystemException('missing');
       final gen = await PaletteGenerator.fromImageProvider(
-        FileImage(File(artPath)),
+        ResizeImage(FileImage(file), width: 100),
         size: const Size(100, 100),
       );
+      if (!mounted || _lastArtPath != artPath) return;
       final color = gen.dominantColor?.color ?? gen.vibrantColor?.color;
-      if (color != null && mounted) {
-        setState(() => _bgColor = color.withOpacity(0.85));
-      }
-    } catch (_) {}
+      setState(() => _bgColor = color?.withValues(alpha: 0.85) ?? _defaultBg);
+    } catch (_) {
+      if (mounted && _lastArtPath == artPath) setState(() => _bgColor = _defaultBg);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      playerProvider.select((s) => s.currentSong?.artworkPath),
+      (_, path) => _updateBgColor(path),
+    );
     final state = ref.watch(playerProvider);
     final song = state.currentSong;
-
-    // Update bg when song changes
-    if (song?.artworkPath != _lastArtPath) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _updateBgColor());
-    }
 
     if (song == null) {
       return const Scaffold(body: Center(child: Text('Không có bài hát')));
@@ -81,7 +88,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_bgColor.withOpacity(0.9), const Color(0xFF121212)],
+            colors: [_bgColor.withValues(alpha: 0.9), const Color(0xFF121212)],
           ),
         ),
         child: SafeArea(
@@ -133,7 +140,7 @@ class _PlayerView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          _SeekBar(state: state),
+          const _SeekBar(),
           const SizedBox(height: 16),
           _Controls(state: state),
           const SizedBox(height: 16),
@@ -203,13 +210,15 @@ class _AlbumArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget art;
-    if (artPath != null && File(artPath!).existsSync()) {
-      art = Image.file(File(artPath!), fit: BoxFit.cover);
-    } else {
-      art = Container(
-        color: const Color(0xFF2A2A2A),
-        child: const Icon(Icons.music_note, color: Colors.white24, size: 80),
+    if (artPath != null) {
+      art = Image.file(
+        File(artPath!),
+        fit: BoxFit.cover,
+        cacheWidth: 800,
+        errorBuilder: (_, __, ___) => const _ArtPlaceholder(),
       );
+    } else {
+      art = const _ArtPlaceholder();
     }
 
     return AnimatedScale(
@@ -222,7 +231,7 @@ class _AlbumArt extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.5),
+            BoxShadow(color: Colors.black.withValues(alpha: 0.5),
                 blurRadius: 30, offset: const Offset(0, 15)),
           ],
         ),
@@ -235,8 +244,7 @@ class _AlbumArt extends StatelessWidget {
 // ── Seek bar ──────────────────────────────────────────────────────────────────
 
 class _SeekBar extends ConsumerStatefulWidget {
-  const _SeekBar({required this.state});
-  final PlayerState state;
+  const _SeekBar();
 
   @override
   ConsumerState<_SeekBar> createState() => _SeekBarState();
@@ -253,8 +261,10 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
 
   @override
   Widget build(BuildContext context) {
-    final total = widget.state.duration.inMilliseconds.toDouble().clamp(1.0, double.infinity);
-    final pos = (_dragging ?? widget.state.position.inMilliseconds.toDouble()).clamp(0.0, total);
+    final duration = ref.watch(playerProvider.select((s) => s.duration));
+    final position = ref.watch(playerPositionProvider).valueOrNull ?? Duration.zero;
+    final total = duration.inMilliseconds.toDouble().clamp(1.0, double.infinity);
+    final pos = (_dragging ?? position.inMilliseconds.toDouble()).clamp(0.0, total);
 
     return Column(
       children: [
@@ -286,7 +296,7 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
             children: [
               Text(_fmt(Duration(milliseconds: pos.toInt())),
                   style: const TextStyle(color: Colors.white54, fontSize: 12)),
-              Text(_fmt(widget.state.duration),
+              Text(_fmt(duration),
                   style: const TextStyle(color: Colors.white54, fontSize: 12)),
             ],
           ),
@@ -345,4 +355,14 @@ class _Controls extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _ArtPlaceholder extends StatelessWidget {
+  const _ArtPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: const Color(0xFF2A2A2A),
+        child: const Icon(Icons.music_note, color: Colors.white24, size: 80),
+      );
 }

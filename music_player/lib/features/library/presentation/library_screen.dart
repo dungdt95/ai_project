@@ -6,7 +6,6 @@ import '../domain/song.dart';
 import '../../player/presentation/now_playing_screen.dart';
 import 'playlist/playlist_screen.dart';
 import 'widgets/song_tile.dart';
-import 'widgets/mini_player.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -27,7 +26,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   void initState() {
     super.initState();
     _tabCtrl = TabController(length: 2, vsync: this);
-    Future.microtask(_loadFromDb);
   }
 
   @override
@@ -35,11 +33,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     _searchCtrl.dispose();
     _tabCtrl.dispose();
     super.dispose();
-  }
-
-  void _loadFromDb() {
-    final songs = _repo.getAllSongs();
-    ref.read(libraryProvider.notifier).setSongs(songs);
   }
 
   Future<void> _scan() async {
@@ -84,7 +77,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 s.title.toLowerCase().contains(q) ||
                 s.artist.toLowerCase().contains(q))
             .toList();
-    final player = ref.watch(playerProvider);
+    // Chỉ rebuild khi đổi bài/trạng thái phát, không theo vị trí.
+    final playingId =
+        ref.watch(playerProvider.select((s) => s.isPlaying ? s.currentSong?.id : null));
 
     return Scaffold(
       appBar: AppBar(
@@ -176,8 +171,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                         itemCount: songs.length,
                         itemBuilder: (ctx, i) => SongTile(
                           song: songs[i],
-                          isPlaying:
-                              player.currentSong?.id == songs[i].id && player.isPlaying,
+                          isPlaying: playingId == songs[i].id,
                           onTap: () => _playSong(songs, i),
                           onRemove: () async {
                             await _repo.removeSong(songs[i].id);
@@ -191,12 +185,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               ],
             ),
           ),
-
-          if (player.currentSong != null)
-            MiniPlayer(
-              onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const NowPlayingScreen())),
-            ),
         ],
       ),
     );

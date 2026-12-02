@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -15,14 +16,35 @@ final audioHandlerProvider = Provider<MusicAudioHandler>((ref) {
 enum SortMode { title, artist, recentlyAdded }
 
 class LibraryNotifier extends StateNotifier<List<Song>> {
-  LibraryNotifier() : super([]);
+  /// [initial] là dữ liệu nạp sẵn (provider truyền từ Hive); tách ra để test không cần Hive.
+  LibraryNotifier({List<Song> initial = const []}) : super([]) {
+    state = _sorted(initial);
+  }
 
   SortMode _sort = SortMode.title;
   SortMode get sortMode => _sort;
 
   void setSongs(List<Song> songs) => state = _sorted(songs);
-  void addSongs(List<Song> songs) => state = _sorted([...state, ...songs]);
+
+  /// Upsert theo `id`: bài đã có thì được thay bằng bản mới, không tạo bản trùng.
+  void addSongs(List<Song> songs) {
+    final byId = {for (final s in state) s.id: s};
+    for (final s in songs) {
+      byId[s.id] = s;
+    }
+    state = _sorted(byId.values.toList());
+  }
+
   void removeSong(String id) => state = state.where((s) => s.id != id).toList();
+
+  /// Cập nhật độ dài thật cho bài có `durationMs == 0` (file chọn tay không có metadata).
+  void updateDuration(String id, int durationMs) {
+    final song = state.where((s) => s.id == id).firstOrNull;
+    if (song == null || song.durationMs > 0 || durationMs <= 0) return;
+    song.durationMs = durationMs;
+    if (song.isInBox) song.save();
+    state = [...state];
+  }
 
   void setSort(SortMode mode) {
     _sort = mode;
@@ -44,7 +66,7 @@ class LibraryNotifier extends StateNotifier<List<Song>> {
 }
 
 final libraryProvider = StateNotifierProvider<LibraryNotifier, List<Song>>(
-  (_) => LibraryNotifier(),
+  (_) => LibraryNotifier(initial: HiveBoxes.songs.values.toList()),
 );
 
 // ── Playlists ─────────────────────────────────────────────────────────────────
@@ -115,7 +137,6 @@ class PlayerState {
     this.queue = const [],
     this.currentIndex = 0,
     this.isPlaying = false,
-    this.position = Duration.zero,
     this.duration = Duration.zero,
     this.shuffle = false,
     this.repeatMode = AudioServiceRepeatMode.none,
@@ -125,7 +146,6 @@ class PlayerState {
   final List<Song> queue;
   final int currentIndex;
   final bool isPlaying;
-  final Duration position;
   final Duration duration;
   final bool shuffle;
   final AudioServiceRepeatMode repeatMode;
@@ -135,7 +155,6 @@ class PlayerState {
     List<Song>? queue,
     int? currentIndex,
     bool? isPlaying,
-    Duration? position,
     Duration? duration,
     bool? shuffle,
     AudioServiceRepeatMode? repeatMode,
@@ -144,7 +163,6 @@ class PlayerState {
     queue: queue ?? this.queue,
     currentIndex: currentIndex ?? this.currentIndex,
     isPlaying: isPlaying ?? this.isPlaying,
-    position: position ?? this.position,
     duration: duration ?? this.duration,
     shuffle: shuffle ?? this.shuffle,
     repeatMode: repeatMode ?? this.repeatMode,
@@ -152,16 +170,27 @@ class PlayerState {
 }
 
 class PlayerNotifier extends StateNotifier<PlayerState> {
-  PlayerNotifier(this._handler) : super(const PlayerState()) {
-    _handler.playbackState.listen(_onPlaybackState);
-    _handler.mediaItem.listen(_onMediaItem);
-    _handler.positionStream.listen((pos) => state = state.copyWith(position: pos));
-    _handler.durationStream.listen((dur) {
-      if (dur != null) state = state.copyWith(duration: dur);
-    });
+  PlayerNotifier(this._handler, {this.onDurationResolved}) : super(const PlayerState()) {
+    _subs.addAll([
+      _handler.playbackState.listen(_onPlaybackState),
+      _handler.currentIndexStream.listen(_onIndex),
+      _handler.durationStream.listen(_onDuration),
+    ]);
   }
 
   final MusicAudioHandler _handler;
+
+  /// Gọi khi biết độ dài thật của bài đang phát (để lưu lại nếu `durationMs == 0`).
+  final void Function(Song song, Duration duration)? onDurationResolved;
+  final _subs = <StreamSubscription<dynamic>>[];
+
+  @override
+  void dispose() {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    super.dispose();
+  }
 
   void _onPlaybackState(PlaybackState s) {
     state = state.copyWith(
@@ -171,11 +200,22 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     );
   }
 
-  void _onMediaItem(MediaItem? item) {
-    if (item == null) return;
-    final idx = _handler.currentIndex ?? 0;
-    if (idx < state.queue.length) {
-      state = state.copyWith(currentIndex: idx, currentSong: state.queue[idx]);
+  // Dùng currentIndex của just_audio (chỉ số trong danh sách gốc, đúng cả khi shuffle)
+  // thay vì suy từ mediaItem để không lệch lúc vừa setQueue.
+  void _onIndex(int? idx) {
+    if (idx == null || idx < 0 || idx >= state.queue.length) return;
+    state = state.copyWith(currentIndex: idx, currentSong: state.queue[idx]);
+  }
+
+  void _onDuration(Duration? dur) {
+    if (dur == null) return;
+    state = state.copyWith(duration: dur);
+    // Lấy bài theo index hiện tại của player (không dùng currentSong) để tránh
+    // gán nhầm độ dài khi duration phát ra trước lúc state kịp đổi bài.
+    final idx = _handler.currentIndex;
+    final song = idx != null && idx >= 0 && idx < state.queue.length ? state.queue[idx] : null;
+    if (song != null && song.durationMs == 0 && dur > Duration.zero) {
+      onDurationResolved?.call(song, dur);
     }
   }
 
@@ -209,5 +249,15 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
 }
 
 final playerProvider = StateNotifierProvider<PlayerNotifier, PlayerState>((ref) {
-  return PlayerNotifier(ref.read(audioHandlerProvider));
+  return PlayerNotifier(
+    ref.read(audioHandlerProvider),
+    onDurationResolved: (song, dur) => ref
+        .read(libraryProvider.notifier)
+        .updateDuration(song.id, dur.inMilliseconds),
+  );
+});
+
+/// Vị trí phát tách riêng: đổi nhiều lần/giây nên chỉ widget cần mới watch.
+final playerPositionProvider = StreamProvider<Duration>((ref) {
+  return ref.watch(audioHandlerProvider).positionStream;
 });

@@ -14,7 +14,8 @@ class PlaylistDetailScreen extends ConsumerWidget {
     ref.watch(playlistProvider); // rebuild on changes
     final allSongs = ref.watch(libraryProvider);
     final songs = ref.read(playlistProvider.notifier).getSongs(playlist.id, allSongs);
-    final player = ref.watch(playerProvider);
+    final playingId =
+        ref.watch(playerProvider.select((s) => s.isPlaying ? s.currentSong?.id : null));
 
     return Scaffold(
       appBar: AppBar(
@@ -45,7 +46,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
               itemCount: songs.length,
               itemBuilder: (ctx, i) => SongTile(
                 song: songs[i],
-                isPlaying: player.currentSong?.id == songs[i].id && player.isPlaying,
+                isPlaying: playingId == songs[i].id,
                 onTap: () async {
                   await ref.read(playerProvider.notifier).playSong(songs, i);
                   if (ctx.mounted) {

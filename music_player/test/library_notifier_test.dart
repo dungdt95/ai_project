@@ -1,0 +1,51 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:music_player/core/audio/player_provider.dart';
+import 'package:music_player/features/library/domain/song.dart';
+
+Song _song(String id, String title, {int durationMs = 1000}) => Song(
+      id: id,
+      title: title,
+      artist: 'a',
+      album: 'b',
+      filePath: '/x/$id.mp3',
+      durationMs: durationMs,
+      addedAt: DateTime(2026, 1, 1),
+    );
+
+void main() {
+  group('LibraryNotifier', () {
+    test('nạp danh sách ban đầu và sắp xếp theo tên', () {
+      final n = LibraryNotifier(initial: [_song('2', 'B'), _song('1', 'A')]);
+      expect(n.state.map((s) => s.id), ['1', '2']);
+    });
+
+    test('addSongs thêm bài mới', () {
+      final n = LibraryNotifier(initial: [_song('1', 'A')]);
+      n.addSongs([_song('2', 'B')]);
+      expect(n.state.length, 2);
+    });
+
+    test('addSongs upsert theo id, không tạo bản trùng', () {
+      final n = LibraryNotifier(initial: [_song('1', 'Cũ')]);
+      n.addSongs([_song('1', 'Mới'), _song('2', 'B')]);
+      expect(n.state.length, 2);
+      expect(n.state.firstWhere((s) => s.id == '1').title, 'Mới');
+    });
+
+    test('addSongs trùng id ngay trong lô: giữ bản cuối', () {
+      final n = LibraryNotifier();
+      n.addSongs([_song('1', 'A1'), _song('1', 'A2')]);
+      expect(n.state.length, 1);
+      expect(n.state.single.title, 'A2');
+    });
+
+    test('updateDuration chỉ cập nhật bài có durationMs == 0', () {
+      final n = LibraryNotifier(
+          initial: [_song('1', 'A', durationMs: 0), _song('2', 'B', durationMs: 500)]);
+      n.updateDuration('1', 3000);
+      n.updateDuration('2', 9000);
+      expect(n.state.firstWhere((s) => s.id == '1').durationMs, 3000);
+      expect(n.state.firstWhere((s) => s.id == '2').durationMs, 500);
+    });
+  });
+}

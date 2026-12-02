@@ -105,13 +105,15 @@ class _Artwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget art;
-    if (path != null && File(path!).existsSync()) {
-      art = Image.file(File(path!), fit: BoxFit.cover);
-    } else {
-      art = Container(
-        color: const Color(0xFF333333),
-        child: const Icon(Icons.music_note, color: Colors.white38, size: 28),
+    if (path != null) {
+      art = Image.file(
+        File(path!),
+        fit: BoxFit.cover,
+        cacheWidth: 144,
+        errorBuilder: (_, __, ___) => const _ArtPlaceholder(),
       );
+    } else {
+      art = const _ArtPlaceholder();
     }
 
     return ClipRRect(
@@ -131,4 +133,14 @@ class _Artwork extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ArtPlaceholder extends StatelessWidget {
+  const _ArtPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: const Color(0xFF333333),
+        child: const Icon(Icons.music_note, color: Colors.white38, size: 28),
+      );
 }
