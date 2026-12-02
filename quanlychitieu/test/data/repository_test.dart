@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quanlychitieu/data/models/category.dart';
+import 'package:quanlychitieu/data/models/bank_deposit.dart';
 import 'package:quanlychitieu/data/models/loan.dart';
+import 'package:quanlychitieu/data/models/transaction.dart';
 import 'package:quanlychitieu/data/models/loan_payment.dart';
 import 'package:quanlychitieu/data/models/transaction_filter.dart';
 import 'package:quanlychitieu/data/repositories/category_repository.dart';
@@ -8,7 +10,7 @@ import 'package:quanlychitieu/data/repositories/deposit_repository.dart';
 import 'package:quanlychitieu/data/repositories/finance_summary_repository.dart';
 import 'package:quanlychitieu/data/repositories/loan_repository.dart';
 import 'package:quanlychitieu/data/repositories/transaction_repository.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 import '../helpers/seed.dart';
 import '../helpers/test_db.dart';
 
@@ -272,5 +274,63 @@ void main() {
     expect(rows.first['month'], '2026-05');
     expect(rows.first['income'], 100);
     expect(rows.first['expense'], 40);
+  });
+
+  group('toMap ghi cả cột nullable (xóa giá trị phải xuống DB)', () {
+    test('sửa giao dịch xóa ghi chú và phương thức → NULL', () async {
+      final repo = TransactionRepository();
+      final id = await addTx(db,
+          type: 'expense', amount: 10, date: '2026-05-01', note: 'cà phê', paymentMethod: 'qr');
+      final tx = (await repo.getAll()).first;
+      await repo.update(Transaction(
+        id: id,
+        type: tx.type,
+        amount: tx.amount,
+        categoryId: tx.categoryId,
+        date: tx.date,
+        note: null,
+        paymentMethod: null,
+        createdAt: tx.createdAt,
+        updatedAt: tx.updatedAt,
+      ));
+      final row = (await db.query('transactions', where: 'id = ?', whereArgs: [id])).first;
+      expect(row['note'], isNull);
+      expect(row['payment_method'], isNull);
+    });
+
+    test('sửa khoản vay xóa ghi chú → NULL', () async {
+      final b = await addBorrower(db);
+      final id = await addLoan(db, borrowerId: b, amount: 100);
+      await db.update('loans', {'note': 'cũ'}, where: 'id = ?', whereArgs: [id]);
+      final loan = (await LoanRepository().getById(id))!;
+      expect(loan.note, 'cũ');
+      await LoanRepository().update(Loan(
+        id: id,
+        borrowerId: b,
+        amount: loan.amount,
+        loanDate: loan.loanDate,
+        expectedReturnDate: loan.expectedReturnDate,
+        note: null,
+        createdAt: loan.createdAt,
+        updatedAt: loan.updatedAt,
+      ));
+      final row = (await db.query('loans', where: 'id = ?', whereArgs: [id])).first;
+      expect(row['note'], isNull);
+    });
+
+    test('BankDeposit.toMap luôn có cột nullable (null → NULL)', () {
+      final m = BankDeposit(
+        bankId: 1,
+        amount: 1,
+        startDate: '2026-01-01',
+        dueDate: '2026-02-01',
+        createdAt: 'x',
+        updatedAt: 'x',
+      ).toMap();
+      expect(m.containsKey('interest_rate'), isTrue);
+      expect(m.containsKey('term_months'), isTrue);
+      expect(m.containsKey('note'), isTrue);
+      expect(m.containsKey('id'), isFalse);
+    });
   });
 }

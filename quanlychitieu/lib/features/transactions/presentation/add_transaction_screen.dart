@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/data_version_provider.dart';
+import '../../../core/utils/amount_expression.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/icon_map.dart';
 import '../../../core/utils/payment_method.dart';
@@ -29,6 +31,7 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
 class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amountCtrl = TextEditingController();
+  final _amountFocus = FocusNode();
   final _noteCtrl = TextEditingController();
   final _txRepo = TransactionRepository();
   final _catRepo = CategoryRepository();
@@ -55,6 +58,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       if (widget.initialType != null) _type = widget.initialType!;
       if (widget.initialCategoryId != null) _categoryId = widget.initialCategoryId;
     }
+    _amountFocus.addListener(_onAmountFocusChange);
     _loadCategories();
   }
 
@@ -70,9 +74,46 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   @override
   void dispose() {
+    _amountFocus.removeListener(_onAmountFocusChange);
+    _amountFocus.dispose();
     _amountCtrl.dispose();
     _noteCtrl.dispose();
     super.dispose();
+  }
+
+  static const _quickAmounts = <(String, double)>[
+    ('20k', 20e3),
+    ('50k', 50e3),
+    ('100k', 100e3),
+    ('200k', 200e3),
+    ('500k', 500e3),
+    ('1tr', 1e6),
+  ];
+  static const _operators = ['+', '−', '×', '÷'];
+
+  /// Mất focus: nếu là biểu thức hợp lệ thì thay bằng kết quả đã định dạng.
+  void _onAmountFocusChange() {
+    if (_amountFocus.hasFocus) return;
+    final v = evaluateAmountExpression(_amountCtrl.text);
+    if (v != null) _setAmount(v);
+  }
+
+  void _setAmount(double v) {
+    final digits = v.round().toString();
+    _amountCtrl.text = ThousandsSeparatorFormatter.addDots(digits);
+    _amountCtrl.selection = TextSelection.collapsed(offset: _amountCtrl.text.length);
+  }
+
+  void _insertOperator(String op) {
+    final text = _amountCtrl.text;
+    if (text.isEmpty) return;
+    final sel = _amountCtrl.selection;
+    final at = sel.isValid ? sel.end.clamp(0, text.length) : text.length;
+    final next = text.replaceRange(at, at, op);
+    _amountCtrl.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: at + op.length),
+    );
   }
 
   @override
@@ -101,7 +142,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             TextFormField(
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
-              inputFormatters: [ThousandsSeparatorFormatter()],
+              focusNode: _amountFocus,
+              // Cho phép biểu thức: chữ số, . , k tr và + − × ÷.
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,ktr+−×÷*/ -]'))],
               decoration: const InputDecoration(
                 labelText: 'Số tiền *',
                 suffixText: 'đ',
@@ -109,9 +152,33 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Vui lòng nhập số tiền';
-                if (parseAmount(v) <= 0) return 'Số tiền không hợp lệ';
+                if (evaluateAmountExpression(v) == null) return 'Số tiền không hợp lệ';
                 return null;
               },
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 0,
+              children: [
+                for (final q in _quickAmounts)
+                  ActionChip(
+                    label: Text(q.$1),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _setAmount(q.$2),
+                  ),
+              ],
+            ),
+            Row(
+              children: [
+                for (final op in _operators)
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => _insertOperator(op),
+                      child: Text(op, style: const TextStyle(fontSize: 20)),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<int>(
@@ -190,12 +257,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final amount = evaluateAmountExpression(_amountCtrl.text);
+    if (amount == null || _categoryId == null) return;
     setState(() => _saving = true);
     final now = DateTime.now().toIso8601String();
     final tx = Transaction(
       id: widget.transaction?.id,
       type: _type,
-      amount: parseAmount(_amountCtrl.text),
+      amount: amount,
       categoryId: _categoryId!,
       date: toIso(_date),
       note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),

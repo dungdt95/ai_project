@@ -169,3 +169,11 @@ class _MonthYearPickerState extends State<MonthYearPicker> {
     );
   }
 }
+
+/// Hiện hộp thoại chọn tháng/năm; trả về ngày mùng 1 của tháng được chọn (null nếu hủy).
+Future<DateTime?> showMonthYearPicker(BuildContext context, DateTime initial) {
+  return showDialog<DateTime>(
+    context: context,
+    builder: (_) => MonthYearPicker(initialDate: initial),
+  );
+}

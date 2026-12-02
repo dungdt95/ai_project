@@ -7,7 +7,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/lunar_calendar.dart';
 import '../../../data/models/calendar_note.dart';
 import '../../../data/repositories/calendar_note_repository.dart';
-import 'month_year_picker.dart';
+import '../../../core/widgets/month_year_picker.dart';
 import 'note_editor.dart';
 import 'notes_list_screen.dart';
 
@@ -270,11 +270,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 
   Future<void> _pickMonthYear() async {
-    final picked = await showDialog<DateTime>(
-      context: context,
-      builder: (_) => MonthYearPicker(initialDate: _focusedDay),
-    );
-    if (picked != null) {
+    final picked = await showMonthYearPicker(context, _focusedDay);
+    if (picked != null && mounted) {
       setState(() {
         // Giữ nguyên ngày nếu có thể, nếu không lấy ngày 1
         final day = _focusedDay.day.clamp(1, DateTime(picked.year, picked.month + 1, 0).day);

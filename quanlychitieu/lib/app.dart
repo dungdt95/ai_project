@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_themes.dart';
 import 'core/theme/theme_provider.dart';
+import 'core/widgets/app_lock_gate.dart';
 import 'features/home/presentation/home_screen.dart';
 import 'features/transactions/presentation/transactions_screen.dart';
 import 'features/deposits/presentation/deposits_screen.dart';
@@ -28,6 +29,8 @@ class App extends ConsumerWidget {
       themeMode: pref.mode,
       theme: buildAppTheme(preset.seedColor, Brightness.light),
       darkTheme: buildAppTheme(preset.seedColor, Brightness.dark),
+      // builder (không phải home) để màn khóa phủ cả các route đang mở.
+      builder: (context, child) => AppLockGate(child: child ?? const SizedBox.shrink()),
       home: const MainShell(),
       routes: {
         '/settings': (_) => const SettingsScreen(),

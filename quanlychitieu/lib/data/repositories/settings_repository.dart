@@ -24,5 +24,8 @@ class SettingsRepository {
 
   Future<String> getTheme() async => (await get('theme')) ?? 'light';
 
+  // Key `pin_enabled` giữ nguyên để tương thích backup cũ; thực chất là khóa bằng khóa máy.
   Future<bool> isPinEnabled() async => (await get('pin_enabled')) == 'true';
+
+  Future<void> setPinEnabled(bool enabled) => set('pin_enabled', enabled.toString());
 }

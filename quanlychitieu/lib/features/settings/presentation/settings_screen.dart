@@ -4,6 +4,7 @@ import '../../../core/providers/data_version_provider.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../services/auth_service.dart';
 import '../../../services/backup_service.dart';
 import '../../../services/reminder_scheduler.dart';
 
@@ -18,17 +19,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _repo = SettingsRepository();
   int _reminderDays = 3;
   bool _loading = true;
+  bool _lockEnabled = false;
+  bool _lockSupported = false;
 
   @override
   void initState() {
     super.initState();
-    _repo.getReminderDays().then((v) {
-      if (!mounted) return;
-      setState(() {
-        _reminderDays = v;
-        _loading = false;
-      });
+    _load();
+  }
+
+  Future<void> _load() async {
+    final days = await _repo.getReminderDays();
+    final lock = await _repo.isPinEnabled();
+    final supported = await AuthService.isAvailable();
+    if (!mounted) return;
+    setState(() {
+      _reminderDays = days;
+      _lockEnabled = lock;
+      _lockSupported = supported;
+      _loading = false;
     });
+  }
+
+  Future<void> _toggleLock(bool value) async {
+    if (value) {
+      final ok = await AuthService.authenticate('Xác thực để bật khóa ứng dụng');
+      if (!ok) {
+        if (mounted) _showMessage('Chưa xác thực được, khóa ứng dụng vẫn tắt');
+        return;
+      }
+    }
+    await _repo.setPinEnabled(value);
+    if (mounted) setState(() => _lockEnabled = value);
   }
 
   void _showMessage(String message) {
@@ -63,8 +85,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!mounted) return;
       ref.invalidate(themePreferenceProvider);
       bumpDataVersion(ref);
-      final days = await _repo.getReminderDays();
-      if (mounted) setState(() => _reminderDays = days);
+      await _load();
     }
     if (mounted && !result.cancelled) _showMessage(result.message);
   }
@@ -83,6 +104,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             subtitle: const Text('Chọn màu chủ đạo và chế độ sáng/tối'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, '/theme'),
+          ),
+          const Divider(),
+          const _SectionHeader('Bảo mật'),
+          SwitchListTile(
+            secondary: const Icon(Icons.lock_outline),
+            title: const Text('Khóa ứng dụng'),
+            subtitle: Text(_lockSupported
+                ? 'Dùng vân tay, khuôn mặt hoặc khóa màn hình của máy'
+                : 'Máy chưa cài khóa màn hình hoặc không hỗ trợ'),
+            value: _lockEnabled,
+            onChanged: _lockSupported ? _toggleLock : null,
           ),
           const Divider(),
           const _SectionHeader('Tài khoản & Danh mục'),

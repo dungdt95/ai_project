@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
@@ -6,6 +7,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/icon_map.dart';
 import '../../../core/utils/payment_method.dart';
 import '../../../core/widgets/amount_text.dart';
+import '../../../core/widgets/month_year_picker.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../data/models/category.dart';
@@ -14,6 +16,7 @@ import '../../../data/models/transaction_filter.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import 'add_transaction_screen.dart';
+import 'transaction_filter_sheet.dart';
 
 final _txRepo = TransactionRepository();
 final _catRepo = CategoryRepository();
@@ -41,6 +44,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
   late TabController _tabController;
   DateTime _selectedMonth = DateTime.now();
 
+  final _searchCtrl = TextEditingController();
+  Timer? _debounce;
+  bool _searching = false;
+  String _keyword = '';
+  // Có từ khóa + bật cờ này → bỏ giới hạn theo tháng.
+  bool _allTime = false;
+  // Chỉ dùng 4 trường: categoryId, paymentMethod, minAmount, maxAmount.
+  TransactionFilter _extra = const TransactionFilter();
+
   @override
   void initState() {
     super.initState();
@@ -49,22 +61,125 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _searchCtrl.dispose();
     _tabController.dispose();
     super.dispose();
   }
 
+  bool get _hasKeyword => _keyword.isNotEmpty;
+  bool get _anyTime => _hasKeyword && _allTime;
+  bool get _hasExtra =>
+      _extra.categoryId != null ||
+      _extra.paymentMethod != null ||
+      _extra.minAmount != null ||
+      _extra.maxAmount != null;
+
   TransactionFilter get _baseFilter => TransactionFilter(
-        startDate:
-            '${_selectedMonth.year}-${_selectedMonth.month.toString().padLeft(2, '0')}-01',
-        endDate: toIso(DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0)),
+        startDate: _anyTime
+            ? null
+            : '${_selectedMonth.year}-${_selectedMonth.month.toString().padLeft(2, '0')}-01',
+        endDate: _anyTime ? null : toIso(DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0)),
+        keyword: _hasKeyword ? _keyword : null,
+        categoryId: _extra.categoryId,
+        paymentMethod: _extra.paymentMethod,
+        minAmount: _extra.minAmount,
+        maxAmount: _extra.maxAmount,
       );
+
+  void _onSearchChanged(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      setState(() => _keyword = text.trim());
+    });
+  }
+
+  void _closeSearch() {
+    _debounce?.cancel();
+    _searchCtrl.clear();
+    setState(() {
+      _searching = false;
+      _keyword = '';
+      _allTime = false;
+    });
+  }
+
+  Future<void> _openFilter() async {
+    final cats = [
+      ...await ref.read(categoriesByTypeProvider('expense').future),
+      ...await ref.read(categoriesByTypeProvider('income').future),
+    ];
+    if (!mounted) return;
+    final result = await showTransactionFilterSheet(context, current: _extra, categories: cats);
+    if (result != null && mounted) setState(() => _extra = result);
+  }
+
+  List<Widget> _activeChips(List<Category> cats) {
+    String? catName;
+    for (final c in cats) {
+      if (c.id == _extra.categoryId) catName = c.name;
+    }
+    return [
+      if (_hasKeyword)
+        FilterChip(
+          label: const Text('Mọi thời gian'),
+          selected: _allTime,
+          onSelected: (v) => setState(() => _allTime = v),
+        ),
+      if (_extra.categoryId != null)
+        InputChip(
+          label: Text(catName ?? 'Danh mục'),
+          onDeleted: () => setState(() => _extra = _extra.copyWith(categoryId: null)),
+        ),
+      if (_extra.paymentMethod != null)
+        InputChip(
+          label: Text(PaymentMethods.label(_extra.paymentMethod)),
+          onDeleted: () => setState(() => _extra = _extra.copyWith(paymentMethod: null)),
+        ),
+      if (_extra.minAmount != null)
+        InputChip(
+          label: Text('Từ ${formatCompact(_extra.minAmount!)}'),
+          onDeleted: () => setState(() => _extra = _extra.copyWith(minAmount: null)),
+        ),
+      if (_extra.maxAmount != null)
+        InputChip(
+          label: Text('Đến ${formatCompact(_extra.maxAmount!)}'),
+          onDeleted: () => setState(() => _extra = _extra.copyWith(maxAmount: null)),
+        ),
+      if (_hasExtra)
+        ActionChip(
+          avatar: const Icon(Icons.clear_all, size: 18),
+          label: const Text('Xóa lọc'),
+          onPressed: () => setState(() => _extra = const TransactionFilter()),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final base = _baseFilter;
+    final allCats = [
+      ...?ref.watch(categoriesByTypeProvider('expense')).valueOrNull,
+      ...?ref.watch(categoriesByTypeProvider('income')).valueOrNull,
+    ];
+    final chips = _activeChips(allCats);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Giao dịch'),
+        title: _searching
+            ? TextField(
+                controller: _searchCtrl,
+                autofocus: true,
+                onChanged: _onSearchChanged,
+                style: const TextStyle(color: Colors.white),
+                cursorColor: Colors.white,
+                decoration: const InputDecoration(
+                  hintText: 'Tìm theo ghi chú hoặc danh mục',
+                  hintStyle: TextStyle(color: Colors.white70),
+                  border: InputBorder.none,
+                ),
+              )
+            : const Text('Giao dịch'),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [Tab(text: 'Chi tiêu'), Tab(text: 'Thu nhập')],
@@ -73,12 +188,44 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           indicatorColor: Colors.white,
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.calendar_month), onPressed: _pickMonth),
+          if (_searching)
+            IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: 'Đóng tìm kiếm',
+              onPressed: _closeSearch,
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.search),
+              tooltip: 'Tìm kiếm',
+              onPressed: () => setState(() => _searching = true),
+            ),
+          IconButton(
+            icon: Badge(isLabelVisible: _hasExtra, smallSize: 8, child: const Icon(Icons.filter_list)),
+            tooltip: 'Bộ lọc',
+            onPressed: _openFilter,
+          ),
+          IconButton(
+            icon: const Icon(Icons.calendar_month),
+            tooltip: 'Chọn tháng',
+            onPressed: _pickMonth,
+          ),
         ],
       ),
       body: Column(
         children: [
-          _MonthHeader(month: _selectedMonth, filter: base),
+          _MonthHeader(month: _selectedMonth, filter: base, anyTime: _anyTime),
+          if (chips.isNotEmpty)
+            SizedBox(
+              height: 48,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                itemCount: chips.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, i) => chips[i],
+              ),
+            ),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -102,14 +249,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
   }
 
   Future<void> _pickMonth() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedMonth,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      helpText: 'Chọn tháng',
-    );
-    if (picked != null) setState(() => _selectedMonth = picked);
+    final picked = await showMonthYearPicker(context, _selectedMonth);
+    if (picked != null && mounted) setState(() => _selectedMonth = picked);
   }
 }
 
@@ -118,7 +259,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
 class _MonthHeader extends ConsumerWidget {
   final DateTime month;
   final TransactionFilter filter;
-  const _MonthHeader({required this.month, required this.filter});
+  final bool anyTime;
+  const _MonthHeader({required this.month, required this.filter, required this.anyTime});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,7 +283,7 @@ class _MonthHeader extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Tháng ${month.month}/${month.year}',
+              Text(anyTime ? 'Mọi thời gian' : 'Tháng ${month.month}/${month.year}',
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               Row(children: [
                 Text(formatCurrency(income),

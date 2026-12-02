@@ -54,7 +54,7 @@ class Loan {
         'expected_return_date': expectedReturnDate,
         'interest_rate': interestRate,
         'status': status,
-        if (note != null) 'note': note,
+        'note': note,
         'created_at': createdAt,
         'updated_at': updatedAt,
       };

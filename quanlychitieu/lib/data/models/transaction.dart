@@ -43,8 +43,8 @@ class Transaction {
         'amount': amount,
         'category_id': categoryId,
         'date': date,
-        if (note != null) 'note': note,
-        if (paymentMethod != null) 'payment_method': paymentMethod,
+        'note': note,
+        'payment_method': paymentMethod,
         'created_at': createdAt,
         'updated_at': updatedAt,
       };

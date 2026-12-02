@@ -16,7 +16,7 @@ class Borrower {
   Map<String, dynamic> toMap() => {
         if (id != null) 'id': id,
         'name': name,
-        if (phone != null) 'phone': phone,
-        if (note != null) 'note': note,
+        'phone': phone,
+        'note': note,
       };
 }

@@ -17,6 +17,6 @@ class Bank {
         if (id != null) 'id': id,
         'code': code,
         'name': name,
-        if (logo != null) 'logo': logo,
+        'logo': logo,
       };
 }

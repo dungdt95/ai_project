@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/data_version_provider.dart';
 import '../../../core/providers/finance_providers.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/month_year_picker.dart';
 import '../../../core/widgets/net_worth_card.dart';
 import '../../../data/repositories/finance_summary_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
@@ -127,14 +128,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   Future<void> _pickPeriod() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _start,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      helpText: 'Chọn tháng để xem báo cáo',
-    );
-    if (picked != null) setState(() => _setMonth(picked));
+    final picked = await showMonthYearPicker(context, _start);
+    if (picked != null && mounted) setState(() => _setMonth(picked));
   }
 }
 
@@ -240,21 +235,15 @@ class _PieChartCardState extends ConsumerState<_PieChartCard> {
         lastDate: DateTime.now().add(const Duration(days: 30)),
         helpText: 'Chọn 1 ngày trong tuần',
       );
-      if (picked != null) {
+      if (picked != null && mounted) {
         setState(() {
           _selectedWeekDate = picked;
           _touchedIndex = -1;
         });
       }
     } else {
-      final picked = await showDatePicker(
-        context: context,
-        initialDate: _selectedMonth,
-        firstDate: DateTime(2000),
-        lastDate: DateTime.now(),
-        helpText: 'Chọn tháng',
-      );
-      if (picked != null) {
+      final picked = await showMonthYearPicker(context, _selectedMonth);
+      if (picked != null && mounted) {
         setState(() {
           _selectedMonth = picked;
           _touchedIndex = -1;
@@ -505,12 +494,35 @@ class _BarChartCard extends StatelessWidget {
                       );
                     },
                   )),
-                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 44,
+                    getTitlesWidget: (value, meta) {
+                      // Bỏ nhãn ở mép trên trục để không chồng chữ.
+                      if (value == meta.max) return const SizedBox.shrink();
+                      return Text(formatCompact(value), style: const TextStyle(fontSize: 9));
+                    },
+                  )),
                   topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 ),
                 borderData: FlBorderData(show: false),
                 gridData: const FlGridData(show: true, drawVerticalLine: false),
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipItem: (group, _, __, ___) {
+                      final m = monthly[group.x];
+                      final parts = (m['month'] as String? ?? '').split('-');
+                      final title = parts.length >= 2 ? 'T${parts[1]}/${parts[0]}' : '';
+                      final income = (m['income'] as num? ?? 0).toDouble();
+                      final expense = (m['expense'] as num? ?? 0).toDouble();
+                      return BarTooltipItem(
+                        '$title\nThu: ${formatCurrency(income)}\nChi: ${formatCurrency(expense)}',
+                        const TextStyle(color: Colors.white, fontSize: 11),
+                      );
+                    },
+                  ),
+                ),
               )),
             ),
           ],

@@ -32,14 +32,14 @@
 - [x] Xóa danh mục đang có giao dịch → thông báo, không crash
 
 ## T2 – Phase 1B
-- [ ] `AuthService` + `AppLockGate`; khóa khi mở nguội và khi quay lại sau ≥ 30s
-- [ ] Không vòng lặp khóa khi hộp thoại sinh trắc học/khóa máy hiện lên
-- [ ] Switch trong Settings: bật cần xác thực thành công; máy không hỗ trợ → disabled
-- [ ] Tìm kiếm theo ghi chú/tên danh mục (escape `%`, `_`), debounce, chip "Mọi thời gian"
-- [ ] Bộ lọc danh mục / phương thức / khoảng tiền; chip hiển thị + xóa lọc; repo test
-- [ ] `MonthYearPicker` ở `core/widgets`, dùng ở Giao dịch, Báo cáo (cả pie), Lịch
-- [ ] Chip số tiền nhanh + phím `+ − × ÷`; `evaluateAmountExpression` có test (k, tr, ưu tiên phép tính, chia 0)
-- [ ] Bar chart có tooltip Thu/Chi + trục Y rút gọn; `formatCompact` có test
+- [x] `AuthService` + `AppLockGate`; khóa khi mở nguội và khi quay lại sau ≥ 30s
+- [x] Không vòng lặp khóa khi hộp thoại sinh trắc học/khóa máy hiện lên
+- [x] Switch trong Settings: bật cần xác thực thành công; máy không hỗ trợ → disabled
+- [x] Tìm kiếm theo ghi chú/tên danh mục (escape `%`, `_`), debounce, chip "Mọi thời gian"
+- [x] Bộ lọc danh mục / phương thức / khoảng tiền; chip hiển thị + xóa lọc; repo test
+- [x] `MonthYearPicker` ở `core/widgets`, dùng ở Giao dịch, Báo cáo (cả pie), Lịch
+- [x] Chip số tiền nhanh + phím `+ − × ÷`; `evaluateAmountExpression` có test (k, tr, ưu tiên phép tính, chia 0)
+- [x] Bar chart có tooltip Thu/Chi + trục Y rút gọn; `formatCompact` có test
 
 ## T3 – Phase 2.1 + 2.2
 - [ ] DB v3: bảng `wallets`, `budgets`, `recurring_transactions`, cột `wallet_id`/`target_wallet_id`, index

@@ -28,7 +28,7 @@ class CalendarNote {
         if (id != null) 'id': id,
         'date': date,
         'title': title,
-        if (content != null) 'content': content,
+        'content': content,
         'created_at': createdAt,
         'updated_at': updatedAt,
       };
