@@ -24,7 +24,7 @@ keytool -genkeypair -v -keystore "$env:USERPROFILE\jpstudy-release.jks" -alias j
 
 `keytool` sẽ hỏi mật khẩu keystore, họ tên/đơn vị (điền gì cũng được với app cá nhân) và mật khẩu khoá (có thể trùng mật khẩu keystore). Ghi nhớ: đường dẫn file, **alias** (`jpstudy`), hai mật khẩu.
 
-Đặt keystore ở thư mục cá nhân như trên, **không** để trong `c:\workspace\ai_project`.
+Đặt keystore ở thư mục cá nhân như trên, **không** để trong `D:\workspace\ai_project`.
 
 ## 2. Tạo `app/android/key.properties`
 

@@ -1,6 +1,6 @@
 # BÁO CÁO KHẢO SÁT & KẾ HOẠCH PHÁT TRIỂN: ỨNG DỤNG HỌC TIẾNG NHẬT CÁ NHÂN (OFFLINE-FIRST & MODULAR PACKS)
 
-> **Lưu ý (26/11/2026):** Đây là tài liệu định hướng. Đặc tả kỹ thuật chuẩn để code là `KE_HOACH_TRIEN_KHAI_CHI_TIET.md` v1.1 — các điểm khác biệt (Dart thay Python, MP3 thay Opus, đường dẫn `c:\workspace\ai_project\jp_study`, cấu trúc điểm JLPT…) xem mục 0 của tài liệu đó.
+> **Lưu ý (26/11/2026):** Đây là tài liệu định hướng. Đặc tả kỹ thuật chuẩn để code là `KE_HOACH_TRIEN_KHAI_CHI_TIET.md` v1.1 — các điểm khác biệt (Dart thay Python, MP3 thay Opus, đường dẫn `D:\workspace\ai_project\jp_study`, cấu trúc điểm JLPT…) xem mục 0 của tài liệu đó.
 
 **Ngày lập báo cáo:** 26/11/2026  
 **Định hướng sản phẩm:** Ứng dụng di động sử dụng **cá nhân** (phi thương mại), hoạt động **100% Offline**, kiến trúc **tách biệt Engine và Nội dung** — toàn bộ Từ vựng, Ngữ pháp, Bài thi JLPT và Audio được nạp/mở rộng linh hoạt qua các **Gói nội dung rời (Content Packs)**.

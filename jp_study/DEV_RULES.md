@@ -3,7 +3,7 @@
 Áp dụng cho mọi người/agent viết code trong `jp_study/`. Vi phạm rule **[BẮT BUỘC]** = task không được nghiệm thu.
 
 ## 1. Phạm vi & nguồn sự thật
-1. **[BẮT BUỘC]** Chỉ tạo/sửa file trong `c:\workspace\ai_project\jp_study\`. Thư mục khác trong repo (`kids_english_app/`, …) chỉ được **đọc để tham khảo**.
+1. **[BẮT BUỘC]** Chỉ tạo/sửa file trong `D:\workspace\ai_project\jp_study\`. Thư mục khác trong repo (`kids_english_app/`, …) chỉ được **đọc để tham khảo**.
 2. **[BẮT BUỘC]** Đặc tả chuẩn: `KE_HOACH_TRIEN_KHAI_CHI_TIET.md` v1.1 và `docs/JPACK_SPEC.md`. Muốn lệch khỏi đặc tả → dừng lại, ghi vào mục "Đề xuất thay đổi" trong báo cáo, không tự ý đổi.
 3. **[BẮT BUỘC]** Không `git commit`, `git push`, đổi branch, `git stash`, `git reset`, `git clean`. Người review sẽ commit.
 4. Làm đúng phạm vi milestone được giao; không làm trước milestone sau.

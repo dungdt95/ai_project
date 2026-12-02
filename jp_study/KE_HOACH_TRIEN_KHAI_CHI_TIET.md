@@ -11,7 +11,7 @@
 
 | # | Vấn đề ở v1.0 | Sửa ở v1.1 |
 |---|---|---|
-| 1 | Đường dẫn `d:\ai_workspace\JP_study` không tồn tại | `c:\workspace\ai_project\jp_study\` |
+| 1 | Đường dẫn `d:\ai_workspace\JP_study` không tồn tại | `D:\workspace\ai_project\jp_study\` |
 | 2 | Pack Builder dùng Python — máy **không có Python**, không có ffmpeg | Builder viết bằng **Dart CLI**, dùng chung thư viện `jpack_core` với app (validator & model giống hệt nhau 2 phía). Audio sinh bằng Node + `msedge-tts` (đã chạy được trong `kids_english_app`) |
 | 3 | Audio `.opus` cần ffmpeg để chuyển đổi | Mặc định **MP3 24 kHz / 48 kbps mono** (Edge TTS xuất trực tiếp). Spec vẫn chấp nhận `.mp3 .m4a .ogg .opus` |
 | 4 | `score_group` gắn vào *section* → sai với N3 (phần "Ngữ pháp·Đọc hiểu" chứa cả nhóm *Kiến thức ngôn ngữ* lẫn *Đọc hiểu*) | `score_groups` khai báo ở cấp đề; **mỗi câu hỏi** mang `score_group` + `points`. Có công thức quy đổi thang 180 rõ ràng (§2.4) |
@@ -33,7 +33,7 @@
 
 ## 1. CẤU TRÚC WORKSPACE & THƯ VIỆN
 
-### 1.1. Cấu trúc monorepo `c:\workspace\ai_project\jp_study\`
+### 1.1. Cấu trúc monorepo `D:\workspace\ai_project\jp_study\`
 ```text
 jp_study/
 ├── packages/

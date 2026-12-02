@@ -206,7 +206,7 @@ Test bảng quyết định đầy đủ, tất định.
 ## 4. QUY TRÌNH THỰC HIỆN & REVIEW
 
 1. Claude giao **1 milestone/lần** cho agent Sonnet kèm: kế hoạch này, `DEV_RULES.md`, `DEV_CHECKLIST.md`, phạm vi task ID.
-2. Agent code trong `c:\workspace\ai_project\jp_study\`, chạy kiểm tra theo DEV_RULES §5, báo cáo theo §7.
+2. Agent code trong `D:\workspace\ai_project\jp_study\`, chạy kiểm tra theo DEV_RULES §5, báo cáo theo §7.
 3. Claude review: đọc diff, chạy lại toàn bộ kiểm tra, đối chiếu checklist, sửa lỗi trực tiếp hoặc trả agent làm lại.
-4. Đạt → sao chép `jp_study/` sang worktree `c:\workspace\ai_project_jpstudy_wt` (nhánh `feature/jp-study`), commit 1 commit/milestone (`feat(jp-study): M6 - ...`), không push.
+4. Đạt → sao chép `jp_study/` sang worktree `D:\workspace\ai_project_jpstudy_wt` (nhánh `feature/jp-study`), commit 1 commit/milestone (`feat(jp-study): M6 - ...`), không push.
 5. Sau M11: báo cáo tổng hợp + danh sách QA thủ công trên máy thật.
