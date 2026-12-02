@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import '../data/youtube_repo.dart' show YoutubeRepo, friendlyYoutubeErrorMessage;
+import '../data/ytdlp_service.dart';
 import 'download_notifier.dart';
 import 'widgets/video_result_tile.dart';
 import 'widgets/download_list.dart';
@@ -15,10 +16,12 @@ class YoutubeScreen extends ConsumerStatefulWidget {
 
 class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
   final _repo = YoutubeRepo();
+  final _ytdlp = YtDlpService();
   final _searchCtrl = TextEditingController();
 
   List<Video> _results = [];
   bool _loading = false;
+  bool _updatingCore = false;
   String? _error;
 
   @override
@@ -26,6 +29,26 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
     _searchCtrl.dispose();
     _repo.dispose();
     super.dispose();
+  }
+
+  Future<void> _updateCore() async {
+    if (_updatingCore) return;
+    setState(() => _updatingCore = true);
+    String message;
+    try {
+      final status = await _ytdlp.update();
+      final version = await _ytdlp.version();
+      message = status == 'DONE'
+          ? 'Đã cập nhật yt-dlp lên $version'
+          : 'yt-dlp đã là bản mới nhất ($version)';
+    } catch (e) {
+      debugPrint('Cập nhật yt-dlp lỗi: $e');
+      message = 'Không cập nhật được yt-dlp: ${friendlyYoutubeErrorMessage(e)}';
+    }
+    if (!mounted) return;
+    setState(() => _updatingCore = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _search(String query) async {
@@ -58,6 +81,28 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('YouTube'),
+        actions: [
+          if (_ytdlp.isSupported)
+            _updatingCore
+                ? const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Color(0xFF1DB954)),
+                    ),
+                  )
+                : PopupMenuButton<String>(
+                    onSelected: (_) => _updateCore(),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'update',
+                        child: Text('Cập nhật lõi tải (yt-dlp)'),
+                      ),
+                    ],
+                  ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(56),
           child: Padding(

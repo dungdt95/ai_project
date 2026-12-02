@@ -33,6 +33,7 @@
 - Kotlin: mọi thao tác yt-dlp/FFmpeg chạy ngoài main thread; trả kết quả/gửi event về main thread.
 - Lỗi native trả `PlatformException` với `code` cố định; phía Dart map sang thông báo tiếng Việt.
 - Phiên bản thư viện: kiểm tra bản mới nhất, ghi rõ phiên bản đã chọn trong báo cáo.
+- Build release: `flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64` (thiếu `--target-platform` sẽ sinh thêm APK x86_64 không có yt-dlp). Thiết bị/emulator x86 không có yt-dlp → app tự dùng youtube_explode.
 
 ## 6. UI & ngôn ngữ
 - Chuỗi hiển thị cho người dùng: **tiếng Việt**, ngắn gọn, không lộ exception thô.
