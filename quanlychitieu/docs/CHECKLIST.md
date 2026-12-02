@@ -56,15 +56,15 @@
 - [x] Backup/restore có 3 bảng mới; restore backup v2 → tự seed ví + map (test)
 
 ## T4 – Phase 2.3 + 2.4 + 2.5
-- [ ] Ngân sách tổng + theo danh mục, cố định hằng tháng; `budgetLevel` có test (ngưỡng 80/100)
-- [ ] Ngân sách Ăn uống 3tr, chi 2,6tr → vàng (87%)
-- [ ] Thẻ Ngân sách ở Home (ẩn khi chưa đặt); SnackBar khi vượt qua 80% / 100%
-- [ ] Chi tín dụng tính vào ngân sách; transfer không tính
-- [ ] `nextOccurrence` có test (ngày 31, tháng 2, năm nhuận, hàng tuần)
-- [ ] Định kỳ tự động tạo giao dịch khi đến hạn, không tạo trùng khi mở app nhiều lần (test)
-- [ ] Định kỳ thủ công: banner Home → Tạo / Bỏ qua từng kỳ
-- [ ] Bỏ lỡ nhiều kỳ → xử lý tối đa 12 kỳ/mẫu
-- [ ] Lịch: tổng thu/chi theo ngày, đáo hạn sổ, hạn trả nợ, ghi chú; không tràn trên 360dp
+- [x] Ngân sách tổng + theo danh mục, cố định hằng tháng; `budgetLevel` có test (ngưỡng 80/100)
+- [x] Ngân sách Ăn uống 3tr, chi 2,6tr → vàng (87%)
+- [x] Thẻ Ngân sách ở Home (ẩn khi chưa đặt); SnackBar khi vượt qua 80% / 100%
+- [x] Chi tín dụng tính vào ngân sách; transfer không tính
+- [x] `nextOccurrence` có test (ngày 31, tháng 2, năm nhuận, hàng tuần)
+- [x] Định kỳ tự động tạo giao dịch khi đến hạn, không tạo trùng khi mở app nhiều lần (test)
+- [x] Định kỳ thủ công: banner Home → Tạo / Bỏ qua từng kỳ
+- [x] Bỏ lỡ nhiều kỳ → xử lý tối đa 12 kỳ/mẫu
+- [x] Lịch: tổng thu/chi theo ngày, đáo hạn sổ, hạn trả nợ, ghi chú; không tràn trên 360dp
 
 ## T5 – Phase 3
 - [ ] DB v4: `direction`, `closed_date`, `actual_interest`, `ref_type`, `ref_id` (test v3 → v4)

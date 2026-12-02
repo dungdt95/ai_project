@@ -42,6 +42,30 @@ class LoanRepository {
     return loans;
   }
 
+  /// Khoản vay chưa `paid` có hạn trả trong tháng ([year], [month]).
+  Future<List<Loan>> getDueInMonth(int year, int month) async {
+    final db = await _db.database;
+    final maps = await db.rawQuery('''
+      SELECT l.*, b.name as borrower_name, b.phone as borrower_phone
+      FROM loans l
+      LEFT JOIN borrowers b ON l.borrower_id = b.id
+      WHERE l.status != 'paid' AND l.expected_return_date >= ? AND l.expected_return_date <= ?
+      ORDER BY l.expected_return_date ASC
+    ''', [toIso(DateTime(year, month, 1)), toIso(DateTime(year, month + 1, 0))]);
+    final loans = <Loan>[];
+    for (final m in maps) {
+      final loan = Loan.fromMap(m);
+      loan.borrower = Borrower(
+        id: m['borrower_id'] as int?,
+        name: m['borrower_name'] as String? ?? '',
+        phone: m['borrower_phone'] as String?,
+      );
+      loan.payments = await getPayments(loan.id!);
+      loans.add(loan);
+    }
+    return loans;
+  }
+
   Future<Loan?> getById(int id) async {
     final loans = await getAll(id: id);
     return loans.isEmpty ? null : loans.first;

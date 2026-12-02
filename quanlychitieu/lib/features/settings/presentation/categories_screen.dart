@@ -128,7 +128,7 @@ class _CatList extends ConsumerWidget {
     if (!context.mounted) return;
     if (used > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Danh mục đang có $used giao dịch, không thể xóa')));
+          SnackBar(content: Text('Danh mục đang được dùng ở $used giao dịch/định kỳ, không thể xóa')));
       return;
     }
     bumpDataVersion(ref);

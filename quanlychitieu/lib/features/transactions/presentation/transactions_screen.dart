@@ -219,6 +219,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
             tooltip: 'Chọn tháng',
             onPressed: _pickMonth,
           ),
+          PopupMenuButton<String>(
+            tooltip: 'Thêm',
+            onSelected: (v) {
+              if (v == 'recurring') Navigator.pushNamed(context, '/recurring');
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'recurring', child: Text('Giao dịch định kỳ')),
+            ],
+          ),
         ],
       ),
       body: Column(

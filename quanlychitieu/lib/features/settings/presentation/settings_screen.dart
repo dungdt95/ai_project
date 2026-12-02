@@ -126,6 +126,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: () => Navigator.pushNamed(context, '/wallets'),
           ),
           ListTile(
+            leading: const Icon(Icons.savings_outlined),
+            title: const Text('Ngân sách'),
+            subtitle: const Text('Hạn mức chi hằng tháng'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pushNamed(context, '/budgets'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.event_repeat),
+            title: const Text('Giao dịch định kỳ'),
+            subtitle: const Text('Lương, tiền nhà, hóa đơn hằng tháng/tuần'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pushNamed(context, '/recurring'),
+          ),
+          ListTile(
             leading: const Icon(Icons.category_outlined),
             title: const Text('Danh mục thu chi'),
             trailing: const Icon(Icons.chevron_right),

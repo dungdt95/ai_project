@@ -51,6 +51,17 @@ class DepositRepository {
     return maps.map(_fromRow).toList();
   }
 
+  /// Sổ đang `active` có ngày đáo hạn trong tháng ([year], [month]).
+  Future<List<BankDeposit>> getDueInMonth(int year, int month) async {
+    final db = await _db.database;
+    final maps = await db.rawQuery('''
+      $_selectWithBank
+      WHERE d.status = 'active' AND d.due_date >= ? AND d.due_date <= ?
+      ORDER BY d.due_date ASC
+    ''', [toIso(DateTime(year, month, 1)), toIso(DateTime(year, month + 1, 0))]);
+    return maps.map(_fromRow).toList();
+  }
+
   Future<double> getTotalActive() async {
     final db = await _db.database;
     final result = await db.rawQuery(

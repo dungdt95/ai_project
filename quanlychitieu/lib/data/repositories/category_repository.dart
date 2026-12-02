@@ -53,7 +53,12 @@ class CategoryRepository {
         'SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?',
         [id],
       );
-      final count = (used.first['n'] as int?) ?? 0;
+      // Mẫu định kỳ cũng giữ khóa ngoại tới danh mục.
+      final templates = await txn.rawQuery(
+        'SELECT COUNT(*) AS n FROM recurring_transactions WHERE category_id = ?',
+        [id],
+      );
+      final count = ((used.first['n'] as int?) ?? 0) + ((templates.first['n'] as int?) ?? 0);
       if (count > 0) return count;
       await txn.delete('categories',
           where: "id = ? AND is_default = 0 AND type != 'transfer'", whereArgs: [id]);

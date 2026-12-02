@@ -9,6 +9,7 @@ import '../../../core/utils/icon_map.dart';
 import '../../../data/models/wallet.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/category.dart';
+import '../../../data/repositories/budget_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/wallet_repository.dart';
@@ -37,6 +38,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _txRepo = TransactionRepository();
   final _catRepo = CategoryRepository();
   final _walletRepo = WalletRepository();
+  final _budgetRepo = BudgetRepository();
 
   String _type = 'expense';
   int? _categoryId;
@@ -374,6 +376,25 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     }
     if (!mounted) return;
     bumpDataVersion(ref);
+    final messenger = ScaffoldMessenger.of(context);
+    final warning = await _budgetWarning(tx);
+    if (!mounted) return;
     Navigator.pop(context);
+    if (warning != null) {
+      messenger.showSnackBar(SnackBar(content: Text(warning), duration: const Duration(seconds: 5)));
+    }
+  }
+
+  /// Cảnh báo ngân sách khi khoản chi vừa lưu làm vượt qua ngưỡng 80% / 100%.
+  /// Lỗi ở đây không được làm hỏng việc lưu giao dịch nên chỉ bỏ qua cảnh báo.
+  Future<String?> _budgetWarning(Transaction saved) async {
+    try {
+      final alerts = await _budgetRepo.alertsAfterSave(saved);
+      if (alerts.isEmpty) return null;
+      return alerts.map((a) => a.message).join('\n');
+    } catch (e) {
+      debugPrint('Kiểm tra ngân sách lỗi: ${e.runtimeType}');
+      return null;
+    }
   }
 }

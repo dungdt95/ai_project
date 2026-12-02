@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/providers/data_version_provider.dart';
+import 'core/providers/finance_providers.dart';
 import 'core/theme/app_themes.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/widgets/app_lock_gate.dart';
@@ -15,6 +17,8 @@ import 'features/settings/presentation/banks_screen.dart';
 import 'features/settings/presentation/borrowers_screen.dart';
 import 'features/settings/presentation/theme_settings_screen.dart';
 import 'features/wallets/presentation/wallets_screen.dart';
+import 'features/budgets/presentation/budgets_screen.dart';
+import 'features/recurring/presentation/recurring_screen.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -40,6 +44,8 @@ class App extends ConsumerWidget {
         '/borrowers': (_) => const BorrowersScreen(),
         '/theme': (_) => const ThemeSettingsScreen(),
         '/wallets': (_) => const WalletsScreen(),
+        '/budgets': (_) => const BudgetsScreen(),
+        '/recurring': (_) => const RecurringScreen(),
       },
     );
   }
@@ -52,8 +58,48 @@ class MainShell extends ConsumerStatefulWidget {
   ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
+class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserver {
   int _currentIndex = 0;
+  bool _collecting = false;
+  int _lastPending = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _collectRecurring();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _collectRecurring();
+  }
+
+  /// Tự tạo giao dịch định kỳ đến hạn (mở app / quay lại app) rồi làm mới màn hình
+  /// nếu có thay đổi, kể cả khi số kỳ thủ công chờ xác nhận thay đổi (qua ngày mới).
+  Future<void> _collectRecurring() async {
+    if (_collecting) return;
+    _collecting = true;
+    try {
+      final result = await recurringService.collectDue(DateTime.now());
+      if (!mounted) return;
+      final pending = result.pending.length;
+      if (result.created > 0 || pending != _lastPending) {
+        _lastPending = pending;
+        bumpDataVersion(ref);
+      }
+    } catch (e) {
+      debugPrint('Xử lý định kỳ lỗi: ${e.runtimeType}');
+    } finally {
+      _collecting = false;
+    }
+  }
 
   void _onTabSelected(int index) => setState(() => _currentIndex = index);
 

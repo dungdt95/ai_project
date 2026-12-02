@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/data_version_provider.dart';
+import '../../../core/providers/finance_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/icon_map.dart';
 import '../../../core/widgets/amount_text.dart';
@@ -14,6 +15,8 @@ import '../../../data/repositories/deposit_repository.dart';
 import '../../../data/repositories/finance_summary_repository.dart';
 import '../../../data/repositories/loan_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
+import '../../budgets/presentation/budget_home_card.dart';
+import '../../recurring/presentation/recurring_due_screen.dart';
 import '../../transactions/presentation/add_transaction_screen.dart';
 
 final _txRepo = TransactionRepository();
@@ -106,6 +109,8 @@ class HomeScreen extends ConsumerWidget {
           _SummaryCard(current: data.current, previous: data.previous),
           const SizedBox(height: 12),
           const NetWorthCard(),
+          const _RecurringDueBanner(),
+          const BudgetHomeCard(),
           if (data.upcomingDeposits.isNotEmpty) ...[
             const SizedBox(height: 12),
             const _SectionTitle('Sổ sắp đáo hạn', Icons.warning_amber, Colors.orange),
@@ -123,6 +128,36 @@ class HomeScreen extends ConsumerWidget {
           else
             ...data.recentTx.map((t) => _RecentTxTile(t)),
         ],
+      ),
+    );
+  }
+}
+
+/// Banner "Có N khoản định kỳ đến hạn" cho các mẫu thủ công; ẩn khi không có kỳ nào.
+class _RecurringDueBanner extends ConsumerWidget {
+  const _RecurringDueBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(pendingRecurringProvider).valueOrNull?.length ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        color: AppColors.loanLight,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: const Icon(Icons.event_repeat, color: AppColors.loan),
+          title: Text('Có $count khoản định kỳ đến hạn',
+              style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
+          subtitle: const Text('Bấm để tạo giao dịch hoặc bỏ qua',
+              style: TextStyle(color: Colors.black54)),
+          trailing: const Icon(Icons.chevron_right, color: Colors.black54),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const RecurringDueScreen()),
+          ),
+        ),
       ),
     );
   }

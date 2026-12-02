@@ -2,6 +2,7 @@ import '../database/app_database.dart';
 import '../models/transaction.dart';
 import '../models/transaction_filter.dart';
 import '../models/category.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/utils/payment_method.dart';
 
 /// Escape `%`, `_`, `\` để dùng trong `LIKE ? ESCAPE '\'`.
@@ -16,6 +17,12 @@ class TransactionException implements Exception {
   const TransactionException(this.message);
   @override
   String toString() => message;
+}
+
+class DailyTotal {
+  final double income;
+  final double expense;
+  const DailyTotal({this.income = 0, this.expense = 0});
 }
 
 class TransactionRepository {
@@ -142,6 +149,29 @@ class TransactionRepository {
       GROUP BY c.id
       ORDER BY total DESC
     ''', [type, startDate, endDate]);
+  }
+
+  /// Tổng thu/chi theo từng ngày của tháng, khóa là `yyyy-MM-dd`. Không gồm `transfer`;
+  /// ngày không có giao dịch thì không có mặt trong map.
+  Future<Map<String, DailyTotal>> getDailyTotals(int year, int month) async {
+    final db = await _db.database;
+    final start = toIso(DateTime(year, month, 1));
+    final end = toIso(DateTime(year, month + 1, 0));
+    final rows = await db.rawQuery('''
+      SELECT date,
+             SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END) AS income,
+             SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END) AS expense
+      FROM transactions
+      WHERE type IN ('income', 'expense') AND date >= ? AND date <= ?
+      GROUP BY date
+    ''', [start, end]);
+    return {
+      for (final r in rows)
+        r['date'] as String: DailyTotal(
+          income: (r['income'] as num).toDouble(),
+          expense: (r['expense'] as num).toDouble(),
+        ),
+    };
   }
 
   /// Thu/chi theo tháng của [months] tháng gần nhất (tính cả tháng hiện tại).
