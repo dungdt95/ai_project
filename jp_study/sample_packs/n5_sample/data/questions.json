@@ -1,0 +1,898 @@
+{
+  "passages": [
+    {
+      "uid": "n5s_p_01",
+      "exam_uid": "n5s_exam_01",
+      "text_jp": "{私|わたし}の{家族|かぞく}は{四人|よにん}です。{父|ちち}は{会社|かいしゃ}へ{行|い}きます。{母|はは}は{先生|せんせい}です。{弟|おとうと}は{学生|がくせい}です。{私|わたし}も{学生|がくせい}です。{毎日|まいにち}、みんなでばんごはんを{食|た}べます。",
+      "text_vi": "Gia đình tôi có bốn người. Bố đi đến công ty. Mẹ là giáo viên. Em trai là học sinh. Tôi cũng là học sinh. Mỗi ngày cả nhà cùng ăn cơm tối."
+    },
+    {
+      "uid": "n5s_p_02",
+      "exam_uid": "n5s_exam_01",
+      "text_jp": "{田中|たなか}さんへ\n{明日|あした}は{日曜日|にちようび}です。いっしょに{山|やま}へ{行|い}きませんか。\n{九時|くじ}に{駅|えき}で{会|あ}いましょう。\nお{茶|ちゃ}とパンを{持|も}って{来|き}てください。\n{山田|やまだ}",
+      "text_vi": "Gửi anh/chị Tanaka. Ngày mai là Chủ nhật. Chúng ta cùng đi núi nhé? Hẹn gặp nhau ở nhà ga lúc 9 giờ. Hãy mang trà và bánh mì đến nhé. Yamada."
+    }
+  ],
+  "questions": [
+    {
+      "uid": "n5s_q_001",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 1,
+      "order_index": 1,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "学校 đọc là がっこう (trường học). Chú ý âm ngắt っ và âm dài こう.",
+      "linked_uids": [
+        "n5s_v_0031"
+      ],
+      "prompt_jp": "【学校】へ 行きます。",
+      "options": [
+        "がくこう",
+        "がっこ",
+        "がっこう",
+        "かっこう"
+      ],
+      "correct_index": 2
+    },
+    {
+      "uid": "n5s_q_002",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 1,
+      "order_index": 2,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "友達 đọc là ともだち (bạn bè); だ có dấu đục.",
+      "linked_uids": [
+        "n5s_v_0004"
+      ],
+      "prompt_jp": "【友達】と ごはんを 食べます。",
+      "options": [
+        "ともたち",
+        "ともだち",
+        "とももち",
+        "ゆうたつ"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_003",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 1,
+      "order_index": 3,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "電車 đọc là でんしゃ (tàu điện): 電 = でん, 車 = しゃ.",
+      "linked_uids": [
+        "n5s_v_0039"
+      ],
+      "prompt_jp": "【電車】で 会社へ 行きます。",
+      "options": [
+        "でんしゃ",
+        "てんしゃ",
+        "でんじゃ",
+        "てんじゃ"
+      ],
+      "correct_index": 0
+    },
+    {
+      "uid": "n5s_q_004",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 1,
+      "order_index": 4,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "来週 đọc là らいしゅう (tuần sau): 来 = らい, 週 = しゅう.",
+      "linked_uids": [
+        "n5s_v_0020"
+      ],
+      "prompt_jp": "【来週】 日本へ 行きます。",
+      "options": [
+        "くしゅう",
+        "らいしゅう",
+        "らいしゅ",
+        "くるしゅう"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_005",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 2,
+      "order_index": 5,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "やさい (rau) viết bằng kanji là 野菜.",
+      "linked_uids": [
+        "n5s_v_0027"
+      ],
+      "prompt_jp": "【やさい】を 食べます。",
+      "options": [
+        "野茶",
+        "里菜",
+        "野菜",
+        "予菜"
+      ],
+      "correct_index": 2
+    },
+    {
+      "uid": "n5s_q_006",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 2,
+      "order_index": 6,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "ぎゅうにゅう (sữa bò) viết là 牛乳; 牛 (bò) khác 午 (trưa).",
+      "linked_uids": [
+        "n5s_v_0030"
+      ],
+      "prompt_jp": "【ぎゅうにゅう】を 飲みます。",
+      "options": [
+        "牛乳",
+        "午乳",
+        "牛孔",
+        "半乳"
+      ],
+      "correct_index": 0
+    },
+    {
+      "uid": "n5s_q_007",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 3,
+      "order_index": 7,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Sách giá 10000 yên thì rất đắt: たかい (cao; đắt). やすい là rẻ.",
+      "linked_uids": [
+        "n5s_v_0049",
+        "n5s_v_0050"
+      ],
+      "prompt_jp": "この 本は 10000円です。とても ＿＿＿です。",
+      "options": [
+        "たかい",
+        "やすい",
+        "ちいさい",
+        "ふるい"
+      ],
+      "correct_index": 0
+    },
+    {
+      "uid": "n5s_q_008",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "vocab",
+      "mondai_index": 3,
+      "order_index": 8,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Đi với ごはん là động từ たべます (ăn cơm). のみます là uống.",
+      "linked_uids": [
+        "n5s_v_0023",
+        "n5s_v_0028"
+      ],
+      "prompt_jp": "ごはんを ＿＿＿。",
+      "options": [
+        "のみます",
+        "たべます",
+        "みます",
+        "ききます"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_009",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 1,
+      "order_index": 1,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "会う (gặp) đi với trợ từ に: ともだちに あいます (gặp bạn).",
+      "linked_uids": [
+        "n5s_v_0004",
+        "n5s_v_0012"
+      ],
+      "prompt_jp": "ともだち（　）あいます。",
+      "options": [
+        "に",
+        "を",
+        "で",
+        "の"
+      ],
+      "correct_index": 0
+    },
+    {
+      "uid": "n5s_q_010",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 1,
+      "order_index": 2,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "の nối danh từ chỉ sở hữu: 先生の本 = sách của thầy/cô.",
+      "linked_uids": [
+        "n5s_g_0003"
+      ],
+      "prompt_jp": "これは 先生（　）本です。",
+      "options": [
+        "を",
+        "の",
+        "で",
+        "へ"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_011",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 1,
+      "order_index": 3,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Tân ngữ của động từ ăn dùng を: パンを食べます.",
+      "linked_uids": [
+        "n5s_g_0004"
+      ],
+      "prompt_jp": "毎朝 パン（　）食べます。",
+      "options": [
+        "へ",
+        "で",
+        "を",
+        "から"
+      ],
+      "correct_index": 2
+    },
+    {
+      "uid": "n5s_q_012",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 1,
+      "order_index": 4,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "で chỉ phương tiện: 電車で (bằng tàu điện).",
+      "linked_uids": [
+        "n5s_g_0006"
+      ],
+      "prompt_jp": "電車（　）会社へ 行きます。",
+      "options": [
+        "を",
+        "で",
+        "に",
+        "と"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_013",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 1,
+      "order_index": 5,
+      "question_type": "mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Cho phép/xin phép dùng ～てもいいですか: とってもいいですか (chụp được không?).",
+      "linked_uids": [
+        "n5s_g_0009"
+      ],
+      "prompt_jp": "ここで 写真を とっ（　）いいですか。",
+      "options": [
+        "ては",
+        "ても",
+        "ないで",
+        "ので"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_014",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 2,
+      "order_index": 6,
+      "question_type": "star_order",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Câu đúng: ここに 名前を 書いて ください。 Ô ★ (thứ 3) là 書いて.",
+      "linked_uids": [
+        "n5s_g_0008",
+        "n5s_v_0044"
+      ],
+      "prompt_prefix": "ここに",
+      "prompt_suffix": "。",
+      "pieces": [
+        "を",
+        "名前",
+        "ください",
+        "書いて"
+      ],
+      "star_position": 2,
+      "correct_order": [
+        1,
+        0,
+        3,
+        2
+      ]
+    },
+    {
+      "uid": "n5s_q_015",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 2,
+      "order_index": 7,
+      "question_type": "star_order",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Câu đúng: あそこに 大きい 山が あります。 Ô ★ (thứ 2) là 山.",
+      "linked_uids": [
+        "n5s_v_0037",
+        "n5s_v_0045"
+      ],
+      "prompt_prefix": "あそこに",
+      "prompt_suffix": "。",
+      "pieces": [
+        "山",
+        "が",
+        "大きい",
+        "あります"
+      ],
+      "star_position": 1,
+      "correct_order": [
+        2,
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "uid": "n5s_q_016",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 2,
+      "order_index": 8,
+      "question_type": "star_order",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Câu đúng: ここで パンを 食べても いいですか。 Ô ★ (thứ 2) là 食べても.",
+      "linked_uids": [
+        "n5s_g_0009",
+        "n5s_v_0024"
+      ],
+      "prompt_prefix": "ここで",
+      "prompt_suffix": "。",
+      "pieces": [
+        "いい",
+        "食べても",
+        "ですか",
+        "パンを"
+      ],
+      "star_position": 1,
+      "correct_order": [
+        3,
+        1,
+        0,
+        2
+      ]
+    },
+    {
+      "uid": "n5s_q_017",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 3,
+      "order_index": 9,
+      "question_type": "reading_mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Đoạn văn nói 母は先生です (mẹ là giáo viên).",
+      "linked_uids": [
+        "n5s_v_0009",
+        "n5s_v_0003"
+      ],
+      "passage_uid": "n5s_p_01",
+      "prompt_jp": "お{母|かあ}さんは{何|なん}ですか。",
+      "options": [
+        "会社員",
+        "先生",
+        "学生",
+        "医者"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_018",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 3,
+      "order_index": 10,
+      "question_type": "reading_mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Câu đầu: 家族は四人です (gia đình có bốn người).",
+      "linked_uids": [
+        "n5s_v_0007"
+      ],
+      "passage_uid": "n5s_p_01",
+      "prompt_jp": "この{人|ひと}の{家族|かぞく}は{何人|なんにん}ですか。",
+      "options": [
+        "三人",
+        "四人",
+        "五人",
+        "六人"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_019",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 3,
+      "order_index": 11,
+      "question_type": "reading_mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Thư viết 九時に駅で会いましょう: gặp nhau ở nhà ga (駅).",
+      "linked_uids": [
+        "n5s_v_0032"
+      ],
+      "passage_uid": "n5s_p_02",
+      "prompt_jp": "{二人|ふたり}はどこで{会|あ}いますか。",
+      "options": [
+        "山",
+        "駅",
+        "学校",
+        "会社"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_020",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "grammar_reading",
+      "mondai_index": 3,
+      "order_index": 12,
+      "question_type": "reading_mcq",
+      "score_group": "lang_reading",
+      "points": 1,
+      "explanation_vi": "Thư viết お茶とパンを持って来てください: mang trà và bánh mì.",
+      "linked_uids": [
+        "n5s_v_0022",
+        "n5s_v_0024",
+        "n5s_g_0008"
+      ],
+      "passage_uid": "n5s_p_02",
+      "prompt_jp": "{田中|たなか}さんは{何|なに}を{持|も}って{来|き}ますか。",
+      "options": [
+        "お茶とパン",
+        "お茶と肉",
+        "水と魚",
+        "パンと牛乳"
+      ],
+      "correct_index": 0
+    },
+    {
+      "uid": "n5s_q_021",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "listening",
+      "mondai_index": 1,
+      "order_index": 1,
+      "question_type": "listening_mcq",
+      "score_group": "listening",
+      "points": 1,
+      "explanation_vi": "Người phụ nữ nói お茶をください (cho tôi trà) nên sẽ uống trà.",
+      "linked_uids": [
+        "n5s_v_0022"
+      ],
+      "audio_ref": "media/audio/n5s_q_021.mp3",
+      "image_ref": null,
+      "prompt_jp": null,
+      "options": [
+        "水",
+        "牛乳",
+        "お茶",
+        "ジュース"
+      ],
+      "correct_index": 2,
+      "script_jp": "女：すみません、お茶を ください。\n男：はい、どうぞ。\n女：ありがとうございます。\n女の人は 何を 飲みますか。",
+      "script_vi": "Nữ: Xin lỗi, cho tôi trà. Nam: Vâng, mời chị. Nữ: Cảm ơn anh. Người phụ nữ sẽ uống gì?"
+    },
+    {
+      "uid": "n5s_q_022",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "listening",
+      "mondai_index": 1,
+      "order_index": 2,
+      "question_type": "listening_mcq",
+      "score_group": "listening",
+      "points": 1,
+      "explanation_vi": "Người phụ nữ nói 八時に行きます (đi lúc 8 giờ); 9 giờ là giờ của người đàn ông.",
+      "linked_uids": [
+        "n5s_v_0031"
+      ],
+      "audio_ref": "media/audio/n5s_q_022.mp3",
+      "image_ref": null,
+      "prompt_jp": null,
+      "options": [
+        "九時",
+        "十時",
+        "八時",
+        "七時"
+      ],
+      "correct_index": 2,
+      "script_jp": "男：明日、何時に 学校へ 行きますか。\n女：八時に 行きます。\n男：わたしは 九時に 行きます。\n女の人は 何時に 学校へ 行きますか。",
+      "script_vi": "Nam: Ngày mai chị đi đến trường lúc mấy giờ? Nữ: Tôi đi lúc 8 giờ. Nam: Tôi đi lúc 9 giờ. Người phụ nữ đi đến trường lúc mấy giờ?"
+    },
+    {
+      "uid": "n5s_q_023",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "listening",
+      "mondai_index": 1,
+      "order_index": 3,
+      "question_type": "listening_mcq",
+      "score_group": "listening",
+      "points": 1,
+      "explanation_vi": "Hôm nay là 水曜日 nên ngày mai là 木曜日 (thứ Năm).",
+      "linked_uids": [
+        "n5s_v_0012"
+      ],
+      "audio_ref": "media/audio/n5s_q_023.mp3",
+      "image_ref": null,
+      "prompt_jp": null,
+      "options": [
+        "火曜日",
+        "水曜日",
+        "木曜日",
+        "金曜日"
+      ],
+      "correct_index": 2,
+      "script_jp": "女：今日は 何曜日ですか。\n男：水曜日です。\n女：じゃあ、明日は 木曜日ですね。\n男：はい、そうです。\n明日は 何曜日ですか。",
+      "script_vi": "Nữ: Hôm nay là thứ mấy? Nam: Thứ Tư. Nữ: Vậy ngày mai là thứ Năm nhỉ. Nam: Vâng đúng vậy. Ngày mai là thứ mấy?"
+    },
+    {
+      "uid": "n5s_q_024",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "listening",
+      "mondai_index": 1,
+      "order_index": 4,
+      "question_type": "listening_mcq",
+      "score_group": "listening",
+      "points": 1,
+      "explanation_vi": "Người phụ nữ nói いいえ、歩いて行きます (không, tôi đi bộ).",
+      "linked_uids": [
+        "n5s_v_0034",
+        "n5s_v_0039"
+      ],
+      "audio_ref": "media/audio/n5s_q_024.mp3",
+      "image_ref": null,
+      "prompt_jp": null,
+      "options": [
+        "電車で",
+        "車で",
+        "バスで",
+        "歩いて"
+      ],
+      "correct_index": 3,
+      "script_jp": "男：どこへ 行きますか。\n女：銀行へ 行きます。\n男：電車で 行きますか。\n女：いいえ、歩いて 行きます。\n女の人は 銀行へ 何で 行きますか。",
+      "script_vi": "Nam: Chị đi đâu? Nữ: Tôi đi ngân hàng. Nam: Chị đi bằng tàu điện à? Nữ: Không, tôi đi bộ. Người phụ nữ đi đến ngân hàng bằng cách nào?"
+    },
+    {
+      "uid": "n5s_q_025",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "listening",
+      "mondai_index": 1,
+      "order_index": 5,
+      "question_type": "listening_mcq",
+      "score_group": "listening",
+      "points": 1,
+      "explanation_vi": "Người đàn ông nói 五人です (5 người): bố, mẹ, anh, chị và tôi.",
+      "linked_uids": [
+        "n5s_v_0007"
+      ],
+      "audio_ref": "media/audio/n5s_q_025.mp3",
+      "image_ref": null,
+      "prompt_jp": null,
+      "options": [
+        "五人",
+        "三人",
+        "四人",
+        "六人"
+      ],
+      "correct_index": 0,
+      "script_jp": "女：山田さんの 家族は 何人ですか。\n男：五人です。父と 母と 兄と 姉と わたしです。\n女：いいですね。\n山田さんの 家族は 何人ですか。",
+      "script_vi": "Nữ: Gia đình anh Yamada có mấy người? Nam: Năm người. Bố, mẹ, anh trai, chị gái và tôi. Nữ: Thích nhỉ. Gia đình anh Yamada có mấy người?"
+    },
+    {
+      "uid": "n5s_q_026",
+      "exam_uid": "n5s_exam_01",
+      "section_id": "listening",
+      "mondai_index": 1,
+      "order_index": 6,
+      "question_type": "listening_mcq",
+      "score_group": "listening",
+      "points": 1,
+      "explanation_vi": "Quyển 800 yên đắt nên người đàn ông mua quyển nhỏ giá 五百円 (500 yên).",
+      "linked_uids": [
+        "n5s_v_0049",
+        "n5s_v_0046"
+      ],
+      "audio_ref": "media/audio/n5s_q_026.mp3",
+      "image_ref": null,
+      "prompt_jp": null,
+      "options": [
+        "八百円",
+        "千円",
+        "三百円",
+        "五百円"
+      ],
+      "correct_index": 3,
+      "script_jp": "男：この 本は いくらですか。\n女：八百円です。\n男：ちょっと 高いですね。じゃあ、あの 小さい 本を ください。\n女：はい、五百円です。\n男の人は いくらの 本を 買いますか。",
+      "script_vi": "Nam: Quyển sách này bao nhiêu? Nữ: 800 yên. Nam: Hơi đắt nhỉ. Vậy cho tôi quyển nhỏ kia. Nữ: Vâng, 500 yên. Người đàn ông mua quyển sách giá bao nhiêu?"
+    },
+    {
+      "uid": "n5s_q_p01",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 1,
+      "question_type": "mcq",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "は đánh dấu chủ đề: わたしは学生です (viết \"wa\", đọc は).",
+      "linked_uids": [
+        "n5s_g_0001"
+      ],
+      "prompt_jp": "わたし（　）学生です。",
+      "options": [
+        "を",
+        "は",
+        "へ",
+        "で"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_p02",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 2,
+      "question_type": "mcq",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "Phủ định lịch sự của です là ではありません: 先生ではありません.",
+      "linked_uids": [
+        "n5s_g_0002"
+      ],
+      "prompt_jp": "わたしは 先生（　）。",
+      "options": [
+        "ではありません",
+        "ありません",
+        "じゃです",
+        "ではです"
+      ],
+      "correct_index": 0
+    },
+    {
+      "uid": "n5s_q_p03",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 3,
+      "question_type": "mcq",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "の nối hai danh từ chỉ sở hữu: わたしのかさ (ô của tôi).",
+      "linked_uids": [
+        "n5s_g_0003"
+      ],
+      "prompt_jp": "これは わたし（　）かさです。",
+      "options": [
+        "を",
+        "に",
+        "の",
+        "で"
+      ],
+      "correct_index": 2
+    },
+    {
+      "uid": "n5s_q_p04",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 4,
+      "question_type": "mcq",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "Tân ngữ của động từ ăn dùng を: ごはんを食べます.",
+      "linked_uids": [
+        "n5s_g_0004"
+      ],
+      "prompt_jp": "ごはん（　）食べます。",
+      "options": [
+        "へ",
+        "を",
+        "の",
+        "が"
+      ],
+      "correct_index": 1
+    },
+    {
+      "uid": "n5s_q_p05",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 5,
+      "question_type": "mcq",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "Đích đến của động từ di chuyển dùng へ (hoặc に): 山へ行きます.",
+      "linked_uids": [
+        "n5s_g_0005"
+      ],
+      "prompt_jp": "日曜日に 山（　）行きます。",
+      "options": [
+        "の",
+        "が",
+        "と",
+        "へ"
+      ],
+      "correct_index": 3
+    },
+    {
+      "uid": "n5s_q_p06",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 6,
+      "question_type": "mcq",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "で chỉ phương tiện: バスで会社へ行きます (đi đến công ty bằng xe buýt).",
+      "linked_uids": [
+        "n5s_g_0006"
+      ],
+      "prompt_jp": "わたしは バス（　）会社へ 行きます。",
+      "options": [
+        "で",
+        "を",
+        "が",
+        "に"
+      ],
+      "correct_index": 0
+    },
+    {
+      "uid": "n5s_q_p07",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 7,
+      "question_type": "star_order",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "Câu đúng: ここで パンを 食べませんか。 Ô ★ (thứ 3) là 食べ.",
+      "linked_uids": [
+        "n5s_g_0007"
+      ],
+      "prompt_prefix": "ここで",
+      "prompt_suffix": "。",
+      "pieces": [
+        "を",
+        "ませんか",
+        "食べ",
+        "パン"
+      ],
+      "star_position": 2,
+      "correct_order": [
+        3,
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "uid": "n5s_q_p08",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 8,
+      "question_type": "star_order",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "Câu đúng: すみません、もう 一度 言ってください。 Ô ★ (thứ 3) là 言って.",
+      "linked_uids": [
+        "n5s_g_0008"
+      ],
+      "prompt_prefix": "すみません、",
+      "prompt_suffix": "。",
+      "pieces": [
+        "言って",
+        "もう",
+        "一度",
+        "ください"
+      ],
+      "star_position": 2,
+      "correct_order": [
+        1,
+        2,
+        0,
+        3
+      ]
+    },
+    {
+      "uid": "n5s_q_p09",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 9,
+      "question_type": "star_order",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "Câu đúng: ここに 入っても いいですか。 Ô ★ (thứ 2) là も.",
+      "linked_uids": [
+        "n5s_g_0009"
+      ],
+      "prompt_prefix": "ここに",
+      "prompt_suffix": "。",
+      "pieces": [
+        "いい",
+        "入って",
+        "ですか",
+        "も"
+      ],
+      "star_position": 1,
+      "correct_order": [
+        1,
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "uid": "n5s_q_p10",
+      "exam_uid": null,
+      "section_id": null,
+      "mondai_index": 1,
+      "order_index": 10,
+      "question_type": "star_order",
+      "score_group": null,
+      "points": 1,
+      "explanation_vi": "Câu đúng: 銀行は 九時から 三時までです。 Ô ★ (thứ 2) là から.",
+      "linked_uids": [
+        "n5s_g_0010"
+      ],
+      "prompt_prefix": "銀行は",
+      "prompt_suffix": "です。",
+      "pieces": [
+        "三時",
+        "九時",
+        "から",
+        "まで"
+      ],
+      "star_position": 1,
+      "correct_order": [
+        1,
+        2,
+        0,
+        3
+      ]
+    }
+  ]
+}

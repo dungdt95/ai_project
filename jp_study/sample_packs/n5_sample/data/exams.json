@@ -1,0 +1,43 @@
+[
+  {
+    "uid": "n5s_exam_01",
+    "title": "Đề N5 rút gọn số 01",
+    "jlpt_level": "N5",
+    "pass_total": 80,
+    "score_groups": [
+      {
+        "id": "lang_reading",
+        "title": "Kiến thức ngôn ngữ · Đọc hiểu",
+        "max": 120,
+        "cutoff": 38
+      },
+      {
+        "id": "listening",
+        "title": "Nghe hiểu",
+        "max": 60,
+        "cutoff": 19
+      }
+    ],
+    "sections": [
+      {
+        "id": "vocab",
+        "title": "Từ vựng",
+        "duration_minutes": 20,
+        "order_index": 1
+      },
+      {
+        "id": "grammar_reading",
+        "title": "Ngữ pháp · Đọc hiểu",
+        "duration_minutes": 40,
+        "order_index": 2
+      },
+      {
+        "id": "listening",
+        "title": "Nghe hiểu",
+        "duration_minutes": 30,
+        "order_index": 3,
+        "strict_single_play": true
+      }
+    ]
+  }
+]
