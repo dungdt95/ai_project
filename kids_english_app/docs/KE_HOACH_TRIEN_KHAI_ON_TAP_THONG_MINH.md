@@ -1,7 +1,7 @@
 # KẾ HOẠCH TRIỂN KHAI CHI TIẾT: HỆ THỐNG ÔN TẬP THÔNG MINH (SMART REVIEW)
 ## Ứng dụng "Bé Vui Tiếng Anh" (Flutter)
 
-> **Dựa trên báo cáo:** [BAO_CAO_Y_TUONG_ON_TAP_THONG_MINH.md](file:///c:/workspace/ai_project/kids_english_app/docs/BAO_CAO_Y_TUONG_ON_TAP_THONG_MINH.md)
+> **Dựa trên báo cáo:** [BAO_CAO_Y_TUONG_ON_TAP_THONG_MINH.md](file:///d:/workspace/ai_project/kids_english_app/docs/BAO_CAO_Y_TUONG_ON_TAP_THONG_MINH.md)
 > **Mục tiêu:** Biến dữ liệu học tập & thuật toán **Leitner (`Box 1..5`)** sẵn có thành một chế độ **Ôn tập đa chủ đề sinh động** cho bé (hỗ trợ cả 5 chủ đề built-in và 20 gói `.bvpack` từ Google Drive) kèm **Kho từ vựng trực quan** cho phụ huynh.
 
 ---
@@ -77,10 +77,10 @@ Tạo file mới `kids_english_app/app/lib/data/review_planner.dart`:
 
 ### Bước 1.3: Nâng cấp 4 Activity hỗ trợ đa nguồn `baseDir` (Cross-Topic)
 Cập nhật 4 file trong `kids_english_app/app/lib/features/activities/`:
-1. [tap_find_activity.dart](file:///c:/workspace/ai_project/kids_english_app/app/lib/features/activities/tap_find_activity.dart)
-2. [memory_match_activity.dart](file:///c:/workspace/ai_project/kids_english_app/app/lib/features/activities/memory_match_activity.dart)
-3. [drag_drop_activity.dart](file:///c:/workspace/ai_project/kids_english_app/app/lib/features/activities/drag_drop_activity.dart)
-4. [repeat_record_activity.dart](file:///c:/workspace/ai_project/kids_english_app/app/lib/features/activities/repeat_record_activity.dart)
+1. [tap_find_activity.dart](file:///d:/workspace/ai_project/kids_english_app/app/lib/features/activities/tap_find_activity.dart)
+2. [memory_match_activity.dart](file:///d:/workspace/ai_project/kids_english_app/app/lib/features/activities/memory_match_activity.dart)
+3. [drag_drop_activity.dart](file:///d:/workspace/ai_project/kids_english_app/app/lib/features/activities/drag_drop_activity.dart)
+4. [repeat_record_activity.dart](file:///d:/workspace/ai_project/kids_english_app/app/lib/features/activities/repeat_record_activity.dart)
 
 * **Thay đổi chuẩn hóa (giống nhau ở cả 4 widget):**
   * Thêm tham số tùy chọn: `final Map<String, String?>? wordBaseDirs;`
@@ -89,7 +89,7 @@ Cập nhật 4 file trong `kids_english_app/app/lib/features/activities/`:
   * Trong `DragDropActivity`: bổ sung tham số tùy chọn `int rounds = 1` (hoặc mặc định giữ hành vi hiện tại và cho phép truyền `rounds: 4` trong chế độ ôn tập để bé kéo thả 4 lượt liên tiếp qua 4 từ khác nhau).
 
 ### Bước 1.4: Xây dựng Màn hình Phiên Ôn Tập (`lib/features/review/review_session_screen.dart`)
-Tạo mới `kids_english_app/app/lib/features/review/review_session_screen.dart` và đăng ký route `/review` trong [app.dart](file:///c:/workspace/ai_project/kids_english_app/app/lib/app/app.dart):
+Tạo mới `kids_english_app/app/lib/features/review/review_session_screen.dart` và đăng ký route `/review` trong [app.dart](file:///d:/workspace/ai_project/kids_english_app/app/lib/app/app.dart):
 
 * **Route:** `/review` (hỗ trợ query parameter `mode=smart` hoặc `mode=weak`).
 * **Cấu trúc 4 chặng (~3 phút) với thanh tiến trình 4 ngôi sao phía trên:**

@@ -1,0 +1,437 @@
+{
+  "id": "ja_t16_kimochi",
+  "lang": "ja",
+  "level": 4,
+  "order": 16,
+  "title_en": "きもち",
+  "title_vi": "Cảm xúc của bé",
+  "map_icon": "images/map/island_t16_feelings.png",
+  "words": [
+    {
+      "id": "ja_t16_ureshii",
+      "text": "うれしい",
+      "reading": "ureshii",
+      "vi": "Vui",
+      "image": "images/topics/ja_t16_kimochi/ureshii.png",
+      "audio": "audio/words/ja_t16_ureshii.mp3",
+      "sentence": "うれしい！ にこにこ！",
+      "sentence_audio": "audio/sentences/ja_t16_ureshii_s.mp3"
+    },
+    {
+      "id": "ja_t16_kanashii",
+      "text": "かなしい",
+      "reading": "kanashii",
+      "vi": "Buồn",
+      "image": "images/topics/ja_t16_kimochi/kanashii.png",
+      "audio": "audio/words/ja_t16_kanashii.mp3",
+      "sentence": "かなしいな… しくしく。",
+      "sentence_audio": "audio/sentences/ja_t16_kanashii_s.mp3"
+    },
+    {
+      "id": "ja_t16_okoru",
+      "text": "おこる",
+      "reading": "okoru",
+      "vi": "Giận",
+      "image": "images/topics/ja_t16_kimochi/okoru.png",
+      "audio": "audio/words/ja_t16_okoru.mp3",
+      "sentence": "おこると ぷんぷん！",
+      "sentence_audio": "audio/sentences/ja_t16_okoru_s.mp3"
+    },
+    {
+      "id": "ja_t16_kowai",
+      "text": "こわい",
+      "reading": "kowai",
+      "vi": "Sợ",
+      "image": "images/topics/ja_t16_kimochi/kowai.png",
+      "audio": "audio/words/ja_t16_kowai.mp3",
+      "sentence": "こわい！ ぶるぶる！",
+      "sentence_audio": "audio/sentences/ja_t16_kowai_s.mp3"
+    },
+    {
+      "id": "ja_t16_nemui",
+      "text": "ねむい",
+      "reading": "nemui",
+      "vi": "Buồn ngủ",
+      "image": "images/topics/ja_t16_kimochi/nemui.png",
+      "audio": "audio/words/ja_t16_nemui.mp3",
+      "sentence": "ねむい… ふわぁ！",
+      "sentence_audio": "audio/sentences/ja_t16_nemui_s.mp3"
+    },
+    {
+      "id": "ja_t16_tsukareta",
+      "text": "つかれた",
+      "reading": "tsukareta",
+      "vi": "Mệt",
+      "image": "images/topics/ja_t16_kimochi/tsukareta.png",
+      "audio": "audio/words/ja_t16_tsukareta.mp3",
+      "sentence": "つかれた… ふぅー！",
+      "sentence_audio": "audio/sentences/ja_t16_tsukareta_s.mp3"
+    },
+    {
+      "id": "ja_t16_onaka_suita",
+      "text": "おなかすいた",
+      "reading": "onaka suita",
+      "vi": "Đói bụng",
+      "image": "images/topics/ja_t16_kimochi/onaka_suita.png",
+      "audio": "audio/words/ja_t16_onaka_suita.mp3",
+      "sentence": "おなか すいた！ ぐーぐー！",
+      "sentence_audio": "audio/sentences/ja_t16_onaka_suita_s.mp3"
+    },
+    {
+      "id": "ja_t16_nodo_kawaita",
+      "text": "のどかわいた",
+      "reading": "nodo kawaita",
+      "vi": "Khát nước",
+      "image": "images/topics/ja_t16_kimochi/nodo_kawaita.png",
+      "audio": "audio/words/ja_t16_nodo_kawaita.mp3",
+      "sentence": "のど かわいた！ ごくごく！",
+      "sentence_audio": "audio/sentences/ja_t16_nodo_kawaita_s.mp3"
+    },
+    {
+      "id": "ja_t16_bikkuri",
+      "text": "びっくり",
+      "reading": "bikkuri",
+      "vi": "Ngạc nhiên",
+      "image": "images/topics/ja_t16_kimochi/bikkuri.png",
+      "audio": "audio/words/ja_t16_bikkuri.mp3",
+      "sentence": "びっくり！ わあ！",
+      "sentence_audio": "audio/sentences/ja_t16_bikkuri_s.mp3"
+    },
+    {
+      "id": "ja_t16_tanoshii",
+      "text": "たのしい",
+      "reading": "tanoshii",
+      "vi": "Vui vẻ / Hào hứng",
+      "image": "images/topics/ja_t16_kimochi/tanoshii.png",
+      "audio": "audio/words/ja_t16_tanoshii.mp3",
+      "sentence": "たのしい！ わくわく！",
+      "sentence_audio": "audio/sentences/ja_t16_tanoshii_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_kyou_donna_kimochi",
+      "text": "きょうは どんな きもち？ うれしい！",
+      "audio": "audio/sentences/ja_p_kyou_donna_kimochi.mp3",
+      "vi": "Hôm nay con thấy thế nào? Con vui lắm!",
+      "pron_vi": "Kiô-oa đôn-na ki-mô-chi? Ư-rê-si!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t16_kimochi_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t16_ureshii",
+        "ja_t16_kanashii",
+        "ja_t16_okoru"
+      ],
+      "sentence": "ja_p_kyou_donna_kimochi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t16_ureshii",
+            "ja_t16_kanashii",
+            "ja_t16_okoru"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t16_ureshii",
+            "ja_t16_kanashii",
+            "ja_t16_okoru"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t16_ureshii",
+            "ja_t16_kanashii"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t16_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kyou_donna_kimochi"
+        ],
+        "activity_vi": "Mỗi ngày bố mẹ hỏi \"How do you feel today?\" để bé biết gọi tên cảm xúc của mình."
+      }
+    },
+    {
+      "id": "ja_t16_kimochi_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t16_kowai",
+        "ja_t16_nemui",
+        "ja_t16_tsukareta"
+      ],
+      "sentence": "ja_p_kyou_donna_kimochi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t16_kowai",
+            "ja_t16_nemui",
+            "ja_t16_tsukareta"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t16_kowai",
+            "ja_t16_nemui",
+            "ja_t16_tsukareta"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t16_kowai",
+            "ja_t16_nemui",
+            "ja_t16_tsukareta"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t16_kowai",
+            "ja_t16_nemui"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_give_hug"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t16_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kyou_donna_kimochi"
+        ],
+        "activity_vi": "Mỗi ngày bố mẹ hỏi \"How do you feel today?\" để bé biết gọi tên cảm xúc của mình."
+      }
+    },
+    {
+      "id": "ja_t16_kimochi_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t16_onaka_suita",
+        "ja_t16_nodo_kawaita"
+      ],
+      "sentence": "ja_p_kyou_donna_kimochi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t16_onaka_suita",
+            "ja_t16_nodo_kawaita"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t16_onaka_suita",
+            "ja_t16_nodo_kawaita"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t16_onaka_suita",
+            "ja_t16_nodo_kawaita"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t16_onaka_suita",
+            "ja_t16_nodo_kawaita"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t16_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kyou_donna_kimochi"
+        ],
+        "activity_vi": "Mỗi ngày bố mẹ hỏi \"How do you feel today?\" để bé biết gọi tên cảm xúc của mình."
+      }
+    },
+    {
+      "id": "ja_t16_kimochi_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t16_bikkuri",
+        "ja_t16_tanoshii"
+      ],
+      "sentence": "ja_p_kyou_donna_kimochi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t16_bikkuri",
+            "ja_t16_tanoshii"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t16_ureshii",
+            "ja_t16_kanashii",
+            "ja_t16_okoru",
+            "ja_t16_kowai",
+            "ja_t16_nemui",
+            "ja_t16_tsukareta",
+            "ja_t16_onaka_suita",
+            "ja_t16_nodo_kawaita",
+            "ja_t16_bikkuri",
+            "ja_t16_tanoshii"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t16_bikkuri",
+            "ja_t16_tanoshii"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t16_bikkuri",
+            "ja_t16_tanoshii"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t16_bikkuri",
+            "ja_t16_tanoshii"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_give_hug"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t16_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kyou_donna_kimochi"
+        ],
+        "activity_vi": "Mỗi ngày bố mẹ hỏi \"How do you feel today?\" để bé biết gọi tên cảm xúc của mình."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_smile_happy",
+      "text": "にっこり えがおを みせて！",
+      "image": "images/tpr/cmd_smile_happy.png",
+      "audio": "audio/instructions/ja/ja_cmd_smile_happy.mp3"
+    },
+    {
+      "id": "ja_cmd_give_hug",
+      "text": "ぎゅーっと じぶんを だきしめて！",
+      "image": "images/tpr/cmd_give_hug.png",
+      "audio": "audio/instructions/ja/ja_cmd_give_hug.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s16_kimochi",
+    "title": "にこにこ・ぷんぷん どんな かお？",
+    "audio": "audio/songs/ja_s16.mp3",
+    "cover": "images/songs/cover_s16_feelings.png",
+    "lyrics": [
+      {
+        "t": 2.6,
+        "text": "うれしい とき は にこにこ"
+      },
+      {
+        "t": 7.1,
+        "text": "たのしい とき は わっはっは"
+      },
+      {
+        "t": 11.6,
+        "text": "かなしい とき は しくしく"
+      },
+      {
+        "t": 16,
+        "text": "おこる とき は ぷんぷんぷん"
+      },
+      {
+        "t": 20.4,
+        "text": "びっくり したよ わあー"
+      },
+      {
+        "t": 25,
+        "text": "こわい とき は ぎゅっと だっこ"
+      },
+      {
+        "t": 29.6,
+        "text": "おなかすいた のどかわいた ねむいよ"
+      },
+      {
+        "t": 33.5,
+        "text": "どんな きもち も たいせつ だよ"
+      }
+    ]
+  }
+}

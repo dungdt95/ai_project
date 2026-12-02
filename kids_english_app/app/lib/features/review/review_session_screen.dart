@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 import '../../data/review_planner.dart';
 import '../activities/balloon_pop_activity.dart';
@@ -84,6 +85,9 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
   bool _leaving = false;
   bool _completed = false;
 
+  /// Ngôn ngữ chốt một lần khi mở phiên: câu Momo không đổi giữa chừng (rule S4).
+  late final LanguageConfig _lang = ref.read(activeLanguageConfigProvider);
+
   @override
   void initState() {
     super.initState();
@@ -158,17 +162,17 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Quit review?', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text('Do you want to go back to the map?'),
+        title: Text(_lang.prompts.quitReviewTitle, style: TextStyle(fontWeight: FontWeight.bold, locale: _lang.locale)),
+        content: Text(_lang.prompts.quitBody, style: TextStyle(locale: _lang.locale)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('No', style: TextStyle(fontSize: 20)),
+            child: Text(_lang.prompts.no, style: TextStyle(fontSize: 20, locale: _lang.locale)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.orange),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Yes', style: TextStyle(fontSize: 20)),
+            child: Text(_lang.prompts.yes, style: TextStyle(fontSize: 20, locale: _lang.locale)),
           ),
         ],
       ),
@@ -258,6 +262,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
       case 0:
         if (plan.useBalloonPop) {
           return BalloonPopActivity(
+            lang: _lang,
             key: const ValueKey('review_balloon_pop'),
             words: plan.sessionWords,
             allTopicWords: plan.learnedWords,
@@ -270,6 +275,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
           );
         }
         return TapFindActivity(
+          lang: _lang,
           key: const ValueKey('review_tap_find'),
           words: plan.sessionWords,
           allTopicWords: plan.learnedWords,
@@ -282,6 +288,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         );
       case 1:
         return MemoryMatchActivity(
+          lang: _lang,
           key: const ValueKey('review_memory'),
           words: plan.memoryWords,
           baseDir: null,
@@ -292,6 +299,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
       case 2:
         if (plan.useFeedMomo) {
           return FeedMomoActivity(
+            lang: _lang,
             key: const ValueKey('review_feed_momo'),
             words: plan.priorityWords.take(4).toList(),
             baseDir: null,
@@ -303,6 +311,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
           );
         }
         return DragDropActivity(
+          lang: _lang,
           key: const ValueKey('review_drag_drop'),
           words: plan.priorityWords.take(4).toList(),
           baseDir: null,
@@ -314,6 +323,7 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         );
       case 3:
         return RepeatRecordActivity(
+          lang: _lang,
           key: const ValueKey('review_repeat'),
           words: plan.priorityWords.take(2).toList(),
           baseDir: null,
@@ -325,13 +335,11 @@ class _ReviewSessionScreenState extends ConsumerState<ReviewSessionScreen> {
         );
       default:
         return CelebrateActivity(
+          lang: _lang,
           key: const ValueKey('review_celebrate'),
           stickerPath: null,
           baseDir: null,
-          title: 'You are a Review Super Star!',
-          speech: 'Hooray! You are a Review Super Star!',
-          speechVi: 'Bé là siêu sao ôn tập!',
-          speechAudioPath: null,
+          kind: CelebrateKind.review,
           onFinished: _goHome,
           playAudio: (path, text, {viText}) => _audio.instruction(path, text, viText: viText),
         );

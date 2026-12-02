@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/drive_sync_service.dart';
+import '../../data/languages.dart';
+import '../../data/models.dart';
 
 class TopicPacksTab extends ConsumerStatefulWidget {
   const TopicPacksTab({super.key});
@@ -16,6 +18,9 @@ class TopicPacksTab extends ConsumerStatefulWidget {
 
 class _TopicPacksTabState extends ConsumerState<TopicPacksTab> {
   bool _isImporting = false;
+
+  /// Bộ lọc danh sách chủ đề: null = Tất cả, ngược lại là mã ngôn ngữ.
+  String? _langFilter;
   bool _isSyncing = false;
   bool _checking = true;
   DriveAccessStatus _status = DriveAccessStatus.notSignedIn;
@@ -100,17 +105,23 @@ class _TopicPacksTabState extends ConsumerState<TopicPacksTab> {
       _progress.clear();
     });
     try {
-      final r = await _drive.syncNow(onProgress: (m) {
+      final r = await _drive.syncNow(allowedLangs: ref.read(settingsProvider).enabledSyncLanguages.toSet(), onProgress: (m) {
         if (mounted) setState(() => _progress.add(m));
       });
       if (mounted) setState(() => _status = r.status);
       if (r.status == DriveAccessStatus.ready) {
+        if (!mounted) return;
         await ref.read(settingsProvider.notifier).markDriveSynced();
-        if (r.installed > 0) ref.invalidate(topicsProvider);
+        if (!mounted) return;
+        if (r.installed > 0) ref.invalidate(allTopicsProvider);
         final msg = r.installed > 0
             ? 'Đã nạp ${r.installed} chủ đề từ Google Drive.'
             : (r.errors.isEmpty ? 'Tất cả chủ đề đã là bản mới nhất.' : 'Không nạp được chủ đề nào.');
-        _toast(r.errors.isEmpty ? msg : '$msg (${r.errors.length} lỗi)', error: r.errors.isNotEmpty && r.installed == 0);
+        final skippedNote = r.skipped > 0 ? ' Bỏ qua ${r.skipped} gói ngôn ngữ không đồng bộ.' : '';
+        _toast(
+          r.errors.isEmpty ? '$msg$skippedNote' : '$msg (${r.errors.length} lỗi)$skippedNote',
+          error: r.errors.isNotEmpty && r.installed == 0,
+        );
         if (mounted) setState(() => _progress.addAll(r.errors.map((e) => 'Lỗi: $e')));
       } else if (r.status == DriveAccessStatus.notSignedIn) {
         _toast('Hãy đăng nhập Gmail trước.', error: true);
@@ -138,7 +149,7 @@ class _TopicPacksTabState extends ConsumerState<TopicPacksTab> {
     try {
       final bytes = await File(result.first.path!).readAsBytes();
       final topic = await ref.read(packInstallerProvider).install(bytes);
-      ref.invalidate(topicsProvider);
+      ref.invalidate(allTopicsProvider);
       _toast('Đã nạp thành công gói chủ đề: ${topic.titleEn}!');
     } catch (e) {
       _toast('Lỗi khi nạp gói: $e', error: true);
@@ -169,7 +180,7 @@ class _TopicPacksTabState extends ConsumerState<TopicPacksTab> {
       final storage = ref.read(storageProvider);
       final v = storage.installedPackVersions()..remove(topicId);
       await storage.putInstalledPackVersions(v);
-      ref.invalidate(topicsProvider);
+      ref.invalidate(allTopicsProvider);
       _toast('Đã xóa gói "$title".');
     } catch (e) {
       _toast('Không xóa được gói: $e', error: true);
@@ -289,6 +300,27 @@ class _TopicPacksTabState extends ConsumerState<TopicPacksTab> {
               value: settings.autoSyncDrive,
               onChanged: (v) => ref.read(settingsProvider.notifier).setAutoSyncDrive(v),
             ),
+            const SizedBox(height: 4),
+            const Text('Ngôn ngữ đồng bộ', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Wrap(spacing: 8, children: [
+              for (final l in kSupportedLanguages)
+                FilterChip(
+                  key: Key('sync_lang_${l.code}'),
+                  label: Text('${l.flag} ${l.nameVi}'),
+                  selected: settings.enabledSyncLanguages.contains(l.code),
+                  onSelected: (on) {
+                    final cur = [...settings.enabledSyncLanguages];
+                    if (on) {
+                      cur.add(l.code);
+                    } else {
+                      cur.remove(l.code);
+                    }
+                    ref.read(settingsProvider.notifier).setEnabledSyncLanguages(cur);
+                  },
+                ),
+            ]),
+            const SizedBox(height: 12),
             FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.teal,
@@ -313,7 +345,7 @@ class _TopicPacksTabState extends ConsumerState<TopicPacksTab> {
 
   @override
   Widget build(BuildContext context) {
-    final topicsAsync = ref.watch(topicsProvider);
+    final topicsAsync = ref.watch(allTopicsProvider);
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -365,32 +397,68 @@ class _TopicPacksTabState extends ConsumerState<TopicPacksTab> {
         topicsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Text("Lỗi: $e"),
-          data: (topics) => Column(
-            children: topics.map((t) {
-              final isBuiltin = t.baseDir == null;
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: isBuiltin ? AppColors.teal : AppColors.pink,
-                    child: Icon(isBuiltin ? Icons.check_circle_outline : Icons.cloud_done_outlined, color: Colors.white),
-                  ),
-                  title: Text(t.titleEn, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text("${t.titleVi} • ${t.words.length} từ vựng • ${isBuiltin ? 'Tích hợp sẵn' : 'Gói cài thêm'}"),
-                  trailing: isBuiltin
-                      ? null
-                      : IconButton(
-                          tooltip: 'Xóa gói này',
-                          icon: const Icon(Icons.delete_outline, color: Colors.red),
-                          onPressed: () => _deletePack(t.id, t.titleEn),
-                        ),
-                ),
-              );
-            }).toList(),
+          data: (all) => Column(
+            children: [
+              _langFilterBar(all),
+              const SizedBox(height: 8),
+              ..._topicCards(_langFilter == null ? all : all.where((t) => t.lang == _langFilter).toList()),
+            ],
           ),
         ),
       ],
+    );
+  }
+
+  /// Chip lọc: Tất cả | ngôn ngữ hỗ trợ | (ngôn ngữ lạ có trong gói đã cài).
+  Widget _langFilterBar(List<Topic> all) {
+    final codes = [
+      ...LanguageRegistry.codes,
+      for (final c in {for (final t in all) t.lang})
+        if (!LanguageRegistry.isSupported(c)) c,
+    ];
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Wrap(spacing: 8, children: [
+        ChoiceChip(
+          key: const Key('pack_filter_all'),
+          label: const Text('Tất cả'),
+          selected: _langFilter == null,
+          onSelected: (_) => setState(() => _langFilter = null),
+        ),
+        for (final c in codes)
+          ChoiceChip(
+            key: Key('pack_filter_$c'),
+            label: Text(LanguageRegistry.isSupported(c) ? '${LanguageRegistry.of(c).flag} ${LanguageRegistry.of(c).nameVi}' : c),
+            selected: _langFilter == c,
+            onSelected: (_) => setState(() => _langFilter = c),
+          ),
+      ]),
+    );
+  }
+
+  List<Widget> _topicCards(List<Topic> topics) => [for (final t in topics) _topicCard(t)];
+
+  Widget _topicCard(Topic t) {
+    final isBuiltin = t.baseDir == null;
+    final flag = LanguageRegistry.isSupported(t.lang) ? LanguageRegistry.of(t.lang).flag : '🏳️';
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: isBuiltin ? AppColors.teal : AppColors.pink,
+          child: Icon(isBuiltin ? Icons.check_circle_outline : Icons.cloud_done_outlined, color: Colors.white),
+        ),
+        title: Text('$flag ${t.titleEn}', style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text("${t.titleVi} • ${t.words.length} từ vựng • ${isBuiltin ? 'Tích hợp sẵn' : 'Gói cài thêm'}"),
+        trailing: isBuiltin
+            ? null
+            : IconButton(
+                tooltip: 'Xóa gói này',
+                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                onPressed: () => _deletePack(t.id, t.titleEn),
+              ),
+      ),
     );
   }
 }

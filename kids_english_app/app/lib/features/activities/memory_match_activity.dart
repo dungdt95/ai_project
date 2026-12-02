@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../core/fit_content.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 
 class _CardItem {
@@ -19,6 +24,7 @@ class MemoryMatchActivity extends StatefulWidget {
     required this.onFinished,
     required this.playAudio,
     this.wordBaseDirs,
+    this.lang = kEnglish,
   });
 
   final List<Word> words;
@@ -26,6 +32,9 @@ class MemoryMatchActivity extends StatefulWidget {
 
   /// Thư mục gói theo từng từ (ôn tập đa chủ đề). null → dùng [baseDir]; giá trị null = built-in.
   final Map<String, String?>? wordBaseDirs;
+
+  /// Ngôn ngữ đang học: câu của Momo và locale vẽ chữ (chốt một lần khi mở hoạt động).
+  final LanguageConfig lang;
   final VoidCallback onFinished;
   final void Function(String? path, String text) playAudio;
 
@@ -34,6 +43,8 @@ class MemoryMatchActivity extends StatefulWidget {
 }
 
 class _MemoryMatchActivityState extends State<MemoryMatchActivity> {
+  LanguagePrompts get _p => widget.lang.prompts;
+
   String? _dirFor(Word w) => widget.wordBaseDirs != null ? widget.wordBaseDirs![w.id] : widget.baseDir;
 
   late List<_CardItem> _cards;
@@ -66,7 +77,7 @@ class _MemoryMatchActivityState extends State<MemoryMatchActivity> {
       _firstSelected = null;
       if (first.word.id == card.word.id) {
         // Matched!
-        widget.playAudio(null, "Match! ${card.word.text}!");
+        widget.playAudio(null, _p.fill(_p.memoryMatch, card.word.text));
         setState(() {
           first.isMatched = true;
           card.isMatched = true;
@@ -91,15 +102,20 @@ class _MemoryMatchActivityState extends State<MemoryMatchActivity> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
+    return FitContent(
+      child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              "Find the matching pairs!",
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF3D2C2E)),
+            Text(
+              _p.memoryTitle,
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF3D2C2E),
+                locale: widget.lang.locale,
+              ),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -122,9 +138,7 @@ class _MemoryMatchActivityState extends State<MemoryMatchActivity> {
                         color: card.isMatched ? const Color(0xFF4CAF50) : const Color(0xFF3D2C2E),
                         width: 3,
                       ),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
-                      ],
+                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3))],
                     ),
                     child: Center(
                       child: card.isFaceUp || card.isMatched

@@ -143,6 +143,8 @@ class SettingKeys {
   static const driveFolderId = 'driveFolderId';
   static const lastDriveSyncAt = 'lastDriveSyncAt'; // ISO-8601, có thể null
   static const installedPackVersions = 'installedPackVersions'; // Map<String,int>
+  static const activeLanguage = 'activeLanguage'; // mặc định 'en'
+  static const enabledSyncLanguages = 'enabledSyncLanguages'; // List<String>, mặc định = mọi ngôn ngữ hỗ trợ
 
   static const defaultDriveFolderId = '10d5w1ZMGNRy4OmdX6_6nnhpaIu1H6hHm';
 }

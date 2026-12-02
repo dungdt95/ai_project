@@ -9,6 +9,7 @@ import '../features/lesson_player/lesson_player_screen.dart';
 import '../features/screen_time/bedtime_sleep_screen.dart';
 import '../features/screens.dart';
 import '../features/songs/song_karaoke_screen.dart';
+import '../features/words/word_list_screen.dart';
 import 'providers.dart';
 import 'theme.dart';
 
@@ -17,24 +18,39 @@ final _router = GoRouter(
     GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
     GoRoute(path: '/profiles', builder: (_, _) => const ProfileSelectScreen()),
     GoRoute(path: '/home', builder: (_, _) => const KidHomeScreen()),
-    GoRoute(path: '/topic/:id', builder: (_, s) => TopicScreen(topicId: s.pathParameters['id']!)),
+    GoRoute(
+      path: '/topic/:id',
+      builder: (_, s) => TopicScreen(topicId: s.pathParameters['id']!),
+    ),
     GoRoute(
       path: '/lesson/:topicId/:lessonId',
-      builder: (_, s) => LessonPlayerScreen(topicId: s.pathParameters['topicId']!, lessonId: s.pathParameters['lessonId']!),
+      builder: (_, s) =>
+          LessonPlayerScreen(topicId: s.pathParameters['topicId']!, lessonId: s.pathParameters['lessonId']!),
     ),
     GoRoute(
       path: '/song/:topicId',
       builder: (context, state) {
         final topicId = state.pathParameters['topicId']!;
-        return Consumer(builder: (ctx, ref, _) {
-          final topics = ref.watch(topicsProvider).value ?? const <Topic>[];
-          final topic = topics.where((t) => t.id == topicId).firstOrNull;
-          if (topic == null || topic.song == null) {
-            return const Scaffold(body: Center(child: Text("Song not found")));
-          }
-          return SongKaraokeScreen(song: topic.song!, baseDir: topic.baseDir);
-        });
+        return Consumer(
+          builder: (ctx, ref, _) {
+            final topics = ref.watch(topicsProvider).value ?? const <Topic>[];
+            final topic = topics.where((t) => t.id == topicId).firstOrNull;
+            if (topic == null || topic.song == null) {
+              final lang = ref.watch(activeLanguageConfigProvider);
+              return Scaffold(
+                body: Center(
+                  child: Text(lang.prompts.songNotFound, style: TextStyle(locale: lang.locale)),
+                ),
+              );
+            }
+            return SongKaraokeScreen(song: topic.song!, baseDir: topic.baseDir);
+          },
+        );
       },
+    ),
+    GoRoute(
+      path: '/words/:topicId',
+      builder: (_, s) => WordListScreen(topicId: s.pathParameters['topicId']!),
     ),
     GoRoute(
       path: '/review',

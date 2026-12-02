@@ -1,0 +1,444 @@
+{
+  "id": "ja_t14_fuku",
+  "lang": "ja",
+  "level": 3,
+  "order": 14,
+  "title_en": "ようふく",
+  "title_vi": "Quần áo & Trang phục",
+  "map_icon": "images/map/island_t14_clothes.png",
+  "words": [
+    {
+      "id": "ja_t14_shatsu",
+      "text": "シャツ",
+      "reading": "shatsu",
+      "vi": "Áo sơ mi",
+      "image": "images/topics/ja_t14_fuku/shatsu.png",
+      "audio": "audio/words/ja_t14_shatsu.mp3",
+      "sentence": "シャツを きよう！",
+      "sentence_audio": "audio/sentences/ja_t14_shatsu_s.mp3"
+    },
+    {
+      "id": "ja_t14_tiishatsu",
+      "text": "Tシャツ",
+      "reading": "tiishatsu",
+      "vi": "Áo thun",
+      "image": "images/topics/ja_t14_fuku/tiishatsu.png",
+      "audio": "audio/words/ja_t14_tiishatsu.mp3",
+      "sentence": "Tシャツを すぽっと！",
+      "sentence_audio": "audio/sentences/ja_t14_tiishatsu_s.mp3"
+    },
+    {
+      "id": "ja_t14_zubon",
+      "text": "ズボン",
+      "reading": "zubon",
+      "vi": "Quần dài",
+      "image": "images/topics/ja_t14_fuku/zubon.png",
+      "audio": "audio/words/ja_t14_zubon.mp3",
+      "sentence": "ズボンを はこう！",
+      "sentence_audio": "audio/sentences/ja_t14_zubon_s.mp3"
+    },
+    {
+      "id": "ja_t14_sukaato",
+      "text": "スカート",
+      "reading": "sukaato",
+      "vi": "Chân váy",
+      "image": "images/topics/ja_t14_fuku/sukaato.png",
+      "audio": "audio/words/ja_t14_sukaato.mp3",
+      "sentence": "スカートが ひらひら！",
+      "sentence_audio": "audio/sentences/ja_t14_sukaato_s.mp3"
+    },
+    {
+      "id": "ja_t14_wanpiisu",
+      "text": "ワンピース",
+      "reading": "wanpiisu",
+      "vi": "Váy liền",
+      "image": "images/topics/ja_t14_fuku/wanpiisu.png",
+      "audio": "audio/words/ja_t14_wanpiisu.mp3",
+      "sentence": "ワンピースで くるくる！",
+      "sentence_audio": "audio/sentences/ja_t14_wanpiisu_s.mp3"
+    },
+    {
+      "id": "ja_t14_kutsu",
+      "text": "くつ",
+      "reading": "kutsu",
+      "vi": "Giày",
+      "image": "images/topics/ja_t14_fuku/kutsu.png",
+      "audio": "audio/words/ja_t14_kutsu.mp3",
+      "sentence": "くつを はこう！ とことこ！",
+      "sentence_audio": "audio/sentences/ja_t14_kutsu_s.mp3"
+    },
+    {
+      "id": "ja_t14_kutsushita",
+      "text": "くつした",
+      "reading": "kutsushita",
+      "vi": "Tất / Vớ",
+      "image": "images/topics/ja_t14_fuku/kutsushita.png",
+      "audio": "audio/words/ja_t14_kutsushita.mp3",
+      "sentence": "くつしたを はこう！",
+      "sentence_audio": "audio/sentences/ja_t14_kutsushita_s.mp3"
+    },
+    {
+      "id": "ja_t14_boushi",
+      "text": "ぼうし",
+      "reading": "boushi",
+      "vi": "Mũ / Nón",
+      "image": "images/topics/ja_t14_fuku/boushi.png",
+      "audio": "audio/words/ja_t14_boushi.mp3",
+      "sentence": "ぼうしを かぶろう！",
+      "sentence_audio": "audio/sentences/ja_t14_boushi_s.mp3"
+    },
+    {
+      "id": "ja_t14_kooto",
+      "text": "コート",
+      "reading": "kooto",
+      "vi": "Áo khoác",
+      "image": "images/topics/ja_t14_fuku/kooto.png",
+      "audio": "audio/words/ja_t14_kooto.mp3",
+      "sentence": "コートで ぽかぽか！",
+      "sentence_audio": "audio/sentences/ja_t14_kooto_s.mp3"
+    },
+    {
+      "id": "ja_t14_pajama",
+      "text": "パジャマ",
+      "reading": "pajama",
+      "vi": "Đồ ngủ",
+      "image": "images/topics/ja_t14_fuku/pajama.png",
+      "audio": "audio/words/ja_t14_pajama.mp3",
+      "sentence": "パジャマで おやすみ！",
+      "sentence_audio": "audio/sentences/ja_t14_pajama_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_kutsu_wo_hakou",
+      "text": "くつ を はこうね！",
+      "audio": "audio/sentences/ja_p_kutsu_wo_hakou.mp3",
+      "vi": "Đi giày vào nào con!",
+      "pron_vi": "Kư-tsư ô ha-kô nê!"
+    },
+    {
+      "id": "ja_p_boushi_wo_kaburou",
+      "text": "ぼうし を かぶろう！",
+      "audio": "audio/sentences/ja_p_boushi_wo_kaburou.mp3",
+      "vi": "Đội mũ lên nào!",
+      "pron_vi": "Bô-si ô ka-bư-rô!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t14_fuku_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t14_shatsu",
+        "ja_t14_tiishatsu",
+        "ja_t14_zubon"
+      ],
+      "sentence": "ja_p_kutsu_wo_hakou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t14_shatsu",
+            "ja_t14_tiishatsu",
+            "ja_t14_zubon"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t14_shatsu",
+            "ja_t14_tiishatsu",
+            "ja_t14_zubon"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t14_shatsu",
+            "ja_t14_tiishatsu"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_put_on_hat"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t14_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kutsu_wo_hakou"
+        ],
+        "activity_vi": "Mỗi sáng mặc quần áo, bố mẹ cùng bé gọi tên áo, quần, giày, mũ bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t14_fuku_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t14_sukaato",
+        "ja_t14_wanpiisu",
+        "ja_t14_kutsu"
+      ],
+      "sentence": "ja_p_boushi_wo_kaburou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t14_sukaato",
+            "ja_t14_wanpiisu",
+            "ja_t14_kutsu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t14_sukaato",
+            "ja_t14_wanpiisu",
+            "ja_t14_kutsu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t14_sukaato",
+            "ja_t14_wanpiisu",
+            "ja_t14_kutsu"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t14_sukaato",
+            "ja_t14_wanpiisu"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_dance_spin"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t14_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_boushi_wo_kaburou"
+        ],
+        "activity_vi": "Mỗi sáng mặc quần áo, bố mẹ cùng bé gọi tên áo, quần, giày, mũ bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t14_fuku_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t14_kutsushita",
+        "ja_t14_boushi"
+      ],
+      "sentence": "ja_p_kutsu_wo_hakou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t14_kutsushita",
+            "ja_t14_boushi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t14_kutsushita",
+            "ja_t14_boushi"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t14_kutsushita",
+            "ja_t14_boushi"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t14_kutsushita",
+            "ja_t14_boushi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_put_on_hat"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t14_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kutsu_wo_hakou"
+        ],
+        "activity_vi": "Mỗi sáng mặc quần áo, bố mẹ cùng bé gọi tên áo, quần, giày, mũ bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t14_fuku_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t14_kooto",
+        "ja_t14_pajama"
+      ],
+      "sentence": "ja_p_boushi_wo_kaburou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t14_kooto",
+            "ja_t14_pajama"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t14_shatsu",
+            "ja_t14_tiishatsu",
+            "ja_t14_zubon",
+            "ja_t14_sukaato",
+            "ja_t14_wanpiisu",
+            "ja_t14_kutsu",
+            "ja_t14_kutsushita",
+            "ja_t14_boushi",
+            "ja_t14_kooto",
+            "ja_t14_pajama"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t14_kooto",
+            "ja_t14_pajama"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t14_kooto",
+            "ja_t14_pajama"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t14_kooto",
+            "ja_t14_pajama"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_dance_spin"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t14_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_boushi_wo_kaburou"
+        ],
+        "activity_vi": "Mỗi sáng mặc quần áo, bố mẹ cùng bé gọi tên áo, quần, giày, mũ bằng tiếng Nhật."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_put_on_hat",
+      "text": "かっこいい ぼうしを かぶろう！",
+      "image": "images/tpr/cmd_put_on_hat.png",
+      "audio": "audio/instructions/ja/ja_cmd_put_on_hat.mp3"
+    },
+    {
+      "id": "ja_cmd_dance_spin",
+      "text": "くるくる まわって おどろう！",
+      "image": "images/tpr/cmd_dance_spin.png",
+      "audio": "audio/instructions/ja/ja_cmd_dance_spin.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s14_fuku",
+    "title": "おきがえ できるかな？",
+    "audio": "audio/songs/ja_s14.mp3",
+    "cover": "images/songs/cover_s14_clothes.png",
+    "lyrics": [
+      {
+        "t": 2.4,
+        "text": "パジャマ を ぬいで おきがえ しよう"
+      },
+      {
+        "t": 10.4,
+        "text": "シャツ と Tシャツ すぽっと"
+      },
+      {
+        "t": 15.4,
+        "text": "ズボン と スカート はこうね"
+      },
+      {
+        "t": 20.2,
+        "text": "ワンピース ひらひら かわいいね"
+      },
+      {
+        "t": 23.8,
+        "text": "くつした はいて くつ はこう"
+      },
+      {
+        "t": 28.4,
+        "text": "ぼうし を かぶって コート きよう"
+      },
+      {
+        "t": 37.2,
+        "text": "ひとり で できたよ すごいね"
+      },
+      {
+        "t": 42,
+        "text": "さあ おでかけ しよう いってきます"
+      }
+    ]
+  }
+}

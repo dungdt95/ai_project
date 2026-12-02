@@ -1,0 +1,437 @@
+{
+  "id": "ja_t18_seikatsu",
+  "lang": "ja",
+  "level": 4,
+  "order": 18,
+  "title_en": "せいかつ",
+  "title_vi": "Thói quen hằng ngày",
+  "map_icon": "images/map/island_t18_routines.png",
+  "words": [
+    {
+      "id": "ja_t18_okiru",
+      "text": "おきる",
+      "reading": "okiru",
+      "vi": "Thức dậy",
+      "image": "images/topics/ja_t18_seikatsu/okiru.png",
+      "audio": "audio/words/ja_t18_okiru.mp3",
+      "sentence": "おきよう！ おはよう！",
+      "sentence_audio": "audio/sentences/ja_t18_okiru_s.mp3"
+    },
+    {
+      "id": "ja_t18_hamigaki",
+      "text": "はみがき",
+      "reading": "hamigaki",
+      "vi": "Đánh răng",
+      "image": "images/topics/ja_t18_seikatsu/hamigaki.png",
+      "audio": "audio/words/ja_t18_hamigaki.mp3",
+      "sentence": "はみがき ごしごし！",
+      "sentence_audio": "audio/sentences/ja_t18_hamigaki_s.mp3"
+    },
+    {
+      "id": "ja_t18_kao_wo_arau",
+      "text": "かおをあらう",
+      "reading": "kao wo arau",
+      "vi": "Rửa mặt",
+      "image": "images/topics/ja_t18_seikatsu/kao_wo_arau.png",
+      "audio": "audio/words/ja_t18_kao_wo_arau.mp3",
+      "sentence": "かおを ばしゃばしゃ！",
+      "sentence_audio": "audio/sentences/ja_t18_kao_wo_arau_s.mp3"
+    },
+    {
+      "id": "ja_t18_te_wo_arau",
+      "text": "てをあらう",
+      "reading": "te wo arau",
+      "vi": "Rửa tay",
+      "image": "images/topics/ja_t18_seikatsu/te_wo_arau.png",
+      "audio": "audio/words/ja_t18_te_wo_arau.mp3",
+      "sentence": "てを あわあわ！",
+      "sentence_audio": "audio/sentences/ja_t18_te_wo_arau_s.mp3"
+    },
+    {
+      "id": "ja_t18_kami_wo_tokasu",
+      "text": "かみをとかす",
+      "reading": "kami wo tokasu",
+      "vi": "Chải tóc",
+      "image": "images/topics/ja_t18_seikatsu/kami_wo_tokasu.png",
+      "audio": "audio/words/ja_t18_kami_wo_tokasu.mp3",
+      "sentence": "かみを さらさら！",
+      "sentence_audio": "audio/sentences/ja_t18_kami_wo_tokasu_s.mp3"
+    },
+    {
+      "id": "ja_t18_ofuro_ni_hairu",
+      "text": "おふろにはいる",
+      "reading": "ofuro ni hairu",
+      "vi": "Tắm",
+      "image": "images/topics/ja_t18_seikatsu/ofuro_ni_hairu.png",
+      "audio": "audio/words/ja_t18_ofuro_ni_hairu.mp3",
+      "sentence": "おふろで ぶくぶく！",
+      "sentence_audio": "audio/sentences/ja_t18_ofuro_ni_hairu_s.mp3"
+    },
+    {
+      "id": "ja_t18_asagohan",
+      "text": "あさごはん",
+      "reading": "asagohan",
+      "vi": "Ăn sáng",
+      "image": "images/topics/ja_t18_seikatsu/asagohan.png",
+      "audio": "audio/words/ja_t18_asagohan.mp3",
+      "sentence": "あさごはん もぐもぐ！",
+      "sentence_audio": "audio/sentences/ja_t18_asagohan_s.mp3"
+    },
+    {
+      "id": "ja_t18_ehon_wo_yomu",
+      "text": "えほんをよむ",
+      "reading": "ehon wo yomu",
+      "vi": "Đọc sách tranh",
+      "image": "images/topics/ja_t18_seikatsu/ehon_wo_yomu.png",
+      "audio": "audio/words/ja_t18_ehon_wo_yomu.mp3",
+      "sentence": "えほんを よもう！",
+      "sentence_audio": "audio/sentences/ja_t18_ehon_wo_yomu_s.mp3"
+    },
+    {
+      "id": "ja_t18_neru",
+      "text": "ねる",
+      "reading": "neru",
+      "vi": "Đi ngủ",
+      "image": "images/topics/ja_t18_seikatsu/neru.png",
+      "audio": "audio/words/ja_t18_neru.mp3",
+      "sentence": "ねよう！ すやすや！",
+      "sentence_audio": "audio/sentences/ja_t18_neru_s.mp3"
+    },
+    {
+      "id": "ja_t18_oyasuminasai",
+      "text": "おやすみなさい",
+      "reading": "oyasuminasai",
+      "vi": "Chúc ngủ ngon",
+      "image": "images/topics/ja_t18_seikatsu/oyasuminasai.png",
+      "audio": "audio/words/ja_t18_oyasuminasai.mp3",
+      "sentence": "おやすみなさい！ ぐっすり！",
+      "sentence_audio": "audio/sentences/ja_t18_oyasuminasai_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_hamigaki_goshigoshi",
+      "text": "はみがき しよう！ ごしごし！",
+      "audio": "audio/sentences/ja_p_hamigaki_goshigoshi.mp3",
+      "vi": "Đánh răng nào! Chà chà!",
+      "pron_vi": "Ha-mi-ga-ki si-dô! Gô-si gô-si!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t18_seikatsu_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t18_okiru",
+        "ja_t18_hamigaki",
+        "ja_t18_kao_wo_arau"
+      ],
+      "sentence": "ja_p_hamigaki_goshigoshi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t18_okiru",
+            "ja_t18_hamigaki",
+            "ja_t18_kao_wo_arau"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t18_okiru",
+            "ja_t18_hamigaki",
+            "ja_t18_kao_wo_arau"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t18_okiru",
+            "ja_t18_hamigaki"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_brush_teeth"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t18_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_hamigaki_goshigoshi"
+        ],
+        "activity_vi": "Bố mẹ nhắc bé các hoạt động sáng và tối bằng tiếng Nhật: wake up, brush teeth, go to bed."
+      }
+    },
+    {
+      "id": "ja_t18_seikatsu_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t18_te_wo_arau",
+        "ja_t18_kami_wo_tokasu",
+        "ja_t18_ofuro_ni_hairu"
+      ],
+      "sentence": "ja_p_hamigaki_goshigoshi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t18_te_wo_arau",
+            "ja_t18_kami_wo_tokasu",
+            "ja_t18_ofuro_ni_hairu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t18_te_wo_arau",
+            "ja_t18_kami_wo_tokasu",
+            "ja_t18_ofuro_ni_hairu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t18_te_wo_arau",
+            "ja_t18_kami_wo_tokasu",
+            "ja_t18_ofuro_ni_hairu"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t18_te_wo_arau",
+            "ja_t18_kami_wo_tokasu"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t18_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_hamigaki_goshigoshi"
+        ],
+        "activity_vi": "Bố mẹ nhắc bé các hoạt động sáng và tối bằng tiếng Nhật: wake up, brush teeth, go to bed."
+      }
+    },
+    {
+      "id": "ja_t18_seikatsu_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t18_asagohan",
+        "ja_t18_ehon_wo_yomu"
+      ],
+      "sentence": "ja_p_hamigaki_goshigoshi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t18_asagohan",
+            "ja_t18_ehon_wo_yomu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t18_asagohan",
+            "ja_t18_ehon_wo_yomu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t18_asagohan",
+            "ja_t18_ehon_wo_yomu"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t18_asagohan",
+            "ja_t18_ehon_wo_yomu"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_brush_teeth"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t18_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_hamigaki_goshigoshi"
+        ],
+        "activity_vi": "Bố mẹ nhắc bé các hoạt động sáng và tối bằng tiếng Nhật: wake up, brush teeth, go to bed."
+      }
+    },
+    {
+      "id": "ja_t18_seikatsu_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t18_neru",
+        "ja_t18_oyasuminasai"
+      ],
+      "sentence": "ja_p_hamigaki_goshigoshi",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t18_neru",
+            "ja_t18_oyasuminasai"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t18_okiru",
+            "ja_t18_hamigaki",
+            "ja_t18_kao_wo_arau",
+            "ja_t18_te_wo_arau",
+            "ja_t18_kami_wo_tokasu",
+            "ja_t18_ofuro_ni_hairu",
+            "ja_t18_asagohan",
+            "ja_t18_ehon_wo_yomu",
+            "ja_t18_neru",
+            "ja_t18_oyasuminasai"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t18_neru",
+            "ja_t18_oyasuminasai"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t18_neru",
+            "ja_t18_oyasuminasai"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t18_neru",
+            "ja_t18_oyasuminasai"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t18_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_hamigaki_goshigoshi"
+        ],
+        "activity_vi": "Bố mẹ nhắc bé các hoạt động sáng và tối bằng tiếng Nhật: wake up, brush teeth, go to bed."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_brush_teeth",
+      "text": "はを ごしごし みがこう！",
+      "image": "images/tpr/cmd_brush_teeth.png",
+      "audio": "audio/instructions/ja/ja_cmd_brush_teeth.mp3"
+    },
+    {
+      "id": "ja_cmd_smile_happy",
+      "text": "にっこり えがおを みせて！",
+      "image": "images/tpr/cmd_smile_happy.png",
+      "audio": "audio/instructions/ja/ja_cmd_smile_happy.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s18_seikatsu",
+    "title": "ごしごし はみがき・あわあわ てあらい",
+    "audio": "audio/songs/ja_s18.mp3",
+    "cover": "images/songs/cover_s18_routines.png",
+    "lyrics": [
+      {
+        "t": 1.4,
+        "text": "あさ だよ おきるよ おはよう"
+      },
+      {
+        "t": 5.8,
+        "text": "じゃぶじゃぶ かお を あらおう"
+      },
+      {
+        "t": 13.7,
+        "text": "あさごはん たべて かみ を とかそう"
+      },
+      {
+        "t": 18.7,
+        "text": "ごしごし はみがき ピカピカ"
+      },
+      {
+        "t": 23.6,
+        "text": "あわあわ て を あらおうね"
+      },
+      {
+        "t": 27.8,
+        "text": "ぽかぽか おふろ に はいろう"
+      },
+      {
+        "t": 32.5,
+        "text": "だいすきな えほん を よもう"
+      },
+      {
+        "t": 36.9,
+        "text": "ぐっすり ねるよ おやすみなさい"
+      }
+    ]
+  }
+}

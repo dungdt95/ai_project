@@ -89,11 +89,11 @@ void main() {
       final indexFile = File('$packDirPath/index.json');
       expect(indexFile.existsSync(), isTrue, reason: 'Thiếu ${indexFile.path}');
       final indexJson = jsonDecode(indexFile.readAsStringSync()) as Map<String, dynamic>;
-      final packs = indexJson['packs'] as List;
+      final packs = <Map>[for (final p in indexJson['packs'] as List) if (((p as Map)['lang'] ?? 'en') == 'en') p]; // chỉ gói tiếng Anh
       expect(packs.length, 20, reason: '${indexFile.path} phải có đủ 20 gói');
-      expect([for (final p in packs) (p as Map)['id']], expectedIds);
+      expect([for (final p in packs) p['id']], expectedIds);
       for (final p in packs) {
-        expect((p as Map)['version'], greaterThanOrEqualTo(2), reason: '${p['id']} trong ${indexFile.path} phải >= version 2');
+        expect(p['version'], greaterThanOrEqualTo(2), reason: '${p['id']} trong ${indexFile.path} phải >= version 2');
       }
 
       final tempRoot = await Directory.systemTemp.createTemp('verify_20_packs_');

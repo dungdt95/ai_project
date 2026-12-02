@@ -1,0 +1,437 @@
+{
+  "id": "ja_t20_hantai",
+  "lang": "ja",
+  "level": 4,
+  "order": 20,
+  "title_en": "はんたい",
+  "title_vi": "Cặp từ trái nghĩa",
+  "map_icon": "images/map/island_t20_opposites.png",
+  "words": [
+    {
+      "id": "ja_t20_atsui",
+      "text": "あつい",
+      "reading": "atsui",
+      "vi": "Nóng",
+      "image": "images/topics/ja_t20_hantai/atsui.png",
+      "audio": "audio/words/ja_t20_atsui.mp3",
+      "sentence": "あつい！ ふーふー！",
+      "sentence_audio": "audio/sentences/ja_t20_atsui_s.mp3"
+    },
+    {
+      "id": "ja_t20_tsumetai",
+      "text": "つめたい",
+      "reading": "tsumetai",
+      "vi": "Lạnh",
+      "image": "images/topics/ja_t20_hantai/tsumetai.png",
+      "audio": "audio/words/ja_t20_tsumetai.mp3",
+      "sentence": "つめたい！ ひやっ！",
+      "sentence_audio": "audio/sentences/ja_t20_tsumetai_s.mp3"
+    },
+    {
+      "id": "ja_t20_hayai",
+      "text": "はやい",
+      "reading": "hayai",
+      "vi": "Nhanh",
+      "image": "images/topics/ja_t20_hantai/hayai.png",
+      "audio": "audio/words/ja_t20_hayai.mp3",
+      "sentence": "はやい！ びゅーん！",
+      "sentence_audio": "audio/sentences/ja_t20_hayai_s.mp3"
+    },
+    {
+      "id": "ja_t20_osoi",
+      "text": "おそい",
+      "reading": "osoi",
+      "vi": "Chậm",
+      "image": "images/topics/ja_t20_hantai/osoi.png",
+      "audio": "audio/words/ja_t20_osoi.mp3",
+      "sentence": "おそい… のろのろ！",
+      "sentence_audio": "audio/sentences/ja_t20_osoi_s.mp3"
+    },
+    {
+      "id": "ja_t20_ue",
+      "text": "うえ",
+      "reading": "ue",
+      "vi": "Trên",
+      "image": "images/topics/ja_t20_hantai/ue.png",
+      "audio": "audio/words/ja_t20_ue.mp3",
+      "sentence": "うえを みよう！",
+      "sentence_audio": "audio/sentences/ja_t20_ue_s.mp3"
+    },
+    {
+      "id": "ja_t20_shita",
+      "text": "した",
+      "reading": "shita",
+      "vi": "Dưới",
+      "image": "images/topics/ja_t20_hantai/shita.png",
+      "audio": "audio/words/ja_t20_shita.mp3",
+      "sentence": "したを みよう！",
+      "sentence_audio": "audio/sentences/ja_t20_shita_s.mp3"
+    },
+    {
+      "id": "ja_t20_akeru",
+      "text": "あける",
+      "reading": "akeru",
+      "vi": "Mở",
+      "image": "images/topics/ja_t20_hantai/akeru.png",
+      "audio": "audio/words/ja_t20_akeru.mp3",
+      "sentence": "ドアを あけよう！",
+      "sentence_audio": "audio/sentences/ja_t20_akeru_s.mp3"
+    },
+    {
+      "id": "ja_t20_shimeru",
+      "text": "しめる",
+      "reading": "shimeru",
+      "vi": "Đóng",
+      "image": "images/topics/ja_t20_hantai/shimeru.png",
+      "audio": "audio/words/ja_t20_shimeru.mp3",
+      "sentence": "ドアを しめよう！",
+      "sentence_audio": "audio/sentences/ja_t20_shimeru_s.mp3"
+    },
+    {
+      "id": "ja_t20_kirei",
+      "text": "きれい",
+      "reading": "kirei",
+      "vi": "Sạch sẽ",
+      "image": "images/topics/ja_t20_hantai/kirei.png",
+      "audio": "audio/words/ja_t20_kirei.mp3",
+      "sentence": "きれいに ぴかぴか！",
+      "sentence_audio": "audio/sentences/ja_t20_kirei_s.mp3"
+    },
+    {
+      "id": "ja_t20_kitanai",
+      "text": "きたない",
+      "reading": "kitanai",
+      "vi": "Bẩn",
+      "image": "images/topics/ja_t20_hantai/kitanai.png",
+      "audio": "audio/words/ja_t20_kitanai.mp3",
+      "sentence": "きたない！ どろんこ！",
+      "sentence_audio": "audio/sentences/ja_t20_kitanai_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_atsui_kara_ki_wo_tsukete",
+      "text": "あつい から きをつけて！",
+      "audio": "audio/sentences/ja_p_atsui_kara_ki_wo_tsukete.mp3",
+      "vi": "Nóng đấy, cẩn thận nhé!",
+      "pron_vi": "A-tsưi ka-ra ki-ô tsư-kê-tê!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t20_hantai_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t20_atsui",
+        "ja_t20_tsumetai",
+        "ja_t20_hayai"
+      ],
+      "sentence": "ja_p_atsui_kara_ki_wo_tsukete",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t20_atsui",
+            "ja_t20_tsumetai",
+            "ja_t20_hayai"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t20_atsui",
+            "ja_t20_tsumetai",
+            "ja_t20_hayai"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t20_atsui",
+            "ja_t20_tsumetai"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t20_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_atsui_kara_ki_wo_tsukete"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chơi trò đối lập: chạy nhanh (fast) rồi đi chậm (slow), mở (open) và đóng (close)."
+      }
+    },
+    {
+      "id": "ja_t20_hantai_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t20_osoi",
+        "ja_t20_ue",
+        "ja_t20_shita"
+      ],
+      "sentence": "ja_p_atsui_kara_ki_wo_tsukete",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t20_osoi",
+            "ja_t20_ue",
+            "ja_t20_shita"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t20_osoi",
+            "ja_t20_ue",
+            "ja_t20_shita"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t20_osoi",
+            "ja_t20_ue",
+            "ja_t20_shita"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t20_osoi",
+            "ja_t20_ue"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_walk_robot"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t20_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_atsui_kara_ki_wo_tsukete"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chơi trò đối lập: chạy nhanh (fast) rồi đi chậm (slow), mở (open) và đóng (close)."
+      }
+    },
+    {
+      "id": "ja_t20_hantai_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t20_akeru",
+        "ja_t20_shimeru"
+      ],
+      "sentence": "ja_p_atsui_kara_ki_wo_tsukete",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t20_akeru",
+            "ja_t20_shimeru"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t20_akeru",
+            "ja_t20_shimeru"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t20_akeru",
+            "ja_t20_shimeru"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t20_akeru",
+            "ja_t20_shimeru"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t20_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_atsui_kara_ki_wo_tsukete"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chơi trò đối lập: chạy nhanh (fast) rồi đi chậm (slow), mở (open) và đóng (close)."
+      }
+    },
+    {
+      "id": "ja_t20_hantai_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t20_kirei",
+        "ja_t20_kitanai"
+      ],
+      "sentence": "ja_p_atsui_kara_ki_wo_tsukete",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t20_kirei",
+            "ja_t20_kitanai"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t20_atsui",
+            "ja_t20_tsumetai",
+            "ja_t20_hayai",
+            "ja_t20_osoi",
+            "ja_t20_ue",
+            "ja_t20_shita",
+            "ja_t20_akeru",
+            "ja_t20_shimeru",
+            "ja_t20_kirei",
+            "ja_t20_kitanai"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t20_kirei",
+            "ja_t20_kitanai"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t20_kirei",
+            "ja_t20_kitanai"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t20_kirei",
+            "ja_t20_kitanai"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_walk_robot"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t20_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_atsui_kara_ki_wo_tsukete"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chơi trò đối lập: chạy nhanh (fast) rồi đi chậm (slow), mở (open) và đóng (close)."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_jump_high",
+      "text": "たかく ジャンプ！",
+      "image": "images/tpr/cmd_jump_high.png",
+      "audio": "audio/instructions/ja/ja_cmd_jump_high.mp3"
+    },
+    {
+      "id": "ja_cmd_walk_robot",
+      "text": "ロボットみたいに ガシャガシャ あるこう！",
+      "image": "images/tpr/cmd_walk_robot.png",
+      "audio": "audio/instructions/ja/ja_cmd_walk_robot.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s20_hantai",
+    "title": "あつい・つめたい、うえ・した！",
+    "audio": "audio/songs/ja_s20.mp3",
+    "cover": "images/songs/cover_s20_opposites.png",
+    "lyrics": [
+      {
+        "t": 6.8,
+        "text": "ふうふう あついよ きをつけて"
+      },
+      {
+        "t": 11,
+        "text": "ひんやり つめたい アイスクリーム"
+      },
+      {
+        "t": 15.4,
+        "text": "うさぎ は はやいよ ビューン"
+      },
+      {
+        "t": 18.6,
+        "text": "かめさん おそいよ てくてく"
+      },
+      {
+        "t": 32.5,
+        "text": "おそら は うえ じめん は した"
+      },
+      {
+        "t": 36.6,
+        "text": "ドア を あける しめる トントン"
+      },
+      {
+        "t": 41,
+        "text": "きたない て を あらったら"
+      },
+      {
+        "t": 43.6,
+        "text": "ピカピカ きれい に なったよ"
+      }
+    ]
+  }
+}

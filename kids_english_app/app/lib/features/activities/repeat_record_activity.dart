@@ -1,8 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../core/fit_content.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 import 'speech_capture.dart';
 
@@ -19,6 +24,7 @@ class RepeatRecordActivity extends StatefulWidget {
     this.capture,
     this.recordDuration = const Duration(seconds: 3),
     this.wordBaseDirs,
+    this.lang = kEnglish,
   });
 
   final List<Word> words;
@@ -26,6 +32,9 @@ class RepeatRecordActivity extends StatefulWidget {
 
   /// Thư mục gói theo từng từ (ôn tập đa chủ đề). null → dùng [baseDir]; giá trị null = built-in.
   final Map<String, String?>? wordBaseDirs;
+
+  /// Ngôn ngữ đang học: câu của Momo và locale vẽ chữ (chốt một lần khi mở hoạt động).
+  final LanguageConfig lang;
   final VoidCallback onFinished;
   final Future<void> Function(String? path, String text) playAudio;
 
@@ -47,6 +56,8 @@ class RepeatRecordActivity extends StatefulWidget {
 enum _Phase { prompting, idle, listening, playingBack, feedback }
 
 class _RepeatRecordActivityState extends State<RepeatRecordActivity> {
+  LanguagePrompts get _p => widget.lang.prompts;
+
   String? _dirFor(Word w) => widget.wordBaseDirs != null ? widget.wordBaseDirs![w.id] : widget.baseDir;
 
   late final SpeechCapture _capture = widget.capture ?? RecordSpeechCapture();
@@ -83,7 +94,7 @@ class _RepeatRecordActivityState extends State<RepeatRecordActivity> {
     if (widget.words.isEmpty) return;
     _setPhase(_Phase.prompting);
     final w = widget.words[_index];
-    await widget.playAudio(w.audio, "Say: ${w.text}!");
+    await widget.playAudio(w.audio, _p.fill(_p.repeatSpeech, w.text));
     _setPhase(_Phase.idle);
   }
 
@@ -139,10 +150,10 @@ class _RepeatRecordActivityState extends State<RepeatRecordActivity> {
 
     _silentTries++;
     if (_silentTries >= RepeatRecordActivity.maxSilentTries) {
-      await widget.playAudio(null, "Good try! Let's keep going!");
+      await widget.playAudio(null, _p.goodTrySpeech);
       await _next();
     } else {
-      await widget.playAudio(null, "I can't hear you! Let's try again!");
+      await widget.playAudio(null, _p.cantHearSpeech);
       if (_alive) await _promptWord();
     }
   }
@@ -154,7 +165,7 @@ class _RepeatRecordActivityState extends State<RepeatRecordActivity> {
       if (!_alive) return;
     }
     _setPhase(_Phase.feedback);
-    await widget.playAudio(null, "Awesome! You sound great!");
+    await widget.playAudio(null, _p.awesomeSpeech);
     await _next();
   }
 
@@ -170,12 +181,12 @@ class _RepeatRecordActivityState extends State<RepeatRecordActivity> {
   }
 
   String get _hint => switch (_phase) {
-        _Phase.prompting => "Listen...",
-        _Phase.idle => _silentTries > 0 ? "Try again! Tap to Speak" : "Tap to Speak",
-        _Phase.listening => "Listening...",
-        _Phase.playingBack => "That's you!",
-        _Phase.feedback => "",
-      };
+    _Phase.prompting => _p.listenHint,
+    _Phase.idle => _silentTries > 0 ? _p.tryAgainTapToSpeakHint : _p.tapToSpeakHint,
+    _Phase.listening => _p.listeningHint,
+    _Phase.playingBack => _p.thatsYouHint,
+    _Phase.feedback => "",
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -185,16 +196,21 @@ class _RepeatRecordActivityState extends State<RepeatRecordActivity> {
     final enabled = _phase == _Phase.idle || listening;
     final color = listening ? Colors.red : (enabled ? const Color(0xFFFF9F1C) : Colors.grey);
 
-    return Center(
-      child: SingleChildScrollView(
+    return FitContent(
+      child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Say it loud: ${w.text}!",
-                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Color(0xFF3D2C2E)),
+                _p.fill(_p.repeatTitle, w.text),
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  color: const Color(0xFF3D2C2E),
+                  locale: widget.lang.locale,
+                ),
               ),
               const SizedBox(height: 12),
               Row(
@@ -239,7 +255,12 @@ class _RepeatRecordActivityState extends State<RepeatRecordActivity> {
                       const SizedBox(height: 8),
                       Text(
                         _hint,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF3D2C2E)),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF3D2C2E),
+                          locale: widget.lang.locale,
+                        ),
                       ),
                     ],
                   ),

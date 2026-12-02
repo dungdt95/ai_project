@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-24T06:33:33.796525Z",
+  "updated_at": "2026-11-26T13:21:58.947594Z",
   "packs": [
     {
       "id": "t06_family",
@@ -7,7 +7,8 @@
       "file": "t06_family.bvpack",
       "title_en": "My Big Family",
       "title_vi": "Đại gia đình yêu thương",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t07_wild_animals",
@@ -15,7 +16,8 @@
       "file": "t07_wild_animals.bvpack",
       "title_en": "Zoo Animals",
       "title_vi": "Động vật sở thú",
-      "word_count": 12
+      "word_count": 12,
+      "lang": "en"
     },
     {
       "id": "t08_sea_bugs",
@@ -23,7 +25,8 @@
       "file": "t08_sea_bugs.bvpack",
       "title_en": "Ocean & Bugs",
       "title_vi": "Sinh vật biển & Côn trùng",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t09_shapes",
@@ -31,7 +34,8 @@
       "file": "t09_shapes.bvpack",
       "title_en": "Fun Shapes",
       "title_vi": "Hình khối quanh bé",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t10_numbers_sizes",
@@ -39,7 +43,8 @@
       "file": "t10_numbers_sizes.bvpack",
       "title_en": "Numbers & Sizes",
       "title_vi": "Số đếm & Kích thước",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t11_fruits",
@@ -47,7 +52,8 @@
       "file": "t11_fruits.bvpack",
       "title_en": "Yummy Fruits",
       "title_vi": "Trái cây tươi ngon",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t12_food_drinks",
@@ -55,7 +61,8 @@
       "file": "t12_food_drinks.bvpack",
       "title_en": "Food & Drinks",
       "title_vi": "Đồ ăn & Thức uống",
-      "word_count": 12
+      "word_count": 12,
+      "lang": "en"
     },
     {
       "id": "t13_toys",
@@ -63,7 +70,8 @@
       "file": "t13_toys.bvpack",
       "title_en": "My Toys",
       "title_vi": "Đồ chơi của bé",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t14_clothes",
@@ -71,7 +79,8 @@
       "file": "t14_clothes.bvpack",
       "title_en": "My Clothes",
       "title_vi": "Quần áo & Trang phục",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t15_my_house",
@@ -79,7 +88,8 @@
       "file": "t15_my_house.bvpack",
       "title_en": "My Cozy House",
       "title_vi": "Ngôi nhà thân yêu",
-      "word_count": 12
+      "word_count": 12,
+      "lang": "en"
     },
     {
       "id": "t16_feelings",
@@ -87,7 +97,8 @@
       "file": "t16_feelings.bvpack",
       "title_en": "My Feelings",
       "title_vi": "Cảm xúc của bé",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t17_actions",
@@ -95,7 +106,8 @@
       "file": "t17_actions.bvpack",
       "title_en": "Let's Move!",
       "title_vi": "Hành động & Vận động",
-      "word_count": 12
+      "word_count": 12,
+      "lang": "en"
     },
     {
       "id": "t18_routines",
@@ -103,7 +115,8 @@
       "file": "t18_routines.bvpack",
       "title_en": "Daily Routines",
       "title_vi": "Thói quen hằng ngày",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t19_tableware",
@@ -111,7 +124,8 @@
       "file": "t19_tableware.bvpack",
       "title_en": "Mealtime Tools",
       "title_vi": "Đồ dùng bàn ăn",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t20_opposites",
@@ -119,7 +133,8 @@
       "file": "t20_opposites.bvpack",
       "title_en": "Fun Opposites",
       "title_vi": "Cặp từ trái nghĩa",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t21_vehicles",
@@ -127,7 +142,8 @@
       "file": "t21_vehicles.bvpack",
       "title_en": "Beep! Vehicles",
       "title_vi": "Phương tiện giao thông",
-      "word_count": 12
+      "word_count": 12,
+      "lang": "en"
     },
     {
       "id": "t22_weather_nature",
@@ -135,7 +151,8 @@
       "file": "t22_weather_nature.bvpack",
       "title_en": "Weather & Nature",
       "title_vi": "Thời tiết & Thiên nhiên",
-      "word_count": 12
+      "word_count": 12,
+      "lang": "en"
     },
     {
       "id": "t23_school",
@@ -143,7 +160,8 @@
       "file": "t23_school.bvpack",
       "title_en": "My Preschool",
       "title_vi": "Trường học của bé",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t24_jobs",
@@ -151,7 +169,8 @@
       "file": "t24_jobs.bvpack",
       "title_en": "Cool Jobs",
       "title_vi": "Nghề nghiệp quanh bé",
-      "word_count": 10
+      "word_count": 10,
+      "lang": "en"
     },
     {
       "id": "t25_party_holidays",
@@ -159,6 +178,232 @@
       "file": "t25_party_holidays.bvpack",
       "title_en": "Party & Holidays",
       "title_vi": "Sinh nhật & Lễ hội",
+      "word_count": 10,
+      "lang": "en"
+    },
+    {
+      "id": "ja_t01_aisatsu",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t01_aisatsu.bvpack",
+      "title_en": "あいさつ",
+      "title_vi": "Chào hỏi & Phép lịch sự",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t02_iro",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t02_iro.bvpack",
+      "title_en": "いろ",
+      "title_vi": "Màu sắc quanh bé",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t03_kazu",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t03_kazu.bvpack",
+      "title_en": "かず 1–10",
+      "title_vi": "Số đếm 1–10",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t04_doubutsu",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t04_doubutsu.bvpack",
+      "title_en": "どうぶつ",
+      "title_vi": "Thú cưng & Nông trại",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t05_karada",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t05_karada.bvpack",
+      "title_en": "からだ",
+      "title_vi": "Cơ thể của bé",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t06_kazoku",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t06_kazoku.bvpack",
+      "title_en": "かぞく",
+      "title_vi": "Gia đình yêu thương",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t07_doubutsuen",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t07_doubutsuen.bvpack",
+      "title_en": "どうぶつえん",
+      "title_vi": "Động vật sở thú",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t08_umi_mushi",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t08_umi_mushi.bvpack",
+      "title_en": "うみと むし",
+      "title_vi": "Sinh vật biển & Côn trùng",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t09_katachi",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t09_katachi.bvpack",
+      "title_en": "かたち",
+      "title_vi": "Hình khối vui nhộn",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t10_ookisa",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t10_ookisa.bvpack",
+      "title_en": "おおきさ",
+      "title_vi": "Kích thước & So sánh",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t11_kudamono",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t11_kudamono.bvpack",
+      "title_en": "くだもの",
+      "title_vi": "Trái cây tươi ngon",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t12_tabemono",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t12_tabemono.bvpack",
+      "title_en": "たべもの",
+      "title_vi": "Ẩm thực Nhật & Đồ uống",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t13_omocha",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t13_omocha.bvpack",
+      "title_en": "おもちゃ",
+      "title_vi": "Đồ chơi của bé",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t14_fuku",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t14_fuku.bvpack",
+      "title_en": "ようふく",
+      "title_vi": "Quần áo & Trang phục",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t15_ouchi",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t15_ouchi.bvpack",
+      "title_en": "おうち",
+      "title_vi": "Ngôi nhà thân yêu",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t16_kimochi",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t16_kimochi.bvpack",
+      "title_en": "きもち",
+      "title_vi": "Cảm xúc của bé",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t17_ugoki",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t17_ugoki.bvpack",
+      "title_en": "うごき",
+      "title_vi": "Hành động & Vận động",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t18_seikatsu",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t18_seikatsu.bvpack",
+      "title_en": "せいかつ",
+      "title_vi": "Thói quen hằng ngày",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t19_shokki",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t19_shokki.bvpack",
+      "title_en": "しょっき",
+      "title_vi": "Đồ dùng bàn ăn Nhật",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t20_hantai",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t20_hantai.bvpack",
+      "title_en": "はんたい",
+      "title_vi": "Cặp từ trái nghĩa",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t21_norimono",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t21_norimono.bvpack",
+      "title_en": "のりもの",
+      "title_vi": "Giao thông & Shinkansen",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t22_tenki_shizen",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t22_tenki_shizen.bvpack",
+      "title_en": "てんきと しぜん",
+      "title_vi": "Thời tiết, Bốn mùa & Hoa anh đào",
+      "word_count": 12
+    },
+    {
+      "id": "ja_t23_youchien",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t23_youchien.bvpack",
+      "title_en": "ようちえん",
+      "title_vi": "Trường mẫu giáo Nhật Bản",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t24_oshigoto",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t24_oshigoto.bvpack",
+      "title_en": "おしごと",
+      "title_vi": "Nghề nghiệp quanh bé",
+      "word_count": 10
+    },
+    {
+      "id": "ja_t25_matsuri",
+      "lang": "ja",
+      "version": 2,
+      "file": "ja_t25_matsuri.bvpack",
+      "title_en": "おまつり",
+      "title_vi": "Sinh nhật & Lễ hội Nhật Bản",
       "word_count": 10
     }
   ]

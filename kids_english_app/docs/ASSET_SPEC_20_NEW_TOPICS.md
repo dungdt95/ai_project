@@ -4,9 +4,9 @@
 > **Mục đích của tài liệu:** Tài liệu này đặc tả toàn bộ hình ảnh, âm thanh từ vựng, câu ví dụ, câu giao tiếp phụ huynh và bài hát Karaoke (Suno AI) cho **20 chủ đề mở rộng (`t06` → `t25`)**. Tài liệu được thiết kế độc lập để có thể dùng trực tiếp cho các Agent tạo ảnh/âm thanh hoặc đóng gói thành các file `.bvpack` đẩy lên Google Drive (`10d5w1ZMGNRy4OmdX6_6nnhpaIu1H6hHm`).
 >
 > **Tài liệu liên quan:**
-> - Đặc tả 5 chủ đề gốc (`t01` → `t05`): [ASSET_SPEC.md](file:///c:/workspace/ai_project/kids_english_app/docs/ASSET_SPEC.md)
-> - Kế hoạch mở rộng 20 chủ đề: [KE_HOACH_MO_RONG_20_CHU_DE.md](file:///c:/workspace/ai_project/kids_english_app/docs/KE_HOACH_MO_RONG_20_CHU_DE.md)
-> - Kế hoạch nạp chủ đề từ Google Drive: [KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md](file:///c:/workspace/ai_project/kids_english_app/docs/KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md)
+> - Đặc tả 5 chủ đề gốc (`t01` → `t05`): [ASSET_SPEC.md](file:///d:/workspace/ai_project/kids_english_app/docs/ASSET_SPEC.md)
+> - Kế hoạch mở rộng 20 chủ đề: [KE_HOACH_MO_RONG_20_CHU_DE.md](file:///d:/workspace/ai_project/kids_english_app/docs/KE_HOACH_MO_RONG_20_CHU_DE.md)
+> - Kế hoạch nạp chủ đề từ Google Drive: [KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md](file:///d:/workspace/ai_project/kids_english_app/docs/KE_HOACH_NAP_CHU_DE_GOOGLE_DRIVE.md)
 
 ---
 

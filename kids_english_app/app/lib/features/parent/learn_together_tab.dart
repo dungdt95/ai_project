@@ -11,6 +11,7 @@ class LearnTogetherTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final topics = ref.watch(topicsProvider).value ?? const <Topic>[];
     final audio = ref.read(audioProvider);
+    final lang = ref.watch(activeLanguageConfigProvider);
 
     return ListView.builder(
       padding: const EdgeInsets.all(16),
@@ -40,8 +41,8 @@ class LearnTogetherTab extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Divider(),
-                    const Text(
-                      "💡 Mẹo cùng bé nói tiếng Anh tại nhà:",
+                    Text(
+                      "💡 Mẹo cùng bé nói ${lang.nameViInline} tại nhà:",
                       style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.orange),
                     ),
                     const SizedBox(height: 8),
@@ -68,7 +69,7 @@ class LearnTogetherTab extends ConsumerWidget {
                                 children: [
                                   Text(
                                     s.text,
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.ink),
+                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.ink, locale: lang.locale),
                                   ),
                                   Text(
                                     s.vi,

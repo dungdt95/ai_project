@@ -1,0 +1,437 @@
+{
+  "id": "ja_t09_katachi",
+  "lang": "ja",
+  "level": 2,
+  "order": 9,
+  "title_en": "かたち",
+  "title_vi": "Hình khối vui nhộn",
+  "map_icon": "images/map/island_t09_shapes.png",
+  "words": [
+    {
+      "id": "ja_t09_maru",
+      "text": "まる",
+      "reading": "maru",
+      "vi": "Hình tròn",
+      "image": "images/topics/ja_t09_katachi/maru.png",
+      "audio": "audio/words/ja_t09_maru.mp3",
+      "sentence": "まるい ボール、ころころ！",
+      "sentence_audio": "audio/sentences/ja_t09_maru_s.mp3"
+    },
+    {
+      "id": "ja_t09_shikaku",
+      "text": "しかく",
+      "reading": "shikaku",
+      "vi": "Hình vuông",
+      "image": "images/topics/ja_t09_katachi/shikaku.png",
+      "audio": "audio/words/ja_t09_shikaku.mp3",
+      "sentence": "しかくい はこ、かくかく！",
+      "sentence_audio": "audio/sentences/ja_t09_shikaku_s.mp3"
+    },
+    {
+      "id": "ja_t09_sankaku",
+      "text": "さんかく",
+      "reading": "sankaku",
+      "vi": "Hình tam giác",
+      "image": "images/topics/ja_t09_katachi/sankaku.png",
+      "audio": "audio/words/ja_t09_sankaku.mp3",
+      "sentence": "さんかくの おやま！",
+      "sentence_audio": "audio/sentences/ja_t09_sankaku_s.mp3"
+    },
+    {
+      "id": "ja_t09_hoshi",
+      "text": "ほし",
+      "reading": "hoshi",
+      "vi": "Ngôi sao",
+      "image": "images/topics/ja_t09_katachi/hoshi.png",
+      "audio": "audio/words/ja_t09_hoshi.mp3",
+      "sentence": "ほしが きらきら！",
+      "sentence_audio": "audio/sentences/ja_t09_hoshi_s.mp3"
+    },
+    {
+      "id": "ja_t09_haato",
+      "text": "ハート",
+      "reading": "haato",
+      "vi": "Trái tim",
+      "image": "images/topics/ja_t09_katachi/haato.png",
+      "audio": "audio/words/ja_t09_haato.mp3",
+      "sentence": "ハートが どきどき！",
+      "sentence_audio": "audio/sentences/ja_t09_haato_s.mp3"
+    },
+    {
+      "id": "ja_t09_nagashikaku",
+      "text": "ながしかく",
+      "reading": "nagashikaku",
+      "vi": "Hình chữ nhật",
+      "image": "images/topics/ja_t09_katachi/nagashikaku.png",
+      "audio": "audio/words/ja_t09_nagashikaku.mp3",
+      "sentence": "ながしかくの ドア！",
+      "sentence_audio": "audio/sentences/ja_t09_nagashikaku_s.mp3"
+    },
+    {
+      "id": "ja_t09_daen",
+      "text": "だえん",
+      "reading": "daen",
+      "vi": "Hình bầu dục",
+      "image": "images/topics/ja_t09_katachi/daen.png",
+      "audio": "audio/words/ja_t09_daen.mp3",
+      "sentence": "だえんの たまご！",
+      "sentence_audio": "audio/sentences/ja_t09_daen_s.mp3"
+    },
+    {
+      "id": "ja_t09_hishigata",
+      "text": "ひしがた",
+      "reading": "hishigata",
+      "vi": "Hình thoi",
+      "image": "images/topics/ja_t09_katachi/hishigata.png",
+      "audio": "audio/words/ja_t09_hishigata.mp3",
+      "sentence": "ひしがたの かたち、きらり！",
+      "sentence_audio": "audio/sentences/ja_t09_hishigata_s.mp3"
+    },
+    {
+      "id": "ja_t09_niji",
+      "text": "にじ",
+      "reading": "niji",
+      "vi": "Cầu vồng",
+      "image": "images/topics/ja_t09_katachi/niji.png",
+      "audio": "audio/words/ja_t09_niji.mp3",
+      "sentence": "にじが きれい！",
+      "sentence_audio": "audio/sentences/ja_t09_niji_s.mp3"
+    },
+    {
+      "id": "ja_t09_sen",
+      "text": "せん",
+      "reading": "sen",
+      "vi": "Đường thẳng",
+      "image": "images/topics/ja_t09_katachi/sen.png",
+      "audio": "audio/words/ja_t09_sen.mp3",
+      "sentence": "せんを すーっと ひこう！",
+      "sentence_audio": "audio/sentences/ja_t09_sen_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_donna_katachi_maru",
+      "text": "どんな かたち？ まる だよ！",
+      "audio": "audio/sentences/ja_p_donna_katachi_maru.mp3",
+      "vi": "Hình gì đây? Hình tròn!",
+      "pron_vi": "Đôn-na ka-ta-chi? Ma-rư đa-dô!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t09_katachi_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t09_maru",
+        "ja_t09_shikaku",
+        "ja_t09_sankaku"
+      ],
+      "sentence": "ja_p_donna_katachi_maru",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t09_maru",
+            "ja_t09_shikaku",
+            "ja_t09_sankaku"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t09_maru",
+            "ja_t09_shikaku",
+            "ja_t09_sankaku"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t09_maru",
+            "ja_t09_shikaku"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_draw_circle"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t09_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_donna_katachi_maru"
+        ],
+        "activity_vi": "Bố mẹ cùng bé tìm các đồ vật trong nhà có hình tròn, hình vuông, hình tam giác."
+      }
+    },
+    {
+      "id": "ja_t09_katachi_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t09_hoshi",
+        "ja_t09_haato",
+        "ja_t09_nagashikaku"
+      ],
+      "sentence": "ja_p_donna_katachi_maru",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t09_hoshi",
+            "ja_t09_haato",
+            "ja_t09_nagashikaku"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t09_hoshi",
+            "ja_t09_haato",
+            "ja_t09_nagashikaku"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t09_hoshi",
+            "ja_t09_haato",
+            "ja_t09_nagashikaku"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t09_hoshi",
+            "ja_t09_haato"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t09_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_donna_katachi_maru"
+        ],
+        "activity_vi": "Bố mẹ cùng bé tìm các đồ vật trong nhà có hình tròn, hình vuông, hình tam giác."
+      }
+    },
+    {
+      "id": "ja_t09_katachi_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t09_daen",
+        "ja_t09_hishigata"
+      ],
+      "sentence": "ja_p_donna_katachi_maru",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t09_daen",
+            "ja_t09_hishigata"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t09_daen",
+            "ja_t09_hishigata"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t09_daen",
+            "ja_t09_hishigata"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t09_daen",
+            "ja_t09_hishigata"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_draw_circle"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t09_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_donna_katachi_maru"
+        ],
+        "activity_vi": "Bố mẹ cùng bé tìm các đồ vật trong nhà có hình tròn, hình vuông, hình tam giác."
+      }
+    },
+    {
+      "id": "ja_t09_katachi_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t09_niji",
+        "ja_t09_sen"
+      ],
+      "sentence": "ja_p_donna_katachi_maru",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t09_niji",
+            "ja_t09_sen"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t09_maru",
+            "ja_t09_shikaku",
+            "ja_t09_sankaku",
+            "ja_t09_hoshi",
+            "ja_t09_haato",
+            "ja_t09_nagashikaku",
+            "ja_t09_daen",
+            "ja_t09_hishigata",
+            "ja_t09_niji",
+            "ja_t09_sen"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t09_niji",
+            "ja_t09_sen"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t09_niji",
+            "ja_t09_sen"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t09_niji",
+            "ja_t09_sen"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t09_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_donna_katachi_maru"
+        ],
+        "activity_vi": "Bố mẹ cùng bé tìm các đồ vật trong nhà có hình tròn, hình vuông, hình tam giác."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_draw_circle",
+      "text": "おおきな まるを かこう！",
+      "image": "images/tpr/cmd_draw_circle.png",
+      "audio": "audio/instructions/ja/ja_cmd_draw_circle.mp3"
+    },
+    {
+      "id": "ja_cmd_clap_hands",
+      "text": "てを たたこう！",
+      "image": "images/tpr/cmd_clap_hands.png",
+      "audio": "audio/instructions/ja/ja_cmd_clap_hands.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s09_katachi",
+    "title": "まる・さんかく・しかく の うた",
+    "audio": "audio/songs/ja_s09.mp3",
+    "cover": "images/songs/cover_s09_shapes.png",
+    "lyrics": [
+      {
+        "t": 4.6,
+        "text": "まる まる まる は おひさま"
+      },
+      {
+        "t": 8.9,
+        "text": "さんかく さんかく おにぎり"
+      },
+      {
+        "t": 13.3,
+        "text": "しかく しかく は ブロック"
+      },
+      {
+        "t": 17.4,
+        "text": "ほし は キラキラ おそら だよ"
+      },
+      {
+        "t": 22.1,
+        "text": "ハート は だいすき の しるし"
+      },
+      {
+        "t": 30,
+        "text": "ながしかく と だえん と ひしがた"
+      },
+      {
+        "t": 39.5,
+        "text": "にじ の せん を かいてみよう"
+      },
+      {
+        "t": 43.9,
+        "text": "いろんな かたち みつけたよ"
+      }
+    ]
+  }
+}

@@ -1,0 +1,437 @@
+{
+  "id": "ja_t24_oshigoto",
+  "lang": "ja",
+  "level": 5,
+  "order": 24,
+  "title_en": "おしごと",
+  "title_vi": "Nghề nghiệp quanh bé",
+  "map_icon": "images/map/island_t24_jobs.png",
+  "words": [
+    {
+      "id": "ja_t24_oishasan",
+      "text": "おいしゃさん",
+      "reading": "oishasan",
+      "vi": "Bác sĩ",
+      "image": "images/topics/ja_t24_oshigoto/oishasan.png",
+      "audio": "audio/words/ja_t24_oishasan.mp3",
+      "sentence": "おいしゃさんが なおすよ！",
+      "sentence_audio": "audio/sentences/ja_t24_oishasan_s.mp3"
+    },
+    {
+      "id": "ja_t24_kangoshisan",
+      "text": "かんごしさん",
+      "reading": "kangoshisan",
+      "vi": "Y tá",
+      "image": "images/topics/ja_t24_oshigoto/kangoshisan.png",
+      "audio": "audio/words/ja_t24_kangoshisan.mp3",
+      "sentence": "かんごしさんが やさしいね！",
+      "sentence_audio": "audio/sentences/ja_t24_kangoshisan_s.mp3"
+    },
+    {
+      "id": "ja_t24_shouboushi",
+      "text": "しょうぼうし",
+      "reading": "shouboushi",
+      "vi": "Lính cứu hỏa",
+      "image": "images/topics/ja_t24_oshigoto/shouboushi.png",
+      "audio": "audio/words/ja_t24_shouboushi.mp3",
+      "sentence": "しょうぼうしが かっこいい！",
+      "sentence_audio": "audio/sentences/ja_t24_shouboushi_s.mp3"
+    },
+    {
+      "id": "ja_t24_keisatsukan",
+      "text": "けいさつかん",
+      "reading": "keisatsukan",
+      "vi": "Cảnh sát",
+      "image": "images/topics/ja_t24_oshigoto/keisatsukan.png",
+      "audio": "audio/words/ja_t24_keisatsukan.mp3",
+      "sentence": "けいさつかんが まもるよ！",
+      "sentence_audio": "audio/sentences/ja_t24_keisatsukan_s.mp3"
+    },
+    {
+      "id": "ja_t24_kokkusan",
+      "text": "コックさん",
+      "reading": "kokkusan",
+      "vi": "Đầu bếp",
+      "image": "images/topics/ja_t24_oshigoto/kokkusan.png",
+      "audio": "audio/words/ja_t24_kokkusan.mp3",
+      "sentence": "コックさんが じゅーじゅー！",
+      "sentence_audio": "audio/sentences/ja_t24_kokkusan_s.mp3"
+    },
+    {
+      "id": "ja_t24_nouka",
+      "text": "のうか",
+      "reading": "nouka",
+      "vi": "Nông dân",
+      "image": "images/topics/ja_t24_oshigoto/nouka.png",
+      "audio": "audio/words/ja_t24_nouka.mp3",
+      "sentence": "のうかが やさいを そだてる！",
+      "sentence_audio": "audio/sentences/ja_t24_nouka_s.mp3"
+    },
+    {
+      "id": "ja_t24_untenshu",
+      "text": "うんてんしゅ",
+      "reading": "untenshu",
+      "vi": "Tài xế",
+      "image": "images/topics/ja_t24_oshigoto/untenshu.png",
+      "audio": "audio/words/ja_t24_untenshu.mp3",
+      "sentence": "うんてんしゅが ぶーぶー！",
+      "sentence_audio": "audio/sentences/ja_t24_untenshu_s.mp3"
+    },
+    {
+      "id": "ja_t24_daikusan",
+      "text": "だいくさん",
+      "reading": "daikusan",
+      "vi": "Thợ mộc / Thợ xây",
+      "image": "images/topics/ja_t24_oshigoto/daikusan.png",
+      "audio": "audio/words/ja_t24_daikusan.mp3",
+      "sentence": "だいくさんが トントン！",
+      "sentence_audio": "audio/sentences/ja_t24_daikusan_s.mp3"
+    },
+    {
+      "id": "ja_t24_kashu",
+      "text": "かしゅ",
+      "reading": "kashu",
+      "vi": "Ca sĩ",
+      "image": "images/topics/ja_t24_oshigoto/kashu.png",
+      "audio": "audio/words/ja_t24_kashu.mp3",
+      "sentence": "かしゅが ラララ！",
+      "sentence_audio": "audio/sentences/ja_t24_kashu_s.mp3"
+    },
+    {
+      "id": "ja_t24_uchuuhikoushi",
+      "text": "うちゅうひこうし",
+      "reading": "uchuuhikoushi",
+      "vi": "Phi hành gia",
+      "image": "images/topics/ja_t24_oshigoto/uchuuhikoushi.png",
+      "audio": "audio/words/ja_t24_uchuuhikoushi.mp3",
+      "sentence": "うちゅうひこうしが ふわふわ！",
+      "sentence_audio": "audio/sentences/ja_t24_uchuuhikoushi_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_ookiku_nattara_nani",
+      "text": "おおきくなったら なに に なりたい？",
+      "audio": "audio/sentences/ja_p_ookiku_nattara_nani.mp3",
+      "vi": "Lớn lên con muốn làm gì?",
+      "pron_vi": "Ô-ki-kư nát-ta-ra na-ni ni na-ri-tai?"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t24_oshigoto_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t24_oishasan",
+        "ja_t24_kangoshisan",
+        "ja_t24_shouboushi"
+      ],
+      "sentence": "ja_p_ookiku_nattara_nani",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t24_oishasan",
+            "ja_t24_kangoshisan",
+            "ja_t24_shouboushi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t24_oishasan",
+            "ja_t24_kangoshisan",
+            "ja_t24_shouboushi"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t24_oishasan",
+            "ja_t24_kangoshisan"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_drive_car"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t24_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookiku_nattara_nani"
+        ],
+        "activity_vi": "Bố mẹ trò chuyện cùng bé về các nghề nghiệp và hỏi \"What do you want to be?\"."
+      }
+    },
+    {
+      "id": "ja_t24_oshigoto_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t24_keisatsukan",
+        "ja_t24_kokkusan",
+        "ja_t24_nouka"
+      ],
+      "sentence": "ja_p_ookiku_nattara_nani",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t24_keisatsukan",
+            "ja_t24_kokkusan",
+            "ja_t24_nouka"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t24_keisatsukan",
+            "ja_t24_kokkusan",
+            "ja_t24_nouka"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t24_keisatsukan",
+            "ja_t24_kokkusan",
+            "ja_t24_nouka"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t24_keisatsukan",
+            "ja_t24_kokkusan"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t24_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookiku_nattara_nani"
+        ],
+        "activity_vi": "Bố mẹ trò chuyện cùng bé về các nghề nghiệp và hỏi \"What do you want to be?\"."
+      }
+    },
+    {
+      "id": "ja_t24_oshigoto_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t24_untenshu",
+        "ja_t24_daikusan"
+      ],
+      "sentence": "ja_p_ookiku_nattara_nani",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t24_untenshu",
+            "ja_t24_daikusan"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t24_untenshu",
+            "ja_t24_daikusan"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t24_untenshu",
+            "ja_t24_daikusan"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t24_untenshu",
+            "ja_t24_daikusan"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_drive_car"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t24_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookiku_nattara_nani"
+        ],
+        "activity_vi": "Bố mẹ trò chuyện cùng bé về các nghề nghiệp và hỏi \"What do you want to be?\"."
+      }
+    },
+    {
+      "id": "ja_t24_oshigoto_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t24_kashu",
+        "ja_t24_uchuuhikoushi"
+      ],
+      "sentence": "ja_p_ookiku_nattara_nani",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t24_kashu",
+            "ja_t24_uchuuhikoushi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t24_oishasan",
+            "ja_t24_kangoshisan",
+            "ja_t24_shouboushi",
+            "ja_t24_keisatsukan",
+            "ja_t24_kokkusan",
+            "ja_t24_nouka",
+            "ja_t24_untenshu",
+            "ja_t24_daikusan",
+            "ja_t24_kashu",
+            "ja_t24_uchuuhikoushi"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t24_kashu",
+            "ja_t24_uchuuhikoushi"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t24_kashu",
+            "ja_t24_uchuuhikoushi"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t24_kashu",
+            "ja_t24_uchuuhikoushi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t24_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookiku_nattara_nani"
+        ],
+        "activity_vi": "Bố mẹ trò chuyện cùng bé về các nghề nghiệp và hỏi \"What do you want to be?\"."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_drive_car",
+      "text": "くるまを うんてん！ ぶーぶー！",
+      "image": "images/tpr/cmd_drive_car.png",
+      "audio": "audio/instructions/ja/ja_cmd_drive_car.mp3"
+    },
+    {
+      "id": "ja_cmd_smile_happy",
+      "text": "にっこり えがおを みせて！",
+      "image": "images/tpr/cmd_smile_happy.png",
+      "audio": "audio/instructions/ja/ja_cmd_smile_happy.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s24_oshigoto",
+    "title": "おおきくなったら なに に なろう？",
+    "audio": "audio/songs/ja_s24.mp3",
+    "cover": "images/songs/cover_s24_jobs.png",
+    "lyrics": [
+      {
+        "t": 8.3,
+        "text": "おおきくなったら なに に なろう"
+      },
+      {
+        "t": 13.2,
+        "text": "おいしゃさん と かんごしさん"
+      },
+      {
+        "t": 17.2,
+        "text": "しょうぼうし と けいさつかん"
+      },
+      {
+        "t": 21.4,
+        "text": "コックさん おいしい ごはん"
+      },
+      {
+        "t": 25.7,
+        "text": "のうか と うんてんしゅ だいくさん"
+      },
+      {
+        "t": 29.9,
+        "text": "たのしく うたう かしゅ も いいな"
+      },
+      {
+        "t": 34.1,
+        "text": "うちゅうひこうし で ほし へ いこう"
+      },
+      {
+        "t": 38.4,
+        "text": "ゆめ が いっぱい わくわく"
+      }
+    ]
+  }
+}

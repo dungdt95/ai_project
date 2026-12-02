@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../app/providers.dart';
+import '../../core/fit_content.dart';
+import '../../data/languages.dart';
 import 'screen_time_controller.dart';
 
 class BedtimeSleepScreen extends ConsumerStatefulWidget {
@@ -13,16 +16,21 @@ class BedtimeSleepScreen extends ConsumerStatefulWidget {
 }
 
 class _BedtimeSleepScreenState extends ConsumerState<BedtimeSleepScreen> {
+  late final LanguageConfig _lang = ref.read(activeLanguageConfigProvider);
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(audioProvider).instruction(
-        'audio/instructions/time_up_sleep.mp3',
-        "Yawn! I'm sleepy now. Time to rest your eyes and play outside! Bye-bye! See you tomorrow!",
-        viPath: 'audio/vi/time_up_vi.mp3',
-        viText: "Bạn Momo buồn ngủ rồi. Mình cất máy và ra ngoài chơi cùng bố mẹ nhé! Hẹn gặp bé ngày mai!",
-      );
+      final p = _lang.prompts;
+      ref
+          .read(audioProvider)
+          .instruction(
+            p.instructionPath('time_up_sleep.mp3'),
+            p.sleepSpeech,
+            viPath: 'audio/vi/time_up_vi.mp3',
+            viText: p.sleepSpeechVi,
+          );
     });
   }
 
@@ -31,7 +39,8 @@ class _BedtimeSleepScreenState extends ConsumerState<BedtimeSleepScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF1E293B), // Màu xanh tím đêm dịu mắt
       body: SafeArea(
-        child: Center(
+        child: FitContent(
+          // Màn thấp: thu nhỏ cả cụm cho vừa, nút "Chơi thêm" của phụ huynh luôn hiện.
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -43,31 +52,34 @@ class _BedtimeSleepScreenState extends ConsumerState<BedtimeSleepScreen> {
                       .animate(onPlay: (c) => c.repeat(reverse: true))
                       .scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 2.seconds),
                   const SizedBox(width: 16),
-                  const Text('🐵💤', style: TextStyle(fontSize: 90))
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .moveY(begin: 0, end: -10, duration: 1500.ms),
+                  const Text(
+                    '🐵💤',
+                    style: TextStyle(fontSize: 90),
+                  ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -10, duration: 1500.ms),
                 ],
               ),
               const SizedBox(height: 24),
-              const Text(
-                "Momo is Sleepy!",
+              Text(
+                _lang.prompts.sleepTitle,
                 style: TextStyle(
                   fontSize: 44,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFFFFD23F),
+                  color: const Color(0xFFFFD23F),
+                  locale: _lang.locale,
                 ),
               ),
               const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
-                  "Great job today! Time to rest your eyes and play outside with Mommy and Daddy.\nSee you tomorrow! 👋",
+                  _lang.prompts.sleepBody,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
                     color: Colors.white70,
                     height: 1.4,
+                    locale: _lang.locale,
                   ),
                 ),
               ),

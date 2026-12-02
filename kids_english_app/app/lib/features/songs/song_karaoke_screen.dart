@@ -1,20 +1,21 @@
 import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
+
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../core/fit_content.dart';
 import '../../core/media.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 
 class SongKaraokeScreen extends ConsumerStatefulWidget {
-  const SongKaraokeScreen({
-    super.key,
-    required this.song,
-    required this.baseDir,
-  });
+  const SongKaraokeScreen({super.key, required this.song, required this.baseDir});
 
   final Song song;
   final String? baseDir;
@@ -29,7 +30,13 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
   int _activeIndex = -1;
   bool _isPlaying = false;
 
+  /// Ngôn ngữ chốt một lần khi mở bài hát.
+  late final LanguageConfig _lang = ref.read(activeLanguageConfigProvider);
+
   final ScrollController _scrollController = ScrollController();
+
+  /// Khoá theo từng dòng lời để cuộn đúng vị trí thật (dòng có thể cao khác nhau khi xuống hàng / có phiên âm).
+  late final List<GlobalKey> _lineKeys = List.generate(widget.song.lyrics.length, (_) => GlobalKey());
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<PlayerState>? _stateSub;
   Timer? _fallbackTimer;
@@ -105,17 +112,27 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
       });
 
       // Tự động cuộn danh sách lời bài hát đưa câu đang hát ra giữa màn hình
-      if (idx != prevIdx && idx >= 0 && _scrollController.hasClients) {
-        final targetOffset = (idx * 56.0).clamp(0.0, _scrollController.position.maxScrollExtent);
-        _scrollController.animateTo(
-          targetOffset,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
-        );
+      if (idx != prevIdx && idx >= 0 && idx < _lineKeys.length) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToLine(idx));
+        // Dòng đang hát phóng to chữ trong 300ms (có thể cao thêm) → căn lại một lần sau khi phóng xong.
+        Future.delayed(const Duration(milliseconds: 380), () => _scrollToLine(idx));
       }
     } else {
       _currentPosSec = posSec;
     }
+  }
+
+  /// Cuộn khung lời để câu [idx] nằm phía trên giữa khung (còn thấy câu kế tiếp).
+  void _scrollToLine(int idx) {
+    if (!mounted || idx != _activeIndex) return;
+    final ctx = _lineKeys[idx].currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      alignment: 0.3,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _replay() {
@@ -135,6 +152,14 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
   Widget build(BuildContext context) {
     final firstT = widget.song.lyrics.isNotEmpty ? widget.song.lyrics.first.t.toDouble() : 3.0;
     final isIntro = _activeIndex < 0 && _currentPosSec < firstT;
+
+    // Co giãn theo màn hình: thiết kế gốc cho máy tính bảng (~1000×520). Điện thoại nhỏ để ngang
+    // thu nhỏ chữ/bìa và nhường thêm bề ngang cho khung lời để câu hát ít xuống dòng.
+    final screen = MediaQuery.sizeOf(context);
+    final s = math.min(screen.width / 1000, screen.height / 520).clamp(0.55, 1.0);
+    final compact = screen.width < 820;
+    final currentFont = math.max(17.0, 28 * s);
+    final otherFont = math.max(14.0, 20 * s);
 
     return Scaffold(
       backgroundColor: AppColors.sky,
@@ -157,53 +182,59 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
             ),
 
             // Tiêu đề bài hát
+            // Tên bài: luôn một dòng, tự co khi màn hẹp (không xuống dòng đè lên khung lời).
             Positioned(
-              top: 16,
+              top: 14,
               left: 80,
               right: 80,
-              child: Text(
-                widget.song.title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.ink,
+              height: 44,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.song.title,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.ink,
+                      locale: _lang.locale,
+                    ),
+                  ),
                 ),
               ),
             ),
 
             // Khu vực trình bày: Bìa bài hát (Trái) + Lời Karaoke chạy (Phải)
             Positioned.fill(
-              top: 70,
-              bottom: 20,
-              left: 32,
-              right: 32,
+              top: 64,
+              bottom: compact ? 10 : 20,
+              left: compact ? 16 : 32,
+              right: compact ? 16 : 32,
               child: Row(
                 children: [
-                  // Bìa bài hát + linh vật nhảy theo nhạc
+                  // Bìa bài hát + linh vật nhảy theo nhạc (tự thu nhỏ cho vừa chiều cao, nút Replay luôn hiện)
                   Expanded(
-                    flex: 4,
-                    child: Center(
+                    flex: compact ? 3 : 4,
+                    child: FitContent(
+                      padding: EdgeInsets.zero,
+                      designWidth: 220, // đủ chỗ cho nút Replay rồi thu nhỏ cho vừa cột
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 200,
-                            height: 200,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(32),
-                              boxShadow: const [
-                                BoxShadow(color: Colors.black12, blurRadius: 16, offset: Offset(0, 6)),
-                              ],
-                            ),
-                            padding: const EdgeInsets.all(12),
-                            child: MediaImage(
-                              widget.song.cover,
-                              baseDir: widget.baseDir,
-                              label: widget.song.title,
-                            ),
-                          )
+                                width: 200,
+                                height: 200,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(32),
+                                  boxShadow: const [
+                                    BoxShadow(color: Colors.black12, blurRadius: 16, offset: Offset(0, 6)),
+                                  ],
+                                ),
+                                padding: const EdgeInsets.all(12),
+                                child: MediaImage(widget.song.cover, baseDir: widget.baseDir, label: widget.song.title),
+                              )
                               .animate(target: _isPlaying ? 1 : 0)
                               .shake(duration: 2.seconds, hz: 1, curve: Curves.easeInOut),
                           const SizedBox(height: 16),
@@ -217,7 +248,10 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
                                 ),
                                 onPressed: _replay,
                                 icon: const Icon(Icons.replay_rounded, size: 28),
-                                label: const Text("Replay", style: TextStyle(fontSize: 20)),
+                                label: Text(
+                                  _lang.prompts.replayButton,
+                                  style: TextStyle(fontSize: 20, locale: _lang.locale),
+                                ),
                               ),
                             ],
                           ),
@@ -227,16 +261,15 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
                   ),
 
                   // Danh sách lời bài hát Karaoke
+                  SizedBox(width: compact ? 10 : 0),
                   Expanded(
-                    flex: 6,
+                    flex: compact ? 7 : 6,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      padding: EdgeInsets.symmetric(horizontal: 24 * s, vertical: 16 * s),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(28),
-                        boxShadow: const [
-                          BoxShadow(color: Colors.black12, blurRadius: 12, offset: Offset(0, 4)),
-                        ],
+                        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 12, offset: Offset(0, 4))],
                       ),
                       child: Column(
                         children: [
@@ -252,50 +285,31 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Text('🎶 ', style: TextStyle(fontSize: 20)),
-                                  Text(
-                                    'Music Intro... Ready to sing in ${(firstT - _currentPosSec).ceil().clamp(1, 15)}s! 🎵',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.orange,
+                                  Flexible(
+                                    child: Text(
+                                      _lang.prompts.introCountdown((firstT - _currentPosSec).ceil().clamp(1, 15)),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.orange,
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
                             ).animate().scale(duration: 300.ms),
                           Expanded(
-                            child: ListView.builder(
+                            // Bài hát chỉ ~8–12 dòng: dựng sẵn mọi dòng để cuộn đúng tới dòng đang hát.
+                            child: SingleChildScrollView(
+                              key: const Key('karaoke_lyrics'),
                               controller: _scrollController,
-                              itemCount: widget.song.lyrics.length,
-                              itemBuilder: (ctx, i) {
-                                final line = widget.song.lyrics[i];
-                                final isCurrent = i == _activeIndex;
-                                final isPast = i < _activeIndex;
-
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
-                                  child: AnimatedDefaultTextStyle(
-                                    duration: const Duration(milliseconds: 300),
-                                    style: TextStyle(
-                                      fontSize: isCurrent ? 28 : (isPast ? 20 : 20),
-                                      fontWeight: isCurrent ? FontWeight.w900 : FontWeight.w600,
-                                      color: isCurrent
-                                          ? AppColors.orange
-                                          : (isPast ? Colors.grey.shade600 : Colors.grey.shade400),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        if (isCurrent)
-                                          const Padding(
-                                            padding: EdgeInsets.only(right: 8),
-                                            child: Text('🎵', style: TextStyle(fontSize: 24)),
-                                          ),
-                                        Expanded(child: Text(line.text)),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (var i = 0; i < widget.song.lyrics.length; i++)
+                                    _lyricLine(i, currentFont, otherFont, s),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -307,6 +321,58 @@ class _SongKaraokeScreenState extends ConsumerState<SongKaraokeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _lyricLine(int i, double currentFont, double otherFont, double s) {
+    final line = widget.song.lyrics[i];
+    final isCurrent = i == _activeIndex;
+    final isPast = i < _activeIndex;
+    return KeyedSubtree(
+      key: _lineKeys[i],
+      child: Builder(
+        builder: (context) {
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: 8 * s),
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 300),
+              style: TextStyle(
+                fontSize: isCurrent ? currentFont : otherFont,
+                fontWeight: isCurrent ? FontWeight.w900 : FontWeight.w600,
+                color: isCurrent ? AppColors.orange : (isPast ? Colors.grey.shade600 : Colors.grey.shade400),
+                locale: _lang.locale,
+              ),
+              child: Row(
+                children: [
+                  if (isCurrent)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Text('🎵', style: TextStyle(fontSize: 24 * s)),
+                    ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(line.text),
+                        if (_lang.showReading && (line.reading ?? '').isNotEmpty)
+                          Text(
+                            line.reading!,
+                            key: const Key('lyric_reading'),
+                            style: TextStyle(
+                              fontSize: math.max(11.0, 14 * s),
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey.shade500,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

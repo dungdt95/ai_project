@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../data/languages.dart';
 import '../../data/models.dart';
 import '../activities/celebrate_activity.dart';
 import '../activities/discover_activity.dart';
@@ -31,22 +32,25 @@ class LessonPlayerScreen extends ConsumerStatefulWidget {
 class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   int _stepIndex = 0;
 
+  /// Ngôn ngữ chốt một lần khi mở bài học: câu Momo không đổi giữa chừng dù cài đặt đổi (rule S4).
+  late final LanguageConfig _lang = ref.read(activeLanguageConfigProvider);
+
   Future<bool> _confirmExit() async {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Quit lesson?', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text('Do you want to go back to the map?'),
+        title: Text(_lang.prompts.quitLessonTitle, style: TextStyle(fontWeight: FontWeight.bold, locale: _lang.locale)),
+        content: Text(_lang.prompts.quitBody, style: TextStyle(locale: _lang.locale)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('No', style: TextStyle(fontSize: 20)),
+            child: Text(_lang.prompts.no, style: TextStyle(fontSize: 20, locale: _lang.locale)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.orange),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Yes', style: TextStyle(fontSize: 20)),
+            child: Text(_lang.prompts.yes, style: TextStyle(fontSize: 20, locale: _lang.locale)),
           ),
         ],
       ),
@@ -100,12 +104,14 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       switch (currentStep.type) {
         case 'warmup':
           return WarmupActivity(
+            lang: _lang,
             lesson: lesson,
             onFinished: () => _onStepFinished(lesson, words),
             playAudio: (path, text, {viText}) => audio.instruction(path, text, viText: viText),
           );
         case 'discover':
           return DiscoverActivity(
+            lang: _lang,
             words: words,
             baseDir: topic.baseDir,
             showViHint: ref.watch(settingsProvider).viHints,
@@ -114,6 +120,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           );
         case 'tap_find':
           return TapFindActivity(
+            lang: _lang,
             words: words,
             allTopicWords: allTopicWords,
             rounds: currentStep.rounds,
@@ -129,6 +136,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           );
         case 'memory_match':
           return MemoryMatchActivity(
+            lang: _lang,
             words: words,
             baseDir: topic.baseDir,
             onFinished: () => _onStepFinished(lesson, words),
@@ -136,6 +144,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           );
         case 'drag_drop':
           return DragDropActivity(
+            lang: _lang,
             words: words,
             baseDir: topic.baseDir,
             onWordAttempt: (id, correct) {
@@ -149,6 +158,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           );
         case 'repeat_record':
           return RepeatRecordActivity(
+            lang: _lang,
             words: words,
             baseDir: topic.baseDir,
             onFinished: () => _onStepFinished(lesson, words),
@@ -161,6 +171,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           ].whereType<Command>().toList();
 
           return SimonSaysActivity(
+            lang: _lang,
             commands: cmds.isNotEmpty ? cmds : topic.commands,
             baseDir: topic.baseDir,
             onFinished: () => _onStepFinished(lesson, words),
@@ -169,6 +180,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         case 'celebrate':
           final sticker = currentStep.sticker != null ? 'images/stickers/${currentStep.sticker}.png' : null;
           return CelebrateActivity(
+            lang: _lang,
             stickerPath: sticker,
             baseDir: topic.baseDir,
             onFinished: () => _completeLesson(lesson, words),
@@ -178,7 +190,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           return Center(
             child: FilledButton(
               onPressed: () => _onStepFinished(lesson, words),
-              child: const Text('Next Step'),
+              child: Text(_lang.prompts.nextStep, style: TextStyle(locale: _lang.locale)),
             ),
           );
       }
@@ -219,7 +231,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                 top: 16,
                 left: 96,
                 right: 96,
-                child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown, // bài nhiều bước trên màn hẹp: hàng sao tự co, không tràn
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: List.generate(lesson.steps.length, (i) {

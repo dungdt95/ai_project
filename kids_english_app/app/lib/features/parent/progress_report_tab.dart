@@ -21,7 +21,7 @@ class ProgressReportTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (profileId == null) {
-      return const Center(child: Text("Please select a child profile first."));
+      return const Center(child: Text("Hãy chọn hồ sơ của bé trước."));
     }
 
     final pid = profileId!;
@@ -149,6 +149,7 @@ class _VocabularySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(reviewSummaryProvider);
     final canStart = s.canReview && s.dueOrWeakWords.isNotEmpty;
+    final lang = ref.watch(activeLanguageConfigProvider);
 
     return Card(
       elevation: 2,
@@ -158,11 +159,15 @@ class _VocabularySection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.menu_book_rounded, color: AppColors.teal, size: 28),
-                SizedBox(width: 8),
-                Text("Kho từ vựng của bé", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Icon(Icons.menu_book_rounded, color: AppColors.teal, size: 28),
+                const SizedBox(width: 8),
+                Text(
+                  "Kho từ vựng của bé (${lang.flag} ${lang.nameVi})",
+                  key: const Key('vocab_title'),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             const SizedBox(height: 16),

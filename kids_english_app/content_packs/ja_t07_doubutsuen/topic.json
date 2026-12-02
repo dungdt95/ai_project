@@ -1,0 +1,476 @@
+{
+  "id": "ja_t07_doubutsuen",
+  "lang": "ja",
+  "level": 2,
+  "order": 7,
+  "title_en": "どうぶつえん",
+  "title_vi": "Động vật sở thú",
+  "map_icon": "images/map/island_t07_wild_animals.png",
+  "words": [
+    {
+      "id": "ja_t07_raion",
+      "text": "ライオン",
+      "reading": "raion",
+      "vi": "Sư tử",
+      "image": "images/topics/ja_t07_doubutsuen/raion.png",
+      "audio": "audio/words/ja_t07_raion.mp3",
+      "sentence": "ライオンが がおー！",
+      "sentence_audio": "audio/sentences/ja_t07_raion_s.mp3"
+    },
+    {
+      "id": "ja_t07_tora",
+      "text": "とら",
+      "reading": "tora",
+      "vi": "Hổ",
+      "image": "images/topics/ja_t07_doubutsuen/tora.png",
+      "audio": "audio/words/ja_t07_tora.mp3",
+      "sentence": "とらが のしのし あるく！",
+      "sentence_audio": "audio/sentences/ja_t07_tora_s.mp3"
+    },
+    {
+      "id": "ja_t07_zou",
+      "text": "ぞう",
+      "reading": "zou",
+      "vi": "Voi",
+      "image": "images/topics/ja_t07_doubutsuen/zou.png",
+      "audio": "audio/words/ja_t07_zou.mp3",
+      "sentence": "ぞうの はなは ながいね！",
+      "sentence_audio": "audio/sentences/ja_t07_zou_s.mp3"
+    },
+    {
+      "id": "ja_t07_saru",
+      "text": "さる",
+      "reading": "saru",
+      "vi": "Khỉ",
+      "image": "images/topics/ja_t07_doubutsuen/saru.png",
+      "audio": "audio/words/ja_t07_saru.mp3",
+      "sentence": "さるが きーきー ジャンプ！",
+      "sentence_audio": "audio/sentences/ja_t07_saru_s.mp3"
+    },
+    {
+      "id": "ja_t07_kuma",
+      "text": "くま",
+      "reading": "kuma",
+      "vi": "Gấu",
+      "image": "images/topics/ja_t07_doubutsuen/kuma.png",
+      "audio": "audio/words/ja_t07_kuma.mp3",
+      "sentence": "くまが のっしのっし！",
+      "sentence_audio": "audio/sentences/ja_t07_kuma_s.mp3"
+    },
+    {
+      "id": "ja_t07_kirin",
+      "text": "きりん",
+      "reading": "kirin",
+      "vi": "Hươu cao cổ",
+      "image": "images/topics/ja_t07_doubutsuen/kirin.png",
+      "audio": "audio/words/ja_t07_kirin.mp3",
+      "sentence": "きりんの くびは ながいね！",
+      "sentence_audio": "audio/sentences/ja_t07_kirin_s.mp3"
+    },
+    {
+      "id": "ja_t07_shimauma",
+      "text": "しまうま",
+      "reading": "shimauma",
+      "vi": "Ngựa vằn",
+      "image": "images/topics/ja_t07_doubutsuen/shimauma.png",
+      "audio": "audio/words/ja_t07_shimauma.mp3",
+      "sentence": "しまうまが しましま！",
+      "sentence_audio": "audio/sentences/ja_t07_shimauma_s.mp3"
+    },
+    {
+      "id": "ja_t07_kaba",
+      "text": "かば",
+      "reading": "kaba",
+      "vi": "Hà mã",
+      "image": "images/topics/ja_t07_doubutsuen/kaba.png",
+      "audio": "audio/words/ja_t07_kaba.mp3",
+      "sentence": "かばが ざぶーん！",
+      "sentence_audio": "audio/sentences/ja_t07_kaba_s.mp3"
+    },
+    {
+      "id": "ja_t07_wani",
+      "text": "わに",
+      "reading": "wani",
+      "vi": "Cá sấu",
+      "image": "images/topics/ja_t07_doubutsuen/wani.png",
+      "audio": "audio/words/ja_t07_wani.mp3",
+      "sentence": "わにが がぶがぶ！",
+      "sentence_audio": "audio/sentences/ja_t07_wani_s.mp3"
+    },
+    {
+      "id": "ja_t07_hebi",
+      "text": "へび",
+      "reading": "hebi",
+      "vi": "Rắn",
+      "image": "images/topics/ja_t07_doubutsuen/hebi.png",
+      "audio": "audio/words/ja_t07_hebi.mp3",
+      "sentence": "へびが にょろにょろ！",
+      "sentence_audio": "audio/sentences/ja_t07_hebi_s.mp3"
+    },
+    {
+      "id": "ja_t07_panda",
+      "text": "パンダ",
+      "reading": "panda",
+      "vi": "Gấu trúc",
+      "image": "images/topics/ja_t07_doubutsuen/panda.png",
+      "audio": "audio/words/ja_t07_panda.mp3",
+      "sentence": "パンダが もぐもぐ たけを たべる！",
+      "sentence_audio": "audio/sentences/ja_t07_panda_s.mp3"
+    },
+    {
+      "id": "ja_t07_koara",
+      "text": "コアラ",
+      "reading": "koara",
+      "vi": "Gấu túi Koala",
+      "image": "images/topics/ja_t07_doubutsuen/koara.png",
+      "audio": "audio/words/ja_t07_koara.mp3",
+      "sentence": "コアラが うとうと ねてるよ！",
+      "sentence_audio": "audio/sentences/ja_t07_koara_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_doubutsuen_ni_ikou",
+      "text": "どうぶつえん に いこう！",
+      "audio": "audio/sentences/ja_p_doubutsuen_ni_ikou.mp3",
+      "vi": "Cùng đi sở thú nào!",
+      "pron_vi": "Đô-bư-tsư-ên ni i-kô!"
+    },
+    {
+      "id": "ja_p_ookii_zou",
+      "text": "おおきい ぞう だよ！",
+      "audio": "audio/sentences/ja_p_ookii_zou.mp3",
+      "vi": "Chú voi to quá!",
+      "pron_vi": "Ô-ki dô đa-dô!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t07_doubutsuen_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t07_raion",
+        "ja_t07_tora",
+        "ja_t07_zou"
+      ],
+      "sentence": "ja_p_doubutsuen_ni_ikou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t07_raion",
+            "ja_t07_tora",
+            "ja_t07_zou"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t07_raion",
+            "ja_t07_tora",
+            "ja_t07_zou"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t07_raion",
+            "ja_t07_tora"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_roar_lion"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t07_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_doubutsuen_ni_ikou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé bắt chước tiếng kêu và dáng đi của các con vật trong sở thú."
+      }
+    },
+    {
+      "id": "ja_t07_doubutsuen_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t07_saru",
+        "ja_t07_kuma",
+        "ja_t07_kirin"
+      ],
+      "sentence": "ja_p_ookii_zou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t07_saru",
+            "ja_t07_kuma",
+            "ja_t07_kirin"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t07_saru",
+            "ja_t07_kuma",
+            "ja_t07_kirin"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t07_saru",
+            "ja_t07_kuma",
+            "ja_t07_kirin"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t07_saru",
+            "ja_t07_kuma"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_reach_tall"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t07_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookii_zou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé bắt chước tiếng kêu và dáng đi của các con vật trong sở thú."
+      }
+    },
+    {
+      "id": "ja_t07_doubutsuen_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t07_shimauma",
+        "ja_t07_kaba",
+        "ja_t07_wani"
+      ],
+      "sentence": "ja_p_doubutsuen_ni_ikou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t07_shimauma",
+            "ja_t07_kaba",
+            "ja_t07_wani"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t07_shimauma",
+            "ja_t07_kaba",
+            "ja_t07_wani"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t07_shimauma",
+            "ja_t07_kaba",
+            "ja_t07_wani"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t07_shimauma",
+            "ja_t07_kaba",
+            "ja_t07_wani"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_roar_lion"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t07_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_doubutsuen_ni_ikou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé bắt chước tiếng kêu và dáng đi của các con vật trong sở thú."
+      }
+    },
+    {
+      "id": "ja_t07_doubutsuen_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t07_hebi",
+        "ja_t07_panda",
+        "ja_t07_koara"
+      ],
+      "sentence": "ja_p_ookii_zou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t07_hebi",
+            "ja_t07_panda",
+            "ja_t07_koara"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t07_raion",
+            "ja_t07_tora",
+            "ja_t07_zou",
+            "ja_t07_saru",
+            "ja_t07_kuma",
+            "ja_t07_kirin",
+            "ja_t07_shimauma",
+            "ja_t07_kaba",
+            "ja_t07_wani",
+            "ja_t07_hebi",
+            "ja_t07_panda",
+            "ja_t07_koara"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t07_hebi",
+            "ja_t07_panda",
+            "ja_t07_koara"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t07_hebi",
+            "ja_t07_panda",
+            "ja_t07_koara"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t07_hebi",
+            "ja_t07_panda",
+            "ja_t07_koara"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_reach_tall"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t07_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookii_zou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé bắt chước tiếng kêu và dáng đi của các con vật trong sở thú."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_roar_lion",
+      "text": "ライオンみたいに がおー！",
+      "image": "images/tpr/cmd_roar_lion.png",
+      "audio": "audio/instructions/ja/ja_cmd_roar_lion.mp3"
+    },
+    {
+      "id": "ja_cmd_reach_tall",
+      "text": "きりんさんみたいに のびー！",
+      "image": "images/tpr/cmd_reach_tall.png",
+      "audio": "audio/instructions/ja/ja_cmd_reach_tall.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s07_doubutsuen",
+    "title": "どうぶつえん へ いこう！",
+    "audio": "audio/songs/ja_s07.mp3",
+    "cover": "images/songs/cover_s07_zoo.png",
+    "lyrics": [
+      {
+        "t": 1.9,
+        "text": "さあ どうぶつえん へ いこうよ"
+      },
+      {
+        "t": 6.6,
+        "text": "ライオン ガオー かっこいい"
+      },
+      {
+        "t": 10.8,
+        "text": "ぞうさん パオーン ながい はな"
+      },
+      {
+        "t": 15.2,
+        "text": "きりんさん くび が たかいね"
+      },
+      {
+        "t": 19.2,
+        "text": "さるさん ウキキ き に のぼる"
+      },
+      {
+        "t": 23.6,
+        "text": "パンダ と コアラ ふわふわ"
+      },
+      {
+        "t": 27.7,
+        "text": "しまうま かば わに も いるよ"
+      },
+      {
+        "t": 32.2,
+        "text": "どうぶつえん は たのしいね"
+      }
+    ]
+  }
+}

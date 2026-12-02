@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
+import 'languages.dart';
 import 'pack_installer.dart';
 
 /// Khoá API tuỳ chọn (chỉ dùng khi chưa đăng nhập; thư mục Drive phải chia sẻ "Anyone with the link").
@@ -130,22 +131,27 @@ class DriveSyncResult {
     required this.status,
     this.installed = 0,
     this.upToDate = 0,
+    this.skipped = 0,
     this.errors = const [],
     this.message,
   });
   final DriveAccessStatus status;
   final int installed;
   final int upToDate;
+
+  /// Số gói bỏ qua vì ngôn ngữ nằm ngoài tập cho phép (không phải lỗi).
+  final int skipped;
   final List<String> errors;
   final String? message;
 }
 
 class _Candidate {
-  _Candidate({required this.key, required this.file, required this.version, required this.fromIndex});
+  _Candidate({required this.key, required this.file, required this.version, required this.fromIndex, required this.lang});
   final String key;
   final DriveFile file;
   final int version;
   final bool fromIndex;
+  final String lang;
 }
 
 /// Logic Drive REST v3: kiểm tra quyền, đọc index.json, tải & cài gói.
@@ -255,7 +261,10 @@ class DriveSyncService {
   }
 
   /// Kiểm tra & nạp các gói mới/cập nhật. Không ném lỗi — mọi vấn đề nằm trong kết quả.
-  Future<DriveSyncResult> syncNow({void Function(String message)? onProgress}) async {
+  ///
+  /// [allowedLangs] != null: bỏ qua gói có `lang` ngoài tập này (đếm vào [DriveSyncResult.skipped]).
+  /// Gói có trong index.json lấy `lang` từ index (thiếu = 'en'); file ngoài index suy từ tiền tố tên file `<code>_`.
+  Future<DriveSyncResult> syncNow({void Function(String message)? onProgress, Set<String>? allowedLangs}) async {
     void say(String m) => onProgress?.call(m);
     try {
       say('Đang kiểm tra quyền truy cập...');
@@ -285,7 +294,14 @@ class DriveSyncService {
                 errors.add('$id: không thấy file $fileName trong thư mục');
                 continue;
               }
-              candidates.add(_Candidate(key: id, file: f, version: version, fromIndex: true));
+              final lang = (m['lang'] as String?)?.trim();
+              candidates.add(_Candidate(
+                key: id,
+                file: f,
+                version: version,
+                fromIndex: true,
+                lang: lang == null || lang.isEmpty ? kEnglish.code : lang,
+              ));
             } catch (e) {
               errors.add('index.json: mục gói không hợp lệ ($e)');
             }
@@ -298,13 +314,25 @@ class DriveSyncService {
         if (!_isPackFile(f.name) || inIndex.contains(f.name)) continue;
         final t = f.modifiedTime;
         if (t == null) continue;
-        candidates.add(_Candidate(key: _baseName(f.name), file: f, version: t.millisecondsSinceEpoch, fromIndex: false));
+        final key = _baseName(f.name);
+        candidates.add(_Candidate(
+          key: key,
+          file: f,
+          version: t.millisecondsSinceEpoch,
+          fromIndex: false,
+          lang: LanguageRegistry.inferFromName(key),
+        ));
       }
 
       final versions = readVersions();
       var installed = 0;
       var upToDate = 0;
+      var skipped = 0;
       for (final c in candidates) {
+        if (allowedLangs != null && !allowedLangs.contains(c.lang)) {
+          skipped++;
+          continue;
+        }
         final cur = versions[c.key];
         final needs = cur == null || cur < c.version || (c.fromIndex && !installer.isInstalled(c.key));
         if (!needs) {
@@ -325,18 +353,18 @@ class DriveSyncService {
           errors.add('${c.key}: $e');
         }
       }
-      return DriveSyncResult(status: DriveAccessStatus.ready, installed: installed, upToDate: upToDate, errors: errors);
+      return DriveSyncResult(status: DriveAccessStatus.ready, installed: installed, upToDate: upToDate, skipped: skipped, errors: errors);
     } catch (e) {
       return DriveSyncResult(status: DriveAccessStatus.error, errors: ['$e'], message: '$e');
     }
   }
 
   /// Đồng bộ ngầm: chỉ dùng đăng nhập im lặng; không bao giờ ném lỗi. Trả số gói đã cài.
-  Future<int> syncInBackground() async {
+  Future<int> syncInBackground({Set<String>? allowedLangs}) async {
     try {
       if (_account == null) await signInSilently();
       if (!_canRequest) return 0;
-      final r = await syncNow();
+      final r = await syncNow(allowedLangs: allowedLangs);
       return r.status == DriveAccessStatus.ready ? r.installed : 0;
     } catch (_) {
       return 0;

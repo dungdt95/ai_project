@@ -1,0 +1,432 @@
+{
+  "id": "ja_t03_kazu",
+  "lang": "ja",
+  "level": 1,
+  "order": 3,
+  "title_en": "かず 1–10",
+  "title_vi": "Số đếm 1–10",
+  "map_icon": "images/map/island_t03_numbers.png",
+  "words": [
+    {
+      "id": "ja_t03_ichi",
+      "text": "いち",
+      "reading": "ichi",
+      "vi": "Một (1)",
+      "image": "images/topics/ja_t03_kazu/ichi.png",
+      "audio": "audio/words/ja_t03_ichi.mp3",
+      "sentence": "いち！ ひとつ だね！",
+      "sentence_audio": "audio/sentences/ja_t03_ichi_s.mp3"
+    },
+    {
+      "id": "ja_t03_ni",
+      "text": "に",
+      "reading": "ni",
+      "vi": "Hai (2)",
+      "image": "images/topics/ja_t03_kazu/ni.png",
+      "audio": "audio/words/ja_t03_ni.mp3",
+      "sentence": "に！ ふたつ、ぴょんぴょん！",
+      "sentence_audio": "audio/sentences/ja_t03_ni_s.mp3"
+    },
+    {
+      "id": "ja_t03_san",
+      "text": "さん",
+      "reading": "san",
+      "vi": "Ba (3)",
+      "image": "images/topics/ja_t03_kazu/san.png",
+      "audio": "audio/words/ja_t03_san.mp3",
+      "sentence": "さん！ みっつ、パチパチ！",
+      "sentence_audio": "audio/sentences/ja_t03_san_s.mp3"
+    },
+    {
+      "id": "ja_t03_yon",
+      "text": "よん",
+      "reading": "yon",
+      "vi": "Bốn (4)",
+      "image": "images/topics/ja_t03_kazu/yon.png",
+      "audio": "audio/words/ja_t03_yon.mp3",
+      "sentence": "よん！ よっつ、トントン！",
+      "sentence_audio": "audio/sentences/ja_t03_yon_s.mp3"
+    },
+    {
+      "id": "ja_t03_go",
+      "text": "ご",
+      "reading": "go",
+      "vi": "Năm (5)",
+      "image": "images/topics/ja_t03_kazu/go.png",
+      "audio": "audio/words/ja_t03_go.mp3",
+      "sentence": "ご！ いつつ、ぎゅっ！",
+      "sentence_audio": "audio/sentences/ja_t03_go_s.mp3"
+    },
+    {
+      "id": "ja_t03_roku",
+      "text": "ろく",
+      "reading": "roku",
+      "vi": "Sáu (6)",
+      "image": "images/topics/ja_t03_kazu/roku.png",
+      "audio": "audio/words/ja_t03_roku.mp3",
+      "sentence": "ろく！ むっつ、ころころ！",
+      "sentence_audio": "audio/sentences/ja_t03_roku_s.mp3"
+    },
+    {
+      "id": "ja_t03_nana",
+      "text": "なな",
+      "reading": "nana",
+      "vi": "Bảy (7)",
+      "image": "images/topics/ja_t03_kazu/nana.png",
+      "audio": "audio/words/ja_t03_nana.mp3",
+      "sentence": "なな！ ななつ、キラキラ！",
+      "sentence_audio": "audio/sentences/ja_t03_nana_s.mp3"
+    },
+    {
+      "id": "ja_t03_hachi",
+      "text": "はち",
+      "reading": "hachi",
+      "vi": "Tám (8)",
+      "image": "images/topics/ja_t03_kazu/hachi.png",
+      "audio": "audio/words/ja_t03_hachi.mp3",
+      "sentence": "はち！ やっつ、わくわく！",
+      "sentence_audio": "audio/sentences/ja_t03_hachi_s.mp3"
+    },
+    {
+      "id": "ja_t03_kyuu",
+      "text": "きゅう",
+      "reading": "kyuu",
+      "vi": "Chín (9)",
+      "image": "images/topics/ja_t03_kazu/kyuu.png",
+      "audio": "audio/words/ja_t03_kyuu.mp3",
+      "sentence": "きゅう！ ここのつ、ぴかぴか！",
+      "sentence_audio": "audio/sentences/ja_t03_kyuu_s.mp3"
+    },
+    {
+      "id": "ja_t03_juu",
+      "text": "じゅう",
+      "reading": "juu",
+      "vi": "Mười (10)",
+      "image": "images/topics/ja_t03_kazu/juu.png",
+      "audio": "audio/words/ja_t03_juu.mp3",
+      "sentence": "じゅう！ とお、やったー！",
+      "sentence_audio": "audio/sentences/ja_t03_juu_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_issho_ni_kazoeyou",
+      "text": "いっしょに かぞえよう！ いち、に、さん！",
+      "audio": "audio/sentences/ja_p_issho_ni_kazoeyou.mp3",
+      "vi": "Cùng đếm nào! Một, hai, ba!",
+      "pron_vi": "Ít-sô-ni ka-dô-ê-dô! I-chi, ni, xan!"
+    },
+    {
+      "id": "ja_p_ikutsu_arukana",
+      "text": "いくつ あるかな？ ご！",
+      "audio": "audio/sentences/ja_p_ikutsu_arukana.mp3",
+      "vi": "Có mấy cái nhỉ? Năm!",
+      "pron_vi": "I-kư-tsư a-rư ka-na? Gô!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t03_kazu_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t03_ichi",
+        "ja_t03_ni",
+        "ja_t03_san"
+      ],
+      "sentence": "ja_p_issho_ni_kazoeyou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t03_ichi",
+            "ja_t03_ni",
+            "ja_t03_san"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t03_ichi",
+            "ja_t03_ni",
+            "ja_t03_san"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t03_ichi",
+            "ja_t03_ni",
+            "ja_t03_san"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t03_ichi",
+            "ja_t03_ni"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t03_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_issho_ni_kazoeyou"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t03_kazu_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t03_yon",
+        "ja_t03_go",
+        "ja_t03_roku"
+      ],
+      "sentence": "ja_p_ikutsu_arukana",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t03_yon",
+            "ja_t03_go",
+            "ja_t03_roku"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t03_yon",
+            "ja_t03_go",
+            "ja_t03_roku"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t03_yon",
+            "ja_t03_go",
+            "ja_t03_roku"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t03_yon",
+            "ja_t03_go"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t03_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ikutsu_arukana"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t03_kazu_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t03_nana",
+        "ja_t03_hachi",
+        "ja_t03_kyuu"
+      ],
+      "sentence": "ja_p_issho_ni_kazoeyou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t03_nana",
+            "ja_t03_hachi",
+            "ja_t03_kyuu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t03_nana",
+            "ja_t03_hachi",
+            "ja_t03_kyuu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t03_nana",
+            "ja_t03_hachi",
+            "ja_t03_kyuu"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t03_nana",
+            "ja_t03_hachi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t03_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_issho_ni_kazoeyou"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t03_kazu_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t03_juu"
+      ],
+      "sentence": "ja_p_issho_ni_kazoeyou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t03_juu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t03_juu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t03_juu"
+          ],
+          "pairs": 1
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t03_juu"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t03_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_issho_ni_kazoeyou"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_jump_high",
+      "text": "たかく ジャンプ！",
+      "image": "images/tpr/cmd_jump_high.png",
+      "audio": "audio/instructions/ja/ja_cmd_jump_high.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s03_kazu",
+    "title": "いち に さん！キラキラ ほし",
+    "audio": "audio/songs/ja_s03.mp3",
+    "cover": "images/songs/cover_s03_numbers.png",
+    "lyrics": [
+      {
+        "t": 1.6,
+        "text": "いち に さん で て を たたこう"
+      },
+      {
+        "t": 6.2,
+        "text": "よん ご ろく で ぴょんぴょん"
+      },
+      {
+        "t": 10.8,
+        "text": "なな はち きゅう で くるくる"
+      },
+      {
+        "t": 15.4,
+        "text": "じゅう で おおきく バンザイ"
+      },
+      {
+        "t": 19.9,
+        "text": "いち に さん し ご"
+      },
+      {
+        "t": 22,
+        "text": "ろく なな はち きゅう じゅう"
+      },
+      {
+        "t": 27.4,
+        "text": "キラキラ おほしさま かぞえよう"
+      },
+      {
+        "t": 32.5,
+        "text": "じょうず に かぞえたよ やったね"
+      }
+    ]
+  }
+}

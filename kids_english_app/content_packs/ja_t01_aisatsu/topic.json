@@ -1,0 +1,438 @@
+{
+  "id": "ja_t01_aisatsu",
+  "lang": "ja",
+  "level": 1,
+  "order": 1,
+  "title_en": "あいさつ",
+  "title_vi": "Chào hỏi & Phép lịch sự",
+  "map_icon": "images/map/island_t01_hello.png",
+  "words": [
+    {
+      "id": "ja_t01_ohayou",
+      "text": "おはよう",
+      "reading": "ohayou",
+      "vi": "Chào buổi sáng",
+      "image": "images/topics/ja_t01_aisatsu/ohayou.png",
+      "audio": "audio/words/ja_t01_ohayou.mp3",
+      "sentence": "おはよう！ あさだね！",
+      "sentence_audio": "audio/sentences/ja_t01_ohayou_s.mp3"
+    },
+    {
+      "id": "ja_t01_konnichiwa",
+      "text": "こんにちは",
+      "reading": "konnichiwa",
+      "vi": "Xin chào ban ngày",
+      "image": "images/topics/ja_t01_aisatsu/konnichiwa.png",
+      "audio": "audio/words/ja_t01_konnichiwa.mp3",
+      "sentence": "こんにちは！ げんき？",
+      "sentence_audio": "audio/sentences/ja_t01_konnichiwa_s.mp3"
+    },
+    {
+      "id": "ja_t01_sayounara",
+      "text": "さようなら",
+      "reading": "sayounara",
+      "vi": "Tạm biệt",
+      "image": "images/topics/ja_t01_aisatsu/sayounara.png",
+      "audio": "audio/words/ja_t01_sayounara.mp3",
+      "sentence": "さようなら！ またね！",
+      "sentence_audio": "audio/sentences/ja_t01_sayounara_s.mp3"
+    },
+    {
+      "id": "ja_t01_oyasumi",
+      "text": "おやすみ",
+      "reading": "oyasumi",
+      "vi": "Chúc ngủ ngon",
+      "image": "images/topics/ja_t01_aisatsu/oyasumi.png",
+      "audio": "audio/words/ja_t01_oyasumi.mp3",
+      "sentence": "おやすみ！ いい ゆめを！",
+      "sentence_audio": "audio/sentences/ja_t01_oyasumi_s.mp3"
+    },
+    {
+      "id": "ja_t01_arigatou",
+      "text": "ありがとう",
+      "reading": "arigatou",
+      "vi": "Cảm ơn",
+      "image": "images/topics/ja_t01_aisatsu/arigatou.png",
+      "audio": "audio/words/ja_t01_arigatou.mp3",
+      "sentence": "ありがとう！ うれしいな！",
+      "sentence_audio": "audio/sentences/ja_t01_arigatou_s.mp3"
+    },
+    {
+      "id": "ja_t01_gomen_ne",
+      "text": "ごめんね",
+      "reading": "gomen ne",
+      "vi": "Xin lỗi",
+      "image": "images/topics/ja_t01_aisatsu/gomen_ne.png",
+      "audio": "audio/words/ja_t01_gomen_ne.mp3",
+      "sentence": "ごめんね！ ゆるしてね！",
+      "sentence_audio": "audio/sentences/ja_t01_gomen_ne_s.mp3"
+    },
+    {
+      "id": "ja_t01_hai",
+      "text": "はい",
+      "reading": "hai",
+      "vi": "Vâng / Có ạ",
+      "image": "images/topics/ja_t01_aisatsu/hai.png",
+      "audio": "audio/words/ja_t01_hai.mp3",
+      "sentence": "はい！ げんきに おへんじ！",
+      "sentence_audio": "audio/sentences/ja_t01_hai_s.mp3"
+    },
+    {
+      "id": "ja_t01_iie",
+      "text": "いいえ",
+      "reading": "iie",
+      "vi": "Không ạ",
+      "image": "images/topics/ja_t01_aisatsu/iie.png",
+      "audio": "audio/words/ja_t01_iie.mp3",
+      "sentence": "いいえ、ちがうよ！",
+      "sentence_audio": "audio/sentences/ja_t01_iie_s.mp3"
+    },
+    {
+      "id": "ja_t01_itadakimasu",
+      "text": "いただきます",
+      "reading": "itadakimasu",
+      "vi": "Con xin mời cơm",
+      "image": "images/topics/ja_t01_aisatsu/itadakimasu.png",
+      "audio": "audio/words/ja_t01_itadakimasu.mp3",
+      "sentence": "いただきます！ もぐもぐ！",
+      "sentence_audio": "audio/sentences/ja_t01_itadakimasu_s.mp3"
+    },
+    {
+      "id": "ja_t01_gochisousama",
+      "text": "ごちそうさま",
+      "reading": "gochisousama",
+      "vi": "Cảm ơn vì bữa ăn ngon",
+      "image": "images/topics/ja_t01_aisatsu/gochisousama.png",
+      "audio": "audio/words/ja_t01_gochisousama.mp3",
+      "sentence": "ごちそうさま！ おいしかったね！",
+      "sentence_audio": "audio/sentences/ja_t01_gochisousama_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_ohayou_genki",
+      "text": "おはよう！げんき？",
+      "audio": "audio/sentences/ja_p_ohayou_genki.mp3",
+      "vi": "Chào buổi sáng! Con khỏe không?",
+      "pron_vi": "Ô-ha-dô! Gên-ki?"
+    },
+    {
+      "id": "ja_p_arigatou_douitashimashite",
+      "text": "ありがとう！どういたしまして！",
+      "audio": "audio/sentences/ja_p_arigatou_douitashimashite.mp3",
+      "vi": "Cảm ơn! Không có gì!",
+      "pron_vi": "A-ri-ga-tô! Đô-i-ta-si-ma-si-tê!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t01_aisatsu_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t01_ohayou",
+        "ja_t01_konnichiwa",
+        "ja_t01_sayounara"
+      ],
+      "sentence": "ja_p_ohayou_genki",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t01_ohayou",
+            "ja_t01_konnichiwa",
+            "ja_t01_sayounara"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t01_ohayou",
+            "ja_t01_konnichiwa",
+            "ja_t01_sayounara"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t01_ohayou",
+            "ja_t01_konnichiwa"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_wave_hello"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t01_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ohayou_genki"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t01_aisatsu_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t01_oyasumi",
+        "ja_t01_arigatou",
+        "ja_t01_gomen_ne"
+      ],
+      "sentence": "ja_p_arigatou_douitashimashite",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t01_oyasumi",
+            "ja_t01_arigatou",
+            "ja_t01_gomen_ne"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t01_oyasumi",
+            "ja_t01_arigatou",
+            "ja_t01_gomen_ne"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t01_oyasumi",
+            "ja_t01_arigatou",
+            "ja_t01_gomen_ne"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t01_oyasumi",
+            "ja_t01_arigatou"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_wave_hello"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t01_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_arigatou_douitashimashite"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t01_aisatsu_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t01_hai",
+        "ja_t01_iie"
+      ],
+      "sentence": "ja_p_ohayou_genki",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t01_hai",
+            "ja_t01_iie"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t01_hai",
+            "ja_t01_iie"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t01_hai",
+            "ja_t01_iie"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t01_hai",
+            "ja_t01_iie"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_wave_hello"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t01_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ohayou_genki"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t01_aisatsu_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t01_itadakimasu",
+        "ja_t01_gochisousama"
+      ],
+      "sentence": "ja_p_arigatou_douitashimashite",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t01_itadakimasu",
+            "ja_t01_gochisousama"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t01_ohayou",
+            "ja_t01_konnichiwa",
+            "ja_t01_sayounara",
+            "ja_t01_oyasumi",
+            "ja_t01_arigatou",
+            "ja_t01_gomen_ne",
+            "ja_t01_hai",
+            "ja_t01_iie",
+            "ja_t01_itadakimasu",
+            "ja_t01_gochisousama"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t01_itadakimasu",
+            "ja_t01_gochisousama"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t01_itadakimasu",
+            "ja_t01_gochisousama"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t01_itadakimasu",
+            "ja_t01_gochisousama"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_wave_hello"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t01_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_arigatou_douitashimashite"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_wave_hello",
+      "text": "てを ふって！ こんにちは！",
+      "image": "images/tpr/cmd_wave_hello.png",
+      "audio": "audio/instructions/ja/ja_cmd_wave_hello.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s01_aisatsu",
+    "title": "おはよう！モモの あいさつ",
+    "audio": "audio/songs/ja_s01.mp3",
+    "cover": "images/songs/cover_s01_hello.png",
+    "lyrics": [
+      {
+        "t": 6.4,
+        "text": "おはよう おはよう あさ だよ"
+      },
+      {
+        "t": 10.6,
+        "text": "こんにちは こんにちは げんき かな"
+      },
+      {
+        "t": 15,
+        "text": "ありがとう ありがとう にこにこ"
+      },
+      {
+        "t": 19,
+        "text": "ごめんね ごめんね なかよし"
+      },
+      {
+        "t": 23.7,
+        "text": "いただきます もぐもぐ ごはん"
+      },
+      {
+        "t": 27.8,
+        "text": "ごちそうさま おいしかったね"
+      },
+      {
+        "t": 32.2,
+        "text": "またね またね て を ふろう"
+      },
+      {
+        "t": 36.4,
+        "text": "おやすみ おやすみ バイバイ"
+      }
+    ]
+  }
+}

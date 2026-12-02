@@ -18,11 +18,11 @@ This skill integrates an MP3 song file into any topic (`t01` through `t25`) of t
 1. **Run DSP Vocal Envelope & Onset Analysis (`integrate_song.js`)**:
    - To copy a new MP3 and analyze it:
      ```powershell
-     node c:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js "<topic>" "<mp3_file_path>"
+     node D:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js "<topic>" "<mp3_file_path>"
      ```
    - Or to analyze already-copied song(s) (`app/assets/audio/songs/` for t01..t05, `content_packs/<topic_id>/audio/songs/` for t06..t25):
      ```powershell
-     node c:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --analyze t06 t07
+     node D:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --analyze t06 t07
      ```
    - The script filters strictly to the human singing formant band (`320Hz–3400Hz`), removes stereo side instruments (`Mid - 0.78 * Side`), and outputs:
      - **First Vocal Entry (`~X.Xs`)** and **Last Vocal Exit (`~Y.Ys`)**
@@ -31,7 +31,7 @@ This skill integrates an MP3 song file into any topic (`t01` through `t25`) of t
      - **0.2s Stereo Center-Vocal Envelope** with `<-- ONSET` and `(pause/inst)` markers.
 1. **Run DSP Vocal Envelope & Bar-Grid Proposal (`integrate_song.js`)**:
    ```powershell
-   node c:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --analyze t06
+   node D:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --analyze t06
    ```
    The script isolates the center vocal band (`320Hz–3400Hz`, `Mid - 0.85 * Side`), detects `First Vocal Entry`, `Last Vocal Exit`, `Estimated Tempo`, and prints `Suggested 8-Line Timestamps (Bar-Grid DSP)`.
 
@@ -45,19 +45,19 @@ This skill integrates an MP3 song file into any topic (`t01` through `t25`) of t
        - **Repeated lines or extra sung phrases**: if the singer repeats a chorus or line in the MP3, include or adjust the lyric lines in `song.lyrics` so the text on screen always matches what the singer is singing at that timestamp.
 2. **Slice Short Verification Clips (`--slice`) & Listen via `read_file`**:
    ```powershell
-   node c:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --slice t06
+   node D:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --slice t06
    ```
    - This creates 8 short 2–3s MP3 clips (`L1_<t1>s.mp3` .. `L8_<t8>s.mp3`) in `scratch/clips_verify/<topic_id>/`.
    - Call `read_file` on the sliced clips (e.g. `L1`, `L3`, `L5`, `L7`, `L8` — short 2.5s clips, NOT full 60s songs!).
    - Because each clip's filename states its exact start timestamp, you immediately hear if a line starts on beat or is early/late by `X.Xs` — adjust accordingly and re-slice if needed.
 
 3. **Update Topic JSON & Re-pack `.bvpack` (if topic is `t06`..`t25`)**:
-   - Built-in topics (`t01`..`t05`): edit `c:\workspace\ai_project\kids_english_app\app\assets\content\topics\<topic>.json` (`song.lyrics`) with the calibrated `t` values and verified lyric text.
-   - Expansion packs (`t06`..`t25`) are NOT in the app source: edit `c:\workspace\ai_project\kids_english_app\content_packs\<topic_id>\topic.json` (the song MP3 lives in `content_packs\<topic_id>\audio\songs\`). Never copy them back into `app/assets`.
+   - Built-in topics (`t01`..`t05`): edit `D:\workspace\ai_project\kids_english_app\app\assets\content\topics\<topic>.json` (`song.lyrics`) with the calibrated `t` values and verified lyric text.
+   - Expansion packs (`t06`..`t25`) are NOT in the app source: edit `D:\workspace\ai_project\kids_english_app\content_packs\<topic_id>\topic.json` (the song MP3 lives in `content_packs\<topic_id>\audio\songs\`). Never copy them back into `app/assets`.
    - Then re-pack (step 4).
 3. **Apply Verified Timestamps (`--apply`)**:
    ```powershell
-   node c:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --apply t06 5.2,7.6,10.0,12.4,14.8,17.2,19.6,23.4
+   node D:\workspace\ai_project\.agents\skills\integrate-song\scripts\integrate_song.js --apply t06 5.2,7.6,10.0,12.4,14.8,17.2,19.6,23.4
    ```
 
 4. **Re-pack `.bvpack` (for `t06`..`t25`)**:

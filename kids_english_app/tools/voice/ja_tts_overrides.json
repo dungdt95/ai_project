@@ -1,0 +1,19 @@
+{
+  "_note": "Văn bản dùng riêng cho TTS (đồng âm/trợ từ dễ đọc sai khi chỉ có kana). Khóa = id từ hoặc <id>_s cho câu ví dụ, hoặc id câu phụ huynh. Không đổi chữ hiển thị trong topic.json.",
+  "ja_t03_ichi": "一", "ja_t03_ni": "二", "ja_t03_san": "三", "ja_t03_yon": "四", "ja_t03_go": "五",
+  "ja_t03_roku": "六", "ja_t03_nana": "七", "ja_t03_hachi": "八", "ja_t03_kyuu": "九", "ja_t03_juu": "十",
+  "ja_t05_hana": "鼻", "ja_t05_me": "目", "ja_t05_te": "手", "ja_t05_kami": "髪", "ja_t05_ha": "歯",
+  "ja_t05_hana_s": "鼻で くんくん！", "ja_t05_me_s": "目を ぱちぱち！", "ja_t05_te_s": "手を ぱちぱち たたこう！",
+  "ja_t05_kami_s": "髪を さらさら とかそう！", "ja_t05_ha_s": "歯を ごしごし みがこう！",
+  "ja_t08_hachi": "蜂", "ja_t08_hachi_s": "蜂が ぶんぶん とぶよ！",
+  "ja_t08_tako": "蛸", "ja_t08_tako_s": "蛸が くねくね おどる！",
+  "ja_t13_tako": "凧", "ja_t13_tako_s": "凧が ひゅーっと あがる！",
+  "ja_t09_sen": "線",
+  "ja_t20_ue": "上", "ja_t20_shita": "下",
+  "ja_t22_ki": "木", "ja_t22_ki_s": "木が ゆらゆら！",
+  "ja_t22_hana": "花", "ja_t22_hana_s": "花が ひらいた！",
+  "ja_t22_ame": "雨", "ja_t22_ame_s": "雨が ざーざー！",
+  "ja_t22_kumo": "雲", "ja_t22_tsuki": "月", "ja_t22_yuki": "雪", "ja_t22_kaze": "風",
+  "ja_p_hana_ni_sawatte": "鼻 に さわって！",
+  "ja_p_te_wo_tatakou": "手 を たたこう！ぱちぱち！"
+}
