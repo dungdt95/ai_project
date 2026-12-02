@@ -17,6 +17,8 @@ import '../../../data/models/transaction_filter.dart';
 import '../../../data/models/wallet.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
+import '../../../services/ai/ai_providers.dart';
+import '../../ai/presentation/receipt_scan_flow.dart';
 import 'add_transaction_screen.dart';
 import 'linked_tx_info.dart';
 import 'quick_input_sheet.dart';
@@ -222,6 +224,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
               icon: const Icon(Icons.search),
               tooltip: 'Tìm kiếm',
               onPressed: () => setState(() => _searching = true),
+            ),
+          if (!_searching && (ref.watch(aiReadyProvider).valueOrNull ?? false))
+            IconButton(
+              icon: const Icon(Icons.document_scanner_outlined),
+              tooltip: 'Quét hóa đơn bằng AI',
+              onPressed: () => startReceiptScan(context, ref),
             ),
           IconButton(
             icon: Badge(

@@ -85,9 +85,9 @@
 - [x] Xuất `.xlsx` (hoặc CSV BOM) đủ sheet, tiếng Việt không lỗi font; chọn khoảng thời gian
 
 ## T7 – Phase 4B
-- [ ] AI mặc định tắt; API key trong secure storage, không vào backup/SQLite
-- [ ] Kiểm tra kết nối; lỗi sai key / hết quota / mất mạng có thông báo tiếng Việt
-- [ ] `AiClient` interface + fake; test fallback parser, parse JSON hóa đơn, function calling ≤ 5 vòng
-- [ ] Quét hóa đơn luôn qua preview, không tự lưu
-- [ ] Phân tích AI chỉ gửi dữ liệu tổng hợp; cache theo tháng
-- [ ] Trợ lý hỏi đáp chỉ gọi hàm đọc
+- [x] AI mặc định tắt; API key trong secure storage, không vào backup/SQLite
+- [x] Kiểm tra kết nối; lỗi sai key / hết quota / mất mạng có thông báo tiếng Việt
+- [x] `AiClient` interface + fake; test fallback parser, parse JSON hóa đơn, function calling ≤ 5 vòng
+- [x] Quét hóa đơn luôn qua preview, không tự lưu
+- [x] Phân tích AI chỉ gửi dữ liệu tổng hợp; cache theo tháng
+- [x] Trợ lý hỏi đáp chỉ gọi hàm đọc

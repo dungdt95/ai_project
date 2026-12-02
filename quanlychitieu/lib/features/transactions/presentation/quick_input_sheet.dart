@@ -10,6 +10,9 @@ import '../../../data/repositories/budget_repository.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../data/repositories/wallet_repository.dart';
+import '../../../services/ai/ai_client.dart';
+import '../../../services/ai/ai_providers.dart';
+import '../../../services/ai/ai_transaction_service.dart';
 import '../../../services/parser/rule_transaction_parser.dart';
 import '../../../services/speech_input_service.dart';
 import 'add_transaction_screen.dart';
@@ -59,6 +62,10 @@ class _QuickInputSheetState extends ConsumerState<QuickInputSheet> {
   bool _micVisible = true;
   bool _listening = false;
   bool _saving = false;
+  // Kết quả AI chỉ có hiệu lực cho đúng câu đã gửi; sửa câu thì quay về parser offline.
+  ParsedTransaction? _aiResult;
+  String? _aiText;
+  bool _aiBusy = false;
 
   @override
   void initState() {
@@ -99,8 +106,36 @@ class _QuickInputSheetState extends ConsumerState<QuickInputSheet> {
   void _reparse() {
     final text = _ctrl.text.trim();
     setState(() {
-      _parsed = text.isEmpty ? null : parseTransaction(text, _categories, now: DateTime.now());
+      if (text != _aiText) {
+        _aiResult = null;
+        _aiText = null;
+      }
+      _parsed = text.isEmpty
+          ? null
+          : (_aiResult ?? parseTransaction(text, _categories, now: DateTime.now()));
     });
+  }
+
+  /// Chỉ gọi khi người dùng bấm nút; không tự gửi mỗi lần gõ.
+  Future<void> _analyzeWithAi() async {
+    final text = _ctrl.text.trim();
+    if (text.isEmpty || _aiBusy) return;
+    setState(() => _aiBusy = true);
+    try {
+      final client = await ref.read(aiConfigServiceProvider).createClient();
+      final result = await aiParseTransaction(client, text, _categories, now: DateTime.now());
+      if (!mounted) return;
+      _aiResult = result;
+      _aiText = text;
+      _reparse();
+    } on AiException catch (e) {
+      if (mounted) _snack(e.message);
+    } catch (e) {
+      debugPrint('Phân tích AI lỗi: ${e.runtimeType}');
+      if (mounted) _snack('Không phân tích được bằng AI. Vui lòng thử lại.');
+    } finally {
+      if (mounted) setState(() => _aiBusy = false);
+    }
   }
 
   void _onSpeechStatus(String status) {
@@ -162,6 +197,13 @@ class _QuickInputSheetState extends ConsumerState<QuickInputSheet> {
       return _categories.where((c) => c.id == p.categoryId).firstOrNull;
     }
     return fallbackCategory(p.type, _categories);
+  }
+
+  /// Hiện khi AI sẵn sàng, đã có câu nhập và parser offline chưa chắc chắn (confidence < 0.6).
+  bool get _showAiButton {
+    final p = _parsed;
+    if (!(ref.watch(aiReadyProvider).valueOrNull ?? false)) return false;
+    return p != null && _aiResult == null && p.confidence < 0.6;
   }
 
   bool get _canSave {
@@ -278,6 +320,16 @@ class _QuickInputSheetState extends ConsumerState<QuickInputSheet> {
               ),
               const SizedBox(height: 12),
               _buildPreview(context),
+              if (_showAiButton) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _aiBusy ? null : _analyzeWithAi,
+                  icon: _aiBusy
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.auto_awesome, size: 18),
+                  label: const Text('Phân tích bằng AI'),
+                ),
+              ],
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -361,7 +413,13 @@ class _QuickInputSheetState extends ConsumerState<QuickInputSheet> {
             row('Ngày', Text(formatDate(p.date))),
             row('Ví', Text(_wallet?.name ?? 'Chưa có ví', overflow: TextOverflow.ellipsis)),
             if (p.note.isNotEmpty) row('Ghi chú', Text(p.note, maxLines: 2, overflow: TextOverflow.ellipsis)),
-            if (p.confidence < 0.6 && p.hasAmount)
+            if (_aiResult != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('Kết quả do AI phân tích, hãy kiểm tra lại trước khi lưu.',
+                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+              )
+            else if (p.confidence < 0.6 && p.hasAmount)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('Chưa chắc về danh mục, hãy kiểm tra hoặc bấm "Sửa chi tiết".',

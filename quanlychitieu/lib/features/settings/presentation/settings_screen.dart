@@ -159,6 +159,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: () => Navigator.pushNamed(context, '/borrowers'),
           ),
           const Divider(),
+          const _SectionHeader('Trợ lý AI'),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome),
+            title: const Text('Trợ lý AI (Gemini)'),
+            subtitle: const Text('Tùy chọn, mặc định tắt. Dùng khóa API của bạn'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pushNamed(context, '/ai-settings'),
+          ),
+          const Divider(),
           const _SectionHeader('Thông báo'),
           ListTile(
             leading: const Icon(Icons.notifications_outlined),

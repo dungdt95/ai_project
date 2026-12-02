@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/providers/data_version_provider.dart';
+import 'features/ai/presentation/ai_assistant_screen.dart';
+import 'features/ai/presentation/ai_settings_screen.dart';
 import 'core/providers/finance_providers.dart';
 import 'core/theme/app_themes.dart';
 import 'core/theme/theme_provider.dart';
@@ -46,6 +48,8 @@ class App extends ConsumerWidget {
         '/wallets': (_) => const WalletsScreen(),
         '/budgets': (_) => const BudgetsScreen(),
         '/recurring': (_) => const RecurringScreen(),
+        '/ai-settings': (_) => const AiSettingsScreen(),
+        '/ai-assistant': (_) => const AiAssistantScreen(),
       },
     );
   }

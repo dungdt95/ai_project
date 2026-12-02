@@ -10,6 +10,7 @@ import '../../../core/widgets/net_worth_card.dart';
 import '../../../data/models/loan.dart' show LoanDirection;
 import '../../../data/repositories/finance_summary_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
+import '../../ai/presentation/ai_insight_card.dart';
 import '../../loans/presentation/loans_screen.dart';
 import '../../settings/presentation/export_flow.dart';
 
@@ -117,6 +118,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             const SizedBox(height: 16),
             const NetWorthCard(),
             const SizedBox(height: 16),
+            const AiInsightCard(),
             const _PieChartCard(),
             const SizedBox(height: 16),
             monthlyAsync.maybeWhen(
