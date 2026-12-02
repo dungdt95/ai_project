@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart' show DatabaseExecutor;
 import '../database/app_database.dart';
 import '../models/transaction.dart';
 import '../models/transaction_filter.dart';
@@ -107,11 +108,14 @@ class TransactionRepository {
     }).toList();
   }
 
-  /// Chuyển tiền (T3): hai ví đều bắt buộc, khác nhau, số tiền > 0. Phía NULL dành cho
-  /// luồng tiền ra/vào tài sản ngoài ví ở Phase 3.
+  /// Chuyển tiền: khác ví, số tiền > 0. Hai ví đều bắt buộc, trừ giao dịch liên kết
+  /// (`ref_type` khác null) được phép một phía NULL = tiền đi/vào tài sản ngoài ví; không
+  /// bao giờ cả hai NULL.
   void _validate(Transaction t) {
     if (t.type != 'transfer') return;
-    if (t.walletId == null || t.targetWalletId == null) {
+    final bothSides = t.walletId != null && t.targetWalletId != null;
+    final eitherSide = t.walletId != null || t.targetWalletId != null;
+    if (!(bothSides || (t.refType != null && eitherSide))) {
       throw const TransactionException('Chọn ví nguồn và ví đích');
     }
     if (t.walletId == t.targetWalletId) {
@@ -131,12 +135,25 @@ class TransactionRepository {
   Future<void> update(Transaction t) async {
     _validate(t);
     final db = await _db.database;
+    await _rejectLinked(db, t.id!);
     await db.update('transactions', t.toMap(), where: 'id = ?', whereArgs: [t.id]);
   }
 
   Future<void> delete(int id) async {
     final db = await _db.database;
+    await _rejectLinked(db, id);
     await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Giao dịch liên kết sổ/khoản vay chỉ đổi qua sổ/khoản vay đó (repo tương ứng), không
+  /// sửa/xóa trực tiếp để số dư ví và dư nợ không lệch nhau.
+  Future<void> _rejectLinked(DatabaseExecutor db, int id) async {
+    final rows = await db.query('transactions',
+        columns: ['ref_type'], where: 'id = ?', whereArgs: [id]);
+    if (rows.isNotEmpty && rows.first['ref_type'] != null) {
+      throw const TransactionException(
+          'Giao dịch này được tạo từ sổ tiết kiệm/khoản vay, hãy sửa tại đó');
+    }
   }
 
   Future<List<Map<String, dynamic>>> getCategoryTotals(String type, String startDate, String endDate) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/data_version_provider.dart';
+import '../../../core/providers/finance_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -9,6 +10,7 @@ import '../../../data/repositories/deposit_repository.dart';
 import '../../../data/models/bank_deposit.dart';
 import '../../../services/reminder_scheduler.dart';
 import 'add_deposit_screen.dart';
+import 'close_deposit_dialog.dart';
 
 final _depRepo = DepositRepository();
 
@@ -208,13 +210,49 @@ class _SubHeader extends StatelessWidget {
 
 // ─── Card từng sổ ────────────────────────────────────────────────────────────
 
-class _DepositCard extends StatelessWidget {
+class _DepositCard extends ConsumerWidget {
   final BankDeposit deposit;
   final VoidCallback onChanged;
   const _DepositCard({required this.deposit, required this.onChanged});
 
+  /// Tất toán: hỏi lãi/ví → ghi sổ + giao dịch ví trong một transaction → hủy thông báo →
+  /// (tùy chọn) mở form tái tục điền sẵn.
+  Future<void> _close(BuildContext context, WidgetRef ref) async {
+    final wallets = await ref.read(walletsProvider.future);
+    final openWalletId = await _depRepo.openWalletId(deposit.id!);
+    if (!context.mounted) return;
+    final r = await showCloseDepositDialog(context,
+        deposit: deposit, wallets: wallets, openWalletId: openWalletId);
+    if (r == null) return;
+    try {
+      await _depRepo.close(deposit.id!,
+          actualInterest: r.interest, walletId: r.walletId, receivePrincipal: r.receivePrincipal);
+      await ReminderScheduler.cancelDeposit(deposit.id!);
+    } catch (e) {
+      debugPrint('Tất toán sổ lỗi: ${e.runtimeType}');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Không tất toán được sổ. Vui lòng thử lại.')));
+      }
+      return;
+    }
+    onChanged();
+    if (!r.renew || !context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddDepositScreen(
+          renewFrom: deposit,
+          renewAmount: r.renewWithInterest ? deposit.amount + r.interest : deposit.amount,
+          renewWalletId: r.receivePrincipal ? r.walletId : null,
+        ),
+      ),
+    );
+    onChanged();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final days = daysUntil(deposit.dueDate);
     final isActive = deposit.status == 'active';
     return Padding(
@@ -252,6 +290,15 @@ class _DepositCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (isActive && deposit.estimatedInterest > 0)
+                  Text('Lãi dự kiến ${formatCurrency(deposit.estimatedInterest)}',
+                      style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+                if (!isActive && deposit.closedDate != null)
+                  Text(
+                    'Tất toán ${formatDateFromString(deposit.closedDate)}'
+                    '${deposit.actualInterest != null ? ' · lãi ${formatCurrency(deposit.actualInterest!)}' : ''}',
+                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                  ),
                 const SizedBox(height: 2),
                 Row(
                   children: [
@@ -286,20 +333,12 @@ class _DepositCard extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => AddDepositScreen(deposit: deposit)));
                 onChanged();
               } else if (v == 'close') {
-                final ok = await showConfirmDialog(context,
-                    title: 'Tất toán sổ',
-                    content: 'Xác nhận tất toán sổ tiết kiệm này?',
-                    confirmText: 'Tất toán',
-                    confirmColor: Colors.orange);
-                if (ok) {
-                  await _depRepo.update(deposit.copyWith(status: 'closed'));
-                  await ReminderScheduler.cancelDeposit(deposit.id!);
-                  onChanged();
-                }
+                await _close(context, ref);
               } else if (v == 'delete') {
                 final ok = await showConfirmDialog(context,
                     title: 'Xóa sổ tiết kiệm',
-                    content: 'Bạn chắc chắn muốn xóa?');
+                    content:
+                        'Bạn chắc chắn muốn xóa? Các giao dịch ví liên quan đến sổ này cũng bị xóa.');
                 if (ok) {
                   await _depRepo.delete(deposit.id!);
                   await ReminderScheduler.cancelDeposit(deposit.id!);

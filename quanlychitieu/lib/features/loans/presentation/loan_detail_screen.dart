@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/data_version_provider.dart';
+import '../../../core/providers/finance_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/wallet_link_section.dart';
 import '../../../data/models/loan.dart';
 import '../../../data/models/loan_payment.dart';
+import '../../../data/models/wallet.dart';
 import '../../../data/repositories/loan_repository.dart';
+import '../../../services/contact_launcher.dart';
 import '../../../services/reminder_scheduler.dart';
 import 'add_loan_screen.dart';
+import 'contact_actions.dart';
+import 'loan_labels.dart';
 
 final _loanRepo = LoanRepository();
 
@@ -26,7 +32,9 @@ class LoanDetailScreen extends ConsumerWidget {
     final asyncData = ref.watch(loanDetailProvider(loanId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chi tiết khoản vay'),
+        title: Text(asyncData.valueOrNull?.isBorrow == true
+            ? 'Chi tiết khoản đi vay'
+            : 'Chi tiết khoản vay'),
         actions: [
           asyncData.whenOrNull(
             data: (loan) => loan != null
@@ -61,6 +69,16 @@ class _LoanDetailBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pctPaid = loan.amount > 0 ? (loan.totalPaid / loan.amount).clamp(0.0, 1.0) : 0.0;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final labels = LoanLabels.of(loan.direction);
+    final phone = loan.borrower?.phone;
+    final interest = loan.estimatedInterest();
+    // SMS nhắc nợ chỉ có nghĩa với khoản mình cho vay còn nợ.
+    final smsBody = (!loan.isBorrow && loan.remaining > 0)
+        ? ContactLauncher.debtReminderText(
+            name: loan.borrower?.name ?? '',
+            remaining: loan.remaining,
+            dueDate: loan.expectedReturnDate)
+        : null;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -71,11 +89,19 @@ class _LoanDetailBody extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(loan.borrower?.name ?? '', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(loan.borrower?.name ?? '',
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    ),
+                    ...contactActionButtons(context, phone, smsBody: smsBody),
+                  ],
+                ),
                 const SizedBox(height: 12),
-                _InfoRow('Số tiền cho vay', formatCurrency(loan.amount), AppColors.loan),
-                _InfoRow('Đã trả', formatCurrency(loan.totalPaid), AppColors.income),
-                _InfoRow('Còn nợ', formatCurrency(loan.remaining),
+                _InfoRow(labels.amountField, formatCurrency(loan.amount), AppColors.loan),
+                _InfoRow(labels.paidShort, formatCurrency(loan.totalPaid), AppColors.income),
+                _InfoRow(labels.outstanding, formatCurrency(loan.remaining),
                     loan.remaining <= 0 ? AppColors.income : AppColors.expense),
                 const SizedBox(height: 12),
                 LinearProgressIndicator(
@@ -83,10 +109,12 @@ class _LoanDetailBody extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Text('${(pctPaid * 100).toStringAsFixed(0)}% đã trả', style: const TextStyle(fontSize: 12)),
                 const Divider(height: 20),
-                _InfoRow('Ngày cho vay', formatDateFromString(loan.loanDate), muted),
+                _InfoRow(labels.dateField, formatDateFromString(loan.loanDate), muted),
                 _InfoRow('Ngày dự kiến trả', formatDateFromString(loan.expectedReturnDate), muted),
                 if (loan.interestRate > 0)
                   _InfoRow('Lãi suất', '${loan.interestRate}%/năm', muted),
+                if (interest > 0)
+                  _InfoRow('Lãi ước tính đến hạn', formatCurrency(interest), muted),
                 if (loan.note != null) _InfoRow('Ghi chú', loan.note!, muted),
               ],
             ),
@@ -96,12 +124,15 @@ class _LoanDetailBody extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Lịch sử trả nợ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            Flexible(
+              child: Text(labels.paymentHistory,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            ),
             if (loan.status != 'paid')
               ElevatedButton.icon(
                 onPressed: () => _showAddPayment(context, ref),
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('Ghi nhận trả'),
+                label: Text(labels.paymentButton),
               ),
           ],
         ),
@@ -115,20 +146,38 @@ class _LoanDetailBody extends ConsumerWidget {
   }
 
   Future<void> _showAddPayment(BuildContext context, WidgetRef ref) async {
-    final payment = await showDialog<LoanPayment>(
+    final wallets = linkableWallets(await ref.read(walletsProvider.future));
+    if (!context.mounted) return;
+    final input = await showDialog<_PaymentInput>(
       context: context,
-      builder: (_) => _AddPaymentDialog(loanId: loan.id!),
+      builder: (_) => _AddPaymentDialog(loan: loan, wallets: wallets),
     );
-    if (payment == null) return;
-    await _loanRepo.insertPayment(payment);
-    await ReminderScheduler.syncLoan(loan.id!);
+    if (input == null) return;
+    try {
+      await _loanRepo.insertPayment(input.payment, walletId: input.walletId);
+      await ReminderScheduler.syncLoan(loan.id!);
+    } catch (e) {
+      debugPrint('Ghi nhận trả nợ lỗi: ${e.runtimeType}');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Không ghi nhận được. Vui lòng thử lại.')));
+      }
+      return;
+    }
     if (context.mounted) bumpDataVersion(ref);
   }
 }
 
+class _PaymentInput {
+  final LoanPayment payment;
+  final int? walletId;
+  const _PaymentInput(this.payment, this.walletId);
+}
+
 class _AddPaymentDialog extends StatefulWidget {
-  final int loanId;
-  const _AddPaymentDialog({required this.loanId});
+  final Loan loan;
+  final List<Wallet> wallets;
+  const _AddPaymentDialog({required this.loan, required this.wallets});
 
   @override
   State<_AddPaymentDialog> createState() => _AddPaymentDialogState();
@@ -138,6 +187,8 @@ class _AddPaymentDialogState extends State<_AddPaymentDialog> {
   final _amountCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
   DateTime _paidDate = DateTime.now();
+  bool _useWallet = true;
+  late int? _walletId = defaultLinkableWalletId(widget.wallets);
 
   @override
   void dispose() {
@@ -148,9 +199,11 @@ class _AddPaymentDialogState extends State<_AddPaymentDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final labels = LoanLabels.of(widget.loan.direction);
     return AlertDialog(
-      title: const Text('Ghi nhận trả nợ'),
-      content: Column(
+      title: Text(labels.paymentTitle),
+      content: SingleChildScrollView(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
@@ -179,7 +232,17 @@ class _AddPaymentDialogState extends State<_AddPaymentDialog> {
             controller: _noteCtrl,
             decoration: const InputDecoration(labelText: 'Ghi chú', border: OutlineInputBorder()),
           ),
+          const SizedBox(height: 4),
+          WalletLinkSection(
+            checkboxLabel: labels.walletOnPayment,
+            enabled: _useWallet,
+            onEnabledChanged: (v) => setState(() => _useWallet = v),
+            wallets: widget.wallets,
+            walletId: _walletId,
+            onWalletChanged: (v) => setState(() => _walletId = v),
+          ),
         ],
+      ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
@@ -189,11 +252,14 @@ class _AddPaymentDialogState extends State<_AddPaymentDialog> {
             if (amount <= 0) return;
             Navigator.pop(
               context,
-              LoanPayment(
-                loanId: widget.loanId,
-                amount: amount,
-                paidDate: toIso(_paidDate),
-                note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+              _PaymentInput(
+                LoanPayment(
+                  loanId: widget.loan.id!,
+                  amount: amount,
+                  paidDate: toIso(_paidDate),
+                  note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+                ),
+                _useWallet ? _walletId : null,
               ),
             );
           },

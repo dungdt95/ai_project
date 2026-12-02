@@ -18,6 +18,7 @@ import '../../../data/models/wallet.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import 'add_transaction_screen.dart';
+import 'linked_tx_info.dart';
 import 'transaction_filter_sheet.dart';
 
 final _txRepo = TransactionRepository();
@@ -29,7 +30,8 @@ final transactionsProvider =
   return _txRepo.getAll(filter);
 });
 
-final categoriesByTypeProvider = FutureProvider.family<List<Category>, String>((ref, type) {
+final categoriesByTypeProvider =
+    FutureProvider.family<List<Category>, String>((ref, type) {
   ref.watch(dataVersionProvider);
   return _catRepo.getAll(type: type);
 });
@@ -81,7 +83,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
         startDate: _anyTime
             ? null
             : '${_selectedMonth.year}-${_selectedMonth.month.toString().padLeft(2, '0')}-01',
-        endDate: _anyTime ? null : toIso(DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0)),
+        endDate: _anyTime
+            ? null
+            : toIso(DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0)),
         keyword: _hasKeyword ? _keyword : null,
         categoryId: _extra.categoryId,
         walletId: _extra.walletId,
@@ -139,22 +143,26 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
       if (_extra.categoryId != null)
         InputChip(
           label: Text(catName ?? 'Danh mục'),
-          onDeleted: () => setState(() => _extra = _extra.copyWith(categoryId: null)),
+          onDeleted: () =>
+              setState(() => _extra = _extra.copyWith(categoryId: null)),
         ),
       if (_extra.walletId != null)
         InputChip(
           label: Text(walletName ?? 'Ví'),
-          onDeleted: () => setState(() => _extra = _extra.copyWith(walletId: null)),
+          onDeleted: () =>
+              setState(() => _extra = _extra.copyWith(walletId: null)),
         ),
       if (_extra.minAmount != null)
         InputChip(
           label: Text('Từ ${formatCompact(_extra.minAmount!)}'),
-          onDeleted: () => setState(() => _extra = _extra.copyWith(minAmount: null)),
+          onDeleted: () =>
+              setState(() => _extra = _extra.copyWith(minAmount: null)),
         ),
       if (_extra.maxAmount != null)
         InputChip(
           label: Text('Đến ${formatCompact(_extra.maxAmount!)}'),
-          onDeleted: () => setState(() => _extra = _extra.copyWith(maxAmount: null)),
+          onDeleted: () =>
+              setState(() => _extra = _extra.copyWith(maxAmount: null)),
         ),
       if (_hasExtra)
         ActionChip(
@@ -172,7 +180,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
       ...?ref.watch(categoriesByTypeProvider('expense')).valueOrNull,
       ...?ref.watch(categoriesByTypeProvider('income')).valueOrNull,
     ];
-    final chips = _activeChips(allCats, ref.watch(walletsProvider).valueOrNull ?? const []);
+    final chips = _activeChips(
+        allCats, ref.watch(walletsProvider).valueOrNull ?? const []);
     return Scaffold(
       appBar: AppBar(
         title: _searching
@@ -191,7 +200,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
             : const Text('Giao dịch'),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [Tab(text: 'Chi tiêu'), Tab(text: 'Thu nhập'), Tab(text: 'Chuyển tiền')],
+          tabs: const [
+            Tab(text: 'Chi tiêu'),
+            Tab(text: 'Thu nhập'),
+            Tab(text: 'Chuyển tiền')
+          ],
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,
@@ -210,7 +223,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
               onPressed: () => setState(() => _searching = true),
             ),
           IconButton(
-            icon: Badge(isLabelVisible: _hasExtra, smallSize: 8, child: const Icon(Icons.filter_list)),
+            icon: Badge(
+                isLabelVisible: _hasExtra,
+                smallSize: 8,
+                child: const Icon(Icons.filter_list)),
             tooltip: 'Bộ lọc',
             onPressed: _openFilter,
           ),
@@ -225,7 +241,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
               if (v == 'recurring') Navigator.pushNamed(context, '/recurring');
             },
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'recurring', child: Text('Giao dịch định kỳ')),
+              PopupMenuItem(
+                  value: 'recurring', child: Text('Giao dịch định kỳ')),
             ],
           ),
         ],
@@ -238,7 +255,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
               height: 48,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 itemCount: chips.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (_, i) => chips[i],
@@ -248,9 +266,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
             child: TabBarView(
               controller: _tabController,
               children: [
-                _TxList(filter: base.copyWith(type: 'expense'), type: 'expense'),
+                _TxList(
+                    filter: base.copyWith(type: 'expense'), type: 'expense'),
                 _TxList(filter: base.copyWith(type: 'income'), type: 'income'),
-                _TxList(filter: base.copyWith(type: 'transfer'), type: 'transfer'),
+                _TxList(
+                    filter: base.copyWith(type: 'transfer'), type: 'transfer'),
               ],
             ),
           ),
@@ -283,7 +303,8 @@ class _MonthHeader extends ConsumerWidget {
   final DateTime month;
   final TransactionFilter filter;
   final bool anyTime;
-  const _MonthHeader({required this.month, required this.filter, required this.anyTime});
+  const _MonthHeader(
+      {required this.month, required this.filter, required this.anyTime});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -306,14 +327,19 @@ class _MonthHeader extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(anyTime ? 'Mọi thời gian' : 'Tháng ${month.month}/${month.year}',
+              Text(
+                  anyTime
+                      ? 'Mọi thời gian'
+                      : 'Tháng ${month.month}/${month.year}',
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               Row(children: [
                 Text(formatCurrency(income),
-                    style: const TextStyle(color: AppColors.income, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(
+                        color: AppColors.income, fontWeight: FontWeight.bold)),
                 const SizedBox(width: 12),
                 Text(formatCurrency(expense),
-                    style: const TextStyle(color: AppColors.expense, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(
+                        color: AppColors.expense, fontWeight: FontWeight.bold)),
               ]),
             ],
           ),
@@ -339,7 +365,8 @@ class _TxList extends ConsumerWidget {
     final isTransfer = type == 'transfer';
     final isExpense = type == 'expense';
     // Chuyển tiền không có danh mục để chọn.
-    final asyncCats = isTransfer ? null : ref.watch(categoriesByTypeProvider(type));
+    final asyncCats =
+        isTransfer ? null : ref.watch(categoriesByTypeProvider(type));
 
     final color = isTransfer
         ? Theme.of(context).colorScheme.primary
@@ -392,7 +419,9 @@ class _TxList extends ConsumerWidget {
                         : 'Chưa có ${isExpense ? 'chi tiêu' : 'thu nhập'}',
                     icon: isTransfer
                         ? Icons.swap_horiz
-                        : (isExpense ? Icons.remove_circle_outline : Icons.add_circle_outline),
+                        : (isExpense
+                            ? Icons.remove_circle_outline
+                            : Icons.add_circle_outline),
                   ),
                 )
               else
@@ -521,7 +550,8 @@ class _CategoryChip extends StatelessWidget {
             CircleAvatar(
               radius: 26,
               backgroundColor: bgColor,
-              child: Icon(iconFromString(category.icon), color: color, size: 22),
+              child:
+                  Icon(iconFromString(category.icon), color: color, size: 22),
             ),
             const SizedBox(height: 4),
             SizedBox(
@@ -563,7 +593,8 @@ class _AddCategoryChip extends ConsumerWidget {
         children: [
           CircleAvatar(
             radius: 26,
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
             child: Icon(Icons.add, color: muted, size: 22),
           ),
           const SizedBox(height: 4),
@@ -594,15 +625,39 @@ class _AddCategoryDialog extends StatefulWidget {
 
 class _AddCategoryDialogState extends State<_AddCategoryDialog> {
   static const _iconOptions = [
-    'restaurant', 'directions_car', 'shopping_bag', 'receipt', 'movie',
-    'local_hospital', 'school', 'home', 'phone', 'wifi', 'sports', 'pets',
-    'flight', 'hotel', 'coffee', 'fitness_center', 'book', 'music_note',
-    'games', 'child_care', 'work', 'savings', 'attach_money',
-    'payments', 'card_giftcard', 'trending_up', 'redeem', 'more_horiz',
+    'restaurant',
+    'directions_car',
+    'shopping_bag',
+    'receipt',
+    'movie',
+    'local_hospital',
+    'school',
+    'home',
+    'phone',
+    'wifi',
+    'sports',
+    'pets',
+    'flight',
+    'hotel',
+    'coffee',
+    'fitness_center',
+    'book',
+    'music_note',
+    'games',
+    'child_care',
+    'work',
+    'savings',
+    'attach_money',
+    'payments',
+    'card_giftcard',
+    'trending_up',
+    'redeem',
+    'more_horiz',
   ];
 
   final _nameCtrl = TextEditingController();
-  late String _selectedIcon = widget.type == 'expense' ? 'more_horiz' : 'payments';
+  late String _selectedIcon =
+      widget.type == 'expense' ? 'more_horiz' : 'payments';
 
   @override
   void dispose() {
@@ -626,7 +681,8 @@ class _AddCategoryDialogState extends State<_AddCategoryDialog> {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return AlertDialog(
-      title: Text('Thêm danh mục ${widget.type == 'expense' ? 'chi tiêu' : 'thu nhập'}'),
+      title: Text(
+          'Thêm danh mục ${widget.type == 'expense' ? 'chi tiêu' : 'thu nhập'}'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -641,7 +697,8 @@ class _AddCategoryDialogState extends State<_AddCategoryDialog> {
               autofocus: true,
             ),
             const SizedBox(height: 16),
-            const Text('Chọn icon:', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text('Chọn icon:',
+                style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -691,21 +748,28 @@ class _TxTile extends StatelessWidget {
     final muted = scheme.onSurfaceVariant;
     final isTransfer = tx.isTransfer;
     final isExpense = tx.type == 'expense';
-    final fg = isTransfer ? scheme.primary : (isExpense ? AppColors.expense : AppColors.income);
+    final fg = isTransfer
+        ? scheme.primary
+        : (isExpense ? AppColors.expense : AppColors.income);
     final bg = isTransfer
         ? scheme.primaryContainer
         : (isExpense ? AppColors.expenseLight : AppColors.incomeLight);
 
     final String? place = isTransfer
-        ? '${tx.walletName ?? '?'} → ${tx.targetWalletName ?? '?'}'
+        ? tx.transferLabel
         : (tx.walletName ??
-            (tx.paymentMethod == null ? null : PaymentMethods.label(tx.paymentMethod)));
+            (tx.paymentMethod == null
+                ? null
+                : PaymentMethods.label(tx.paymentMethod)));
     return ListTile(
+      // Giao dịch liên kết sổ/khoản vay: bấm để xem nguồn, không sửa/xóa trực tiếp.
+      onTap: tx.isLinked ? () => showLinkedTxInfo(context, tx) : null,
       leading: CircleAvatar(
         backgroundColor: bg,
         child: Icon(iconFromString(tx.category?.icon), size: 18, color: fg),
       ),
-      title: Text(tx.category?.name ?? '', style: const TextStyle(fontSize: 14)),
+      title:
+          Text(tx.category?.name ?? '', style: const TextStyle(fontSize: 14)),
       subtitle: (place == null && tx.note == null)
           ? null
           : Row(
@@ -733,31 +797,39 @@ class _TxTile extends StatelessWidget {
         children: [
           if (isTransfer)
             Text(formatCurrency(tx.amount),
-                style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w600))
+                style: TextStyle(
+                    color: fg, fontSize: 14, fontWeight: FontWeight.w600))
           else
             AmountText(amount: tx.amount, isExpense: isExpense),
-          PopupMenuButton<String>(
-            onSelected: (v) async {
-              if (v == 'edit') {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => AddTransactionScreen(transaction: tx)),
-                );
-              } else if (v == 'delete') {
-                final ok = await showConfirmDialog(context,
-                    title: 'Xóa giao dịch',
-                    content: 'Bạn chắc chắn muốn xóa giao dịch này?');
-                if (ok) await onDelete();
-              }
-            },
-            itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Text('Sửa')),
-              const PopupMenuItem(
-                  value: 'delete',
-                  child: Text('Xóa', style: TextStyle(color: Colors.red))),
-            ],
-          ),
+          if (tx.isLinked)
+            IconButton(
+              icon: const Icon(Icons.link, size: 20),
+              tooltip: 'Giao dịch liên kết',
+              onPressed: () => showLinkedTxInfo(context, tx),
+            )
+          else
+            PopupMenuButton<String>(
+              onSelected: (v) async {
+                if (v == 'edit') {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => AddTransactionScreen(transaction: tx)),
+                  );
+                } else if (v == 'delete') {
+                  final ok = await showConfirmDialog(context,
+                      title: 'Xóa giao dịch',
+                      content: 'Bạn chắc chắn muốn xóa giao dịch này?');
+                  if (ok) await onDelete();
+                }
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(value: 'edit', child: Text('Sửa')),
+                const PopupMenuItem(
+                    value: 'delete',
+                    child: Text('Xóa', style: TextStyle(color: Colors.red))),
+              ],
+            ),
         ],
       ),
     );

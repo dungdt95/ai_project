@@ -2,7 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 /// Tên file DB và phiên bản schema mới nhất.
 const String kDatabaseName = 'quanlychitieu.db';
-const int kDatabaseVersion = 3;
+const int kDatabaseVersion = 4;
 
 /// Mỗi bước `vN-1 → vN`. Không sửa bước đã phát hành; thay đổi schema = thêm bước mới
 /// rồi tăng [kDatabaseVersion].
@@ -10,6 +10,7 @@ final Map<int, Future<void> Function(Database db)> _migrations = {
   1: _migrateToV1,
   2: _migrateToV2,
   3: _migrateToV3,
+  4: _migrateToV4,
 };
 
 Future<void> onConfigure(Database db) => db.execute('PRAGMA foreign_keys = ON');
@@ -196,6 +197,17 @@ Future<void> _migrateToV3(Database db) async {
   await seedDefaultWallets(db);
   await mapTransactionsToWallets(db);
   await ensureTransferCategory(db);
+}
+
+/// v4: nợ hai chiều, tất toán sổ tiết kiệm và liên kết giao dịch với sổ/khoản vay.
+/// Cột mới đều có DEFAULT/NULL nên dữ liệu cũ giữ nguyên (khoản vay cũ = 'lend').
+Future<void> _migrateToV4(Database db) async {
+  await db.execute("ALTER TABLE loans ADD COLUMN direction TEXT NOT NULL DEFAULT 'lend'");
+  await db.execute('ALTER TABLE bank_deposits ADD COLUMN closed_date TEXT');
+  await db.execute('ALTER TABLE bank_deposits ADD COLUMN actual_interest REAL');
+  await db.execute('ALTER TABLE transactions ADD COLUMN ref_type TEXT');
+  await db.execute('ALTER TABLE transactions ADD COLUMN ref_id INTEGER');
+  await db.execute('CREATE INDEX idx_tx_ref ON transactions(ref_type, ref_id)');
 }
 
 /// Seed 3 ví mặc định nếu chưa có ví nào. Dùng chung cho migration v3 và restore backup v2.

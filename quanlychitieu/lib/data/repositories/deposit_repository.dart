@@ -1,5 +1,8 @@
+import 'package:sqflite/sqflite.dart' show DatabaseExecutor;
 import '../database/app_database.dart';
 import '../models/bank_deposit.dart';
+import '../models/transaction.dart' show TxRef;
+import 'linked_transactions.dart';
 import '../models/bank.dart';
 import '../../core/utils/formatters.dart';
 
@@ -70,18 +73,115 @@ class DepositRepository {
     return (result.first['total'] as num? ?? 0).toDouble();
   }
 
-  Future<int> insert(BankDeposit d) async {
-    final db = await _db.database;
-    return db.insert('bank_deposits', d.toMap());
+  static const _depositRefs = [TxRef.depositOpen, TxRef.depositClose, TxRef.depositInterest];
+
+  Future<String> _bankName(DatabaseExecutor db, int bankId) async {
+    final rows = await db.query('banks', columns: ['name'], where: 'id = ?', whereArgs: [bankId]);
+    return rows.isEmpty ? '' : rows.first['name'] as String;
   }
 
+  /// Thêm sổ. [fromWalletId] ≠ null → trích tiền gốc từ ví (chuyển ví → ngoài ví, ngày gửi)
+  /// trong cùng transaction nên tài sản ròng không đổi.
+  Future<int> insert(BankDeposit d, {int? fromWalletId}) async {
+    final db = await _db.database;
+    return db.transaction((txn) async {
+      final id = await txn.insert('bank_deposits', d.toMap());
+      if (fromWalletId != null) {
+        await LinkedTransactions.insert(txn,
+            refType: TxRef.depositOpen,
+            refId: id,
+            type: 'transfer',
+            amount: d.amount,
+            date: d.startDate,
+            note: 'Gửi tiết kiệm ${await _bankName(txn, d.bankId)}'.trim(),
+            walletId: fromWalletId);
+      }
+      return id;
+    });
+  }
+
+  /// Sửa sổ; số gốc/ngày gửi đổi thì giao dịch liên kết (trích ví, nhận gốc) đổi theo.
   Future<void> update(BankDeposit d) async {
     final db = await _db.database;
-    await db.update('bank_deposits', d.toMap(), where: 'id = ?', whereArgs: [d.id]);
+    await db.transaction((txn) async {
+      await txn.update('bank_deposits', d.toMap(), where: 'id = ?', whereArgs: [d.id]);
+      await LinkedTransactions.updateFor(txn, [TxRef.depositOpen], d.id!,
+          amount: d.amount, date: d.startDate);
+      await LinkedTransactions.updateFor(txn, [TxRef.depositClose], d.id!, amount: d.amount);
+    });
+  }
+
+  /// Tất toán: lưu `closed_date`, `actual_interest`. [walletId] ≠ null → gốc về ví
+  /// (`deposit_close`, bỏ qua nếu [receivePrincipal] = false) và lãi > 0 thành thu nhập
+  /// (`deposit_interest`) vào ví đó.
+  Future<void> close(
+    int id, {
+    required double actualInterest,
+    int? walletId,
+    bool receivePrincipal = true,
+    DateTime? now,
+  }) async {
+    final db = await _db.database;
+    final at = now ?? DateTime.now();
+    final date = toIso(at);
+    await db.transaction((txn) async {
+      final rows = await txn.query('bank_deposits', where: 'id = ?', whereArgs: [id]);
+      if (rows.isEmpty) return;
+      final dep = BankDeposit.fromMap(rows.first);
+      if (dep.status == 'closed') return;
+      final interest = actualInterest < 0 ? 0.0 : actualInterest;
+      await txn.update(
+          'bank_deposits',
+          {
+            'status': 'closed',
+            'closed_date': date,
+            'actual_interest': interest,
+            'updated_at': at.toIso8601String(),
+          },
+          where: 'id = ?',
+          whereArgs: [id]);
+      if (walletId == null) return;
+      final bank = await _bankName(txn, dep.bankId);
+      if (receivePrincipal) {
+        await LinkedTransactions.insert(txn,
+            refType: TxRef.depositClose,
+            refId: id,
+            type: 'transfer',
+            amount: dep.amount,
+            date: date,
+            note: 'Tất toán sổ $bank'.trim(),
+            targetWalletId: walletId);
+      }
+      if (interest > 0) {
+        await LinkedTransactions.insert(txn,
+            refType: TxRef.depositInterest,
+            refId: id,
+            type: 'income',
+            amount: interest,
+            date: date,
+            note: 'Lãi sổ $bank'.trim(),
+            walletId: walletId,
+            categoryId: await LinkedTransactions.interestCategoryId(txn));
+      }
+    });
+  }
+
+  /// Ví đã dùng để trích tiền khi mở sổ (null nếu sổ cũ không có giao dịch liên kết).
+  Future<int?> openWalletId(int depositId) async {
+    final db = await _db.database;
+    final rows = await db.query('transactions',
+        columns: ['wallet_id'],
+        where: 'ref_type = ? AND ref_id = ?',
+        whereArgs: [TxRef.depositOpen, depositId],
+        limit: 1);
+    return rows.isEmpty ? null : rows.first['wallet_id'] as int?;
   }
 
   Future<void> delete(int id) async {
     final db = await _db.database;
-    await db.delete('bank_deposits', where: 'id = ?', whereArgs: [id]);
+    await db.transaction((txn) async {
+      await LinkedTransactions.deleteFor(txn, _depositRefs, id);
+      await txn.delete('bank_deposits', where: 'id = ?', whereArgs: [id]);
+    });
   }
 }

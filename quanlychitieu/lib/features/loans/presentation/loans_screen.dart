@@ -4,76 +4,73 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../data/models/loan.dart';
 import '../../../data/repositories/loan_repository.dart';
 import 'add_loan_screen.dart';
 import 'borrower_loans_screen.dart';
+import 'loan_labels.dart';
 
 final _loanRepo = LoanRepository();
 
-final borrowerSummaryProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+/// Tóm tắt theo người của một chiều ([LoanDirection]).
+final borrowerSummaryProvider =
+    FutureProvider.family<List<Map<String, dynamic>>, String>((ref, direction) {
   ref.watch(dataVersionProvider);
-  return _loanRepo.getBorrowerSummary();
+  return _loanRepo.getBorrowerSummary(direction);
 });
 
-class LoansScreen extends ConsumerWidget {
+const _directions = [LoanDirection.lend, LoanDirection.borrow];
+
+class LoansScreen extends ConsumerStatefulWidget {
   const LoansScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final asyncData = ref.watch(borrowerSummaryProvider);
+  ConsumerState<LoansScreen> createState() => _LoansScreenState();
+}
+
+class _LoansScreenState extends ConsumerState<LoansScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: _directions.length, vsync: this)
+    ..addListener(_onTabChanged);
+
+  void _onTabChanged() {
+    // FAB phụ thuộc tab đang chọn.
+    if (!_tabs.indexIsChanging) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _tabs.removeListener(_onTabChanged);
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = _directions[_tabs.index];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cho vay'),
+        title: const Text('Vay nợ'),
         actions: [
           IconButton(
             icon: const Icon(Icons.people_outline),
-            tooltip: 'Quản lý người vay',
+            tooltip: 'Quản lý danh sách người',
             onPressed: () => Navigator.pushNamed(context, '/borrowers'),
           ),
         ],
+        bottom: TabBar(
+          controller: _tabs,
+          tabs: [for (final d in _directions) Tab(text: LoanLabels.of(d).tab)],
+        ),
       ),
-      body: asyncData.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) {
-          debugPrint('Tải danh sách vay lỗi: ${e.runtimeType}');
-          return const Center(child: Text('Không tải được danh sách khoản vay'));
-        },
-        data: (summaries) {
-          if (summaries.isEmpty) {
-            return const EmptyState(
-              message: 'Chưa có khoản vay nào',
-              icon: Icons.handshake_outlined,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () async {
-              bumpDataVersion(ref);
-              await ref.read(borrowerSummaryProvider.future);
-            },
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-              itemCount: summaries.length,
-              itemBuilder: (_, i) => _BorrowerCard(
-                summary: summaries[i],
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => BorrowerLoansScreen(
-                      borrowerId: summaries[i]['id'] as int,
-                      borrowerName: summaries[i]['name'] as String,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+      body: TabBarView(
+        controller: _tabs,
+        children: [for (final d in _directions) _DirectionList(direction: d)],
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_loans',
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const AddLoanScreen()),
+          MaterialPageRoute(builder: (_) => AddLoanScreen(direction: direction)),
         ),
         child: const Icon(Icons.add),
       ),
@@ -81,10 +78,58 @@ class LoansScreen extends ConsumerWidget {
   }
 }
 
+class _DirectionList extends ConsumerWidget {
+  final String direction;
+  const _DirectionList({required this.direction});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final labels = LoanLabels.of(direction);
+    final asyncData = ref.watch(borrowerSummaryProvider(direction));
+    return asyncData.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) {
+        debugPrint('Tải danh sách vay lỗi: ${e.runtimeType}');
+        return const Center(child: Text('Không tải được danh sách khoản vay'));
+      },
+      data: (summaries) {
+        if (summaries.isEmpty) {
+          return EmptyState(message: labels.empty, icon: Icons.handshake_outlined);
+        }
+        return RefreshIndicator(
+          onRefresh: () async {
+            bumpDataVersion(ref);
+            await ref.read(borrowerSummaryProvider(direction).future);
+          },
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+            itemCount: summaries.length,
+            itemBuilder: (_, i) => _BorrowerCard(
+              summary: summaries[i],
+              labels: labels,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BorrowerLoansScreen(
+                    borrowerId: summaries[i]['id'] as int,
+                    borrowerName: summaries[i]['name'] as String,
+                    direction: direction,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _BorrowerCard extends StatelessWidget {
   final Map<String, dynamic> summary;
+  final LoanLabels labels;
   final VoidCallback onTap;
-  const _BorrowerCard({required this.summary, required this.onTap});
+  const _BorrowerCard({required this.summary, required this.labels, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +173,7 @@ class _BorrowerCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text('Còn nợ',
+                      Text(labels.outstanding,
                           style: TextStyle(
                               fontSize: 11,
                               color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -142,8 +187,8 @@ class _BorrowerCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _InfoChip('Đã cho vay', formatCurrency(totalLent), Colors.orange),
-                  _InfoChip('Đã thu hồi', formatCurrency(totalPaid), AppColors.income),
+                  _InfoChip(labels.totalLoaned, formatCurrency(totalLent), Colors.orange),
+                  _InfoChip(labels.totalRepaid, formatCurrency(totalPaid), AppColors.income),
                   _InfoChip('Khoản mở', '$openLoans khoản', AppColors.primary),
                 ],
               ),

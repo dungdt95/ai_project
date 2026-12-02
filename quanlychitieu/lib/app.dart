@@ -146,7 +146,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
           NavigationDestination(
             icon: Icon(Icons.handshake_outlined),
             selectedIcon: Icon(Icons.handshake),
-            label: 'Cho vay',
+            label: 'Vay nợ',
           ),
           NavigationDestination(
             icon: Icon(Icons.bar_chart_outlined),

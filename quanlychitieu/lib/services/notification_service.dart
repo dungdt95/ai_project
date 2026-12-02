@@ -14,6 +14,12 @@ class NotificationService {
   static int depositNotificationId(int depositId) => depositId;
   static int loanNotificationId(int loanId) => loanIdOffset + loanId;
 
+  /// Nội dung nhắc hạn: cho vay → người kia cần trả mình; đi vay → mình sắp phải trả.
+  static ({String title, String body}) loanReminderText(String borrowerName, bool isBorrow) =>
+      isBorrow
+          ? (title: 'Sắp đến hạn trả nợ', body: 'Sắp đến hạn trả cho $borrowerName')
+          : (title: 'Khoản vay sắp đến hạn trả', body: '$borrowerName cần trả ngày mai');
+
   static Future<void> init() async {
     if (_initialized) return;
     tz_data.initializeTimeZones();
@@ -64,14 +70,16 @@ class NotificationService {
     required String borrowerName,
     required double amount,
     required DateTime returnDate,
+    bool isBorrow = false,
   }) async {
     final notifyDate = reminderDateTime(returnDate, 1);
     if (notifyDate.isBefore(DateTime.now())) return;
 
+    final text = loanReminderText(borrowerName, isBorrow);
     await _plugin.zonedSchedule(
       loanNotificationId(id),
-      'Khoản vay sắp đến hạn trả',
-      '$borrowerName cần trả ngày mai',
+      text.title,
+      text.body,
       tz.TZDateTime.from(notifyDate, tz.local),
       const NotificationDetails(
         android: AndroidNotificationDetails(

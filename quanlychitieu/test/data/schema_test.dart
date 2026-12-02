@@ -86,8 +86,8 @@ void main() {
   });
 
   group('DB v3', () {
-    test('cài mới tạo thẳng v3: bảng, cột, index, seed ví và danh mục transfer', () async {
-      expect(schema.kDatabaseVersion, 3);
+    test('cài mới dựng đủ schema v3: bảng, cột, index, seed ví và danh mục transfer', () async {
+      expect(schema.kDatabaseVersion, greaterThanOrEqualTo(3));
       final tables = (await db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'"))
           .map((r) => r['name'])
           .toSet();

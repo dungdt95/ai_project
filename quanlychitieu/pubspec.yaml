@@ -23,6 +23,7 @@ dependencies:
   file_picker: ^13.1.0
   timezone: ^0.9.4
   table_calendar: ^3.1.2
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

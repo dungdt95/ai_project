@@ -26,6 +26,7 @@ class ReminderScheduler {
           borrowerName: l.borrower?.name ?? '',
           amount: l.remaining,
           returnDate: DateTime.parse(l.expectedReturnDate),
+          isBorrow: l.isBorrow,
         );
       }
     } catch (e) {
@@ -57,6 +58,7 @@ class ReminderScheduler {
         borrowerName: l.borrower?.name ?? '',
         amount: l.remaining,
         returnDate: DateTime.parse(l.expectedReturnDate),
+        isBorrow: l.isBorrow,
       );
     } catch (e) {
       debugPrint('syncLoan thất bại: ${e.runtimeType}');

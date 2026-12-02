@@ -7,6 +7,7 @@ import '../../../core/providers/finance_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/month_year_picker.dart';
 import '../../../core/widgets/net_worth_card.dart';
+import '../../../data/models/loan.dart' show LoanDirection;
 import '../../../data/repositories/finance_summary_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../loans/presentation/loans_screen.dart';
@@ -79,7 +80,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget build(BuildContext context) {
     final summaryAsync = ref.watch(periodSummaryProvider(_period));
     final monthlyAsync = ref.watch(monthlyTotalsProvider);
-    final borrowersAsync = ref.watch(borrowerSummaryProvider);
+    final borrowersAsync = ref.watch(borrowerSummaryProvider(LoanDirection.lend));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Báo cáo'),

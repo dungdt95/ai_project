@@ -18,6 +18,7 @@ import '../../../data/repositories/transaction_repository.dart';
 import '../../budgets/presentation/budget_home_card.dart';
 import '../../recurring/presentation/recurring_due_screen.dart';
 import '../../transactions/presentation/add_transaction_screen.dart';
+import '../../transactions/presentation/linked_tx_info.dart';
 
 final _txRepo = TransactionRepository();
 final _depRepo = DepositRepository();
@@ -305,9 +306,10 @@ class _LoanAlertTile extends StatelessWidget {
       color: AppColors.loanLight,
       child: ListTile(
         dense: true,
-        leading: const Icon(Icons.person_outline, color: AppColors.loan),
+        leading: Icon(loan.isBorrow ? Icons.call_made : Icons.person_outline, color: AppColors.loan),
         title: Text(loan.borrower?.name ?? '', style: const TextStyle(color: Colors.black87)),
-        subtitle: Text('Dự kiến trả: ${formatDateFromString(loan.expectedReturnDate)}',
+        subtitle: Text(
+            '${loan.isBorrow ? 'Mình phải trả' : 'Hẹn trả mình'}: ${formatDateFromString(loan.expectedReturnDate)}',
             style: const TextStyle(color: Colors.black54)),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -349,10 +351,12 @@ class _RecentTxTile extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: Theme.of(context).colorScheme.primary))
           : AmountText(amount: tx.amount, isExpense: isExpense),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => AddTransactionScreen(transaction: tx)),
-      ),
+      onTap: () => tx.isLinked
+          ? showLinkedTxInfo(context, tx)
+          : Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => AddTransactionScreen(transaction: tx)),
+            ),
     );
   }
 }

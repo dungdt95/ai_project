@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/data_version_provider.dart';
+import '../../../core/providers/finance_providers.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/wallet_link_section.dart';
 import '../../../data/models/bank.dart';
 import '../../../data/models/bank_deposit.dart';
 import '../../../data/repositories/bank_repository.dart';
@@ -17,7 +19,21 @@ const int _customTerm = 0;
 
 class AddDepositScreen extends ConsumerStatefulWidget {
   final BankDeposit? deposit;
-  const AddDepositScreen({super.key, this.deposit});
+
+  /// Tái tục: điền sẵn ngân hàng, kỳ hạn, lãi suất từ sổ vừa tất toán (ngày gửi = hôm nay).
+  final BankDeposit? renewFrom;
+  final double? renewAmount;
+
+  /// Ví đã nhận gốc khi tất toán; có giá trị thì sổ mới mặc định trích tiền từ chính ví đó.
+  final int? renewWalletId;
+
+  const AddDepositScreen({
+    super.key,
+    this.deposit,
+    this.renewFrom,
+    this.renewAmount,
+    this.renewWalletId,
+  });
 
   @override
   ConsumerState<AddDepositScreen> createState() => _AddDepositScreenState();
@@ -37,11 +53,32 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
   int _term = 3;
   List<Bank> _banks = [];
   bool _saving = false;
+  // Chỉ dùng khi thêm sổ mới: trích tiền gốc từ ví.
+  bool _fromWallet = true;
+  int? _walletId;
 
   @override
   void initState() {
     super.initState();
     final d = widget.deposit;
+    final renew = widget.renewFrom;
+    if (renew != null) {
+      _bankId = renew.bankId;
+      _rateCtrl.text = renew.interestRate?.toString() ?? '';
+      final months = renew.termMonths;
+      if (months != null && months > 0) {
+        _term = kDepositTerms.contains(months) ? months : _customTerm;
+        _dueDate = addMonths(_startDate, months);
+      } else {
+        _term = 3;
+        _dueDate = addMonths(_startDate, _term);
+      }
+      final amount = widget.renewAmount ?? renew.amount;
+      _amountCtrl.text = ThousandsSeparatorFormatter.addDots(amount.toStringAsFixed(0));
+      _walletId = widget.renewWalletId;
+      // Gốc chưa về ví (người dùng bỏ chọn "Nhận gốc vào ví") thì không trích ví lần nữa.
+      _fromWallet = widget.renewWalletId != null;
+    }
     if (d != null) {
       _bankId = d.bankId;
       _amountCtrl.text = d.amount.toStringAsFixed(0);
@@ -55,7 +92,7 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
           kDepositTerms.contains(months) &&
           addMonths(_startDate, months) == _dueDate;
       _term = matches ? months : _customTerm;
-    } else {
+    } else if (renew == null) {
       _dueDate = addMonths(_startDate, _term);
     }
     _bankRepo.getAll().then((b) {
@@ -77,8 +114,15 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isNew = widget.deposit == null;
+    final linkable = linkableWallets(ref.watch(walletsProvider).valueOrNull ?? const []);
+    final walletId = _walletId ?? defaultLinkableWalletId(linkable);
+    final amount = parseAmount(_amountCtrl.text);
+    final rate = double.tryParse(_rateCtrl.text.trim().replaceAll(',', '.'));
+    final interest = estimateDepositInterest(
+        amount, rate, depositDays(toIso(_startDate), toIso(_dueDate)));
     return Scaffold(
-      appBar: AppBar(title: Text(widget.deposit == null ? 'Thêm sổ tiết kiệm' : 'Sửa sổ tiết kiệm')),
+      appBar: AppBar(title: Text(isNew ? 'Thêm sổ tiết kiệm' : 'Sửa sổ tiết kiệm')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -102,6 +146,7 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [ThousandsSeparatorFormatter()],
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(labelText: 'Số tiền gốc *', suffixText: 'đ', border: OutlineInputBorder()),
               validator: (v) => (v == null || v.isEmpty || parseAmount(v) <= 0) ? 'Nhập số tiền hợp lệ' : null,
             ),
@@ -109,6 +154,7 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
             TextFormField(
               controller: _rateCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(labelText: 'Lãi suất (%/năm, tùy chọn)', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 16),
@@ -146,6 +192,33 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
                 ),
               )),
             ]),
+            if (interest > 0) ...[
+              const SizedBox(height: 12),
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    children: [
+                      _EstimateRow('Lãi dự kiến', formatCurrency(interest)),
+                      _EstimateRow('Tổng nhận khi đáo hạn', formatCurrency(amount + interest)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (isNew) ...[
+              const SizedBox(height: 8),
+              WalletLinkSection(
+                checkboxLabel: 'Trích tiền từ ví',
+                enabled: _fromWallet,
+                onEnabledChanged: (v) => setState(() => _fromWallet = v),
+                wallets: linkable,
+                walletId: walletId,
+                onWalletChanged: (v) => setState(() => _walletId = v),
+                walletLabel: 'Trích từ ví',
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _noteCtrl,
@@ -156,7 +229,7 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
             ElevatedButton(
               onPressed: _saving ? null : _save,
               style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
-              child: Text(widget.deposit == null ? 'Thêm' : 'Lưu'),
+              child: Text(isNew ? 'Thêm' : 'Lưu'),
             ),
           ],
         ),
@@ -207,6 +280,8 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
       // Giữ trạng thái cũ: sửa sổ đã tất toán không được mở lại.
       status: widget.deposit?.status ?? 'active',
       note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+      closedDate: widget.deposit?.closedDate,
+      actualInterest: widget.deposit?.actualInterest,
       createdAt: widget.deposit?.createdAt ?? now,
       updatedAt: now,
     );
@@ -214,7 +289,9 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
     try {
       final int id;
       if (widget.deposit == null) {
-        id = await _depRepo.insert(dep);
+        final linkable = linkableWallets(await ref.read(walletsProvider.future));
+        final from = _fromWallet ? (_walletId ?? defaultLinkableWalletId(linkable)) : null;
+        id = await _depRepo.insert(dep, fromWalletId: from);
       } else {
         await _depRepo.update(dep);
         id = widget.deposit!.id!;
@@ -233,4 +310,22 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
     bumpDataVersion(ref);
     Navigator.pop(context);
   }
+}
+
+class _EstimateRow extends StatelessWidget {
+  final String label, value;
+  const _EstimateRow(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(child: Text(label, style: const TextStyle(fontSize: 13))),
+            const SizedBox(width: 8),
+            Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      );
 }

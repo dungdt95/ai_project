@@ -1,4 +1,5 @@
 import '../database/app_database.dart';
+import '../models/loan.dart' show LoanDirection;
 import '../models/wallet.dart';
 import '../../core/utils/formatters.dart';
 import 'deposit_repository.dart';
@@ -79,12 +80,14 @@ class FinanceSummaryRepository {
       }
     }
     final deposits = await _deposits.getTotalActive();
-    final lent = await _loans.getTotalOutstanding();
+    final lent = await _loans.getTotalOutstanding(LoanDirection.lend);
+    final borrowed = await _loans.getTotalOutstanding(LoanDirection.borrow);
     return NetWorth(
       cash: cash,
       deposits: deposits,
       lent: lent,
       creditDebt: -creditBalance,
+      borrowed: borrowed,
       wallets: balances,
     );
   }

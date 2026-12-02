@@ -17,6 +17,7 @@ import '../../../data/repositories/loan_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../core/widgets/month_year_picker.dart';
 import '../../transactions/presentation/add_transaction_screen.dart';
+import '../../transactions/presentation/linked_tx_info.dart';
 import 'note_editor.dart';
 import 'notes_list_screen.dart';
 
@@ -466,7 +467,7 @@ class _TxTile extends StatelessWidget {
         ),
         title: Text(
           tx.isTransfer
-              ? '${tx.walletName ?? '?'} → ${tx.targetWalletName ?? '?'}'
+              ? tx.transferLabel
               : (cat?.name ?? 'Danh mục'),
           overflow: TextOverflow.ellipsis,
         ),
@@ -482,10 +483,12 @@ class _TxTile extends StatelessWidget {
             color: tx.isTransfer ? muted : (isExpense ? AppColors.expense : AppColors.income),
           ),
         ),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => AddTransactionScreen(transaction: tx)),
-        ),
+        onTap: () => tx.isLinked
+            ? showLinkedTxInfo(context, tx)
+            : Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => AddTransactionScreen(transaction: tx)),
+              ),
       ),
     );
   }

@@ -67,16 +67,16 @@
 - [x] Lịch: tổng thu/chi theo ngày, đáo hạn sổ, hạn trả nợ, ghi chú; không tràn trên 360dp
 
 ## T5 – Phase 3
-- [ ] DB v4: `direction`, `closed_date`, `actual_interest`, `ref_type`, `ref_id` (test v3 → v4)
-- [ ] Lãi dự kiến: 100tr, 6%/năm, 6 tháng ≈ 3tr (test); hiện ở form và card
-- [ ] Mở sổ có "Trích từ ví" → ví giảm, tài sản ròng không đổi (test)
-- [ ] Tất toán: nhập lãi thực, chọn ví → gốc về ví + thu nhập lãi; hủy thông báo; lưu `closed_date`
-- [ ] Tất toán & tái tục mở form điền sẵn
-- [ ] Cho vay / Đi vay 2 tab; đi vay 5tr → tài sản ròng giảm 5tr nếu không nhận vào ví, không đổi nếu nhận vào ví (test)
-- [ ] Ghi nhận trả nợ tạo giao dịch liên kết; xóa payment/khoản vay/sổ xóa giao dịch liên kết (test)
-- [ ] Giao dịch liên kết không sửa/xóa trực tiếp ở màn Giao dịch
-- [ ] Gọi / SMS nhắc nợ; Manifest có `<queries>`
-- [ ] Lãi ước tính khoản vay khi `interestRate > 0`
+- [x] DB v4: `direction`, `closed_date`, `actual_interest`, `ref_type`, `ref_id` (test v3 → v4)
+- [x] Lãi dự kiến: 100tr, 6%/năm, 6 tháng ≈ 3tr (test); hiện ở form và card
+- [x] Mở sổ có "Trích từ ví" → ví giảm, tài sản ròng không đổi (test)
+- [x] Tất toán: nhập lãi thực, chọn ví → gốc về ví + thu nhập lãi; hủy thông báo; lưu `closed_date`
+- [x] Tất toán & tái tục mở form điền sẵn
+- [x] Cho vay / Đi vay 2 tab; đi vay 5tr → tài sản ròng giảm 5tr nếu không nhận vào ví, không đổi nếu nhận vào ví (test)
+- [x] Ghi nhận trả nợ tạo giao dịch liên kết; xóa payment/khoản vay/sổ xóa giao dịch liên kết (test)
+- [x] Giao dịch liên kết không sửa/xóa trực tiếp ở màn Giao dịch
+- [x] Gọi / SMS nhắc nợ; Manifest có `<queries>`
+- [x] Lãi ước tính khoản vay khi `interestRate > 0`
 
 ## T6 – Phase 4A
 - [ ] Parser offline: ≥ 30 câu test (vd. "ăn phở 55k hôm qua" → 55.000đ, Ăn uống, hôm qua)

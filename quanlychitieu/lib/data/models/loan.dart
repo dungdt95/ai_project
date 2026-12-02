@@ -10,6 +10,7 @@ class Loan {
   final double interestRate;
   final String status; // 'unpaid'|'partial'|'paid'|'overdue'
   final String? note;
+  final String direction; // LoanDirection.lend | borrow
   final String createdAt;
   final String updatedAt;
   Borrower? borrower;
@@ -24,6 +25,7 @@ class Loan {
     this.interestRate = 0,
     this.status = 'unpaid',
     this.note,
+    this.direction = LoanDirection.lend,
     required this.createdAt,
     required this.updatedAt,
     this.borrower,
@@ -32,6 +34,19 @@ class Loan {
 
   double get totalPaid => payments.fold(0, (s, p) => s + p.amount);
   double get remaining => amount - totalPaid;
+  bool get isBorrow => direction == LoanDirection.borrow;
+
+  /// Lãi đơn ước tính (%/năm) trên số gốc còn lại từ [from] đến [to] (mặc định: ngày vay →
+  /// ngày dự kiến trả). Chỉ để hiển thị, không ghi vào số liệu.
+  double estimatedInterest({DateTime? from, DateTime? to}) {
+    if (interestRate <= 0 || remaining <= 0) return 0;
+    final start = from ?? DateTime.parse(loanDate);
+    final end = to ?? DateTime.parse(expectedReturnDate);
+    final days = DateTime.utc(end.year, end.month, end.day)
+        .difference(DateTime.utc(start.year, start.month, start.day))
+        .inDays;
+    return days <= 0 ? 0 : remaining * interestRate / 100 * days / 365;
+  }
 
   factory Loan.fromMap(Map<String, dynamic> m) => Loan(
         id: m['id'] as int?,
@@ -42,6 +57,7 @@ class Loan {
         interestRate: (m['interest_rate'] as num? ?? 0).toDouble(),
         status: m['status'] as String? ?? 'unpaid',
         note: m['note'] as String?,
+        direction: m['direction'] as String? ?? LoanDirection.lend,
         createdAt: m['created_at'] as String? ?? DateTime.now().toIso8601String(),
         updatedAt: m['updated_at'] as String? ?? DateTime.now().toIso8601String(),
       );
@@ -55,7 +71,14 @@ class Loan {
         'interest_rate': interestRate,
         'status': status,
         'note': note,
+        'direction': direction,
         'created_at': createdAt,
         'updated_at': updatedAt,
       };
+}
+
+/// Chiều khoản vay: `lend` = mình cho người khác vay, `borrow` = mình đi vay.
+class LoanDirection {
+  static const lend = 'lend';
+  static const borrow = 'borrow';
 }
