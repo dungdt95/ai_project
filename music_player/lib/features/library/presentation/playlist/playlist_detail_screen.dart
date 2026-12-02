@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
 import '../../domain/playlist.dart';
 import '../../../player/presentation/now_playing_screen.dart';
+import '../widgets/play_feedback.dart';
 import '../widgets/song_tile.dart';
 
 class PlaylistDetailScreen extends ConsumerWidget {
@@ -26,8 +27,8 @@ class PlaylistDetailScreen extends ConsumerWidget {
               icon: const Icon(Icons.shuffle),
               onPressed: () async {
                 songs.shuffle();
-                await ref.read(playerProvider.notifier).playSong(songs, 0);
-                if (context.mounted) {
+                final result = await ref.read(playerProvider.notifier).playSong(songs, 0);
+                if (context.mounted && showPlayFeedback(context, result)) {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const NowPlayingScreen()),
                   );
@@ -48,8 +49,8 @@ class PlaylistDetailScreen extends ConsumerWidget {
                 song: songs[i],
                 isPlaying: playingId == songs[i].id,
                 onTap: () async {
-                  await ref.read(playerProvider.notifier).playSong(songs, i);
-                  if (ctx.mounted) {
+                  final result = await ref.read(playerProvider.notifier).playSong(songs, i);
+                  if (ctx.mounted && showPlayFeedback(ctx, result)) {
                     Navigator.of(ctx).push(
                       MaterialPageRoute(builder: (_) => const NowPlayingScreen()),
                     );

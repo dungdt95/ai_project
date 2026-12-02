@@ -15,6 +15,13 @@ class MiniPlayer extends ConsumerWidget {
 
     return GestureDetector(
       onTap: onTap,
+      // Vuốt trái → bài kế, vuốt phải → bài trước; ngưỡng vận tốc tránh kích hoạt nhầm.
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() < 300) return;
+        final player = ref.read(playerProvider.notifier);
+        v < 0 ? player.next() : player.previous();
+      },
       child: Container(
         color: const Color(0xFF181818),
         child: Column(

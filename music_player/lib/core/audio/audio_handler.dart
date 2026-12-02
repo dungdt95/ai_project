@@ -35,7 +35,9 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   // ── Queue management ─────────────────────────────────────────────────────────
 
-  Future<void> setQueueFromSongs(List<Song> songs, int startIndex) async {
+  /// Nạp hàng đợi, KHÔNG phát. [initialPosition] dùng cho resume.
+  Future<void> setQueueFromSongs(List<Song> songs, int startIndex,
+      {Duration initialPosition = Duration.zero}) async {
     final items = songs.map(_songToMediaItem).toList();
     queue.add(items);
     mediaItem.add(items[startIndex]);
@@ -43,7 +45,8 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     final sources = songs.map((s) => AudioSource.uri(Uri.file(s.filePath))).toList();
     final source = ConcatenatingAudioSource(children: sources);
     _source = source;
-    await _player.setAudioSource(source, initialIndex: startIndex);
+    await _player.setAudioSource(source,
+        initialIndex: startIndex, initialPosition: initialPosition);
   }
 
   /// Gỡ bài theo `MediaItem.id` (= đường dẫn file) khỏi player và `queue`.

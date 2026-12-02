@@ -16,6 +16,7 @@
 - Dữ liệu đổi nhanh (vị trí phát) dùng provider riêng; widget chỉ `watch` đúng phần cần (`select`).
 - Không đọc đĩa đồng bộ (`existsSync`, `readAsBytesSync`…) trong `build()`.
 - Mọi `StreamSubscription`, `Timer`, `TextEditingController`, `AnimationController` tự tạo phải được huỷ.
+- **Không `await` `AudioPlayer.play()` / `handler.play()`**: Future đó chỉ hoàn tất khi pause/stop → treo người gọi. Dùng `unawaited(...)`.
 - Sau `await` trong widget: kiểm tra `mounted` / `context.mounted` trước khi dùng `context` hoặc `setState`.
 
 ## 3. Hive (dữ liệu người dùng – không được làm mất)

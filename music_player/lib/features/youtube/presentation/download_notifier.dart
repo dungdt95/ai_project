@@ -16,6 +16,8 @@ class DownloadNotifier extends StateNotifier<Map<String, DownloadTask>> {
   Future<void> startDownload(Video video) async {
     final id = video.id.value;
     if (state.containsKey(id) && state[id]!.isActive) return;
+    // Bài đã có trong thư viện (kể cả từ lần mở app trước) thì không tải lại.
+    if (_ref.read(libraryProvider).any((s) => s.id == id)) return;
 
     final task = DownloadTask(
       videoId: id,

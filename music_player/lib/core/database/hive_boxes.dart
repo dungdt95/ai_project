@@ -5,6 +5,10 @@ import '../../features/library/domain/playlist.dart';
 class HiveBoxes {
   static const songBox = 'songs';
   static const playlistBox = 'playlists';
+  static const settingsBox = 'settings';
+
+  // Key trong box settings (không kiểu).
+  static const keyPlayback = 'playback_snapshot';
 
   static Future<void> init() async {
     await Hive.initFlutter();
@@ -12,8 +16,10 @@ class HiveBoxes {
     Hive.registerAdapter(PlaylistAdapter());
     await Hive.openBox<Song>(songBox);
     await Hive.openBox<Playlist>(playlistBox);
+    await Hive.openBox(settingsBox);
   }
 
   static Box<Song> get songs => Hive.box<Song>(songBox);
   static Box<Playlist> get playlists => Hive.box<Playlist>(playlistBox);
+  static Box get settings => Hive.box(settingsBox);
 }

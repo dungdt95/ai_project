@@ -56,15 +56,25 @@ class MusicPlayerApp extends StatelessWidget {
   }
 }
 
-class _HomeShell extends StatefulWidget {
+class _HomeShell extends ConsumerStatefulWidget {
   const _HomeShell();
 
   @override
-  State<_HomeShell> createState() => _HomeShellState();
+  ConsumerState<_HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<_HomeShell> {
+class _HomeShellState extends ConsumerState<_HomeShell> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Thư viện đã nạp đồng bộ từ Hive trong provider; khôi phục sau frame đầu, không trong build.
+    Future.microtask(() {
+      if (!mounted) return;
+      ref.read(playerProvider.notifier).restore(ref.read(libraryProvider));
+    });
+  }
 
   static const _screens = [
     LibraryScreen(),

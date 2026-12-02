@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../features/library/domain/playlist.dart';
 import '../../features/library/domain/song.dart';
 import '../../core/database/hive_boxes.dart';
 import 'audio_handler.dart';
+import 'playback_resume.dart';
 
 final audioHandlerProvider = Provider<MusicAudioHandler>((ref) {
   throw UnimplementedError('Must be overridden in main');
@@ -184,42 +187,91 @@ class PlayerState {
   );
 }
 
+/// Kết quả [PlayerNotifier.playSong] để UI báo người dùng.
+class PlayResult {
+  const PlayResult({this.skipped = 0, this.selectedMissing = false});
+
+  /// Số bài bị bỏ qua vì file không còn trên máy.
+  final int skipped;
+
+  /// Bài được chọn mất file nên không phát.
+  final bool selectedMissing;
+}
+
+Future<bool> _fileExists(String path) => File(path).exists();
+
 class PlayerNotifier extends StateNotifier<PlayerState> {
-  PlayerNotifier(this._handler, {this.onDurationResolved}) : super(const PlayerState()) {
+  PlayerNotifier(
+    this._handler, {
+    this.onDurationResolved,
+    this.loadSnapshot,
+    this.saveSnapshot,
+    this.fileExists = _fileExists,
+  }) : super(const PlayerState()) {
     _subs.addAll([
       _handler.playbackState.listen(_onPlaybackState),
       _handler.currentIndexStream.listen(_onIndex),
       _handler.durationStream.listen(_onDuration),
     ]);
+    // Lưu vị trí định kỳ khi đang phát; không ghi theo từng tick.
+    _saveTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (state.isPlaying) _persist();
+    });
   }
 
   final MusicAudioHandler _handler;
 
   /// Gọi khi biết độ dài thật của bài đang phát (để lưu lại nếu `durationMs == 0`).
   final void Function(Song song, Duration duration)? onDurationResolved;
+  final PlaybackSnapshot? Function()? loadSnapshot;
+  final void Function(PlaybackSnapshot snapshot)? saveSnapshot;
+  final Future<bool> Function(String path) fileExists;
   final _subs = <StreamSubscription<dynamic>>[];
+  Timer? _saveTimer;
+
+  // Chặn ghi snapshot trước khi restore xong, kẻo state rỗng lúc khởi động ghi đè snapshot cũ.
+  bool _persistEnabled = false;
 
   @override
   void dispose() {
+    _saveTimer?.cancel();
     for (final s in _subs) {
       s.cancel();
     }
     super.dispose();
   }
 
+  void _persist({Duration? position}) {
+    if (!_persistEnabled || saveSnapshot == null || state.queue.isEmpty) return;
+    final idx = state.currentIndex.clamp(0, state.queue.length - 1);
+    saveSnapshot!(PlaybackSnapshot(
+      queueIds: state.queue.map((s) => s.id).toList(),
+      index: idx,
+      positionMs: (position ?? _handler.position).inMilliseconds,
+      shuffle: state.shuffle,
+      repeat: state.repeatMode.name,
+    ));
+  }
+
   void _onPlaybackState(PlaybackState s) {
+    final wasPlaying = state.isPlaying;
+    final shuffle = s.shuffleMode == AudioServiceShuffleMode.all;
+    final modeChanged = shuffle != state.shuffle || s.repeatMode != state.repeatMode;
     state = state.copyWith(
       isPlaying: s.playing,
-      shuffle: s.shuffleMode == AudioServiceShuffleMode.all,
+      shuffle: shuffle,
       repeatMode: s.repeatMode,
     );
+    if ((wasPlaying && !s.playing) || modeChanged) _persist();
   }
 
   // Dùng currentIndex của just_audio (chỉ số trong danh sách gốc, đúng cả khi shuffle)
   // thay vì suy từ mediaItem để không lệch lúc vừa setQueue.
   void _onIndex(int? idx) {
     if (idx == null || idx < 0 || idx >= state.queue.length) return;
+    final changed = idx != state.currentIndex;
     state = state.copyWith(currentIndex: idx, currentSong: state.queue[idx]);
+    if (changed) _persist(position: Duration.zero);
   }
 
   void _onDuration(Duration? dur) {
@@ -234,10 +286,50 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     }
   }
 
-  Future<void> playSong(List<Song> queue, int index) async {
-    state = state.copyWith(queue: queue, currentIndex: index, currentSong: queue[index]);
-    await _handler.setQueueFromSongs(queue, index);
-    await _handler.play();
+  /// Phát [queue] từ [index], bỏ các bài mất file. Bài được chọn mất file thì không phát.
+  Future<PlayResult> playSong(List<Song> queue, int index) async {
+    final r = await filterPlayable(queue, index, fileExists);
+    if (r.selectedMissing) return const PlayResult(selectedMissing: true);
+    _persistEnabled = true;
+    state = state.copyWith(
+        queue: r.songs, currentIndex: r.index, currentSong: r.songs[r.index]);
+    await _handler.setQueueFromSongs(r.songs, r.index);
+    // Không await: Future của just_audio play() chỉ hoàn tất khi pause/stop,
+    // await ở đây sẽ treo người gọi (UI không mở được NowPlaying).
+    unawaited(_handler.play());
+    _persist(position: Duration.zero);
+    return PlayResult(skipped: r.skipped);
+  }
+
+  /// Khôi phục hàng đợi/vị trí lần phát trước từ snapshot. Không tự phát. Gọi một lần sau
+  /// khi thư viện đã nạp.
+  Future<void> restore(List<Song> library) async {
+    try {
+      final snap = loadSnapshot?.call();
+      // Người dùng đã bấm phát trước khi restore xong thì giữ nguyên.
+      if (snap == null || state.queue.isNotEmpty) return;
+      final byId = {for (final s in library) s.id: s};
+      final selectedId = snap.queueIds[snap.index];
+      final queue = snap.queueIds.map((id) => byId[id]).whereType<Song>().toList();
+      final start = queue.indexWhere((s) => s.id == selectedId);
+      // Bài đang nghe đã bị xoá: mở bài đầu hàng đợi từ đầu thay vì nhảy vị trí sai.
+      final index = start < 0 ? 0 : start;
+      final r = await filterPlayable(queue, queue.isEmpty ? -1 : index, fileExists);
+      if (r.selectedMissing) return;
+      state = state.copyWith(
+          queue: r.songs, currentIndex: r.index, currentSong: r.songs[r.index]);
+      await _handler.setQueueFromSongs(r.songs, r.index,
+          initialPosition: start < 0 ? Duration.zero : Duration(milliseconds: snap.positionMs));
+      await _handler.setShuffleMode(
+          snap.shuffle ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none);
+      await _handler.setRepeatMode(AudioServiceRepeatMode.values.firstWhere(
+          (m) => m.name == snap.repeat,
+          orElse: () => AudioServiceRepeatMode.none));
+    } catch (e) {
+      debugPrint('Không khôi phục được lần phát trước: $e');
+    } finally {
+      _persistEnabled = true;
+    }
   }
 
   /// Gỡ bài có [filePath] khỏi hàng đợi đang phát (gọi trước khi xoá file).
@@ -268,7 +360,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> togglePlay() async =>
-      state.isPlaying ? await _handler.pause() : await _handler.play();
+      state.isPlaying ? await _handler.pause() : unawaited(_handler.play());
 
   Future<void> next() => _handler.skipToNext();
   Future<void> previous() => _handler.skipToPrevious();
@@ -296,6 +388,8 @@ final playerProvider = StateNotifierProvider<PlayerNotifier, PlayerState>((ref) 
     onDurationResolved: (song, dur) => ref
         .read(libraryProvider.notifier)
         .updateDuration(song.id, dur.inMilliseconds),
+    loadSnapshot: () => PlaybackSnapshot.fromMap(HiveBoxes.settings.get(HiveBoxes.keyPlayback)),
+    saveSnapshot: (snap) => HiveBoxes.settings.put(HiveBoxes.keyPlayback, snap.toMap()),
   );
 });
 

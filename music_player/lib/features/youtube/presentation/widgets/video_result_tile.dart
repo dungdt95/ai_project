@@ -1,9 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+import '../../../../core/audio/player_provider.dart';
 import '../../domain/download_task.dart';
 
-class VideoResultTile extends StatelessWidget {
+class VideoResultTile extends ConsumerWidget {
   const VideoResultTile({
     super.key,
     required this.video,
@@ -16,9 +18,12 @@ class VideoResultTile extends StatelessWidget {
   final VoidCallback onDownload;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // select ra bool để chỉ rebuild khi trạng thái "đã có" của video này đổi.
+    final inLibrary = ref.watch(
+        libraryProvider.select((songs) => songs.any((s) => s.id == video.id.value)));
     final isDownloading = task?.status == DownloadStatus.downloading;
-    final isDone = task?.status == DownloadStatus.done;
+    final isDone = task?.status == DownloadStatus.done || inLibrary;
 
     return ListTile(
       leading: ClipRRect(

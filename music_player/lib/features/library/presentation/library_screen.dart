@@ -6,6 +6,7 @@ import '../data/local_music_repo.dart';
 import '../domain/song.dart';
 import '../../player/presentation/now_playing_screen.dart';
 import 'playlist/playlist_screen.dart';
+import 'widgets/play_feedback.dart';
 import 'widgets/song_tile.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
@@ -79,8 +80,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     ref.read(libraryProvider.notifier).removeSong(song.id);
   }
 
-  void _playSong(List<Song> songs, int index) {
-    ref.read(playerProvider.notifier).playSong(songs, index);
+  Future<void> _playSong(List<Song> songs, int index) async {
+    final result = await ref.read(playerProvider.notifier).playSong(songs, index);
+    if (!mounted) return;
+    if (!showPlayFeedback(context, result)) return;
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const NowPlayingScreen()));
   }
