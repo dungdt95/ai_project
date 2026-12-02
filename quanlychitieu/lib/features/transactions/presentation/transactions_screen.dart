@@ -192,12 +192,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
                 controller: _searchCtrl,
                 autofocus: true,
                 onChanged: _onSearchChanged,
-                style: const TextStyle(color: Colors.white),
-                cursorColor: Colors.white,
-                decoration: const InputDecoration(
+                // AppBar nền primary → chữ onPrimary; tắt nền ô nhập của theme (gần trắng).
+                style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+                cursorColor: Theme.of(context).colorScheme.onPrimary,
+                decoration: InputDecoration(
                   hintText: 'Tìm theo ghi chú hoặc danh mục',
-                  hintStyle: TextStyle(color: Colors.white70),
+                  hintStyle: TextStyle(
+                      color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.7)),
+                  filled: false,
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                 ),
               )
             : const Text('Giao dịch'),

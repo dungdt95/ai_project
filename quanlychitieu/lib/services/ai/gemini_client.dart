@@ -16,7 +16,9 @@ bool isValidModelName(String model) => _modelPattern.hasMatch(model);
 class GeminiClient implements AiClient {
   final String apiKey;
   final String model;
-  final http.Client _http;
+  /// Client do bên ngoài truyền vào (test) thì bên ngoài tự đóng; null → mỗi request tạo một
+  /// client riêng và đóng ngay sau khi xong để không giữ kết nối thừa.
+  final http.Client? _http;
   final Duration timeout;
 
   GeminiClient({
@@ -24,7 +26,7 @@ class GeminiClient implements AiClient {
     this.model = kDefaultGeminiModel,
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 30),
-  }) : _http = httpClient ?? http.Client();
+  }) : _http = httpClient;
 
   @override
   Future<Map<String, dynamic>> generateJson(
@@ -139,9 +141,10 @@ class GeminiClient implements AiClient {
     }
     final uri =
         Uri.https('generativelanguage.googleapis.com', '/v1beta/models/$model:generateContent');
+    final client = _http ?? http.Client();
     final http.Response res;
     try {
-      res = await _http
+      res = await client
           .post(
             uri,
             headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey},
@@ -155,6 +158,8 @@ class GeminiClient implements AiClient {
       throw _networkError();
     } on http.ClientException {
       throw _networkError();
+    } finally {
+      if (_http == null) client.close();
     }
     final text = utf8.decode(res.bodyBytes, allowMalformed: true);
     if (res.statusCode != 200) throw mapHttpError(res.statusCode, text);

@@ -79,9 +79,10 @@ class FinanceSummaryRepository {
         cash += b.balance;
       }
     }
-    final deposits = await _deposits.getTotalActive();
-    final lent = await _loans.getTotalOutstanding(LoanDirection.lend);
-    final borrowed = await _loans.getTotalOutstanding(LoanDirection.borrow);
+    // Cùng mốc ngày với số dư ví: sổ/khoản vay ghi ngày tương lai chưa trích ví nên chưa tính.
+    final deposits = await _deposits.getTotalActive(asOf: until);
+    final lent = await _loans.getTotalOutstanding(LoanDirection.lend, until);
+    final borrowed = await _loans.getTotalOutstanding(LoanDirection.borrow, until);
     return NetWorth(
       cash: cash,
       deposits: deposits,

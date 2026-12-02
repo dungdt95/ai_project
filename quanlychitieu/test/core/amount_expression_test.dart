@@ -7,6 +7,15 @@ void main() {
     test('số thường và dấu chấm ngăn cách nghìn', () {
       expect(evaluateAmountExpression('50000'), 50000);
       expect(evaluateAmountExpression('1.500.000'), 1500000);
+      expect(evaluateAmountExpression('2.000'), 2000);
+    });
+
+    test('dấu chấm không theo nhóm 3 chữ số là thập phân (giống ô nhập nhanh)', () {
+      expect(evaluateAmountExpression('1.5tr'), 1500000);
+      expect(evaluateAmountExpression('2.5k'), 2500);
+      expect(evaluateAmountExpression('1.500k'), 1500000);
+      expect(evaluateAmountExpression('1.5.2'), isNull);
+      expect(evaluateAmountExpression('1.5,2'), isNull);
     });
 
     test('hậu tố k và tr (không phân biệt hoa thường), dấu phẩy thập phân', () {

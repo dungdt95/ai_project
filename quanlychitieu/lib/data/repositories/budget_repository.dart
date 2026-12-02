@@ -58,21 +58,30 @@ class BudgetRepository {
         .toList();
   }
 
-  /// Gọi **sau khi** đã lưu [saved]. "Trước" = tổng không tính giao dịch này (kể cả khi là
-  /// giao dịch được sửa: bản cũ đã bị thay), "sau" = tổng hiện tại. Chỉ giao dịch chi tiêu
-  /// thuộc tháng của [now] mới được xét. Trả các ngân sách (tổng/danh mục) vừa vượt ngưỡng.
-  Future<List<BudgetAlert>> alertsAfterSave(Transaction saved, {DateTime? now}) async {
+  /// Gọi **sau khi** đã lưu [saved]. "Sau" = tổng hiện tại; "trước" = tổng trước lần lưu này:
+  /// bỏ [saved] ra và, khi sửa, cộng lại bản cũ [previous] (nếu nó tính vào cùng ngân sách).
+  /// Chỉ giao dịch chi tiêu thuộc tháng của [now] mới được xét. Trả các ngân sách (tổng/danh
+  /// mục) vừa vượt ngưỡng.
+  Future<List<BudgetAlert>> alertsAfterSave(Transaction saved,
+      {Transaction? previous, DateTime? now}) async {
     final today = now ?? DateTime.now();
     if (saved.type != 'expense') return const [];
     final monthPrefix = toIso(DateTime(today.year, today.month, 1)).substring(0, 7);
     if (!saved.date.startsWith(monthPrefix)) return const [];
 
+    bool counts(Transaction t, Budget b) =>
+        t.type == 'expense' &&
+        t.date.startsWith(monthPrefix) &&
+        (b.categoryId == null || b.categoryId == t.categoryId);
+
     final statuses = await statusForMonth(today.year, today.month);
     final alerts = <BudgetAlert>[];
     for (final s in statuses) {
-      final applies = s.budget.categoryId == null || s.budget.categoryId == saved.categoryId;
-      if (!applies) continue;
-      final level = crossedLevel(s.spent - saved.amount, s.spent, s.budget.amount);
+      if (!counts(saved, s.budget)) continue;
+      final before = s.spent -
+          saved.amount +
+          (previous != null && counts(previous, s.budget) ? previous.amount : 0);
+      final level = crossedLevel(before, s.spent, s.budget.amount);
       if (level != null) alerts.add(BudgetAlert(s, level));
     }
     return alerts;

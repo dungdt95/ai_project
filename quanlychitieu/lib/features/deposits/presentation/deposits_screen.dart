@@ -244,7 +244,11 @@ class _DepositCard extends ConsumerWidget {
         builder: (_) => AddDepositScreen(
           renewFrom: deposit,
           renewAmount: r.renewWithInterest ? deposit.amount + r.interest : deposit.amount,
-          renewWalletId: r.receivePrincipal ? r.walletId : null,
+          renewWalletId: r.walletId,
+          // Gốc không về ví (bỏ chọn nhận gốc, hoặc không chọn ví) → chuyển thẳng sang sổ mới;
+          // ví chỉ bị trích phần lãi đã cộng vào ví lúc tất toán.
+          renewCarriedAmount:
+              r.receivePrincipal && r.walletId != null ? 0 : deposit.amount,
         ),
       ),
     );

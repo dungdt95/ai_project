@@ -112,6 +112,27 @@ void main() {
       expect(await repo.alertsAfterSave(c, now: now), isEmpty);
     });
 
+    test('sửa khoản chi cũ không đổi số tiền → không báo lại; tăng tiền vượt ngưỡng → báo',
+        () async {
+      await repo.upsert(food, 1e6);
+      await spend(700e3);
+      final t = await spend(500e3); // đã vượt 100% từ trước
+      expect(await repo.alertsAfterSave(t, previous: t, now: now), isEmpty);
+
+      await repo.upsert(food, 2e6); // 1,2tr / 2tr = 60%
+      final bigger = Transaction(
+          id: t.id,
+          type: t.type,
+          amount: 1e6,
+          categoryId: t.categoryId,
+          date: t.date,
+          createdAt: t.createdAt,
+          updatedAt: 'u2');
+      await db.update('transactions', {'amount': 1e6}, where: 'id = ?', whereArgs: [t.id]);
+      final alerts = await repo.alertsAfterSave(bigger, previous: t, now: now);
+      expect(alerts.single.level, BudgetLevel.warning); // 1,2tr → 1,7tr = 85%
+    });
+
     test('qua cả hai ngưỡng cùng lúc → chỉ báo 100%', () async {
       await repo.upsert(food, 1e6);
       final t = await spend(1.1e6);

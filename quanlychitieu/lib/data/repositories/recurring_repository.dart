@@ -30,7 +30,8 @@ class RecurringRepository {
   }
 
   /// Sửa mẫu. Đổi lịch (tần suất / ngày / ngày bắt đầu) thì tính lại `next_date` từ
-  /// max(ngày bắt đầu, [today]) để không phát sinh lại các kỳ đã qua; ngược lại giữ nguyên.
+  /// max(ngày bắt đầu, [today]) để không phát sinh lại các kỳ đã qua (từ ngày mai nếu kỳ hôm nay
+  /// đã được xử lý); ngược lại giữ nguyên.
   Future<void> update(RecurringTransaction r, {DateTime? today}) async {
     final db = await _db.database;
     await db.transaction((txn) async {
@@ -48,7 +49,13 @@ class RecurringRepository {
         final now = today ?? DateTime.now();
         final todayDate = DateTime(now.year, now.month, now.day);
         final start = DateTime.parse(r.startDate);
-        final from = start.isAfter(todayDate) ? start : todayDate;
+        // next_date cũ đã qua hôm nay = kỳ hôm nay (nếu có) đã được tạo → tính từ ngày mai
+        // để không tạo trùng.
+        final todayDone = DateTime.parse(old.nextDate).isAfter(todayDate);
+        final earliest = todayDone
+            ? DateTime(todayDate.year, todayDate.month, todayDate.day + 1)
+            : todayDate;
+        final from = start.isAfter(earliest) ? start : earliest;
         map['next_date'] = toIso(firstOccurrence(from, r.frequency, r.dayOfPeriod));
       }
       await txn.update('recurring_transactions', map, where: 'id = ?', whereArgs: [r.id]);

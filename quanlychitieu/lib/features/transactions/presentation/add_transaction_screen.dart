@@ -327,11 +327,16 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   }
 
   Future<void> _pickDate() async {
+    // Ngày điền sẵn (AI/quét hóa đơn có thể là ngày mai, dữ liệu cũ có thể trước 2020) phải
+    // nằm trong khoảng cho phép, nếu không showDatePicker sẽ assert.
+    final now = DateTime.now();
+    final first = _date.isBefore(DateTime(2020)) ? _date : DateTime(2020);
+    final last = _date.isAfter(now) ? _date : now;
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
+      firstDate: first,
+      lastDate: last,
     );
     if (picked != null) setState(() => _date = picked);
   }
@@ -399,7 +404,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   /// Lỗi ở đây không được làm hỏng việc lưu giao dịch nên chỉ bỏ qua cảnh báo.
   Future<String?> _budgetWarning(Transaction saved) async {
     try {
-      final alerts = await _budgetRepo.alertsAfterSave(saved);
+      final alerts = await _budgetRepo.alertsAfterSave(saved, previous: widget.transaction);
       if (alerts.isEmpty) return null;
       return alerts.map((a) => a.message).join('\n');
     } catch (e) {

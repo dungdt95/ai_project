@@ -92,7 +92,20 @@ class HomeScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) {
           debugPrint('Home lỗi: ${e.runtimeType}');
-          return const Center(child: Text('Không tải được dữ liệu. Kéo xuống để thử lại.'));
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Không tải được dữ liệu.'),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => bumpDataVersion(ref),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Thử lại'),
+                ),
+              ],
+            ),
+          );
         },
         data: (data) => _buildBody(context, ref, data),
       ),

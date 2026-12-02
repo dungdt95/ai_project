@@ -3,7 +3,7 @@ description: Quản lý Thu Chi Cá Nhân - offline app
 publish_to: 'none'
 # Đổi version ở đây; Android lấy versionName/versionCode từ dòng này.
 # Nhớ cập nhật kAppVersion trong lib/core/constants/app_info.dart.
-version: 2.0.0+2
+version: 2.0.1+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

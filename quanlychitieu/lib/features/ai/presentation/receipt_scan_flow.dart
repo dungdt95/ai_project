@@ -59,8 +59,10 @@ Future<void> startReceiptScan(BuildContext context, WidgetRef ref) async {
   }
   if (file == null) return;
 
-  final bytes = await file.readAsBytes();
   if (!context.mounted) return;
+  // showDialog dùng root navigator; giữ tham chiếu để luôn đóng được hộp thoại chờ kể cả khi
+  // màn gọi đã bị hủy trong lúc chờ AI.
+  final dialogNavigator = Navigator.of(context, rootNavigator: true);
   showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -79,6 +81,7 @@ Future<void> startReceiptScan(BuildContext context, WidgetRef ref) async {
   );
   ReceiptData? data;
   try {
+    final bytes = await file.readAsBytes();
     final client = await ref.read(aiConfigServiceProvider).createClient();
     final cats = await CategoryRepository().getAll();
     data = await aiScanReceipt(client, bytes, _mimeOf(file), cats, now: DateTime.now());
@@ -87,9 +90,10 @@ Future<void> startReceiptScan(BuildContext context, WidgetRef ref) async {
   } catch (e) {
     debugPrint('Quét hóa đơn lỗi: ${e.runtimeType}');
     snack('Không đọc được hóa đơn. Vui lòng thử lại.');
+  } finally {
+    dialogNavigator.pop(); // đóng hộp thoại chờ
   }
   if (!context.mounted) return;
-  navigator.pop(); // đóng hộp thoại chờ
   final d = data;
   if (d == null) return;
   navigator.push(MaterialPageRoute(

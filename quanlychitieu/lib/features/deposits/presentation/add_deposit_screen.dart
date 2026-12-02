@@ -24,8 +24,12 @@ class AddDepositScreen extends ConsumerStatefulWidget {
   final BankDeposit? renewFrom;
   final double? renewAmount;
 
-  /// Ví đã nhận gốc khi tất toán; có giá trị thì sổ mới mặc định trích tiền từ chính ví đó.
+  /// Ví nhận tiền khi tất toán; có giá trị thì sổ mới mặc định trích tiền từ chính ví đó.
   final int? renewWalletId;
+
+  /// Phần tiền chuyển thẳng sang sổ mới, không qua ví (gốc không nhận về ví): ví chỉ bị
+  /// trích phần còn lại của số tiền gửi.
+  final double renewCarriedAmount;
 
   const AddDepositScreen({
     super.key,
@@ -33,6 +37,7 @@ class AddDepositScreen extends ConsumerStatefulWidget {
     this.renewFrom,
     this.renewAmount,
     this.renewWalletId,
+    this.renewCarriedAmount = 0,
   });
 
   @override
@@ -76,8 +81,8 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
       final amount = widget.renewAmount ?? renew.amount;
       _amountCtrl.text = ThousandsSeparatorFormatter.addDots(amount.toStringAsFixed(0));
       _walletId = widget.renewWalletId;
-      // Gốc chưa về ví (người dùng bỏ chọn "Nhận gốc vào ví") thì không trích ví lần nữa.
-      _fromWallet = widget.renewWalletId != null;
+      // Gốc chưa về ví thì chỉ trích ví phần vượt quá gốc (ví dụ tiền lãi đã vào ví).
+      _fromWallet = widget.renewWalletId != null && amount > widget.renewCarriedAmount;
     }
     if (d != null) {
       _bankId = d.bankId;
@@ -218,6 +223,15 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
                 onWalletChanged: (v) => setState(() => _walletId = v),
                 walletLabel: 'Trích từ ví',
               ),
+              if (widget.renewCarriedAmount > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Gốc ${formatCurrency(widget.renewCarriedAmount)} chuyển thẳng từ sổ cũ; '
+                    'ví chỉ bị trích ${formatCurrency((amount - widget.renewCarriedAmount).clamp(0, double.infinity))}.',
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
+                  ),
+                ),
             ],
             const SizedBox(height: 16),
             TextFormField(
@@ -291,7 +305,8 @@ class _AddDepositScreenState extends ConsumerState<AddDepositScreen> {
       if (widget.deposit == null) {
         final linkable = linkableWallets(await ref.read(walletsProvider.future));
         final from = _fromWallet ? (_walletId ?? defaultLinkableWalletId(linkable)) : null;
-        id = await _depRepo.insert(dep, fromWalletId: from);
+        id = await _depRepo.insert(dep,
+            fromWalletId: from, fromWalletAmount: dep.amount - widget.renewCarriedAmount);
       } else {
         await _depRepo.update(dep);
         id = widget.deposit!.id!;

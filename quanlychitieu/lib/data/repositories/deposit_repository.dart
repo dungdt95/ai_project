@@ -65,10 +65,14 @@ class DepositRepository {
     return maps.map(_fromRow).toList();
   }
 
-  Future<double> getTotalActive() async {
+  /// Tổng gốc các sổ đang gửi. [asOf] (yyyy-MM-dd) ≠ null → bỏ sổ có ngày gửi sau ngày đó
+  /// (ví chưa bị trích nên không được tính vào tài sản ròng hôm nay).
+  Future<double> getTotalActive({String? asOf}) async {
     final db = await _db.database;
     final result = await db.rawQuery(
-      "SELECT SUM(amount) as total FROM bank_deposits WHERE status = 'active'",
+      "SELECT SUM(amount) as total FROM bank_deposits WHERE status = 'active'"
+      "${asOf == null ? '' : ' AND start_date <= ?'}",
+      [if (asOf != null) asOf],
     );
     return (result.first['total'] as num? ?? 0).toDouble();
   }
@@ -81,17 +85,19 @@ class DepositRepository {
   }
 
   /// Thêm sổ. [fromWalletId] ≠ null → trích tiền gốc từ ví (chuyển ví → ngoài ví, ngày gửi)
-  /// trong cùng transaction nên tài sản ròng không đổi.
-  Future<int> insert(BankDeposit d, {int? fromWalletId}) async {
+  /// trong cùng transaction nên tài sản ròng không đổi. [fromWalletAmount] (mặc định = gốc)
+  /// dùng khi tái tục mà một phần tiền chuyển thẳng từ sổ cũ; ≤ 0 thì không trích ví.
+  Future<int> insert(BankDeposit d, {int? fromWalletId, double? fromWalletAmount}) async {
     final db = await _db.database;
+    final walletAmount = fromWalletAmount ?? d.amount;
     return db.transaction((txn) async {
       final id = await txn.insert('bank_deposits', d.toMap());
-      if (fromWalletId != null) {
+      if (fromWalletId != null && walletAmount > 0) {
         await LinkedTransactions.insert(txn,
             refType: TxRef.depositOpen,
             refId: id,
             type: 'transfer',
-            amount: d.amount,
+            amount: walletAmount,
             date: d.startDate,
             note: 'Gửi tiết kiệm ${await _bankName(txn, d.bankId)}'.trim(),
             walletId: fromWalletId);
@@ -101,12 +107,28 @@ class DepositRepository {
   }
 
   /// Sửa sổ; số gốc/ngày gửi đổi thì giao dịch liên kết (trích ví, nhận gốc) đổi theo.
+  /// Phần trích ví thay đổi đúng bằng mức chênh của gốc (giữ phần chuyển thẳng khi tái tục).
   Future<void> update(BankDeposit d) async {
     final db = await _db.database;
     await db.transaction((txn) async {
+      final oldRows = await txn.query('bank_deposits',
+          columns: ['amount'], where: 'id = ?', whereArgs: [d.id]);
+      final openRows = await txn.query('transactions',
+          columns: ['amount'],
+          where: 'ref_type = ? AND ref_id = ?',
+          whereArgs: [TxRef.depositOpen, d.id]);
       await txn.update('bank_deposits', d.toMap(), where: 'id = ?', whereArgs: [d.id]);
-      await LinkedTransactions.updateFor(txn, [TxRef.depositOpen], d.id!,
-          amount: d.amount, date: d.startDate);
+      if (oldRows.isNotEmpty && openRows.isNotEmpty) {
+        final oldAmount = (oldRows.first['amount'] as num).toDouble();
+        final openAmount = (openRows.first['amount'] as num).toDouble();
+        final newOpen = openAmount + d.amount - oldAmount;
+        if (newOpen > 0) {
+          await LinkedTransactions.updateFor(txn, [TxRef.depositOpen], d.id!,
+              amount: newOpen, date: d.startDate);
+        } else {
+          await LinkedTransactions.deleteFor(txn, [TxRef.depositOpen], d.id!);
+        }
+      }
       await LinkedTransactions.updateFor(txn, [TxRef.depositClose], d.id!, amount: d.amount);
     });
   }

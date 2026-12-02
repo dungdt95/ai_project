@@ -239,6 +239,17 @@ void main() {
         expect(await deps.openWalletId(id), cash);
       });
 
+      test('sổ/khoản vay ghi ngày tương lai chưa tính vào tài sản ròng', () async {
+        final before = await net();
+        final future = toIso(DateTime.now().add(const Duration(days: 7)));
+        await deps.insert(_dep(bankId: bankId, start: future, due: '2099-01-01'),
+            fromWalletId: cash);
+        final b = await addBorrower(db);
+        await loans.insert(_loan(borrowerId: b, loanDate: future), walletId: cash);
+        expect(await net(), before);
+        expect((await summary.netWorth(today: future)).total, before);
+      });
+
       test('mở sổ không trích ví: không có giao dịch liên kết', () async {
         final id = await deps.insert(_dep(bankId: bankId));
         expect(await linked(), isEmpty);
@@ -303,6 +314,33 @@ void main() {
         expect(await linked(TxRef.depositClose), isEmpty);
         expect(await linked(TxRef.depositInterest), hasLength(1));
         expect(await cashBalance(cash), 100500000);
+      });
+
+      test('tái tục cả lãi khi không nhận gốc: ví chỉ bị trích phần lãi, lãi không bị đếm 2 lần',
+          () async {
+        final base = await net();
+        final id = await deps.insert(_dep(bankId: bankId), fromWalletId: cash);
+        await deps.close(id, actualInterest: 5000000, walletId: cash, receivePrincipal: false);
+        // Sổ mới = gốc 100tr (chuyển thẳng) + lãi 5tr (lấy lại từ ví).
+        final renewed = await deps.insert(_dep(bankId: bankId, amount: 105000000),
+            fromWalletId: cash, fromWalletAmount: 105000000 - 100000000);
+        expect(await cashBalance(cash), 100000000);
+        expect(await net(), base + 5000000);
+
+        // Sửa gốc sổ mới chỉ đổi phần trích ví đúng bằng mức chênh.
+        final dep = (await deps.getById(renewed))!;
+        await deps.update(BankDeposit(
+          id: renewed,
+          bankId: bankId,
+          amount: 102000000,
+          interestRate: 6,
+          startDate: dep.startDate,
+          dueDate: dep.dueDate,
+          createdAt: dep.createdAt,
+          updatedAt: 'u2',
+        ));
+        expect((await linked(TxRef.depositOpen)).last['amount'], 2000000.0);
+        expect(await net(), base + 5000000);
       });
 
       test('không chọn ví: chỉ đóng sổ; tất toán hai lần không nhân đôi giao dịch', () async {

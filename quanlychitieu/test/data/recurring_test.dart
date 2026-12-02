@@ -221,6 +221,33 @@ void main() {
       );
       expect(await nextDate(id), '2026-05-25');
     });
+
+    test('đổi lịch đúng ngày đến hạn đã tạo giao dịch thì không tạo trùng', () async {
+      final id = await repo.insert(template(day: 3, start: '2026-11-03'));
+      final today = DateTime(2026, 12, 3);
+      expect((await service.collectDue(today)).created, 2); // 03/11 và 03/12
+      final current = (await repo.getAll()).single;
+
+      await repo.update(
+        RecurringTransaction(
+          id: id,
+          type: current.type,
+          amount: current.amount,
+          categoryId: current.categoryId,
+          walletId: current.walletId,
+          frequency: current.frequency,
+          dayOfPeriod: current.dayOfPeriod,
+          startDate: '2026-10-03',
+          nextDate: current.nextDate,
+          autoCreate: current.autoCreate,
+          createdAt: current.createdAt,
+        ),
+        today: today,
+      );
+      expect(await nextDate(id), '2027-01-03');
+      expect((await service.collectDue(today)).created, 0);
+      expect((await txs()).length, 2);
+    });
   });
 
   test('xóa danh mục đang dùng bởi mẫu định kỳ bị chặn', () async {

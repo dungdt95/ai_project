@@ -255,7 +255,8 @@ class LoanRepository {
 
   /// Tổng còn phải thu (lend) / còn phải trả (borrow) của các khoản chưa `paid`. Gom
   /// `loan_payments` theo khoản trước khi JOIN để nhiều lần trả không nhân đôi số tiền gốc.
-  Future<double> getTotalOutstanding([String direction = LoanDirection.lend]) async {
+  /// [asOf] (yyyy-MM-dd) ≠ null → bỏ khoản có ngày vay sau ngày đó (ví chưa bị ghi nhận).
+  Future<double> getTotalOutstanding([String direction = LoanDirection.lend, String? asOf]) async {
     final db = await _db.database;
     final result = await db.rawQuery('''
       SELECT COALESCE(SUM(MAX(l.amount - COALESCE(p.paid, 0), 0)), 0) AS outstanding
@@ -263,8 +264,8 @@ class LoanRepository {
       LEFT JOIN (
         SELECT loan_id, SUM(amount) AS paid FROM loan_payments GROUP BY loan_id
       ) p ON p.loan_id = l.id
-      WHERE l.status != 'paid' AND l.direction = ?
-    ''', [direction]);
+      WHERE l.status != 'paid' AND l.direction = ?${asOf == null ? '' : ' AND l.loan_date <= ?'}
+    ''', [direction, if (asOf != null) asOf]);
     return (result.first['outstanding'] as num).toDouble();
   }
 }
