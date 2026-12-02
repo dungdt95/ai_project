@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'features/library/presentation/library_screen.dart';
 import 'features/library/presentation/widgets/mini_player.dart';
 import 'features/player/presentation/now_playing_screen.dart';
+import 'features/youtube/presentation/preview_player.dart';
 import 'features/youtube/presentation/youtube_screen.dart';
 
 Future<void> main() async {
@@ -95,7 +96,11 @@ class _HomeShellState extends ConsumerState<_HomeShell> {
           ),
           BottomNavigationBar(
             currentIndex: _tab,
-            onTap: (i) => setState(() => _tab = i),
+            onTap: (i) {
+              // Rời tab YouTube thì dừng nghe thử.
+              if (i != 1) ref.read(previewPlayerProvider.notifier).stop();
+              setState(() => _tab = i);
+            },
             items: const [
               BottomNavigationBarItem(
                 icon: Icon(Icons.library_music),

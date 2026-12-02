@@ -111,6 +111,17 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     _refreshMediaItem();
   }
 
+  /// Cập nhật tiêu đề/nghệ sĩ của bài có cùng đường dẫn trong `queue`; nếu là bài
+  /// đang phát thì `mediaItem` đổi theo (thông báo/màn hình khoá).
+  void updateSongInfo(Song song) {
+    final items = [...queue.value];
+    final idx = items.indexWhere((m) => m.id == song.filePath);
+    if (idx < 0) return;
+    items[idx] = items[idx].copyWith(title: song.title, artist: song.artist);
+    queue.add(items);
+    _refreshMediaItem();
+  }
+
   void _refreshMediaItem() {
     final cur = _player.currentIndex;
     final q = queue.value;

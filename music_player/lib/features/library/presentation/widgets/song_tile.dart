@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
 import '../../domain/song.dart';
+import 'edit_song_dialog.dart';
 
 class SongTile extends ConsumerWidget {
   const SongTile({
@@ -59,6 +60,15 @@ class SongTile extends ConsumerWidget {
                     SnackBar(content: Text(msg), duration: const Duration(seconds: 1)),
                   );
                 }
+              } else if (v == 'edit') {
+                final r = await showEditSongDialog(context, song);
+                if (r == null || !context.mounted) return;
+                final updated = ref
+                    .read(libraryProvider.notifier)
+                    .updateMetadata(song.id, title: r.title, artist: r.artist);
+                if (updated != null) {
+                  ref.read(playerProvider.notifier).refreshSongInfo(updated);
+                }
               } else if (v == 'remove') {
                 onRemove();
               } else if (v.startsWith('pl:')) {
@@ -89,6 +99,14 @@ class SongTile extends ConsumerWidget {
                   Icon(Icons.queue_music, color: Colors.white70, size: 18),
                   SizedBox(width: 8),
                   Text('Thêm vào hàng đợi', style: TextStyle(color: Colors.white)),
+                ]),
+              ),
+              const PopupMenuItem(
+                value: 'edit',
+                child: Row(children: [
+                  Icon(Icons.edit_outlined, color: Colors.white70, size: 18),
+                  SizedBox(width: 8),
+                  Text('Sửa thông tin', style: TextStyle(color: Colors.white)),
                 ]),
               ),
               const PopupMenuDivider(),

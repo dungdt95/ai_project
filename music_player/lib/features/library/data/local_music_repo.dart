@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import '../../../core/database/hive_boxes.dart';
 import '../../../core/storage/app_dirs.dart';
+import '../domain/file_id.dart';
 import '../domain/song.dart';
 
 class LocalMusicRepo {
@@ -69,8 +70,9 @@ class LocalMusicRepo {
       if (original == null) continue;
       final path = await _persistIfCached(original);
 
-      final id = path.hashCode.abs().toString();
-      if (HiveBoxes.songs.containsKey(id)) continue;
+      // Id cũ (không tiền tố) vẫn được xét để không nhập lại file đã có từ trước.
+      if (manualFileExists(path, HiveBoxes.songs.containsKey)) continue;
+      final id = manualFileId(path);
 
       final name = p.basenameWithoutExtension(path);
       String title = name, artist = 'Unknown';

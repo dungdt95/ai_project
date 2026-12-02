@@ -86,6 +86,14 @@ class YoutubeRepo {
     }
   }
 
+  /// Video của playlist (tối đa [limit]). Có timeout vì youtube_explode không tự timeout.
+  Future<List<Video>> getPlaylistVideos(String playlistId, {int limit = 200}) =>
+      _yt.playlists
+          .getVideos(playlistId)
+          .take(limit)
+          .toList()
+          .timeout(const Duration(seconds: 45));
+
   // ── Download ──────────────────────────────────────────────────────────────
 
   /// Downloads the best audio stream for [video].

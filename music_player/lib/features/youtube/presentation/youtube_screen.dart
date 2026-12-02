@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import '../data/youtube_repo.dart' show YoutubeRepo, friendlyYoutubeErrorMessage;
 import '../data/ytdlp_service.dart';
+import '../domain/youtube_link.dart';
 import 'download_notifier.dart';
 import 'widgets/video_result_tile.dart';
 import 'widgets/download_list.dart';
@@ -23,6 +24,8 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
   bool _loading = false;
   bool _updatingCore = false;
   String? _error;
+  bool _isPlaylistResult = false;
+  static const _playlistLimit = 200;
 
   @override
   void dispose() {
@@ -55,23 +58,95 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
     query = query.trim();
     if (query.isEmpty) return;
 
-    setState(() { _loading = true; _error = null; });
+    setState(() { _loading = true; _error = null; _isPlaylistResult = false; });
 
     try {
-      // Check if it's a YouTube URL
-      final isUrl = query.contains('youtube.com') || query.contains('youtu.be');
-      if (isUrl) {
+      final link = parseYoutubeLink(query);
+      if (link != null) {
+        await _openLink(link, query);
+      } else if (query.contains('youtube.com') || query.contains('youtu.be')) {
         final video = await _repo.getVideo(query);
+        if (!mounted) return;
         setState(() { _results = video != null ? [video] : []; });
       } else {
         final results = await _repo.search(query);
+        if (!mounted) return;
         setState(() { _results = results; });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() { _error = friendlyYoutubeErrorMessage(e); });
     } finally {
-      setState(() { _loading = false; });
+      if (mounted) setState(() { _loading = false; });
     }
+  }
+
+  Future<void> _openLink(YoutubeLink link, String query) async {
+    if (link.isPlaylistOnly) {
+      if (link.isMix) {
+        setState(() {
+          _results = [];
+          _error = 'Đây là mix tự động của YouTube, không có danh sách cố định. '
+              'Hãy dán link của một video cụ thể.';
+        });
+        return;
+      }
+      final videos = await _repo.getPlaylistVideos(link.playlistId!, limit: _playlistLimit);
+      if (!mounted) return;
+      setState(() {
+        _results = videos;
+        _isPlaylistResult = videos.isNotEmpty;
+        if (videos.isEmpty) _error = 'Playlist trống hoặc không truy cập được.';
+      });
+      return;
+    }
+
+    final video = await _repo.getVideo(query);
+    if (!mounted) return;
+    setState(() { _results = video != null ? [video] : []; });
+    // Mix RD chỉ tải 1 bài như cũ.
+    if (video == null || !link.hasRealPlaylist) return;
+
+    final List<Video> videos;
+    try {
+      videos = await _repo.getPlaylistVideos(link.playlistId!, limit: _playlistLimit);
+    } catch (e) {
+      debugPrint('Không lấy được playlist: $e');
+      return;
+    }
+    if (!mounted || videos.length < 2) return;
+    final all = await _askPlaylistChoice(videos.length);
+    if (all != true || !mounted) return;
+    setState(() { _results = videos; _isPlaylistResult = true; });
+    _downloadAll(videos);
+  }
+
+  Future<bool?> _askPlaylistChoice(int count) {
+    final label = count >= _playlistLimit ? '$_playlistLimit bài đầu' : '$count bài';
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Link có kèm playlist'),
+        content: const Text('Bạn muốn tải chỉ bài này hay cả playlist?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Chỉ bài này')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('Cả playlist ($label)')),
+        ],
+      ),
+    );
+  }
+
+  void _downloadAll(List<Video> videos) {
+    final added = ref.read(downloadProvider.notifier).enqueueAll(videos);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(added == 0
+          ? 'Các bài này đã có trong thư viện hoặc đang tải'
+          : 'Đã xếp hàng $added bài, sẽ tải lần lượt'),
+    ));
   }
 
   @override
@@ -151,6 +226,24 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+            ),
+
+          if (_isPlaylistResult)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('Playlist · ${_results.length} bài',
+                        style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _downloadAll(_results),
+                    icon: const Icon(Icons.download, size: 18),
+                    label: const Text('Tải tất cả'),
+                  ),
+                ],
+              ),
             ),
 
           // Search results

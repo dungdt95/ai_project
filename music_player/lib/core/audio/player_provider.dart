@@ -50,6 +50,19 @@ class LibraryNotifier extends StateNotifier<List<Song>> {
     state = [...state];
   }
 
+  /// Đổi tên/nghệ sĩ của bài [id]; lưu Hive và phát state mới. Trả bài đã sửa
+  /// (null nếu không có bài hoặc title rỗng).
+  Song? updateMetadata(String id, {required String title, required String artist}) {
+    final song = state.where((s) => s.id == id).firstOrNull;
+    final t = title.trim();
+    if (song == null || t.isEmpty) return null;
+    song.title = t;
+    song.artist = artist.trim().isEmpty ? 'Unknown' : artist.trim();
+    if (song.isInBox) song.save();
+    state = _sorted(state);
+    return song;
+  }
+
   void setSort(SortMode mode) {
     _sort = mode;
     state = _sorted(state);
@@ -361,6 +374,19 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       // Bài đang phát bị xoá: player tự sang bài kế, duration cập nhật theo stream.
       duration: wasCurrent ? Duration.zero : state.duration,
     );
+  }
+
+  /// Bài [song] vừa được sửa thông tin: làm mới hàng đợi/bài hiện tại và
+  /// thông báo màn hình khoá.
+  void refreshSongInfo(Song song) {
+    final idx = state.queue.indexWhere((s) => s.id == song.id);
+    if (idx < 0) return;
+    final queue = [...state.queue]..[idx] = song;
+    state = state.copyWith(
+      queue: queue,
+      currentSong: state.currentSong?.id == song.id ? song : null,
+    );
+    _handler.updateSongInfo(song);
   }
 
   /// Đổi thứ tự hàng đợi: bài [oldIndex] tới chỉ số cuối [newIndex] (đã quy đổi theo
