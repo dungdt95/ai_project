@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/ai/ai_provider.dart';
+import '../../../../core/ai/gemini_client.dart';
+import '../../data/ai_metadata_service.dart';
 import '../../domain/song.dart';
 import '../../domain/title_cleaner.dart';
 
@@ -11,17 +15,18 @@ Future<({String title, String artist})?> showEditSongDialog(
   );
 }
 
-class _EditSongDialog extends StatefulWidget {
+class _EditSongDialog extends ConsumerStatefulWidget {
   const _EditSongDialog({required this.song});
   final Song song;
 
   @override
-  State<_EditSongDialog> createState() => _EditSongDialogState();
+  ConsumerState<_EditSongDialog> createState() => _EditSongDialogState();
 }
 
-class _EditSongDialogState extends State<_EditSongDialog> {
+class _EditSongDialogState extends ConsumerState<_EditSongDialog> {
   late final _title = TextEditingController(text: widget.song.title);
   late final _artist = TextEditingController(text: widget.song.artist);
+  bool _aiCleaning = false;
 
   @override
   void dispose() {
@@ -36,6 +41,39 @@ class _EditSongDialogState extends State<_EditSongDialog> {
       _title.text = r.title;
       _artist.text = r.artist;
     });
+  }
+
+  Future<void> _cleanWithAi() async {
+    final settings = ref.read(aiSettingsProvider);
+    if (!settings.hasApiKey) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Hãy nhập Gemini API Key trong Cài đặt để dùng AI.')),
+      );
+      return;
+    }
+    setState(() => _aiCleaning = true);
+    try {
+      final service = AiMetadataService(ref.read(geminiClientProvider));
+      final r = await service.cleanSingle(
+        settings: settings,
+        title: _title.text,
+        artist: _artist.text,
+      );
+      if (!mounted) return;
+      setState(() {
+        _title.text = r.title;
+        _artist.text = r.artist;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(friendlyAiError(e))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _aiCleaning = false);
+    }
   }
 
   @override
@@ -58,13 +96,28 @@ class _EditSongDialogState extends State<_EditSongDialog> {
             controller: _artist,
             decoration: const InputDecoration(labelText: 'Nghệ sĩ'),
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _clean,
-              icon: const Icon(Icons.auto_fix_high, size: 18),
-              label: const Text('Làm sạch tiêu đề'),
-            ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: _aiCleaning ? null : _clean,
+                icon: const Icon(Icons.auto_fix_high, size: 16),
+                label: const Text('Dọn nhanh', style: TextStyle(fontSize: 12)),
+              ),
+              TextButton.icon(
+                onPressed: _aiCleaning ? null : _cleanWithAi,
+                icon: _aiCleaning
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.auto_awesome,
+                        size: 16, color: Colors.amber),
+                label: const Text('AI dọn tên',
+                    style: TextStyle(fontSize: 12, color: Colors.amber)),
+              ),
+            ],
           ),
         ],
       ),

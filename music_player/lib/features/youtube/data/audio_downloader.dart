@@ -49,7 +49,7 @@ class YoutubeExplodeDownloader implements AudioDownloader {
     // chờn, nhà mạng can thiệp...) sẽ chờ mãi thay vì báo lỗi.
     final manifest = await _yt.videos.streamsClient
         .getManifest(videoId)
-        .timeout(const Duration(seconds: 20));
+        .timeout(const Duration(seconds: 35));
     final audioStreams = manifest.audioOnly.toList();
 
     if (audioStreams.isEmpty) throw Exception('Không tìm thấy luồng âm thanh');
@@ -75,11 +75,11 @@ class YoutubeExplodeDownloader implements AudioDownloader {
     final completer = Completer<void>();
     late final StreamSubscription<List<int>> sub;
 
-    // Luồng cũng không tự timeout: không nhận được byte nào trong 20s thì báo lỗi.
+    // Luồng cũng không tự timeout: không nhận được byte nào trong 30s thì báo lỗi.
     Timer? stallTimer;
     void resetStallTimer() {
       stallTimer?.cancel();
-      stallTimer = Timer(const Duration(seconds: 20), () {
+      stallTimer = Timer(const Duration(seconds: 30), () {
         if (completer.isCompleted) return;
         sub.cancel();
         sink.close();

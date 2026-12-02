@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
 import '../../domain/playlist.dart';
+import 'ai_playlist_sheet.dart';
 import 'playlist_detail_screen.dart';
 
 class PlaylistScreen extends ConsumerWidget {
@@ -20,6 +21,13 @@ class PlaylistScreen extends ConsumerWidget {
               const Text('Playlist', style: TextStyle(
                   color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 13)),
               const Spacer(),
+              TextButton.icon(
+                onPressed: () => showAiPlaylistSheet(context),
+                icon: const Icon(Icons.auto_awesome, size: 16, color: Colors.amber),
+                label: const Text('Tạo bằng AI',
+                    style: TextStyle(color: Colors.amber, fontSize: 13)),
+                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+              ),
               TextButton.icon(
                 onPressed: () => _showCreateDialog(context, ref),
                 icon: const Icon(Icons.add, size: 16, color: Color(0xFF1DB954)),

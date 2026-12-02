@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:palette_generator/palette_generator.dart';
 import '../../../core/audio/player_provider.dart';
+import '../../lyrics/presentation/lyrics_view.dart';
 import 'sleep_timer_button.dart';
+
+enum _NowPlayingMode { player, lyrics, queue }
 
 class NowPlayingScreen extends ConsumerStatefulWidget {
   const NowPlayingScreen({super.key});
@@ -18,7 +21,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
   Color _bgColor = _defaultBg;
   String? _lastArtPath;
-  bool _showQueue = false;
+  _NowPlayingMode _mode = _NowPlayingMode.player;
 
   @override
   void initState() {
@@ -78,9 +81,36 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         actions: [
           const SleepTimerButton(),
           IconButton(
-            icon: Icon(_showQueue ? Icons.queue_music : Icons.queue_music_outlined,
-                color: _showQueue ? const Color(0xFF1DB954) : Colors.white60),
-            onPressed: () => setState(() => _showQueue = !_showQueue),
+            tooltip: 'Lời bài hát (Karaoke)',
+            icon: Icon(
+              _mode == _NowPlayingMode.lyrics
+                  ? Icons.lyrics
+                  : Icons.lyrics_outlined,
+              color: _mode == _NowPlayingMode.lyrics
+                  ? const Color(0xFF1DB954)
+                  : Colors.white60,
+            ),
+            onPressed: () => setState(() {
+              _mode = _mode == _NowPlayingMode.lyrics
+                  ? _NowPlayingMode.player
+                  : _NowPlayingMode.lyrics;
+            }),
+          ),
+          IconButton(
+            tooltip: 'Danh sách phát',
+            icon: Icon(
+              _mode == _NowPlayingMode.queue
+                  ? Icons.queue_music
+                  : Icons.queue_music_outlined,
+              color: _mode == _NowPlayingMode.queue
+                  ? const Color(0xFF1DB954)
+                  : Colors.white60,
+            ),
+            onPressed: () => setState(() {
+              _mode = _mode == _NowPlayingMode.queue
+                  ? _NowPlayingMode.player
+                  : _NowPlayingMode.queue;
+            }),
           ),
         ],
       ),
@@ -94,9 +124,19 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           ),
         ),
         child: SafeArea(
-          child: _showQueue
-              ? _QueueView(state: state)
-              : _PlayerView(state: state),
+          child: switch (_mode) {
+            _NowPlayingMode.queue => _QueueView(state: state),
+            _NowPlayingMode.lyrics => Column(
+                children: [
+                  Expanded(child: LyricsView(song: song)),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                    child: _Controls(state: state),
+                  ),
+                ],
+              ),
+            _NowPlayingMode.player => _PlayerView(state: state),
+          },
         ),
       ),
     );

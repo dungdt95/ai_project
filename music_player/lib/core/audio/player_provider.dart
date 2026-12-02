@@ -148,6 +148,24 @@ class PlaylistNotifier extends StateNotifier<List<Playlist>> {
     state = [...state];
   }
 
+  /// Tạo playlist mới kèm sẵn danh sách bài hát (dùng cho Smart Playlist AI).
+  Future<Playlist> createWithSongs(String name, List<String> songIds) async {
+    final p = Playlist(
+      id: _uuid.v4(),
+      name: name,
+      songIds: [...songIds],
+      createdAt: DateTime.now(),
+    );
+    await HiveBoxes.playlists.put(p.id, p);
+    state = [...state, p];
+    return p;
+  }
+
+  /// Nạp lại toàn bộ playlist từ Hive (dùng sau khi phục hồi bản sao lưu).
+  void reloadFromHive() {
+    state = HiveBoxes.playlists.values.toList();
+  }
+
   List<Song> getSongs(String playlistId, List<Song> allSongs) {
     final p = HiveBoxes.playlists.get(playlistId);
     if (p == null) return [];
@@ -313,11 +331,14 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     final r = await filterPlayable(queue, index, fileExists);
     if (r.selectedMissing) return const PlayResult(selectedMissing: true);
     _persistEnabled = true;
+    final prevState = state;
     state = state.copyWith(
         queue: r.songs, currentIndex: r.index, currentSong: r.songs[r.index]);
     try {
       await _handler.setQueueFromSongs(r.songs, r.index);
     } catch (e) {
+      // Khôi phục state cũ để MiniPlayer không kẹt hiển thị bài lỗi.
+      state = prevState;
       // Nạp nguồn lỗi (file hỏng, mất quyền đọc...): báo rõ thay vì im lặng.
       return PlayResult(skipped: r.skipped, error: describePlayerError(e));
     }

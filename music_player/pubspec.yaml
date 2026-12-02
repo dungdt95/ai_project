@@ -20,6 +20,7 @@ dependencies:
   path_provider: ^2.1.2
   path: ^1.9.0
   uuid: ^4.3.3
+  archive: ^3.6.1
 
   # Database
   hive: ^2.2.3
