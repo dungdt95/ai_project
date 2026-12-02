@@ -1,27 +1,30 @@
 import 'package:flutter/material.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/utils/payment_method.dart';
+
 import '../../../data/models/category.dart';
 import '../../../data/models/transaction_filter.dart';
+import '../../../data/models/wallet.dart';
 
-/// Hiện BottomSheet lọc theo danh mục / phương thức / khoảng tiền.
+/// Hiện BottomSheet lọc theo danh mục / ví / khoảng tiền.
 /// Trả về bộ lọc mới (chỉ 4 trường này có ý nghĩa), hoặc null nếu đóng sheet.
 Future<TransactionFilter?> showTransactionFilterSheet(
   BuildContext context, {
   required TransactionFilter current,
   required List<Category> categories,
+  required List<Wallet> wallets,
 }) {
   return showModalBottomSheet<TransactionFilter>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _FilterSheet(current: current, categories: categories),
+    builder: (_) => _FilterSheet(current: current, categories: categories, wallets: wallets),
   );
 }
 
 class _FilterSheet extends StatefulWidget {
   final TransactionFilter current;
   final List<Category> categories;
-  const _FilterSheet({required this.current, required this.categories});
+  final List<Wallet> wallets;
+  const _FilterSheet({required this.current, required this.categories, required this.wallets});
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
@@ -29,7 +32,7 @@ class _FilterSheet extends StatefulWidget {
 
 class _FilterSheetState extends State<_FilterSheet> {
   late int? _categoryId = widget.current.categoryId;
-  late String? _paymentMethod = widget.current.paymentMethod;
+  late int? _walletId = widget.current.walletId;
   late final _minCtrl = TextEditingController(text: _initial(widget.current.minAmount));
   late final _maxCtrl = TextEditingController(text: _initial(widget.current.maxAmount));
 
@@ -50,7 +53,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       context,
       TransactionFilter(
         categoryId: _categoryId,
-        paymentMethod: _paymentMethod,
+        walletId: _walletId,
         minAmount: min > 0 ? min : null,
         maxAmount: max > 0 ? max : null,
       ),
@@ -86,16 +89,16 @@ class _FilterSheetState extends State<_FilterSheet> {
               onChanged: (v) => setState(() => _categoryId = v),
             ),
             const SizedBox(height: 16),
-            const Text('Phương thức', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text('Ví', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
-                for (final m in PaymentMethods.all)
+                for (final w in widget.wallets)
                   ChoiceChip(
-                    label: Text(PaymentMethods.label(m)),
-                    selected: _paymentMethod == m,
-                    onSelected: (sel) => setState(() => _paymentMethod = sel ? m : null),
+                    label: Text(w.name),
+                    selected: _walletId == w.id,
+                    onSelected: (sel) => setState(() => _walletId = sel ? w.id : null),
                   ),
               ],
             ),

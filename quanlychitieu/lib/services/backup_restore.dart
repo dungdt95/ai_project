@@ -23,8 +23,9 @@ class RestoreResult {
 class BackupRestore {
   /// Thứ tự chèn (bảng cha trước). Xóa theo thứ tự ngược lại.
   static const tables = [
-    'categories', 'banks', 'borrowers', 'transactions', 'bank_deposits',
-    'loans', 'loan_payments', 'settings', 'calendar_notes',
+    'categories', 'banks', 'borrowers', 'wallets', 'transactions', 'bank_deposits',
+    'loans', 'loan_payments', 'settings', 'calendar_notes', 'budgets',
+    'recurring_transactions',
   ];
 
   /// File backup cũ không có `schema_version` được tạo khi DB ở v2.

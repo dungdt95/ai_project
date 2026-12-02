@@ -119,6 +119,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(),
           const _SectionHeader('Tài khoản & Danh mục'),
           ListTile(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: const Text('Ví'),
+            subtitle: const Text('Tiền mặt, tài khoản, thẻ tín dụng'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pushNamed(context, '/wallets'),
+          ),
+          ListTile(
             leading: const Icon(Icons.category_outlined),
             title: const Text('Danh mục thu chi'),
             trailing: const Icon(Icons.chevron_right),

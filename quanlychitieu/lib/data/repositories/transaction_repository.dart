@@ -10,6 +10,14 @@ String escapeLike(String input) => input.replaceAllMapped(
       (m) => '\\${m[0]}',
     );
 
+/// Lỗi dữ liệu giao dịch; [message] là tiếng Việt, hiển thị được cho người dùng.
+class TransactionException implements Exception {
+  final String message;
+  const TransactionException(this.message);
+  @override
+  String toString() => message;
+}
+
 class TransactionRepository {
   final _db = AppDatabase();
 
@@ -51,6 +59,13 @@ class TransactionRepository {
       }
       args.add(filter.paymentMethod);
     }
+    if (filter.walletId != null) {
+      // Chuyển tiền xuất hiện ở cả ví nguồn lẫn ví đích.
+      conditions.add('(t.wallet_id = ? OR t.target_wallet_id = ?)');
+      args
+        ..add(filter.walletId)
+        ..add(filter.walletId);
+    }
     if (filter.minAmount != null) {
       conditions.add('t.amount >= ?');
       args.add(filter.minAmount);
@@ -62,9 +77,12 @@ class TransactionRepository {
 
     final where = conditions.isNotEmpty ? 'WHERE ${conditions.join(' AND ')}' : '';
     final maps = await db.rawQuery('''
-      SELECT t.*, c.name AS cat_name, c.icon AS cat_icon, c.color AS cat_color
+      SELECT t.*, c.name AS cat_name, c.icon AS cat_icon, c.color AS cat_color,
+             w.name AS wallet_name, tw.name AS target_wallet_name
       FROM transactions t
       LEFT JOIN categories c ON t.category_id = c.id
+      LEFT JOIN wallets w ON t.wallet_id = w.id
+      LEFT JOIN wallets tw ON t.target_wallet_id = tw.id
       $where
       ORDER BY t.date DESC, t.created_at DESC
     ''', args);
@@ -82,12 +100,29 @@ class TransactionRepository {
     }).toList();
   }
 
+  /// Chuyển tiền (T3): hai ví đều bắt buộc, khác nhau, số tiền > 0. Phía NULL dành cho
+  /// luồng tiền ra/vào tài sản ngoài ví ở Phase 3.
+  void _validate(Transaction t) {
+    if (t.type != 'transfer') return;
+    if (t.walletId == null || t.targetWalletId == null) {
+      throw const TransactionException('Chọn ví nguồn và ví đích');
+    }
+    if (t.walletId == t.targetWalletId) {
+      throw const TransactionException('Ví nguồn và ví đích phải khác nhau');
+    }
+    if (t.amount <= 0) {
+      throw const TransactionException('Số tiền chuyển phải lớn hơn 0');
+    }
+  }
+
   Future<int> insert(Transaction t) async {
+    _validate(t);
     final db = await _db.database;
     return db.insert('transactions', t.toMap());
   }
 
   Future<void> update(Transaction t) async {
+    _validate(t);
     final db = await _db.database;
     await db.update('transactions', t.toMap(), where: 'id = ?', whereArgs: [t.id]);
   }
@@ -103,7 +138,7 @@ class TransactionRepository {
       SELECT c.name, c.color, c.icon, SUM(t.amount) as total
       FROM transactions t
       JOIN categories c ON t.category_id = c.id
-      WHERE t.type = ? AND t.date >= ? AND t.date <= ?
+      WHERE t.type = ? AND t.type IN ('income', 'expense') AND t.date >= ? AND t.date <= ?
       GROUP BY c.id
       ORDER BY total DESC
     ''', [type, startDate, endDate]);
@@ -120,7 +155,7 @@ class TransactionRepository {
              SUM(CASE WHEN type='income' THEN amount ELSE 0 END) as income,
              SUM(CASE WHEN type='expense' THEN amount ELSE 0 END) as expense
       FROM transactions
-      WHERE date >= ?
+      WHERE date >= ? AND type IN ('income', 'expense')
       GROUP BY month
       ORDER BY month ASC
     ''', [startDate]);

@@ -8,6 +8,7 @@ class TransactionFilter {
   final String? keyword;
   final int? categoryId;
   final String? paymentMethod;
+  final int? walletId;
   final double? minAmount;
   final double? maxAmount;
 
@@ -18,6 +19,7 @@ class TransactionFilter {
     this.keyword,
     this.categoryId,
     this.paymentMethod,
+    this.walletId,
     this.minAmount,
     this.maxAmount,
   });
@@ -30,6 +32,7 @@ class TransactionFilter {
     Object? keyword = _unset,
     Object? categoryId = _unset,
     Object? paymentMethod = _unset,
+    Object? walletId = _unset,
     Object? minAmount = _unset,
     Object? maxAmount = _unset,
   }) =>
@@ -41,6 +44,7 @@ class TransactionFilter {
         categoryId: identical(categoryId, _unset) ? this.categoryId : categoryId as int?,
         paymentMethod:
             identical(paymentMethod, _unset) ? this.paymentMethod : paymentMethod as String?,
+        walletId: identical(walletId, _unset) ? this.walletId : walletId as int?,
         minAmount: identical(minAmount, _unset) ? this.minAmount : minAmount as double?,
         maxAmount: identical(maxAmount, _unset) ? this.maxAmount : maxAmount as double?,
       );
@@ -54,10 +58,11 @@ class TransactionFilter {
       other.keyword == keyword &&
       other.categoryId == categoryId &&
       other.paymentMethod == paymentMethod &&
+      other.walletId == walletId &&
       other.minAmount == minAmount &&
       other.maxAmount == maxAmount;
 
   @override
   int get hashCode => Object.hash(
-        type, startDate, endDate, keyword, categoryId, paymentMethod, minAmount, maxAmount);
+        type, startDate, endDate, keyword, categoryId, paymentMethod, walletId, minAmount, maxAmount);
 }

@@ -6,15 +6,16 @@ import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/amount_expression.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/icon_map.dart';
-import '../../../core/utils/payment_method.dart';
+import '../../../data/models/wallet.dart';
 import '../../../data/models/transaction.dart';
 import '../../../data/models/category.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../data/repositories/category_repository.dart';
+import '../../../data/repositories/wallet_repository.dart';
 
 class AddTransactionScreen extends ConsumerStatefulWidget {
   final Transaction? transaction;
-  final String? initialType;       // 'expense' | 'income'
+  final String? initialType;       // 'expense' | 'income' | 'transfer'
   final int? initialCategoryId;    // pre-select khi click từ grid icon
 
   const AddTransactionScreen({
@@ -35,11 +36,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _noteCtrl = TextEditingController();
   final _txRepo = TransactionRepository();
   final _catRepo = CategoryRepository();
+  final _walletRepo = WalletRepository();
 
   String _type = 'expense';
   int? _categoryId;
   DateTime _date = DateTime.now();
-  String _paymentMethod = PaymentMethods.cash;
+  int? _walletId;
+  int? _targetWalletId;
+  List<Wallet> _wallets = [];
   List<Category> _categories = [];
   bool _saving = false;
 
@@ -53,23 +57,77 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       _noteCtrl.text = t.note ?? '';
       _categoryId = t.categoryId;
       _date = DateTime.parse(t.date);
-      _paymentMethod = t.paymentMethod ?? PaymentMethods.cash;
+      _walletId = t.walletId;
+      _targetWalletId = t.targetWalletId;
     } else {
       if (widget.initialType != null) _type = widget.initialType!;
       if (widget.initialCategoryId != null) _categoryId = widget.initialCategoryId;
     }
     _amountFocus.addListener(_onAmountFocusChange);
     _loadCategories();
+    _loadWallets();
   }
 
+  bool get _isTransfer => _type == 'transfer';
+
   Future<void> _loadCategories() async {
-    final cats = await _catRepo.getAll(type: _type);
+    // Chuyển tiền dùng danh mục hệ thống, không cho chọn.
+    final cats = _isTransfer ? <Category>[] : await _catRepo.getAll(type: _type);
     if (!mounted) return;
     setState(() {
       _categories = cats;
       // Chỉ chọn mặc định nếu chưa có danh mục được truyền vào
       if (_categoryId == null && cats.isNotEmpty) _categoryId = cats.first.id;
     });
+  }
+
+  Future<void> _loadWallets() async {
+    final wallets = await _walletRepo.getAll();
+    if (!mounted) return;
+    setState(() {
+      _wallets = wallets;
+      // Giao dịch mới (hoặc giao dịch cũ thiếu ví) dùng ví mặc định.
+      if (_walletId == null) {
+        for (final w in wallets) {
+          if (w.isDefault) _walletId = w.id;
+        }
+      }
+    });
+  }
+
+  /// Ví đã lưu trữ chỉ hiện khi đang là ví của giao dịch đang sửa.
+  List<Wallet> _pickableWallets(int? keepId) =>
+      _wallets.where((w) => !w.isArchived || w.id == keepId).toList();
+
+  Widget _walletField({
+    required String label,
+    required int? value,
+    required int? keepId,
+    required ValueChanged<int?> onChanged,
+    String? Function(int?)? validator,
+  }) {
+    final items = _pickableWallets(keepId);
+    return DropdownButtonFormField<int>(
+      key: ValueKey('${label}_${value}_${items.length}'),
+      initialValue: items.any((w) => w.id == value) ? value : null,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      items: items
+          .map((w) => DropdownMenuItem(
+                value: w.id,
+                child: Row(children: [
+                  Icon(WalletTypes.icon(w.type), size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(w.isArchived ? '${w.name} (đã lưu trữ)' : w.name,
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                ]),
+              ))
+          .toList(),
+      onChanged: onChanged,
+      validator: validator ?? (v) => v == null ? 'Chọn ví' : null,
+    );
   }
 
   @override
@@ -129,9 +187,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           children: [
             SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: 'expense', label: Text('Chi tiêu'), icon: Icon(Icons.remove_circle_outline)),
-                ButtonSegment(value: 'income', label: Text('Thu nhập'), icon: Icon(Icons.add_circle_outline)),
+                ButtonSegment(value: 'expense', label: Text('Chi tiêu')),
+                ButtonSegment(value: 'income', label: Text('Thu nhập')),
+                ButtonSegment(value: 'transfer', label: Text('Chuyển tiền')),
               ],
+              showSelectedIcon: false,
               selected: {_type},
               onSelectionChanged: (s) {
                 setState(() { _type = s.first; _categoryId = null; });
@@ -181,23 +241,51 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<int>(
-              // initialValue chỉ đọc lúc tạo field nên đổi key để field nhận giá trị mới.
-              key: ValueKey('cat_${_type}_$_categoryId'),
-              initialValue: _categories.any((c) => c.id == _categoryId) ? _categoryId : null,
-              decoration: const InputDecoration(labelText: 'Danh mục *', border: OutlineInputBorder()),
-              items: _categories.map((c) => DropdownMenuItem(
-                value: c.id,
-                child: Row(children: [
-                  Icon(iconFromString(c.icon), size: 18,
-                      color: _type == 'expense' ? AppColors.expense : AppColors.income),
-                  const SizedBox(width: 8),
-                  Text(c.name),
-                ]),
-              )).toList(),
-              onChanged: (v) => setState(() => _categoryId = v),
-              validator: (v) => v == null ? 'Chọn danh mục' : null,
-            ),
+            if (!_isTransfer) ...[
+              DropdownButtonFormField<int>(
+                // initialValue chỉ đọc lúc tạo field nên đổi key để field nhận giá trị mới.
+                key: ValueKey('cat_${_type}_$_categoryId'),
+                initialValue: _categories.any((c) => c.id == _categoryId) ? _categoryId : null,
+                decoration: const InputDecoration(labelText: 'Danh mục *', border: OutlineInputBorder()),
+                items: _categories.map((c) => DropdownMenuItem(
+                  value: c.id,
+                  child: Row(children: [
+                    Icon(iconFromString(c.icon), size: 18,
+                        color: _type == 'expense' ? AppColors.expense : AppColors.income),
+                    const SizedBox(width: 8),
+                    Text(c.name),
+                  ]),
+                )).toList(),
+                onChanged: (v) => setState(() => _categoryId = v),
+                validator: (v) => v == null ? 'Chọn danh mục' : null,
+              ),
+              const SizedBox(height: 16),
+              _walletField(
+                label: 'Ví *',
+                value: _walletId,
+                keepId: widget.transaction?.walletId,
+                onChanged: (v) => setState(() => _walletId = v),
+              ),
+            ] else ...[
+              _walletField(
+                label: 'Từ ví *',
+                value: _walletId,
+                keepId: widget.transaction?.walletId,
+                onChanged: (v) => setState(() => _walletId = v),
+              ),
+              const SizedBox(height: 16),
+              _walletField(
+                label: 'Đến ví *',
+                value: _targetWalletId,
+                keepId: widget.transaction?.targetWalletId,
+                onChanged: (v) => setState(() => _targetWalletId = v),
+                validator: (v) {
+                  if (v == null) return 'Chọn ví đích';
+                  if (v == _walletId) return 'Ví đích phải khác ví nguồn';
+                  return null;
+                },
+              ),
+            ],
             const SizedBox(height: 16),
             InkWell(
               onTap: _pickDate,
@@ -205,25 +293,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 decoration: const InputDecoration(labelText: 'Ngày', border: OutlineInputBorder()),
                 child: Text(formatDate(_date)),
               ),
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Loại tiền',
-                  style: TextStyle(
-                      fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: PaymentMethods.all
-                  .map((m) => ButtonSegment(
-                        value: m,
-                        label: Text(PaymentMethods.label(m)),
-                        icon: Icon(PaymentMethods.icon(m)),
-                      ))
-                  .toList(),
-              selected: {_paymentMethod},
-              onSelectionChanged: (s) => setState(() => _paymentMethod = s.first),
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -258,17 +327,29 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final amount = evaluateAmountExpression(_amountCtrl.text);
-    if (amount == null || _categoryId == null) return;
+    if (amount == null || _walletId == null) return;
     setState(() => _saving = true);
+    final categoryId = _isTransfer ? (await _catRepo.getTransfer())?.id : _categoryId;
+    if (categoryId == null) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Không lưu được giao dịch. Vui lòng thử lại.')));
+      return;
+    }
     final now = DateTime.now().toIso8601String();
+    final sourceWallet = _wallets.where((w) => w.id == _walletId).firstOrNull;
     final tx = Transaction(
       id: widget.transaction?.id,
       type: _type,
       amount: amount,
-      categoryId: _categoryId!,
+      categoryId: categoryId,
       date: toIso(_date),
       note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
-      paymentMethod: _paymentMethod,
+      // Suy ra từ loại ví để tương thích dữ liệu/báo cáo cũ; chuyển tiền không có phương thức.
+      paymentMethod: _isTransfer ? null : sourceWallet?.paymentMethod,
+      walletId: _walletId,
+      targetWalletId: _isTransfer ? _targetWalletId : null,
       createdAt: widget.transaction?.createdAt ?? now,
       updatedAt: now,
     );
@@ -278,6 +359,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       } else {
         await _txRepo.update(tx);
       }
+    } on TransactionException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
     } catch (e) {
       debugPrint('Lưu giao dịch lỗi: ${e.runtimeType}');
       if (!mounted) return;

@@ -14,6 +14,7 @@ import 'features/settings/presentation/categories_screen.dart';
 import 'features/settings/presentation/banks_screen.dart';
 import 'features/settings/presentation/borrowers_screen.dart';
 import 'features/settings/presentation/theme_settings_screen.dart';
+import 'features/wallets/presentation/wallets_screen.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -38,6 +39,7 @@ class App extends ConsumerWidget {
         '/banks': (_) => const BanksScreen(),
         '/borrowers': (_) => const BorrowersScreen(),
         '/theme': (_) => const ThemeSettingsScreen(),
+        '/wallets': (_) => const WalletsScreen(),
       },
     );
   }

@@ -1,8 +1,9 @@
 import '../database/app_database.dart';
+import '../models/wallet.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/payment_method.dart';
 import 'deposit_repository.dart';
 import 'loan_repository.dart';
+import 'wallet_repository.dart';
 
 /// Thu/chi của một kỳ. `expense` gồm cả chi bằng thẻ tín dụng (xem §1 của plan).
 class PeriodSummary {
@@ -20,12 +21,15 @@ class NetWorth {
   final double lent;
   final double creditDebt;
   final double borrowed;
+  /// Số dư từng ví (kể cả ví đã lưu trữ), để thẻ tài sản liệt kê.
+  final List<WalletBalance> wallets;
   const NetWorth({
     this.cash = 0,
     this.deposits = 0,
     this.lent = 0,
     this.creditDebt = 0,
     this.borrowed = 0,
+    this.wallets = const [],
   });
 
   double get total => cash + deposits + lent - creditDebt - borrowed;
@@ -36,18 +40,21 @@ class FinanceSummaryRepository {
   final _db = AppDatabase();
   final _deposits = DepositRepository();
   final _loans = LoanRepository();
+  final _wallets = WalletRepository();
 
   /// Chỉ lấy `income`/`expense` nên `transfer` không bao giờ lọt vào.
+  /// "Chi bằng tín dụng" = chi từ ví loại credit.
   Future<PeriodSummary> periodSummary(String startDate, String endDate) async {
     final db = await _db.database;
     final rows = await db.rawQuery('''
       SELECT
-        COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS income,
-        COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS expense,
-        COALESCE(SUM(CASE WHEN type = 'expense' AND payment_method = ? THEN amount ELSE 0 END), 0) AS credit
-      FROM transactions
-      WHERE date >= ? AND date <= ?
-    ''', [PaymentMethods.credit, startDate, endDate]);
+        COALESCE(SUM(CASE WHEN t.type = 'income' THEN t.amount ELSE 0 END), 0) AS income,
+        COALESCE(SUM(CASE WHEN t.type = 'expense' THEN t.amount ELSE 0 END), 0) AS expense,
+        COALESCE(SUM(CASE WHEN t.type = 'expense' AND w.type = 'credit' THEN t.amount ELSE 0 END), 0) AS credit
+      FROM transactions t
+      LEFT JOIN wallets w ON t.wallet_id = w.id
+      WHERE t.type IN ('income', 'expense') AND t.date >= ? AND t.date <= ?
+    ''', [startDate, endDate]);
     final r = rows.first;
     return PeriodSummary(
       income: (r['income'] as num).toDouble(),
@@ -57,25 +64,28 @@ class FinanceSummaryRepository {
   }
 
   /// Giao dịch tính đến hết [today] (mặc định hôm nay, dạng yyyy-MM-dd).
+  /// Tiền mặt/TK = Σ số dư ví không phải credit; dư nợ tín dụng = −Σ số dư ví credit
+  /// (âm nếu trả dư thẻ, không kẹp về 0).
   Future<NetWorth> netWorth({String? today}) async {
-    final db = await _db.database;
     final until = today ?? toIso(DateTime.now());
-    final rows = await db.rawQuery('''
-      SELECT
-        COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS income,
-        COALESCE(SUM(CASE WHEN type = 'expense' AND COALESCE(payment_method, '') != ? THEN amount ELSE 0 END), 0) AS cash_expense,
-        COALESCE(SUM(CASE WHEN type = 'expense' AND payment_method = ? THEN amount ELSE 0 END), 0) AS credit
-      FROM transactions
-      WHERE date <= ?
-    ''', [PaymentMethods.credit, PaymentMethods.credit, until]);
-    final r = rows.first;
+    final balances = await _wallets.balances(upTo: until);
+    var cash = 0.0;
+    var creditBalance = 0.0;
+    for (final b in balances) {
+      if (b.wallet.isCredit) {
+        creditBalance += b.balance;
+      } else {
+        cash += b.balance;
+      }
+    }
     final deposits = await _deposits.getTotalActive();
     final lent = await _loans.getTotalOutstanding();
     return NetWorth(
-      cash: (r['income'] as num).toDouble() - (r['cash_expense'] as num).toDouble(),
+      cash: cash,
       deposits: deposits,
       lent: lent,
-      creditDebt: (r['credit'] as num).toDouble(),
+      creditDebt: -creditBalance,
+      wallets: balances,
     );
   }
 }

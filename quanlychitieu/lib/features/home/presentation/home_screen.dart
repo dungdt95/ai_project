@@ -306,7 +306,14 @@ class _RecentTxTile extends StatelessWidget {
       ),
       title: Text(tx.category?.name ?? '', style: const TextStyle(fontSize: 14)),
       subtitle: Text(formatDateFromString(tx.date), style: const TextStyle(fontSize: 12)),
-      trailing: AmountText(amount: tx.amount, isExpense: isExpense),
+      // Chuyển tiền không phải thu hay chi nên hiện số tiền trung tính.
+      trailing: tx.isTransfer
+          ? Text(formatCurrency(tx.amount),
+              style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.primary))
+          : AmountText(amount: tx.amount, isExpense: isExpense),
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => AddTransactionScreen(transaction: tx)),

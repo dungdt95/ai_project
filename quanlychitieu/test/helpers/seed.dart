@@ -8,6 +8,14 @@ Future<int> categoryId(Database db, String name, String type) async {
   return rows.first['id'] as int;
 }
 
+/// Id ví đầu tiên của loại [type] (`cash` / `bank` / `credit` / `ewallet`).
+Future<int> walletOfType(Database db, String type) async {
+  final rows = await db.query('wallets', where: 'type = ?', whereArgs: [type], orderBy: 'id', limit: 1);
+  return rows.first['id'] as int;
+}
+
+/// Thêm giao dịch. Không truyền [walletId] thì suy ra ví theo [paymentMethod] như migration
+/// (`qr` → bank, `credit` → credit, còn lại → cash).
 Future<int> addTx(
   Database db, {
   required String type,
@@ -16,10 +24,17 @@ Future<int> addTx(
   String? paymentMethod,
   String? note,
   int? categoryId,
+  int? walletId,
+  int? targetWalletId,
 }) async {
   final cat = categoryId ??
       (await db.query('categories', where: 'type = ?', whereArgs: [type], limit: 1)).first['id']
           as int;
+  final wallet = walletId ??
+      (type == 'transfer'
+          ? null
+          : await walletOfType(
+              db, paymentMethod == 'qr' ? 'bank' : (paymentMethod == 'credit' ? 'credit' : 'cash')));
   return db.insert('transactions', {
     'type': type,
     'amount': amount,
@@ -27,6 +42,8 @@ Future<int> addTx(
     'date': date,
     'note': note,
     'payment_method': paymentMethod,
+    'wallet_id': wallet,
+    'target_wallet_id': targetWalletId,
     'created_at': _ts,
     'updated_at': _ts,
   });

@@ -42,18 +42,18 @@
 - [x] Bar chart có tooltip Thu/Chi + trục Y rút gọn; `formatCompact` có test
 
 ## T3 – Phase 2.1 + 2.2
-- [ ] DB v3: bảng `wallets`, `budgets`, `recurring_transactions`, cột `wallet_id`/`target_wallet_id`, index
-- [ ] Test nâng cấp v2 → v3: giao dịch giữ nguyên; `cash`/`NULL` → Tiền mặt, `qr` → TK ngân hàng, `credit` → Thẻ tín dụng
-- [ ] Cài mới tạo thẳng v3 (test), dùng chung hàm migration
-- [ ] Danh mục `transfer` được seed, ẩn khỏi màn danh mục và picker
-- [ ] `WalletsScreen`: thêm/sửa/lưu trữ/đặt mặc định; không xóa ví có giao dịch
-- [ ] Số dư ví đúng công thức (test có transfer)
-- [ ] Thêm giao dịch chọn ví; `payment_method` suy ra từ loại ví
-- [ ] Chuyển tiền: Từ ví ≠ Đến ví; không tính vào thu/chi/biểu đồ (test)
-- [ ] Quẹt thẻ 2tr → dư nợ 2tr; chuyển 2tr TK → thẻ → dư nợ 0, thu/chi tháng không đổi (test)
-- [ ] Tab "Chuyển tiền" ở màn Giao dịch; lọc theo ví
-- [ ] `netWorth` tính theo ví; thẻ tài sản liệt kê ví
-- [ ] Backup/restore có 3 bảng mới; restore backup v2 → tự seed ví + map (test)
+- [x] DB v3: bảng `wallets`, `budgets`, `recurring_transactions`, cột `wallet_id`/`target_wallet_id`, index
+- [x] Test nâng cấp v2 → v3: giao dịch giữ nguyên; `cash`/`NULL` → Tiền mặt, `qr` → TK ngân hàng, `credit` → Thẻ tín dụng
+- [x] Cài mới tạo thẳng v3 (test), dùng chung hàm migration
+- [x] Danh mục `transfer` được seed, ẩn khỏi màn danh mục và picker
+- [x] `WalletsScreen`: thêm/sửa/lưu trữ/đặt mặc định; không xóa ví có giao dịch
+- [x] Số dư ví đúng công thức (test có transfer)
+- [x] Thêm giao dịch chọn ví; `payment_method` suy ra từ loại ví
+- [x] Chuyển tiền: Từ ví ≠ Đến ví; không tính vào thu/chi/biểu đồ (test)
+- [x] Quẹt thẻ 2tr → dư nợ 2tr; chuyển 2tr TK → thẻ → dư nợ 0, thu/chi tháng không đổi (test)
+- [x] Tab "Chuyển tiền" ở màn Giao dịch; lọc theo ví
+- [x] `netWorth` tính theo ví; thẻ tài sản liệt kê ví
+- [x] Backup/restore có 3 bảng mới; restore backup v2 → tự seed ví + map (test)
 
 ## T4 – Phase 2.3 + 2.4 + 2.5
 - [ ] Ngân sách tổng + theo danh mục, cố định hằng tháng; `budgetLevel` có test (ngưỡng 80/100)

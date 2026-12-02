@@ -2,13 +2,14 @@ import 'package:sqflite/sqflite.dart';
 
 /// Tên file DB và phiên bản schema mới nhất.
 const String kDatabaseName = 'quanlychitieu.db';
-const int kDatabaseVersion = 2;
+const int kDatabaseVersion = 3;
 
 /// Mỗi bước `vN-1 → vN`. Không sửa bước đã phát hành; thay đổi schema = thêm bước mới
 /// rồi tăng [kDatabaseVersion].
 final Map<int, Future<void> Function(Database db)> _migrations = {
   1: _migrateToV1,
   2: _migrateToV2,
+  3: _migrateToV3,
 };
 
 Future<void> onConfigure(Database db) => db.execute('PRAGMA foreign_keys = ON');
@@ -138,6 +139,114 @@ Future<void> _migrateToV2(Database db) async {
   await db.execute('CREATE INDEX idx_calendar_notes_date ON calendar_notes(date)');
 }
 
+/// v3: ví, chuyển tiền, ngân sách, giao dịch định kỳ. Ngân sách/định kỳ được tạo sẵn ở đây
+/// (UI làm ở task sau) để không phải migration thêm một lần nữa.
+Future<void> _migrateToV3(Database db) async {
+  await db.execute('''
+    CREATE TABLE wallets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL,
+      initial_balance REAL NOT NULL DEFAULT 0,
+      credit_limit REAL,
+      statement_day INTEGER,
+      icon TEXT,
+      color TEXT,
+      is_default INTEGER NOT NULL DEFAULT 0,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    )
+  ''');
+  await db.execute('ALTER TABLE transactions ADD COLUMN wallet_id INTEGER REFERENCES wallets(id)');
+  await db.execute(
+      'ALTER TABLE transactions ADD COLUMN target_wallet_id INTEGER REFERENCES wallets(id)');
+  await db.execute('CREATE INDEX idx_tx_date ON transactions(date)');
+  await db.execute('CREATE INDEX idx_tx_wallet ON transactions(wallet_id)');
+
+  await db.execute('''
+    CREATE TABLE budgets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
+      amount REAL NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+  ''');
+  await db.execute(
+      'CREATE UNIQUE INDEX idx_budget_category ON budgets(IFNULL(category_id, -1))');
+
+  await db.execute('''
+    CREATE TABLE recurring_transactions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT NOT NULL,
+      amount REAL NOT NULL,
+      category_id INTEGER NOT NULL REFERENCES categories(id),
+      wallet_id INTEGER REFERENCES wallets(id),
+      frequency TEXT NOT NULL,
+      day_of_period INTEGER NOT NULL,
+      start_date TEXT NOT NULL,
+      next_date TEXT NOT NULL,
+      auto_create INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      note TEXT,
+      created_at TEXT NOT NULL
+    )
+  ''');
+
+  await seedDefaultWallets(db);
+  await mapTransactionsToWallets(db);
+  await ensureTransferCategory(db);
+}
+
+/// Seed 3 ví mặc định nếu chưa có ví nào. Dùng chung cho migration v3 và restore backup v2.
+Future<void> seedDefaultWallets(DatabaseExecutor db) async {
+  final existing = await db.rawQuery('SELECT COUNT(*) AS n FROM wallets');
+  if (((existing.first['n'] as int?) ?? 0) > 0) return;
+  final now = DateTime.now().toIso8601String();
+  const wallets = [
+    {'name': 'Tiền mặt', 'type': 'cash', 'icon': 'payments', 'color': '#2E7D32', 'is_default': 1},
+    {'name': 'Tài khoản ngân hàng', 'type': 'bank', 'icon': 'account_balance', 'color': '#0277BD'},
+    {'name': 'Thẻ tín dụng', 'type': 'credit', 'icon': 'credit_card', 'color': '#E65100'},
+  ];
+  for (var i = 0; i < wallets.length; i++) {
+    await db.insert('wallets', {'is_default': 0, ...wallets[i], 'sort_order': i, 'created_at': now});
+  }
+}
+
+/// Gán `wallet_id` cho giao dịch chưa có ví theo `payment_method`:
+/// `qr` → TK ngân hàng, `credit` → Thẻ tín dụng, còn lại (cash/NULL/giá trị lạ) → Tiền mặt.
+Future<void> mapTransactionsToWallets(DatabaseExecutor db) async {
+  Future<int?> firstWallet(String type) async {
+    final rows = await db.rawQuery(
+        'SELECT id FROM wallets WHERE type = ? ORDER BY id LIMIT 1', [type]);
+    return rows.isEmpty ? null : rows.first['id'] as int;
+  }
+
+  final cash = await firstWallet('cash');
+  final bank = await firstWallet('bank');
+  final credit = await firstWallet('credit');
+  if (cash == null || bank == null || credit == null) return;
+  await db.rawUpdate('''
+    UPDATE transactions
+    SET wallet_id = CASE payment_method WHEN 'qr' THEN ? WHEN 'credit' THEN ? ELSE ? END
+    WHERE wallet_id IS NULL AND type IN ('income', 'expense')
+  ''', [bank, credit, cash]);
+}
+
+/// Danh mục hệ thống "Chuyển tiền" (type `transfer`); trả về id.
+Future<int> ensureTransferCategory(DatabaseExecutor db) async {
+  final rows =
+      await db.rawQuery("SELECT id FROM categories WHERE type = 'transfer' ORDER BY id LIMIT 1");
+  if (rows.isNotEmpty) return rows.first['id'] as int;
+  return db.insert('categories', {
+    'name': 'Chuyển tiền',
+    'type': 'transfer',
+    'icon': 'swap_horiz',
+    'color': '#607D8B',
+    'is_default': 1,
+  });
+}
+
 Future<void> seedData(Database db) async {
   const expenseCategories = [
     {'name': 'Ăn uống', 'icon': 'restaurant', 'color': '#F44336'},
@@ -173,8 +282,14 @@ Future<void> seedData(Database db) async {
   await db.insert('settings', {'key': 'pin_enabled', 'value': 'false'});
 }
 
-/// Chỉnh dữ liệu sau khi restore từ backup của phiên bản cũ hơn. Phase 1: chưa có gì
-/// cần sửa; các phiên bản schema sau bổ sung vào đây (vd. seed ví cho backup v2).
+/// Chỉnh dữ liệu sau khi restore từ backup của phiên bản cũ hơn; các phiên bản schema
+/// sau bổ sung vào đây.
 class SchemaFixups {
-  static Future<void> afterRestore(DatabaseExecutor db, int fromVersion) async {}
+  static Future<void> afterRestore(DatabaseExecutor db, int fromVersion) async {
+    if (fromVersion < 3) {
+      await seedDefaultWallets(db);
+      await mapTransactionsToWallets(db);
+      await ensureTransferCategory(db);
+    }
+  }
 }

@@ -18,6 +18,7 @@ void main() {
     expect(base == const TransactionFilter(keyword: 'x'), isFalse);
     expect(base == const TransactionFilter(categoryId: 1), isFalse);
     expect(base == const TransactionFilter(paymentMethod: 'cash'), isFalse);
+    expect(base == const TransactionFilter(walletId: 1), isFalse);
     expect(base == const TransactionFilter(minAmount: 0), isFalse);
     expect(base == const TransactionFilter(maxAmount: 0), isFalse);
   });
@@ -28,14 +29,16 @@ void main() {
   });
 
   test('copyWith giữ nguyên khi không truyền và đặt về null khi truyền null', () {
-    const f = TransactionFilter(type: 'expense', keyword: 'x', categoryId: 3, maxAmount: 9);
+    const f = TransactionFilter(
+        type: 'expense', keyword: 'x', categoryId: 3, walletId: 2, maxAmount: 9);
     expect(f.copyWith(), f);
     final changed = f.copyWith(keyword: 'y');
     expect(changed.keyword, 'y');
     expect(changed.type, 'expense');
-    final cleared = f.copyWith(keyword: null, categoryId: null, maxAmount: null);
+    final cleared = f.copyWith(keyword: null, categoryId: null, walletId: null, maxAmount: null);
     expect(cleared.keyword, isNull);
     expect(cleared.categoryId, isNull);
+    expect(cleared.walletId, isNull);
     expect(cleared.maxAmount, isNull);
     expect(cleared.type, 'expense');
     expect(cleared, const TransactionFilter(type: 'expense'));

@@ -31,6 +31,10 @@ const Map<String, IconData> kCategoryIcons = {
   'savings': Icons.savings,
   'attach_money': Icons.attach_money,
   'account_balance': Icons.account_balance,
+  'credit_card': Icons.credit_card,
+  'swap_horiz': Icons.swap_horiz,
+  'phone_android': Icons.phone_android,
+  'account_balance_wallet': Icons.account_balance_wallet,
 };
 
 IconData iconFromString(String? name) =>

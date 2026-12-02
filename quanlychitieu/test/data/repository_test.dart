@@ -150,12 +150,13 @@ void main() {
     test('netWorth bỏ giao dịch sau ngày chốt; transfer không bị tính', () async {
       await addTx(db, type: 'income', amount: 1000, date: '2026-05-01');
       await addTx(db, type: 'income', amount: 9999, date: '2026-06-01');
-      // Phase 1 chưa có danh mục transfer: mượn một danh mục chi để thỏa khóa ngoại.
       await addTx(db,
           type: 'transfer',
           amount: 777,
           date: '2026-05-01',
-          categoryId: await categoryId(db, 'Khác', 'expense'));
+          categoryId: await categoryId(db, 'Chuyển tiền', 'transfer'),
+          walletId: await walletOfType(db, 'cash'),
+          targetWalletId: await walletOfType(db, 'bank'));
       final repo = FinanceSummaryRepository();
       expect((await repo.netWorth(today: '2026-05-31')).cash, 1000);
       final p = await repo.periodSummary('2026-05-01', '2026-05-31');
