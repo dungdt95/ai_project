@@ -18,12 +18,19 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
   final Transaction? transaction;
   final String? initialType;       // 'expense' | 'income' | 'transfer'
   final int? initialCategoryId;    // pre-select khi click từ grid icon
+  // Điền sẵn từ nhập nhanh; chỉ dùng khi thêm mới (transaction == null).
+  final double? initialAmount;
+  final DateTime? initialDate;
+  final String? initialNote;
 
   const AddTransactionScreen({
     super.key,
     this.transaction,
     this.initialType,
     this.initialCategoryId,
+    this.initialAmount,
+    this.initialDate,
+    this.initialNote,
   });
 
   @override
@@ -64,6 +71,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     } else {
       if (widget.initialType != null) _type = widget.initialType!;
       if (widget.initialCategoryId != null) _categoryId = widget.initialCategoryId;
+      if (widget.initialAmount != null) _setAmount(widget.initialAmount!);
+      if (widget.initialDate != null) _date = widget.initialDate!;
+      _noteCtrl.text = widget.initialNote ?? '';
     }
     _amountFocus.addListener(_onAmountFocusChange);
     _loadCategories();

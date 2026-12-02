@@ -19,6 +19,7 @@ import '../../budgets/presentation/budget_home_card.dart';
 import '../../recurring/presentation/recurring_due_screen.dart';
 import '../../transactions/presentation/add_transaction_screen.dart';
 import '../../transactions/presentation/linked_tx_info.dart';
+import '../../transactions/presentation/quick_input_sheet.dart';
 
 final _txRepo = TransactionRepository();
 final _depRepo = DepositRepository();
@@ -95,6 +96,23 @@ class HomeScreen extends ConsumerWidget {
         },
         data: (data) => _buildBody(context, ref, data),
       ),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          const QuickInputFab(heroTag: 'fab_quick_home'),
+          const SizedBox(height: 12),
+          FloatingActionButton(
+            heroTag: 'fab_home',
+            tooltip: 'Thêm giao dịch',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
+            ),
+            child: const Icon(Icons.add),
+          ),
+        ],
+      ),
     );
   }
 
@@ -105,7 +123,7 @@ class HomeScreen extends ConsumerWidget {
         await ref.read(homeSummaryProvider.future);
       },
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), // chừa chỗ cho nút nổi
         children: [
           _SummaryCard(current: data.current, previous: data.previous),
           const SizedBox(height: 12),

@@ -79,10 +79,10 @@
 - [x] Lãi ước tính khoản vay khi `interestRate > 0`
 
 ## T6 – Phase 4A
-- [ ] Parser offline: ≥ 30 câu test (vd. "ăn phở 55k hôm qua" → 55.000đ, Ăn uống, hôm qua)
-- [ ] QuickInputSheet: preview → lưu / sửa chi tiết; mic ẩn khi không có recognizer
-- [ ] Quyền `RECORD_AUDIO` + `<queries>` RecognitionService
-- [ ] Xuất `.xlsx` (hoặc CSV BOM) đủ sheet, tiếng Việt không lỗi font; chọn khoảng thời gian
+- [x] Parser offline: ≥ 30 câu test (vd. "ăn phở 55k hôm qua" → 55.000đ, Ăn uống, hôm qua)
+- [x] QuickInputSheet: preview → lưu / sửa chi tiết; mic ẩn khi không có recognizer
+- [x] Quyền `RECORD_AUDIO` + `<queries>` RecognitionService
+- [x] Xuất `.xlsx` (hoặc CSV BOM) đủ sheet, tiếng Việt không lỗi font; chọn khoảng thời gian
 
 ## T7 – Phase 4B
 - [ ] AI mặc định tắt; API key trong secure storage, không vào backup/SQLite

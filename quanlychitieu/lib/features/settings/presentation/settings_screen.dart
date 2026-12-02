@@ -7,6 +7,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/backup_service.dart';
 import '../../../services/reminder_scheduler.dart';
+import 'export_flow.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -178,6 +179,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const Divider(),
           const _SectionHeader('Dữ liệu'),
+          ListTile(
+            leading: const Icon(Icons.table_chart_outlined),
+            title: const Text('Xuất Excel'),
+            subtitle: const Text('Giao dịch, ví, tiền gửi, vay nợ ra file .xlsx hoặc CSV'),
+            onTap: () => startExportFlow(context),
+          ),
           ListTile(
             leading: const Icon(Icons.upload_outlined),
             title: const Text('Xuất dữ liệu (Backup)'),

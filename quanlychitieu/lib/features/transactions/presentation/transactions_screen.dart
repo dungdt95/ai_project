@@ -19,6 +19,7 @@ import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import 'add_transaction_screen.dart';
 import 'linked_tx_info.dart';
+import 'quick_input_sheet.dart';
 import 'transaction_filter_sheet.dart';
 
 final _txRepo = TransactionRepository();
@@ -276,17 +277,25 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: 'fab_transactions',
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => _tabController.index == 2
-                ? const AddTransactionScreen(initialType: 'transfer')
-                : const AddTransactionScreen(),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          const QuickInputFab(heroTag: 'fab_quick_transactions'),
+          const SizedBox(height: 12),
+          FloatingActionButton(
+            heroTag: 'fab_transactions',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => _tabController.index == 2
+                    ? const AddTransactionScreen(initialType: 'transfer')
+                    : const AddTransactionScreen(),
+              ),
+            ),
+            child: const Icon(Icons.add),
           ),
-        ),
-        child: const Icon(Icons.add),
+        ],
       ),
     );
   }

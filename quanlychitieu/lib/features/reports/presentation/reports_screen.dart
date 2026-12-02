@@ -11,6 +11,7 @@ import '../../../data/models/loan.dart' show LoanDirection;
 import '../../../data/repositories/finance_summary_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../loans/presentation/loans_screen.dart';
+import '../../settings/presentation/export_flow.dart';
 
 final _txRepo = TransactionRepository();
 
@@ -85,6 +86,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       appBar: AppBar(
         title: const Text('Báo cáo'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.file_download_outlined),
+            tooltip: 'Xuất Excel',
+            onPressed: () => startExportFlow(context),
+          ),
           TextButton(
             onPressed: _pickPeriod,
             child: Text(_periodLabel, style: const TextStyle(color: Colors.white)),
