@@ -35,3 +35,10 @@ const Map<String, IconData> kCategoryIcons = {
 
 IconData iconFromString(String? name) =>
     kCategoryIcons[name] ?? Icons.category;
+
+/// Chuyển mã màu `#RRGGBB` của danh mục thành [Color]; sai định dạng → xám.
+Color colorFromHex(String? hex) {
+  final cleaned = (hex ?? '').replaceFirst('#', '');
+  final value = cleaned.length == 6 ? int.tryParse('FF$cleaned', radix: 16) : null;
+  return Color(value ?? 0xFF9E9E9E);
+}

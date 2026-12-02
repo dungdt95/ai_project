@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/lunar_calendar.dart';
 import '../../../data/models/calendar_note.dart';
@@ -14,6 +15,7 @@ final _noteRepo = CalendarNoteRepository();
 
 final calendarNotesProvider =
     FutureProvider.family<List<CalendarNote>, String>((ref, monthKey) async {
+  ref.watch(dataVersionProvider);
   final parts = monthKey.split('-');
   return _noteRepo.getByMonth(int.parse(parts[0]), int.parse(parts[1]));
 });
@@ -58,19 +60,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           IconButton(
             icon: const Icon(Icons.list_alt),
             tooltip: 'Tất cả ghi chú',
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotesListScreen()),
-              );
-              ref.invalidate(calendarNotesProvider(_monthKey));
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NotesListScreen()),
+            ),
           ),
         ],
       ),
       body: asyncNotes.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
+        error: (e, _) {
+          debugPrint('Tải ghi chú lỗi: ${e.runtimeType}');
+          return const Center(child: Text('Không tải được ghi chú'));
+        },
         data: (notes) {
           // Group notes by date string (YYYY-MM-DD)
           final notesByDate = <String, List<CalendarNote>>{};
@@ -111,7 +113,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   eventLoader: (day) => notesByDate[toIso(day)] ?? [],
                   calendarStyle: CalendarStyle(
                     todayDecoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.4),
+                      color: AppColors.primary.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
                     ),
                     selectedDecoration: const BoxDecoration(
@@ -157,7 +159,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 margin: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.08),
+                  color: AppColors.primary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -287,7 +289,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       isScrollControlled: true,
       builder: (_) => NoteEditor(date: date),
     );
-    if (saved == true) ref.invalidate(calendarNotesProvider(_monthKey));
+    if (saved == true && mounted) bumpDataVersion(ref);
   }
 
   Future<void> _editNote(CalendarNote note) async {
@@ -296,7 +298,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       isScrollControlled: true,
       builder: (_) => NoteEditor(date: DateTime.parse(note.date), existing: note),
     );
-    if (saved == true) ref.invalidate(calendarNotesProvider(_monthKey));
+    if (saved == true && mounted) bumpDataVersion(ref);
   }
 
   Future<void> _deleteNote(CalendarNote note) async {
@@ -318,7 +320,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     );
     if (ok == true) {
       await _noteRepo.delete(note.id!);
-      ref.invalidate(calendarNotesProvider(_monthKey));
+      if (mounted) bumpDataVersion(ref);
     }
   }
 }

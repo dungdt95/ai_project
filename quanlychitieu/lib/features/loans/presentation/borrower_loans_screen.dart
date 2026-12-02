@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../data/repositories/loan_repository.dart';
 import '../../../data/models/loan.dart';
+import '../../../services/reminder_scheduler.dart';
 import 'loan_detail_screen.dart';
 import 'add_loan_screen.dart';
 
 final _loanRepo = LoanRepository();
 
-final borrowerLoansProvider = FutureProvider.family<List<Loan>, int>(
-  (ref, borrowerId) => _loanRepo.getAll(borrowerId: borrowerId),
-);
+final borrowerLoansProvider = FutureProvider.family<List<Loan>, int>((ref, borrowerId) {
+  ref.watch(dataVersionProvider);
+  return _loanRepo.getAll(borrowerId: borrowerId);
+});
 
 class BorrowerLoansScreen extends ConsumerWidget {
   final int borrowerId;
@@ -26,7 +29,10 @@ class BorrowerLoansScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(borrowerName)),
       body: asyncData.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
+        error: (e, _) {
+          debugPrint('Tải khoản vay lỗi: ${e.runtimeType}');
+          return const Center(child: Text('Không tải được khoản vay'));
+        },
         data: (loans) {
           if (loans.isEmpty) {
             return const Center(child: Text('Chưa có khoản vay'));
@@ -38,15 +44,14 @@ class BorrowerLoansScreen extends ConsumerWidget {
               loan: loans[i],
               onTap: () => Navigator.push(context, MaterialPageRoute(
                 builder: (_) => LoanDetailScreen(loanId: loans[i].id!),
-              )).then((_) => ref.refresh(borrowerLoansProvider(borrowerId))),
+              )),
               onDelete: () async {
                 final ok = await showConfirmDialog(context,
                     title: 'Xóa khoản vay', content: 'Bạn chắc chắn muốn xóa khoản vay này?');
-                if (ok) {
-                  await _loanRepo.delete(loans[i].id!);
-                  // ignore: unused_result
-                  ref.refresh(borrowerLoansProvider(borrowerId));
-                }
+                if (!ok) return;
+                await _loanRepo.delete(loans[i].id!);
+                await ReminderScheduler.cancelLoan(loans[i].id!);
+                if (context.mounted) bumpDataVersion(ref);
               },
             ),
           );
@@ -56,7 +61,7 @@ class BorrowerLoansScreen extends ConsumerWidget {
         heroTag: 'fab_borrower_loans',
         onPressed: () => Navigator.push(context, MaterialPageRoute(
           builder: (_) => AddLoanScreen(preselectedBorrowerId: borrowerId),
-        )).then((_) => ref.refresh(borrowerLoansProvider(borrowerId))),
+        )),
         child: const Icon(Icons.add),
       ),
     );
@@ -89,6 +94,7 @@ class _LoanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: InkWell(
@@ -107,7 +113,7 @@ class _LoanCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: _statusColor.withOpacity(0.15),
+                      color: _statusColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(_statusLabel, style: TextStyle(fontSize: 11, color: _statusColor, fontWeight: FontWeight.w600)),
@@ -119,11 +125,11 @@ class _LoanCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Số tiền', style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+                    Text('Số tiền', style: TextStyle(fontSize: 11, color: muted)),
                     Text(formatCurrency(loan.amount), style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.loan)),
                   ]),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('Còn nợ', style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+                    Text('Còn nợ', style: TextStyle(fontSize: 11, color: muted)),
                     Text(formatCurrency(loan.remaining), style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: loan.status == 'paid' ? AppColors.income : AppColors.expense)),

@@ -123,7 +123,7 @@ class _MonthYearPickerState extends State<MonthYearPicker> {
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? color : color.withOpacity(0.08),
+                      color: isSelected ? color : color.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isSelected ? color : Colors.transparent,

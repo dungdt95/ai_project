@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/icon_map.dart';
 import '../../../core/utils/payment_method.dart';
@@ -9,6 +10,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../data/models/category.dart';
 import '../../../data/models/transaction.dart';
+import '../../../data/models/transaction_filter.dart';
 import '../../../data/repositories/category_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import 'add_transaction_screen.dart';
@@ -16,17 +18,16 @@ import 'add_transaction_screen.dart';
 final _txRepo = TransactionRepository();
 final _catRepo = CategoryRepository();
 
-final transactionsProvider = FutureProvider.family<List<Transaction>, Map<String, dynamic>>((ref, params) async {
-  return _txRepo.getAll(
-    type: params['type'] as String?,
-    startDate: params['startDate'] as String?,
-    endDate: params['endDate'] as String?,
-  );
+final transactionsProvider =
+    FutureProvider.family<List<Transaction>, TransactionFilter>((ref, filter) {
+  ref.watch(dataVersionProvider);
+  return _txRepo.getAll(filter);
 });
 
-final categoriesByTypeProvider = FutureProvider.family<List<Category>, String>(
-  (ref, type) => _catRepo.getAll(type: type),
-);
+final categoriesByTypeProvider = FutureProvider.family<List<Category>, String>((ref, type) {
+  ref.watch(dataVersionProvider);
+  return _catRepo.getAll(type: type);
+});
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -52,17 +53,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
     super.dispose();
   }
 
-  Map<String, dynamic> get _params => {
-        'startDate':
+  TransactionFilter get _baseFilter => TransactionFilter(
+        startDate:
             '${_selectedMonth.year}-${_selectedMonth.month.toString().padLeft(2, '0')}-01',
-        'endDate':
-            toIso(DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0)),
-      };
-
-  void _refresh() => setState(() {});
+        endDate: toIso(DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0)),
+      );
 
   @override
   Widget build(BuildContext context) {
+    final base = _baseFilter;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Giao dịch'),
@@ -79,23 +78,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
       ),
       body: Column(
         children: [
-          _MonthHeader(month: _selectedMonth, params: _params),
+          _MonthHeader(month: _selectedMonth, filter: base),
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
-                _TxList(
-                  params: {..._params, 'type': 'expense'},
-                  type: 'expense',
-                  isExpense: true,
-                  onRefresh: _refresh,
-                ),
-                _TxList(
-                  params: {..._params, 'type': 'income'},
-                  type: 'income',
-                  isExpense: false,
-                  onRefresh: _refresh,
-                ),
+                _TxList(filter: base.copyWith(type: 'expense'), type: 'expense', isExpense: true),
+                _TxList(filter: base.copyWith(type: 'income'), type: 'income', isExpense: false),
               ],
             ),
           ),
@@ -106,7 +95,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
-        ).then((_) => _refresh()),
+        ),
         child: const Icon(Icons.add),
       ),
     );
@@ -128,20 +117,23 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
 
 class _MonthHeader extends ConsumerWidget {
   final DateTime month;
-  final Map<String, dynamic> params;
-  const _MonthHeader({required this.month, required this.params});
+  final TransactionFilter filter;
+  const _MonthHeader({required this.month, required this.filter});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncData = ref.watch(transactionsProvider(params));
+    final asyncData = ref.watch(transactionsProvider(filter));
     return asyncData.when(
       loading: () => const SizedBox(height: 44),
       error: (_, __) => const SizedBox(height: 44),
       data: (txs) {
         double income = 0, expense = 0;
         for (final t in txs) {
-          if (t.type == 'income') income += t.amount;
-          else expense += t.amount;
+          if (t.type == 'income') {
+            income += t.amount;
+          } else if (t.type == 'expense') {
+            expense += t.amount;
+          }
         }
         return Container(
           color: Theme.of(context).colorScheme.primaryContainer,
@@ -169,20 +161,18 @@ class _MonthHeader extends ConsumerWidget {
 // ─── Transaction list (with category grid on top) ───────────────────────────
 
 class _TxList extends ConsumerWidget {
-  final Map<String, dynamic> params;
+  final TransactionFilter filter;
   final String type;
   final bool isExpense;
-  final VoidCallback onRefresh;
   const _TxList({
-    required this.params,
+    required this.filter,
     required this.type,
     required this.isExpense,
-    required this.onRefresh,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncTx = ref.watch(transactionsProvider(params));
+    final asyncTx = ref.watch(transactionsProvider(filter));
     final asyncCats = ref.watch(categoriesByTypeProvider(type));
 
     final color = isExpense ? AppColors.expense : AppColors.income;
@@ -190,13 +180,21 @@ class _TxList extends ConsumerWidget {
 
     return asyncTx.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Lỗi: $e')),
+      error: (e, _) {
+        debugPrint('Tải giao dịch lỗi: ${e.runtimeType}');
+        return const Center(child: Text('Không tải được giao dịch'));
+      },
       data: (txs) {
         final grouped = <String, List<Transaction>>{};
-        for (final t in txs) grouped.putIfAbsent(t.date, () => []).add(t);
+        for (final t in txs) {
+          grouped.putIfAbsent(t.date, () => []).add(t);
+        }
 
         return RefreshIndicator(
-          onRefresh: () async => onRefresh(),
+          onRefresh: () async {
+            bumpDataVersion(ref);
+            await ref.read(transactionsProvider(filter).future);
+          },
           child: CustomScrollView(
             slivers: [
               // ── Category icon grid ──
@@ -210,11 +208,6 @@ class _TxList extends ConsumerWidget {
                     isExpense: isExpense,
                     color: color,
                     bgColor: bgColor,
-                    onRefresh: onRefresh,
-                    onCategoryAdded: () {
-                      ref.invalidate(categoriesByTypeProvider(type));
-                      onRefresh();
-                    },
                   ),
                 ),
               ),
@@ -259,10 +252,9 @@ class _TxList extends ConsumerWidget {
                           ...dayTxs.map((t) => _TxTile(
                                 tx: t,
                                 isExpense: isExpense,
-                                onRefresh: onRefresh,
                                 onDelete: () async {
                                   await _txRepo.delete(t.id!);
-                                  onRefresh();
+                                  if (context.mounted) bumpDataVersion(ref);
                                 },
                               )),
                         ],
@@ -289,8 +281,6 @@ class _CategoryGrid extends StatelessWidget {
   final bool isExpense;
   final Color color;
   final Color bgColor;
-  final VoidCallback onRefresh;
-  final VoidCallback onCategoryAdded;
 
   const _CategoryGrid({
     required this.categories,
@@ -298,8 +288,6 @@ class _CategoryGrid extends StatelessWidget {
     required this.isExpense,
     required this.color,
     required this.bgColor,
-    required this.onRefresh,
-    required this.onCategoryAdded,
   });
 
   @override
@@ -324,14 +312,10 @@ class _CategoryGrid extends StatelessWidget {
                         initialCategoryId: cat.id,
                       ),
                     ),
-                  ).then((_) => onRefresh()),
+                  ),
                 )),
             // Nút thêm danh mục mới
-            _AddCategoryChip(
-              type: type,
-              color: color,
-              onAdded: onCategoryAdded,
-            ),
+            _AddCategoryChip(type: type, color: color),
           ],
         ),
       ),
@@ -384,36 +368,30 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
-class _AddCategoryChip extends StatelessWidget {
+class _AddCategoryChip extends ConsumerWidget {
   final String type;
   final Color color;
-  final VoidCallback onAdded;
 
-  const _AddCategoryChip({
-    required this.type,
-    required this.color,
-    required this.onAdded,
-  });
-
-  static const _iconOptions = [
-    'restaurant', 'directions_car', 'shopping_bag', 'receipt', 'movie',
-    'local_hospital', 'school', 'home', 'phone', 'wifi', 'sports', 'pets',
-    'flight', 'hotel', 'coffee', 'fitness_center', 'book', 'music_note',
-    'games', 'child_care', 'work', 'savings', 'attach_money',
-    'payments', 'card_giftcard', 'trending_up', 'redeem', 'more_horiz',
-  ];
+  const _AddCategoryChip({required this.type, required this.color});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return GestureDetector(
-      onTap: () => _showAddDialog(context),
+      onTap: () async {
+        final added = await showDialog<bool>(
+          context: context,
+          builder: (_) => _AddCategoryDialog(type: type, color: color),
+        );
+        if (added == true && context.mounted) bumpDataVersion(ref);
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           CircleAvatar(
             radius: 26,
-            backgroundColor: Colors.grey[200],
-            child: Icon(Icons.add, color: Colors.grey[600], size: 22),
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Icon(Icons.add, color: muted, size: 22),
           ),
           const SizedBox(height: 4),
           SizedBox(
@@ -423,86 +401,106 @@ class _AddCategoryChip extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 11, color: muted),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Future<void> _showAddDialog(BuildContext context) async {
-    final nameCtrl = TextEditingController();
-    String selectedIcon = type == 'expense' ? 'more_horiz' : 'payments';
+class _AddCategoryDialog extends StatefulWidget {
+  final String type;
+  final Color color;
+  const _AddCategoryDialog({required this.type, required this.color});
 
-    await showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
-          title: Text('Thêm danh mục ${type == 'expense' ? 'chi tiêu' : 'thu nhập'}'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Tên danh mục *',
-                    border: OutlineInputBorder(),
+  @override
+  State<_AddCategoryDialog> createState() => _AddCategoryDialogState();
+}
+
+class _AddCategoryDialogState extends State<_AddCategoryDialog> {
+  static const _iconOptions = [
+    'restaurant', 'directions_car', 'shopping_bag', 'receipt', 'movie',
+    'local_hospital', 'school', 'home', 'phone', 'wifi', 'sports', 'pets',
+    'flight', 'hotel', 'coffee', 'fitness_center', 'book', 'music_note',
+    'games', 'child_care', 'work', 'savings', 'attach_money',
+    'payments', 'card_giftcard', 'trending_up', 'redeem', 'more_horiz',
+  ];
+
+  final _nameCtrl = TextEditingController();
+  late String _selectedIcon = widget.type == 'expense' ? 'more_horiz' : 'payments';
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final name = _nameCtrl.text.trim();
+    if (name.isEmpty) return;
+    await _catRepo.insert(Category(
+      name: name,
+      type: widget.type,
+      icon: _selectedIcon,
+      color: '#9E9E9E',
+    ));
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return AlertDialog(
+      title: Text('Thêm danh mục ${widget.type == 'expense' ? 'chi tiêu' : 'thu nhập'}'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Tên danh mục *',
+                border: OutlineInputBorder(),
+              ),
+              autofocus: true,
+            ),
+            const SizedBox(height: 16),
+            const Text('Chọn icon:', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _iconOptions.map((iconName) {
+                final isSelected = iconName == _selectedIcon;
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedIcon = iconName),
+                  child: CircleAvatar(
+                    radius: 20,
+                    backgroundColor: isSelected
+                        ? widget.color.withValues(alpha: 0.2)
+                        : Theme.of(context).colorScheme.surfaceContainerHighest,
+                    child: Icon(
+                      iconFromString(iconName),
+                      size: 18,
+                      color: isSelected ? widget.color : muted,
+                    ),
                   ),
-                  autofocus: true,
-                ),
-                const SizedBox(height: 16),
-                const Text('Chọn icon:', style: TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: _iconOptions.map((iconName) {
-                    final isSelected = iconName == selectedIcon;
-                    return GestureDetector(
-                      onTap: () => setSt(() => selectedIcon = iconName),
-                      child: CircleAvatar(
-                        radius: 20,
-                        backgroundColor: isSelected
-                            ? color.withOpacity(0.2)
-                            : Colors.grey[100],
-                        child: Icon(
-                          iconFromString(iconName),
-                          size: 18,
-                          color: isSelected ? color : Colors.grey[600],
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Hủy'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final name = nameCtrl.text.trim();
-                if (name.isEmpty) return;
-                await _catRepo.insert(Category(
-                  name: name,
-                  type: type,
-                  icon: selectedIcon,
-                  color: '#9E9E9E',
-                ));
-                if (ctx.mounted) Navigator.pop(ctx);
-                onAdded();
-              },
-              child: const Text('Thêm'),
+                );
+              }).toList(),
             ),
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
+        ElevatedButton(onPressed: _submit, child: const Text('Thêm')),
+      ],
     );
   }
 }
@@ -512,13 +510,12 @@ class _AddCategoryChip extends StatelessWidget {
 class _TxTile extends StatelessWidget {
   final Transaction tx;
   final bool isExpense;
-  final VoidCallback onRefresh;
   final Future<void> Function() onDelete;
-  const _TxTile(
-      {required this.tx, required this.isExpense, required this.onRefresh, required this.onDelete});
+  const _TxTile({required this.tx, required this.isExpense, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: isExpense ? AppColors.expenseLight : AppColors.incomeLight,
@@ -534,13 +531,13 @@ class _TxTile extends StatelessWidget {
           : Row(
         children: [
           if (tx.paymentMethod != null) ...[
-            Icon(PaymentMethods.icon(tx.paymentMethod), size: 13, color: Colors.grey[600]),
+            Icon(PaymentMethods.icon(tx.paymentMethod), size: 13, color: muted),
             const SizedBox(width: 3),
             Text(PaymentMethods.label(tx.paymentMethod),
-                style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                style: TextStyle(fontSize: 12, color: muted)),
           ],
           if (tx.paymentMethod != null && tx.note != null)
-            Text(' · ', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+            Text(' · ', style: TextStyle(fontSize: 12, color: muted)),
           if (tx.note != null)
             Expanded(
               child: Text(tx.note!,
@@ -562,7 +559,6 @@ class _TxTile extends StatelessWidget {
                   MaterialPageRoute(
                       builder: (_) => AddTransactionScreen(transaction: tx)),
                 );
-                onRefresh();
               } else if (v == 'delete') {
                 final ok = await showConfirmDialog(context,
                     title: 'Xóa giao dịch',

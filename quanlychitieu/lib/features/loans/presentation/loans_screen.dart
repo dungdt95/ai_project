@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../data/repositories/loan_repository.dart';
@@ -9,9 +10,10 @@ import 'borrower_loans_screen.dart';
 
 final _loanRepo = LoanRepository();
 
-final borrowerSummaryProvider = FutureProvider<List<Map<String, dynamic>>>(
-  (ref) => _loanRepo.getBorrowerSummary(),
-);
+final borrowerSummaryProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+  ref.watch(dataVersionProvider);
+  return _loanRepo.getBorrowerSummary();
+});
 
 class LoansScreen extends ConsumerWidget {
   const LoansScreen({super.key});
@@ -26,14 +28,16 @@ class LoansScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.people_outline),
             tooltip: 'Quản lý người vay',
-            onPressed: () => Navigator.pushNamed(context, '/borrowers')
-                .then((_) => ref.refresh(borrowerSummaryProvider)),
+            onPressed: () => Navigator.pushNamed(context, '/borrowers'),
           ),
         ],
       ),
       body: asyncData.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
+        error: (e, _) {
+          debugPrint('Tải danh sách vay lỗi: ${e.runtimeType}');
+          return const Center(child: Text('Không tải được danh sách khoản vay'));
+        },
         data: (summaries) {
           if (summaries.isEmpty) {
             return const EmptyState(
@@ -42,7 +46,10 @@ class LoansScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            onRefresh: () async => ref.refresh(borrowerSummaryProvider),
+            onRefresh: () async {
+              bumpDataVersion(ref);
+              await ref.read(borrowerSummaryProvider.future);
+            },
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
               itemCount: summaries.length,
@@ -56,7 +63,7 @@ class LoansScreen extends ConsumerWidget {
                       borrowerName: summaries[i]['name'] as String,
                     ),
                   ),
-                ).then((_) => ref.refresh(borrowerSummaryProvider)),
+                ),
               ),
             ),
           );
@@ -67,7 +74,7 @@ class LoansScreen extends ConsumerWidget {
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const AddLoanScreen()),
-        ).then((_) => ref.refresh(borrowerSummaryProvider)),
+        ),
         child: const Icon(Icons.add),
       ),
     );
@@ -111,14 +118,20 @@ class _BorrowerCard extends StatelessWidget {
                       children: [
                         Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                         if (summary['phone'] != null)
-                          Text(summary['phone'] as String, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                          Text(summary['phone'] as String,
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       ],
                     ),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text('Còn nợ', style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+                      Text('Còn nợ',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       Text(formatCurrency(outstanding),
                           style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.loan, fontSize: 15)),
                     ],
@@ -150,7 +163,9 @@ class _InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          Text(label,
+              style: TextStyle(
+                  fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 2),
           Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
         ],

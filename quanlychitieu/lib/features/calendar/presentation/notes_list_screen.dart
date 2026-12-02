@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/utils/formatters.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/lunar_calendar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../data/models/calendar_note.dart';
@@ -10,9 +10,10 @@ import 'note_editor.dart';
 
 final _noteRepo = CalendarNoteRepository();
 
-final allCalendarNotesProvider = FutureProvider<List<CalendarNote>>(
-  (ref) => _noteRepo.getAll(),
-);
+final allCalendarNotesProvider = FutureProvider<List<CalendarNote>>((ref) {
+  ref.watch(dataVersionProvider);
+  return _noteRepo.getAll();
+});
 
 class NotesListScreen extends ConsumerWidget {
   const NotesListScreen({super.key});
@@ -24,7 +25,10 @@ class NotesListScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Tất cả ghi chú')),
       body: asyncNotes.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
+        error: (e, _) {
+          debugPrint('Tải ghi chú lỗi: ${e.runtimeType}');
+          return const Center(child: Text('Không tải được ghi chú'));
+        },
         data: (notes) {
           if (notes.isEmpty) {
             return const EmptyState(
@@ -41,7 +45,10 @@ class NotesListScreen extends ConsumerWidget {
           }
 
           return RefreshIndicator(
-            onRefresh: () async => ref.refresh(allCalendarNotesProvider),
+            onRefresh: () async {
+              bumpDataVersion(ref);
+              await ref.read(allCalendarNotesProvider.future);
+            },
             child: ListView.builder(
               padding: const EdgeInsets.all(8),
               itemCount: grouped.length,
@@ -63,7 +70,7 @@ class NotesListScreen extends ConsumerWidget {
                     ),
                     ...monthNotes.map((n) => _NoteTile(
                           note: n,
-                          onChanged: () => ref.refresh(allCalendarNotesProvider),
+                          onChanged: () => bumpDataVersion(ref),
                         )),
                   ],
                 );
@@ -91,7 +98,7 @@ class _NoteTile extends StatelessWidget {
           width: 52,
           height: 48,
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
+            color: AppColors.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(

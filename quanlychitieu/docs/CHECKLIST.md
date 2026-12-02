@@ -3,33 +3,33 @@
 Đánh `[x]` khi đạt. Người review (Claude Opus) xác nhận lại từng mục trước khi commit.
 
 ## Chung (mọi task)
-- [ ] `flutter analyze`: 0 error, 0 warning, không thêm info mới
-- [ ] `flutter test`: pass; logic/repo mới có test
-- [ ] `flutter build apk --debug`: thành công (task chạm pubspec/android)
-- [ ] Không sửa file ngoài `quanlychitieu/`, không commit
-- [ ] Không SQL nội suy chuỗi; ghi nhiều bảng trong 1 transaction
-- [ ] Provider đọc DB watch `dataVersionProvider`; thao tác ghi gọi `bumpDataVersion`
+- [x] `flutter analyze`: 0 error, 0 warning, không thêm info mới
+- [x] `flutter test`: pass; logic/repo mới có test
+- [x] `flutter build apk --debug`: thành công (task chạm pubspec/android)
+- [x] Không sửa file ngoài `quanlychitieu/`, không commit
+- [x] Không SQL nội suy chuỗi; ghi nhiều bảng trong 1 transaction
+- [x] Provider đọc DB watch `dataVersionProvider`; thao tác ghi gọi `bumpDataVersion`
 
 ## T1 – Phase 0 + Phase 1A
-- [ ] Lỗi `CardTheme` đã sửa; 9 warning cũ hết
-- [ ] Xóa `kotlin/com/quanlychitieu/quanlychitieu/MainActivity.kt`
-- [ ] `schema.dart` tách khỏi `AppDatabase`; `AppDatabase` inject được DB test
-- [ ] `sqflite_common_ffi` + `test/helpers/test_db.dart`; test tạo DB v2 + seed
-- [ ] `getTotalOutstanding`: vay 10tr, trả 2tr + 3tr → 5tr (test)
-- [ ] `FinanceSummaryRepository` theo §1 (test: thu 10tr, chi tiền mặt 2tr, chi tín dụng 1tr, sổ 5tr, cho vay còn 3tr → tháng: thu 10tr, chi 3tr, tín dụng 1tr; tài sản = 8tr + 5tr + 3tr − 1tr = 15tr)
-- [ ] Home và Reports cùng dùng `NetWorthCard`/`netWorth`; "Chi tiêu" giống nhau ở 2 màn
-- [ ] `dataVersionProvider` thay `homeRefreshProvider`/`reportsRefreshProvider`; thêm giao dịch ở Home → tab Giao dịch/Báo cáo/Lịch cập nhật
-- [ ] `TransactionFilter` có `==`/`hashCode` (test) và là key của `transactionsProvider`
-- [ ] Backup có `schema_version`; file sai định dạng/thiếu bảng → báo lỗi, **không** xóa dữ liệu (test)
-- [ ] Backup từ version cao hơn → từ chối (test); cột lạ bị bỏ qua (test)
-- [ ] Restore xong: mọi tab cập nhật, theme áp dụng, thông báo được lên lịch lại
-- [ ] Xóa lần trả nợ có xác nhận; trạng thái khoản vay tính lại
-- [ ] `ReminderScheduler.rescheduleAll()` gọi khi mở app / đổi số ngày nhắc / restore
-- [ ] Tất toán, xóa sổ → hủy thông báo; xóa/trả đủ khoản vay → hủy thông báo
-- [ ] Thông báo lúc 08:00; ID khoản vay `1000000 + id`
-- [ ] Chọn kỳ hạn tự tính ngày đáo hạn; `addMonths`/`monthsBetween` có test (31/1 + 1 tháng)
-- [ ] Giao dịch gần đây: đúng icon/màu danh mục, tap mở sửa
-- [ ] Xóa danh mục đang có giao dịch → thông báo, không crash
+- [x] Lỗi `CardTheme` đã sửa; 9 warning cũ hết
+- [x] Xóa `kotlin/com/quanlychitieu/quanlychitieu/MainActivity.kt`
+- [x] `schema.dart` tách khỏi `AppDatabase`; `AppDatabase` inject được DB test
+- [x] `sqflite_common_ffi` + `test/helpers/test_db.dart`; test tạo DB v2 + seed
+- [x] `getTotalOutstanding`: vay 10tr, trả 2tr + 3tr → 5tr (test)
+- [x] `FinanceSummaryRepository` theo §1 (test: thu 10tr, chi tiền mặt 2tr, chi tín dụng 1tr, sổ 5tr, cho vay còn 3tr → tháng: thu 10tr, chi 3tr, tín dụng 1tr; tài sản = 8tr + 5tr + 3tr − 1tr = 15tr)
+- [x] Home và Reports cùng dùng `NetWorthCard`/`netWorth`; "Chi tiêu" giống nhau ở 2 màn
+- [x] `dataVersionProvider` thay `homeRefreshProvider`/`reportsRefreshProvider`; thêm giao dịch ở Home → tab Giao dịch/Báo cáo/Lịch cập nhật
+- [x] `TransactionFilter` có `==`/`hashCode` (test) và là key của `transactionsProvider`
+- [x] Backup có `schema_version`; file sai định dạng/thiếu bảng → báo lỗi, **không** xóa dữ liệu (test)
+- [x] Backup từ version cao hơn → từ chối (test); cột lạ bị bỏ qua (test)
+- [x] Restore xong: mọi tab cập nhật, theme áp dụng, thông báo được lên lịch lại
+- [x] Xóa lần trả nợ có xác nhận; trạng thái khoản vay tính lại
+- [x] `ReminderScheduler.rescheduleAll()` gọi khi mở app / đổi số ngày nhắc / restore
+- [x] Tất toán, xóa sổ → hủy thông báo; xóa/trả đủ khoản vay → hủy thông báo
+- [x] Thông báo lúc 08:00; ID khoản vay `1000000 + id`
+- [x] Chọn kỳ hạn tự tính ngày đáo hạn; `addMonths`/`monthsBetween` có test (31/1 + 1 tháng)
+- [x] Giao dịch gần đây: đúng icon/màu danh mục, tap mở sửa
+- [x] Xóa danh mục đang có giao dịch → thông báo, không crash
 
 ## T2 – Phase 1B
 - [ ] `AuthService` + `AppLockGate`; khóa khi mở nguội và khi quay lại sau ≥ 30s

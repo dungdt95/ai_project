@@ -18,9 +18,9 @@ dependencies:
   fl_chart: ^0.68.0
   flutter_local_notifications: ^17.2.2
   permission_handler: ^11.3.1
-  share_plus: ^9.0.0
-  local_auth: ^2.3.0
-  file_picker: ^7.0.2
+  share_plus: ^13.3.1
+  local_auth: ^3.0.2
+  file_picker: ^13.1.0
   timezone: ^0.9.4
   table_calendar: ^3.1.2
 
@@ -28,6 +28,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  # <2.4.0: bản 2.4+ dùng sqlite3 3.x, tạo DLL native bị Windows App Control chặn khi chạy test
+  sqflite_common_ffi: '>=2.3.5 <2.4.0'
 
 flutter:
   uses-material-design: true

@@ -1,24 +1,64 @@
 import '../database/app_database.dart';
 import '../models/transaction.dart';
+import '../models/transaction_filter.dart';
 import '../models/category.dart';
+import '../../core/utils/payment_method.dart';
+
+/// Escape `%`, `_`, `\` để dùng trong `LIKE ? ESCAPE '\'`.
+String escapeLike(String input) => input.replaceAllMapped(
+      RegExp(r'[\\%_]'),
+      (m) => '\\${m[0]}',
+    );
 
 class TransactionRepository {
   final _db = AppDatabase();
 
-  Future<List<Transaction>> getAll({
-    String? type,
-    String? startDate,
-    String? endDate,
-    int? categoryId,
-  }) async {
+  Future<List<Transaction>> getAll([TransactionFilter filter = const TransactionFilter()]) async {
     final db = await _db.database;
     final conditions = <String>[];
-    final args = <dynamic>[];
+    final args = <Object?>[];
 
-    if (type != null) { conditions.add('t.type = ?'); args.add(type); }
-    if (startDate != null) { conditions.add('t.date >= ?'); args.add(startDate); }
-    if (endDate != null) { conditions.add('t.date <= ?'); args.add(endDate); }
-    if (categoryId != null) { conditions.add('t.category_id = ?'); args.add(categoryId); }
+    if (filter.type != null) {
+      conditions.add('t.type = ?');
+      args.add(filter.type);
+    }
+    if (filter.startDate != null) {
+      conditions.add('t.date >= ?');
+      args.add(filter.startDate);
+    }
+    if (filter.endDate != null) {
+      conditions.add('t.date <= ?');
+      args.add(filter.endDate);
+    }
+    if (filter.categoryId != null) {
+      conditions.add('t.category_id = ?');
+      args.add(filter.categoryId);
+    }
+    final keyword = filter.keyword?.trim();
+    if (keyword != null && keyword.isNotEmpty) {
+      final pattern = '%${escapeLike(keyword)}%';
+      conditions.add(r"(t.note LIKE ? ESCAPE '\' OR c.name LIKE ? ESCAPE '\')");
+      args
+        ..add(pattern)
+        ..add(pattern);
+    }
+    if (filter.paymentMethod != null) {
+      if (filter.paymentMethod == PaymentMethods.cash) {
+        // Giao dịch cũ có thể không ghi phương thức: coi là tiền mặt.
+        conditions.add('(t.payment_method = ? OR t.payment_method IS NULL)');
+      } else {
+        conditions.add('t.payment_method = ?');
+      }
+      args.add(filter.paymentMethod);
+    }
+    if (filter.minAmount != null) {
+      conditions.add('t.amount >= ?');
+      args.add(filter.minAmount);
+    }
+    if (filter.maxAmount != null) {
+      conditions.add('t.amount <= ?');
+      args.add(filter.maxAmount);
+    }
 
     final where = conditions.isNotEmpty ? 'WHERE ${conditions.join(' AND ')}' : '';
     final maps = await db.rawQuery('''
@@ -57,32 +97,6 @@ class TransactionRepository {
     await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<Map<String, double>> getSummary(String startDate, String endDate) async {
-    final db = await _db.database;
-    final result = await db.rawQuery('''
-      SELECT type, SUM(amount) as total
-      FROM transactions
-      WHERE date >= ? AND date <= ?
-      GROUP BY type
-    ''', [startDate, endDate]);
-
-    // Tổng chi tiêu loại tín dụng (tách riêng, không tính vào số dư tiền mặt)
-    final creditResult = await db.rawQuery('''
-      SELECT SUM(amount) as total
-      FROM transactions
-      WHERE type = 'expense' AND payment_method = 'credit'
-        AND date >= ? AND date <= ?
-    ''', [startDate, endDate]);
-
-    double income = 0, expense = 0;
-    for (final r in result) {
-      if (r['type'] == 'income') income = (r['total'] as num).toDouble();
-      if (r['type'] == 'expense') expense = (r['total'] as num).toDouble();
-    }
-    final credit = (creditResult.first['total'] as num?)?.toDouble() ?? 0;
-    return {'income': income, 'expense': expense, 'credit': credit};
-  }
-
   Future<List<Map<String, dynamic>>> getCategoryTotals(String type, String startDate, String endDate) async {
     final db = await _db.database;
     return db.rawQuery('''
@@ -95,16 +109,20 @@ class TransactionRepository {
     ''', [type, startDate, endDate]);
   }
 
-  Future<List<Map<String, dynamic>>> getMonthlyTotals(int months) async {
+  /// Thu/chi theo tháng của [months] tháng gần nhất (tính cả tháng hiện tại).
+  Future<List<Map<String, dynamic>>> getMonthlyTotals(int months, {DateTime? now}) async {
     final db = await _db.database;
+    final today = now ?? DateTime.now();
+    final first = DateTime(today.year, today.month - (months - 1), 1);
+    final startDate = '${first.year}-${first.month.toString().padLeft(2, '0')}-01';
     return db.rawQuery('''
       SELECT strftime('%Y-%m', date) as month,
              SUM(CASE WHEN type='income' THEN amount ELSE 0 END) as income,
              SUM(CASE WHEN type='expense' THEN amount ELSE 0 END) as expense
       FROM transactions
-      WHERE date >= date('now', '-${months - 1} months', 'start of month')
+      WHERE date >= ?
       GROUP BY month
       ORDER BY month ASC
-    ''');
+    ''', [startDate]);
   }
 }

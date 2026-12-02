@@ -84,7 +84,7 @@ class ThemeSettingsScreen extends ConsumerWidget {
                         boxShadow: [
                           if (isSelected)
                             BoxShadow(
-                              color: preset.seedColor.withOpacity(0.4),
+                              color: preset.seedColor.withValues(alpha: 0.4),
                               blurRadius: 8,
                               spreadRadius: 1,
                             ),

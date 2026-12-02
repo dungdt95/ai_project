@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/icon_map.dart';
 import '../../../core/utils/payment_method.dart';
@@ -8,7 +10,7 @@ import '../../../data/models/category.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../data/repositories/category_repository.dart';
 
-class AddTransactionScreen extends StatefulWidget {
+class AddTransactionScreen extends ConsumerStatefulWidget {
   final Transaction? transaction;
   final String? initialType;       // 'expense' | 'income'
   final int? initialCategoryId;    // pre-select khi click từ grid icon
@@ -21,10 +23,10 @@ class AddTransactionScreen extends StatefulWidget {
   });
 
   @override
-  State<AddTransactionScreen> createState() => _AddTransactionScreenState();
+  ConsumerState<AddTransactionScreen> createState() => _AddTransactionScreenState();
 }
 
-class _AddTransactionScreenState extends State<AddTransactionScreen> {
+class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amountCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
@@ -58,11 +60,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   Future<void> _loadCategories() async {
     final cats = await _catRepo.getAll(type: _type);
-    setState(() => _categories = cats);
-    // Chỉ set default nếu chưa có categoryId được truyền vào
-    if (_categoryId == null && cats.isNotEmpty) {
-      setState(() => _categoryId = cats.first.id);
-    }
+    if (!mounted) return;
+    setState(() {
+      _categories = cats;
+      // Chỉ chọn mặc định nếu chưa có danh mục được truyền vào
+      if (_categoryId == null && cats.isNotEmpty) _categoryId = cats.first.id;
+    });
   }
 
   @override
@@ -112,7 +115,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<int>(
-              value: _categoryId,
+              // initialValue chỉ đọc lúc tạo field nên đổi key để field nhận giá trị mới.
+              key: ValueKey('cat_${_type}_$_categoryId'),
+              initialValue: _categories.any((c) => c.id == _categoryId) ? _categoryId : null,
               decoration: const InputDecoration(labelText: 'Danh mục *', border: OutlineInputBorder()),
               items: _categories.map((c) => DropdownMenuItem(
                 value: c.id,
@@ -135,9 +140,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
-              child: Text('Loại tiền', style: TextStyle(fontSize: 13, color: Colors.grey)),
+              child: Text('Loại tiền',
+                  style: TextStyle(
+                      fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
             const SizedBox(height: 8),
             SegmentedButton<String>(
@@ -196,11 +203,22 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       createdAt: widget.transaction?.createdAt ?? now,
       updatedAt: now,
     );
-    if (widget.transaction == null) {
-      await _txRepo.insert(tx);
-    } else {
-      await _txRepo.update(tx);
+    try {
+      if (widget.transaction == null) {
+        await _txRepo.insert(tx);
+      } else {
+        await _txRepo.update(tx);
+      }
+    } catch (e) {
+      debugPrint('Lưu giao dịch lỗi: ${e.runtimeType}');
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Không lưu được giao dịch. Vui lòng thử lại.')));
+      return;
     }
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    bumpDataVersion(ref);
+    Navigator.pop(context);
   }
 }

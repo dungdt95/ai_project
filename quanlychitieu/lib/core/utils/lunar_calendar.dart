@@ -84,7 +84,7 @@ int _getNewMoonDay(int k, int timeZone) {
   final t = k / 1236.85;
   final t2 = t * t;
   final t3 = t2 * t;
-  final dr = pi / 180;
+  const dr = pi / 180;
   double jd1 = 2415020.75933 +
       29.53058868 * k +
       0.0001178 * t2 -
@@ -117,7 +117,7 @@ int _getNewMoonDay(int k, int timeZone) {
 int _getSunLongitude(int jdn, int timeZone) {
   final t = (jdn - 2451545.5 - timeZone / 24) / 36525;
   final t2 = t * t;
-  final dr = pi / 180;
+  const dr = pi / 180;
   final m = 357.52910 + 35999.05030 * t - 0.0001559 * t2 - 0.00000048 * t * t2;
   final l0 = 280.46645 + 36000.76983 * t + 0.0003032 * t2;
   double dl = (1.914600 - 0.004817 * t - 0.000014 * t2) * sin(dr * m);

@@ -50,16 +50,7 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> {
   int _currentIndex = 0;
 
-  void _onTabSelected(int index) {
-    // Refresh data khi quay lại tab Tổng quan hoặc Báo cáo
-    if (index == 0 && _currentIndex != 0) {
-      ref.read(homeRefreshProvider.notifier).state++;
-    }
-    if (index == 5 && _currentIndex != 5) {
-      ref.read(reportsRefreshProvider.notifier).state++;
-    }
-    setState(() => _currentIndex = index);
-  }
+  void _onTabSelected(int index) => setState(() => _currentIndex = index);
 
   static const _screens = [
     HomeScreen(),

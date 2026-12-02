@@ -1,20 +1,32 @@
+import 'package:sqflite/sqflite.dart';
 import '../database/app_database.dart';
 import '../models/loan.dart';
 import '../models/loan_payment.dart';
 import '../models/borrower.dart';
+import '../../core/utils/formatters.dart';
 
 class LoanRepository {
   final _db = AppDatabase();
 
-  Future<List<Loan>> getAll({int? borrowerId}) async {
+  Future<List<Loan>> getAll({int? borrowerId, int? id}) async {
     final db = await _db.database;
+    final conditions = <String>[];
+    final args = <Object?>[];
+    if (borrowerId != null) {
+      conditions.add('l.borrower_id = ?');
+      args.add(borrowerId);
+    }
+    if (id != null) {
+      conditions.add('l.id = ?');
+      args.add(id);
+    }
     final maps = await db.rawQuery('''
       SELECT l.*, b.name as borrower_name, b.phone as borrower_phone
       FROM loans l
       LEFT JOIN borrowers b ON l.borrower_id = b.id
-      ${borrowerId != null ? 'WHERE l.borrower_id = $borrowerId' : ''}
+      ${conditions.isNotEmpty ? 'WHERE ${conditions.join(' AND ')}' : ''}
       ORDER BY l.expected_return_date ASC
-    ''');
+    ''', args);
 
     final loans = <Loan>[];
     for (final m in maps) {
@@ -30,13 +42,18 @@ class LoanRepository {
     return loans;
   }
 
+  Future<Loan?> getById(int id) async {
+    final loans = await getAll(id: id);
+    return loans.isEmpty ? null : loans.first;
+  }
+
   Future<List<LoanPayment>> getPayments(int loanId) async {
     final db = await _db.database;
     final maps = await db.query(
       'loan_payments',
       where: 'loan_id = ?',
       whereArgs: [loanId],
-      orderBy: 'paid_date DESC',
+      orderBy: 'paid_date DESC, id DESC',
     );
     return maps.map(LoanPayment.fromMap).toList();
   }
@@ -48,7 +65,11 @@ class LoanRepository {
 
   Future<void> update(Loan l) async {
     final db = await _db.database;
-    await db.update('loans', l.toMap(), where: 'id = ?', whereArgs: [l.id]);
+    // Tính lại trạng thái vì số tiền gốc/hạn trả có thể đã đổi (form sửa luôn gửi 'unpaid').
+    await db.transaction((txn) async {
+      await txn.update('loans', l.toMap(), where: 'id = ?', whereArgs: [l.id]);
+      await _recalcStatus(txn, l.id!);
+    });
   }
 
   Future<void> updateStatus(int id, String status) async {
@@ -66,19 +87,22 @@ class LoanRepository {
 
   Future<int> insertPayment(LoanPayment p) async {
     final db = await _db.database;
-    final paymentId = await db.insert('loan_payments', p.toMap());
-    await _recalcStatus(p.loanId);
-    return paymentId;
+    return db.transaction((txn) async {
+      final paymentId = await txn.insert('loan_payments', p.toMap());
+      await _recalcStatus(txn, p.loanId);
+      return paymentId;
+    });
   }
 
   Future<void> deletePayment(int paymentId, int loanId) async {
     final db = await _db.database;
-    await db.delete('loan_payments', where: 'id = ?', whereArgs: [paymentId]);
-    await _recalcStatus(loanId);
+    await db.transaction((txn) async {
+      await txn.delete('loan_payments', where: 'id = ?', whereArgs: [paymentId]);
+      await _recalcStatus(txn, loanId);
+    });
   }
 
-  Future<void> _recalcStatus(int loanId) async {
-    final db = await _db.database;
+  Future<void> _recalcStatus(DatabaseExecutor db, int loanId) async {
     final loanMaps = await db.query('loans', where: 'id = ?', whereArgs: [loanId]);
     if (loanMaps.isEmpty) return;
     final loan = Loan.fromMap(loanMaps.first);
@@ -95,9 +119,10 @@ class LoanRepository {
     } else if (totalPaid > 0) {
       status = 'partial';
     } else {
-      final today = DateTime.now();
-      final due = DateTime.parse(loan.expectedReturnDate);
-      status = today.isAfter(due) ? 'overdue' : 'unpaid';
+      // Quá hạn khi hôm nay đã qua ngày dự kiến trả (so sánh chuỗi yyyy-MM-dd).
+      status = toIso(DateTime.now()).compareTo(loan.expectedReturnDate) > 0
+          ? 'overdue'
+          : 'unpaid';
     }
     await db.update('loans', {'status': status, 'updated_at': DateTime.now().toIso8601String()},
         where: 'id = ?', whereArgs: [loanId]);
@@ -105,7 +130,7 @@ class LoanRepository {
 
   Future<void> checkAndMarkOverdue() async {
     final db = await _db.database;
-    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final today = toIso(DateTime.now());
     await db.rawUpdate('''
       UPDATE loans
       SET status = 'overdue', updated_at = ?
@@ -133,14 +158,18 @@ class LoanRepository {
     ''');
   }
 
+  /// Tổng còn phải thu của các khoản chưa `paid`. Gom `loan_payments` theo khoản trước khi
+  /// JOIN để nhiều lần trả không nhân đôi số tiền gốc.
   Future<double> getTotalOutstanding() async {
     final db = await _db.database;
     final result = await db.rawQuery('''
-      SELECT SUM(l.amount) - COALESCE(SUM(p.amount), 0) as outstanding
+      SELECT COALESCE(SUM(MAX(l.amount - COALESCE(p.paid, 0), 0)), 0) AS outstanding
       FROM loans l
-      LEFT JOIN loan_payments p ON l.id = p.loan_id
+      LEFT JOIN (
+        SELECT loan_id, SUM(amount) AS paid FROM loan_payments GROUP BY loan_id
+      ) p ON p.loan_id = l.id
       WHERE l.status != 'paid'
     ''');
-    return (result.first['outstanding'] as num? ?? 0).toDouble();
+    return (result.first['outstanding'] as num).toDouble();
   }
 }

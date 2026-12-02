@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../data/repositories/deposit_repository.dart';
 import '../../../data/models/bank_deposit.dart';
+import '../../../services/reminder_scheduler.dart';
 import 'add_deposit_screen.dart';
 
 final _depRepo = DepositRepository();
 
-final depositsProvider = FutureProvider<List<BankDeposit>>((ref) => _depRepo.getAll());
+final depositsProvider = FutureProvider<List<BankDeposit>>((ref) {
+  ref.watch(dataVersionProvider);
+  return _depRepo.getAll();
+});
 
 class DepositsScreen extends ConsumerWidget {
   const DepositsScreen({super.key});
@@ -22,7 +27,10 @@ class DepositsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Tiền gửi ngân hàng')),
       body: asyncData.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Lỗi: $e')),
+        error: (e, _) {
+          debugPrint('Tải sổ tiết kiệm lỗi: ${e.runtimeType}');
+          return const Center(child: Text('Không tải được danh sách sổ tiết kiệm'));
+        },
         data: (deposits) {
           if (deposits.isEmpty) {
             return const EmptyState(
@@ -47,7 +55,10 @@ class DepositsScreen extends ConsumerWidget {
             });
 
           return RefreshIndicator(
-            onRefresh: () async => ref.refresh(depositsProvider),
+            onRefresh: () async {
+              bumpDataVersion(ref);
+              await ref.read(depositsProvider.future);
+            },
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
               children: [
@@ -57,7 +68,7 @@ class DepositsScreen extends ConsumerWidget {
                   final bankDeposits = grouped[bankId]!;
                   return _BankGroup(
                     deposits: bankDeposits,
-                    onChanged: () => ref.refresh(depositsProvider),
+                    onChanged: () => bumpDataVersion(ref),
                   );
                 }),
               ],
@@ -68,8 +79,7 @@ class DepositsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_deposits',
         onPressed: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const AddDepositScreen()))
-            .then((_) => ref.refresh(depositsProvider)),
+            context, MaterialPageRoute(builder: (_) => const AddDepositScreen())),
         child: const Icon(Icons.add),
       ),
     );
@@ -218,7 +228,7 @@ class _DepositCard extends StatelessWidget {
             height: 56,
             margin: const EdgeInsets.only(right: 10),
             decoration: BoxDecoration(
-              color: isActive ? AppColors.deposit.withOpacity(0.4) : Colors.grey[300],
+              color: isActive ? AppColors.deposit.withValues(alpha: 0.4) : Colors.grey[300],
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -283,6 +293,7 @@ class _DepositCard extends StatelessWidget {
                     confirmColor: Colors.orange);
                 if (ok) {
                   await _depRepo.update(deposit.copyWith(status: 'closed'));
+                  await ReminderScheduler.cancelDeposit(deposit.id!);
                   onChanged();
                 }
               } else if (v == 'delete') {
@@ -291,6 +302,7 @@ class _DepositCard extends StatelessWidget {
                     content: 'Bạn chắc chắn muốn xóa?');
                 if (ok) {
                   await _depRepo.delete(deposit.id!);
+                  await ReminderScheduler.cancelDeposit(deposit.id!);
                   onChanged();
                 }
               }

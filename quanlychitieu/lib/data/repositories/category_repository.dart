@@ -29,8 +29,19 @@ class CategoryRepository {
     await db.update('categories', c.toMap(), where: 'id = ?', whereArgs: [c.id]);
   }
 
-  Future<void> delete(int id) async {
+  /// Trả số giao dịch đang dùng danh mục; > 0 thì không xóa (tránh vi phạm khóa ngoại).
+  /// Trả 0 khi đã xóa (hoặc danh mục mặc định, không bao giờ bị xóa).
+  Future<int> deleteIfUnused(int id) async {
     final db = await _db.database;
-    await db.delete('categories', where: 'id = ? AND is_default = 0', whereArgs: [id]);
+    return db.transaction((txn) async {
+      final used = await txn.rawQuery(
+        'SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?',
+        [id],
+      );
+      final count = (used.first['n'] as int?) ?? 0;
+      if (count > 0) return count;
+      await txn.delete('categories', where: 'id = ? AND is_default = 0', whereArgs: [id]);
+      return 0;
+    });
   }
 }

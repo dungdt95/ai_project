@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/data_version_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/borrower.dart';
 import '../../../data/models/loan.dart';
 import '../../../data/repositories/borrower_repository.dart';
 import '../../../data/repositories/loan_repository.dart';
-import '../../../services/notification_service.dart';
+import '../../../services/reminder_scheduler.dart';
 
-class AddLoanScreen extends StatefulWidget {
+class AddLoanScreen extends ConsumerStatefulWidget {
   final Loan? loan;
   final int? preselectedBorrowerId;
   const AddLoanScreen({super.key, this.loan, this.preselectedBorrowerId});
 
   @override
-  State<AddLoanScreen> createState() => _AddLoanScreenState();
+  ConsumerState<AddLoanScreen> createState() => _AddLoanScreenState();
 }
 
-class _AddLoanScreenState extends State<AddLoanScreen> {
+class _AddLoanScreenState extends ConsumerState<AddLoanScreen> {
   final _formKey = GlobalKey<FormState>();
   final _amountCtrl = TextEditingController();
   final _rateCtrl = TextEditingController();
@@ -49,6 +51,7 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
 
   Future<void> _loadBorrowers() async {
     final list = await _borrowerRepo.getAll();
+    if (!mounted) return;
     setState(() {
       _borrowers = list;
       if (_borrowerId == null && list.isNotEmpty) _borrowerId = list.first.id;
@@ -77,7 +80,9 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<int>(
-                    value: _borrowerId,
+                    // initialValue chỉ đọc lúc tạo field nên đổi key khi giá trị đổi từ bên ngoài.
+                    key: ValueKey('borrower_${_borrowerId}_${_borrowers.length}'),
+                    initialValue: _borrowers.any((b) => b.id == _borrowerId) ? _borrowerId : null,
                     decoration: const InputDecoration(labelText: 'Người vay *', border: OutlineInputBorder()),
                     items: _borrowers.map((b) => DropdownMenuItem(value: b.id, child: Text(b.name))).toList(),
                     onChanged: (v) => setState(() => _borrowerId = v),
@@ -152,7 +157,7 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
     _newBorrowerCtrl.clear();
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: const Text('Thêm người vay mới'),
         content: TextField(
           controller: _newBorrowerCtrl,
@@ -160,9 +165,9 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Hủy')),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, _newBorrowerCtrl.text.trim()),
+            onPressed: () => Navigator.pop(ctx, _newBorrowerCtrl.text.trim()),
             child: const Text('Thêm'),
           ),
         ],
@@ -171,7 +176,9 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
     if (name != null && name.isNotEmpty) {
       final id = await _borrowerRepo.insert(Borrower(name: name));
       await _loadBorrowers();
+      if (!mounted) return;
       setState(() => _borrowerId = id);
+      bumpDataVersion(ref);
     }
   }
 
@@ -179,7 +186,6 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     final now = DateTime.now().toIso8601String();
-    final borrower = _borrowers.firstWhere((b) => b.id == _borrowerId);
     final loan = Loan(
       id: widget.loan?.id,
       borrowerId: _borrowerId!,
@@ -192,21 +198,26 @@ class _AddLoanScreenState extends State<AddLoanScreen> {
       updatedAt: now,
     );
 
-    int id;
-    if (widget.loan == null) {
-      id = await _loanRepo.insert(loan);
-    } else {
-      await _loanRepo.update(loan);
-      id = widget.loan!.id!;
+    try {
+      final int id;
+      if (widget.loan == null) {
+        id = await _loanRepo.insert(loan);
+      } else {
+        await _loanRepo.update(loan);
+        id = widget.loan!.id!;
+      }
+      await ReminderScheduler.syncLoan(id);
+    } catch (e) {
+      debugPrint('Lưu khoản vay lỗi: ${e.runtimeType}');
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Không lưu được khoản vay. Vui lòng thử lại.')));
+      return;
     }
 
-    await NotificationService.scheduleLoanReminder(
-      id: id,
-      borrowerName: borrower.name,
-      amount: loan.amount,
-      returnDate: _returnDate,
-    );
-
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    bumpDataVersion(ref);
+    Navigator.pop(context);
   }
 }
