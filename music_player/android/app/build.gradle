@@ -91,3 +91,28 @@ dependencies {
     implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
 }
+
+// Tự động tạo bản APK mang tên app (MusicPlayer.apk) sau khi build release
+// (hỗ trợ cả bản gộp lẫn bản nhẹ --split-per-abi arm64) mà không làm hỏng
+// cơ chế tìm APK mặc định của Flutter CLI.
+tasks.configureEach { task ->
+    if (task.name == 'assembleRelease') {
+        task.doLast {
+            def apkDir = file("${rootProject.buildDir}/app/outputs/apk/release")
+            def flutterApkDir = file("${rootProject.buildDir}/app/outputs/flutter-apk")
+            def universal = new File(apkDir, "app-release.apk")
+            def arm64 = new File(apkDir, "app-arm64-v8a-release.apk")
+            def src = arm64.exists() && (!universal.exists() || arm64.lastModified() >= universal.lastModified())
+                    ? arm64
+                    : universal
+            if (src.exists()) {
+                flutterApkDir.mkdirs()
+                copy {
+                    from src
+                    into flutterApkDir
+                    rename { "MusicPlayer.apk" }
+                }
+            }
+        }
+    }
+}

@@ -152,6 +152,10 @@ class YoutubeDlChannel(private val context: Context) {
                 val useFfmpeg = ffmpegReady
                 val request = YoutubeDLRequest(url).apply {
                     addOption("--no-playlist")
+                    // Ép IPv4 để tránh tuyến IPv6 chập chờn/bị bóp băng thông trên Wi-Fi VN.
+                    addOption("--force-ipv4")
+                    addOption("--socket-timeout", "15")
+                    addOption("--retries", "3")
                     addOption("-f", "bestaudio[ext=m4a]/bestaudio")
                     // Chỉ convert khi FFmpeg chạy được; không thì giữ nguyên file gốc
                     // (.m4a nếu có, nếu không .webm/opus — ExoPlayer vẫn phát được).
