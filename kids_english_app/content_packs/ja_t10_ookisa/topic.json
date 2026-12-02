@@ -1,0 +1,437 @@
+{
+  "id": "ja_t10_ookisa",
+  "lang": "ja",
+  "level": 2,
+  "order": 10,
+  "title_en": "おおきさ",
+  "title_vi": "Kích thước & So sánh",
+  "map_icon": "images/map/island_t10_numbers_sizes.png",
+  "words": [
+    {
+      "id": "ja_t10_ookii",
+      "text": "おおきい",
+      "reading": "ookii",
+      "vi": "To",
+      "image": "images/topics/ja_t10_ookisa/ookii.png",
+      "audio": "audio/words/ja_t10_ookii.mp3",
+      "sentence": "おおきい ぞうさん！",
+      "sentence_audio": "audio/sentences/ja_t10_ookii_s.mp3"
+    },
+    {
+      "id": "ja_t10_chiisai",
+      "text": "ちいさい",
+      "reading": "chiisai",
+      "vi": "Nhỏ",
+      "image": "images/topics/ja_t10_ookisa/chiisai.png",
+      "audio": "audio/words/ja_t10_chiisai.mp3",
+      "sentence": "ちいさい あり！",
+      "sentence_audio": "audio/sentences/ja_t10_chiisai_s.mp3"
+    },
+    {
+      "id": "ja_t10_takai",
+      "text": "たかい",
+      "reading": "takai",
+      "vi": "Cao",
+      "image": "images/topics/ja_t10_ookisa/takai.png",
+      "audio": "audio/words/ja_t10_takai.mp3",
+      "sentence": "たかい きりん！",
+      "sentence_audio": "audio/sentences/ja_t10_takai_s.mp3"
+    },
+    {
+      "id": "ja_t10_hikui",
+      "text": "ひくい",
+      "reading": "hikui",
+      "vi": "Thấp",
+      "image": "images/topics/ja_t10_ookisa/hikui.png",
+      "audio": "audio/words/ja_t10_hikui.mp3",
+      "sentence": "ひくい いす！",
+      "sentence_audio": "audio/sentences/ja_t10_hikui_s.mp3"
+    },
+    {
+      "id": "ja_t10_nagai",
+      "text": "ながい",
+      "reading": "nagai",
+      "vi": "Dài",
+      "image": "images/topics/ja_t10_ookisa/nagai.png",
+      "audio": "audio/words/ja_t10_nagai.mp3",
+      "sentence": "ながい へび！",
+      "sentence_audio": "audio/sentences/ja_t10_nagai_s.mp3"
+    },
+    {
+      "id": "ja_t10_mijikai",
+      "text": "みじかい",
+      "reading": "mijikai",
+      "vi": "Ngắn",
+      "image": "images/topics/ja_t10_ookisa/mijikai.png",
+      "audio": "audio/words/ja_t10_mijikai.mp3",
+      "sentence": "みじかい えんぴつ！",
+      "sentence_audio": "audio/sentences/ja_t10_mijikai_s.mp3"
+    },
+    {
+      "id": "ja_t10_omoi",
+      "text": "おもい",
+      "reading": "omoi",
+      "vi": "Nặng",
+      "image": "images/topics/ja_t10_ookisa/omoi.png",
+      "audio": "audio/words/ja_t10_omoi.mp3",
+      "sentence": "おもい いし、よいしょ！",
+      "sentence_audio": "audio/sentences/ja_t10_omoi_s.mp3"
+    },
+    {
+      "id": "ja_t10_karui",
+      "text": "かるい",
+      "reading": "karui",
+      "vi": "Nhẹ",
+      "image": "images/topics/ja_t10_ookisa/karui.png",
+      "audio": "audio/words/ja_t10_karui.mp3",
+      "sentence": "かるい はね、ふわふわ！",
+      "sentence_audio": "audio/sentences/ja_t10_karui_s.mp3"
+    },
+    {
+      "id": "ja_t10_ippai",
+      "text": "いっぱい",
+      "reading": "ippai",
+      "vi": "Nhiều",
+      "image": "images/topics/ja_t10_ookisa/ippai.png",
+      "audio": "audio/words/ja_t10_ippai.mp3",
+      "sentence": "おみず いっぱい！",
+      "sentence_audio": "audio/sentences/ja_t10_ippai_s.mp3"
+    },
+    {
+      "id": "ja_t10_sukoshi",
+      "text": "すこし",
+      "reading": "sukoshi",
+      "vi": "Ít",
+      "image": "images/topics/ja_t10_ookisa/sukoshi.png",
+      "audio": "audio/words/ja_t10_sukoshi.mp3",
+      "sentence": "おみず すこし！",
+      "sentence_audio": "audio/sentences/ja_t10_sukoshi_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_ookii_chiisai",
+      "text": "おおきい かな？ ちいさい かな？",
+      "audio": "audio/sentences/ja_p_ookii_chiisai.mp3",
+      "vi": "To hay nhỏ nhỉ?",
+      "pron_vi": "Ô-ki ka-na? Chi-xai ka-na?"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t10_ookisa_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t10_ookii",
+        "ja_t10_chiisai",
+        "ja_t10_takai"
+      ],
+      "sentence": "ja_p_ookii_chiisai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t10_ookii",
+            "ja_t10_chiisai",
+            "ja_t10_takai"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t10_ookii",
+            "ja_t10_chiisai",
+            "ja_t10_takai"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t10_ookii",
+            "ja_t10_chiisai"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_reach_tall"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t10_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookii_chiisai"
+        ],
+        "activity_vi": "Bố mẹ cùng bé đếm đồ chơi và so sánh đồ vật to (big) – nhỏ (small) quanh nhà."
+      }
+    },
+    {
+      "id": "ja_t10_ookisa_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t10_hikui",
+        "ja_t10_nagai",
+        "ja_t10_mijikai"
+      ],
+      "sentence": "ja_p_ookii_chiisai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t10_hikui",
+            "ja_t10_nagai",
+            "ja_t10_mijikai"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t10_hikui",
+            "ja_t10_nagai",
+            "ja_t10_mijikai"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t10_hikui",
+            "ja_t10_nagai",
+            "ja_t10_mijikai"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t10_hikui",
+            "ja_t10_nagai"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t10_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookii_chiisai"
+        ],
+        "activity_vi": "Bố mẹ cùng bé đếm đồ chơi và so sánh đồ vật to (big) – nhỏ (small) quanh nhà."
+      }
+    },
+    {
+      "id": "ja_t10_ookisa_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t10_omoi",
+        "ja_t10_karui"
+      ],
+      "sentence": "ja_p_ookii_chiisai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t10_omoi",
+            "ja_t10_karui"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t10_omoi",
+            "ja_t10_karui"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t10_omoi",
+            "ja_t10_karui"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t10_omoi",
+            "ja_t10_karui"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_reach_tall"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t10_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookii_chiisai"
+        ],
+        "activity_vi": "Bố mẹ cùng bé đếm đồ chơi và so sánh đồ vật to (big) – nhỏ (small) quanh nhà."
+      }
+    },
+    {
+      "id": "ja_t10_ookisa_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t10_ippai",
+        "ja_t10_sukoshi"
+      ],
+      "sentence": "ja_p_ookii_chiisai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t10_ippai",
+            "ja_t10_sukoshi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t10_ookii",
+            "ja_t10_chiisai",
+            "ja_t10_takai",
+            "ja_t10_hikui",
+            "ja_t10_nagai",
+            "ja_t10_mijikai",
+            "ja_t10_omoi",
+            "ja_t10_karui",
+            "ja_t10_ippai",
+            "ja_t10_sukoshi"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t10_ippai",
+            "ja_t10_sukoshi"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t10_ippai",
+            "ja_t10_sukoshi"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t10_ippai",
+            "ja_t10_sukoshi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t10_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ookii_chiisai"
+        ],
+        "activity_vi": "Bố mẹ cùng bé đếm đồ chơi và so sánh đồ vật to (big) – nhỏ (small) quanh nhà."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_reach_tall",
+      "text": "きりんさんみたいに のびー！",
+      "image": "images/tpr/cmd_reach_tall.png",
+      "audio": "audio/instructions/ja/ja_cmd_reach_tall.mp3"
+    },
+    {
+      "id": "ja_cmd_jump_high",
+      "text": "たかく ジャンプ！",
+      "image": "images/tpr/cmd_jump_high.png",
+      "audio": "audio/instructions/ja/ja_cmd_jump_high.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s10_ookisa",
+    "title": "おおきい・ちいさい くらべよう！",
+    "audio": "audio/songs/ja_s10.mp3",
+    "cover": "images/songs/cover_s10_sizes.png",
+    "lyrics": [
+      {
+        "t": 2.6,
+        "text": "おおきい ぞうさん どっしり"
+      },
+      {
+        "t": 7,
+        "text": "ちいさい ねずみ ちょろちょろ"
+      },
+      {
+        "t": 11.4,
+        "text": "たかい きりん と ひくい いす"
+      },
+      {
+        "t": 15.5,
+        "text": "ながい へび と みじかい えんぴつ"
+      },
+      {
+        "t": 20.2,
+        "text": "おもい いし よいしょ よいしょ"
+      },
+      {
+        "t": 24.7,
+        "text": "かるい はね は ふわふわ"
+      },
+      {
+        "t": 29.2,
+        "text": "いっぱい あるよ すこし だけ"
+      },
+      {
+        "t": 33.7,
+        "text": "みんなで くらべて たのしいね"
+      }
+    ]
+  }
+}

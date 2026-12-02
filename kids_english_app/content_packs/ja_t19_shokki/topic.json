@@ -1,0 +1,437 @@
+{
+  "id": "ja_t19_shokki",
+  "lang": "ja",
+  "level": 4,
+  "order": 19,
+  "title_en": "しょっき",
+  "title_vi": "Đồ dùng bàn ăn Nhật",
+  "map_icon": "images/map/island_t19_tableware.png",
+  "words": [
+    {
+      "id": "ja_t19_supuun",
+      "text": "スプーン",
+      "reading": "supuun",
+      "vi": "Thìa",
+      "image": "images/topics/ja_t19_shokki/supuun.png",
+      "audio": "audio/words/ja_t19_supuun.mp3",
+      "sentence": "スプーンで ぱくっ！",
+      "sentence_audio": "audio/sentences/ja_t19_supuun_s.mp3"
+    },
+    {
+      "id": "ja_t19_fooku",
+      "text": "フォーク",
+      "reading": "fooku",
+      "vi": "Nĩa",
+      "image": "images/topics/ja_t19_shokki/fooku.png",
+      "audio": "audio/words/ja_t19_fooku.mp3",
+      "sentence": "フォークで ちくっ！",
+      "sentence_audio": "audio/sentences/ja_t19_fooku_s.mp3"
+    },
+    {
+      "id": "ja_t19_ohashi",
+      "text": "おはし",
+      "reading": "ohashi",
+      "vi": "Đôi đũa",
+      "image": "images/topics/ja_t19_shokki/ohashi.png",
+      "audio": "audio/words/ja_t19_ohashi.mp3",
+      "sentence": "おはしで つまもう！",
+      "sentence_audio": "audio/sentences/ja_t19_ohashi_s.mp3"
+    },
+    {
+      "id": "ja_t19_ochawan",
+      "text": "おちゃわん",
+      "reading": "ochawan",
+      "vi": "Bát cơm",
+      "image": "images/topics/ja_t19_shokki/ochawan.png",
+      "audio": "audio/words/ja_t19_ochawan.mp3",
+      "sentence": "おちゃわんに ごはん！",
+      "sentence_audio": "audio/sentences/ja_t19_ochawan_s.mp3"
+    },
+    {
+      "id": "ja_t19_osara",
+      "text": "おさら",
+      "reading": "osara",
+      "vi": "Cái đĩa",
+      "image": "images/topics/ja_t19_shokki/osara.png",
+      "audio": "audio/words/ja_t19_osara.mp3",
+      "sentence": "おさらに のせよう！",
+      "sentence_audio": "audio/sentences/ja_t19_osara_s.mp3"
+    },
+    {
+      "id": "ja_t19_koppu",
+      "text": "コップ",
+      "reading": "koppu",
+      "vi": "Cái cốc",
+      "image": "images/topics/ja_t19_shokki/koppu.png",
+      "audio": "audio/words/ja_t19_koppu.mp3",
+      "sentence": "コップで ごくごく！",
+      "sentence_audio": "audio/sentences/ja_t19_koppu_s.mp3"
+    },
+    {
+      "id": "ja_t19_suitou",
+      "text": "すいとう",
+      "reading": "suitou",
+      "vi": "Bình nước",
+      "image": "images/topics/ja_t19_shokki/suitou.png",
+      "audio": "audio/words/ja_t19_suitou.mp3",
+      "sentence": "すいとうに おみず！",
+      "sentence_audio": "audio/sentences/ja_t19_suitou_s.mp3"
+    },
+    {
+      "id": "ja_t19_napukin",
+      "text": "ナプキン",
+      "reading": "napukin",
+      "vi": "Khăn ăn",
+      "image": "images/topics/ja_t19_shokki/napukin.png",
+      "audio": "audio/words/ja_t19_napukin.mp3",
+      "sentence": "ナプキンで ふきふき！",
+      "sentence_audio": "audio/sentences/ja_t19_napukin_s.mp3"
+    },
+    {
+      "id": "ja_t19_onabe",
+      "text": "おなべ",
+      "reading": "onabe",
+      "vi": "Cái nồi",
+      "image": "images/topics/ja_t19_shokki/onabe.png",
+      "audio": "audio/words/ja_t19_onabe.mp3",
+      "sentence": "おなべが ぐつぐつ！",
+      "sentence_audio": "audio/sentences/ja_t19_onabe_s.mp3"
+    },
+    {
+      "id": "ja_t19_obentou",
+      "text": "おべんとう",
+      "reading": "obentou",
+      "vi": "Hộp cơm Bento",
+      "image": "images/topics/ja_t19_shokki/obentou.png",
+      "audio": "audio/words/ja_t19_obentou.mp3",
+      "sentence": "おべんとう たのしみ！",
+      "sentence_audio": "audio/sentences/ja_t19_obentou_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_supuun_wo_mottene",
+      "text": "スプーン を もってね！",
+      "audio": "audio/sentences/ja_p_supuun_wo_mottene.mp3",
+      "vi": "Cầm thìa lên nhé con!",
+      "pron_vi": "Xư-pưn ô mốt-tê nê!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t19_shokki_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t19_supuun",
+        "ja_t19_fooku",
+        "ja_t19_ohashi"
+      ],
+      "sentence": "ja_p_supuun_wo_mottene",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t19_supuun",
+            "ja_t19_fooku",
+            "ja_t19_ohashi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t19_supuun",
+            "ja_t19_fooku",
+            "ja_t19_ohashi"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t19_supuun",
+            "ja_t19_fooku"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_rub_tummy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t19_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_supuun_wo_mottene"
+        ],
+        "activity_vi": "Bố mẹ nhờ bé phụ dọn bàn ăn và gọi tên bát, đĩa, thìa, cốc bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t19_shokki_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t19_ochawan",
+        "ja_t19_osara",
+        "ja_t19_koppu"
+      ],
+      "sentence": "ja_p_supuun_wo_mottene",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t19_ochawan",
+            "ja_t19_osara",
+            "ja_t19_koppu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t19_ochawan",
+            "ja_t19_osara",
+            "ja_t19_koppu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t19_ochawan",
+            "ja_t19_osara",
+            "ja_t19_koppu"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t19_ochawan",
+            "ja_t19_osara"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t19_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_supuun_wo_mottene"
+        ],
+        "activity_vi": "Bố mẹ nhờ bé phụ dọn bàn ăn và gọi tên bát, đĩa, thìa, cốc bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t19_shokki_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t19_suitou",
+        "ja_t19_napukin"
+      ],
+      "sentence": "ja_p_supuun_wo_mottene",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t19_suitou",
+            "ja_t19_napukin"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t19_suitou",
+            "ja_t19_napukin"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t19_suitou",
+            "ja_t19_napukin"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t19_suitou",
+            "ja_t19_napukin"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_rub_tummy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t19_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_supuun_wo_mottene"
+        ],
+        "activity_vi": "Bố mẹ nhờ bé phụ dọn bàn ăn và gọi tên bát, đĩa, thìa, cốc bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t19_shokki_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t19_onabe",
+        "ja_t19_obentou"
+      ],
+      "sentence": "ja_p_supuun_wo_mottene",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t19_onabe",
+            "ja_t19_obentou"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t19_supuun",
+            "ja_t19_fooku",
+            "ja_t19_ohashi",
+            "ja_t19_ochawan",
+            "ja_t19_osara",
+            "ja_t19_koppu",
+            "ja_t19_suitou",
+            "ja_t19_napukin",
+            "ja_t19_onabe",
+            "ja_t19_obentou"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t19_onabe",
+            "ja_t19_obentou"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t19_onabe",
+            "ja_t19_obentou"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t19_onabe",
+            "ja_t19_obentou"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t19_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_supuun_wo_mottene"
+        ],
+        "activity_vi": "Bố mẹ nhờ bé phụ dọn bàn ăn và gọi tên bát, đĩa, thìa, cốc bằng tiếng Nhật."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_rub_tummy",
+      "text": "おなかを なでなで！ おいしい おいしい！",
+      "image": "images/tpr/cmd_rub_tummy.png",
+      "audio": "audio/instructions/ja/ja_cmd_rub_tummy.mp3"
+    },
+    {
+      "id": "ja_cmd_clap_hands",
+      "text": "てを たたこう！",
+      "image": "images/tpr/cmd_clap_hands.png",
+      "audio": "audio/instructions/ja/ja_cmd_clap_hands.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s19_shokki",
+    "title": "おべんとう ばこ の うた",
+    "audio": "audio/songs/ja_s19.mp3",
+    "cover": "images/songs/cover_s19_tableware.png",
+    "lyrics": [
+      {
+        "t": 7.7,
+        "text": "わくわく おべんとう ひらこうよ"
+      },
+      {
+        "t": 10.7,
+        "text": "スプーン と フォーク を もとうね"
+      },
+      {
+        "t": 13.2,
+        "text": "おはし も じょうず に つかえるよ"
+      },
+      {
+        "t": 17.2,
+        "text": "おちゃわん おさら に ごはん"
+      },
+      {
+        "t": 19.4,
+        "text": "コップ と すいとう ゴクゴク"
+      },
+      {
+        "t": 22.6,
+        "text": "おなべ が グツグツ あたたかい"
+      },
+      {
+        "t": 25.8,
+        "text": "ナプキン で おくち を ふこうね"
+      },
+      {
+        "t": 30,
+        "text": "みんな で たべると おいしいね"
+      }
+    ]
+  }
+}

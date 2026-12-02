@@ -1,0 +1,469 @@
+{
+  "id": "ja_t21_norimono",
+  "lang": "ja",
+  "level": 5,
+  "order": 21,
+  "title_en": "のりもの",
+  "title_vi": "Giao thông & Shinkansen",
+  "map_icon": "images/map/island_t21_vehicles.png",
+  "words": [
+    {
+      "id": "ja_t21_kuruma",
+      "text": "くるま",
+      "reading": "kuruma",
+      "vi": "Ô tô",
+      "image": "images/topics/ja_t21_norimono/kuruma.png",
+      "audio": "audio/words/ja_t21_kuruma.mp3",
+      "sentence": "くるまが ぶーぶー！",
+      "sentence_audio": "audio/sentences/ja_t21_kuruma_s.mp3"
+    },
+    {
+      "id": "ja_t21_basu",
+      "text": "バス",
+      "reading": "basu",
+      "vi": "Xe buýt",
+      "image": "images/topics/ja_t21_norimono/basu.png",
+      "audio": "audio/words/ja_t21_basu.mp3",
+      "sentence": "バスが ぶろろろ！",
+      "sentence_audio": "audio/sentences/ja_t21_basu_s.mp3"
+    },
+    {
+      "id": "ja_t21_jitensha",
+      "text": "じてんしゃ",
+      "reading": "jitensha",
+      "vi": "Xe đạp",
+      "image": "images/topics/ja_t21_norimono/jitensha.png",
+      "audio": "audio/words/ja_t21_jitensha.mp3",
+      "sentence": "じてんしゃで チリンチリン！",
+      "sentence_audio": "audio/sentences/ja_t21_jitensha_s.mp3"
+    },
+    {
+      "id": "ja_t21_baiku",
+      "text": "バイク",
+      "reading": "baiku",
+      "vi": "Xe máy",
+      "image": "images/topics/ja_t21_norimono/baiku.png",
+      "audio": "audio/words/ja_t21_baiku.mp3",
+      "sentence": "バイクが ブルルン！",
+      "sentence_audio": "audio/sentences/ja_t21_baiku_s.mp3"
+    },
+    {
+      "id": "ja_t21_densha",
+      "text": "でんしゃ",
+      "reading": "densha",
+      "vi": "Tàu điện",
+      "image": "images/topics/ja_t21_norimono/densha.png",
+      "audio": "audio/words/ja_t21_densha.mp3",
+      "sentence": "でんしゃが ガタンゴトン！",
+      "sentence_audio": "audio/sentences/ja_t21_densha_s.mp3"
+    },
+    {
+      "id": "ja_t21_shinkansen",
+      "text": "しんかんせん",
+      "reading": "shinkansen",
+      "vi": "Tàu siêu tốc Shinkansen",
+      "image": "images/topics/ja_t21_norimono/shinkansen.png",
+      "audio": "audio/words/ja_t21_shinkansen.mp3",
+      "sentence": "しんかんせんが びゅーん！",
+      "sentence_audio": "audio/sentences/ja_t21_shinkansen_s.mp3"
+    },
+    {
+      "id": "ja_t21_hikouki",
+      "text": "ひこうき",
+      "reading": "hikouki",
+      "vi": "Máy bay",
+      "image": "images/topics/ja_t21_norimono/hikouki.png",
+      "audio": "audio/words/ja_t21_hikouki.mp3",
+      "sentence": "ひこうきが ぶーん！",
+      "sentence_audio": "audio/sentences/ja_t21_hikouki_s.mp3"
+    },
+    {
+      "id": "ja_t21_herikoputaa",
+      "text": "ヘリコプター",
+      "reading": "herikoputaa",
+      "vi": "Trực thăng",
+      "image": "images/topics/ja_t21_norimono/herikoputaa.png",
+      "audio": "audio/words/ja_t21_herikoputaa.mp3",
+      "sentence": "ヘリコプターが バラバラ！",
+      "sentence_audio": "audio/sentences/ja_t21_herikoputaa_s.mp3"
+    },
+    {
+      "id": "ja_t21_fune",
+      "text": "ふね",
+      "reading": "fune",
+      "vi": "Tàu thuyền",
+      "image": "images/topics/ja_t21_norimono/fune.png",
+      "audio": "audio/words/ja_t21_fune.mp3",
+      "sentence": "ふねが ぼー！",
+      "sentence_audio": "audio/sentences/ja_t21_fune_s.mp3"
+    },
+    {
+      "id": "ja_t21_torakku",
+      "text": "トラック",
+      "reading": "torakku",
+      "vi": "Xe tải",
+      "image": "images/topics/ja_t21_norimono/torakku.png",
+      "audio": "audio/words/ja_t21_torakku.mp3",
+      "sentence": "トラックが ごろごろ！",
+      "sentence_audio": "audio/sentences/ja_t21_torakku_s.mp3"
+    },
+    {
+      "id": "ja_t21_shoubousha",
+      "text": "しょうぼうしゃ",
+      "reading": "shoubousha",
+      "vi": "Xe cứu hỏa",
+      "image": "images/topics/ja_t21_norimono/shoubousha.png",
+      "audio": "audio/words/ja_t21_shoubousha.mp3",
+      "sentence": "しょうぼうしゃが うーうー！",
+      "sentence_audio": "audio/sentences/ja_t21_shoubousha_s.mp3"
+    },
+    {
+      "id": "ja_t21_patokaa",
+      "text": "パトカー",
+      "reading": "patokaa",
+      "vi": "Xe cảnh sát",
+      "image": "images/topics/ja_t21_norimono/patokaa.png",
+      "audio": "audio/words/ja_t21_patokaa.mp3",
+      "sentence": "パトカーが ぴーぽー！",
+      "sentence_audio": "audio/sentences/ja_t21_patokaa_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_shinkansen_hayai",
+      "text": "あっ！しんかんせん だ！はやいね！",
+      "audio": "audio/sentences/ja_p_shinkansen_hayai.mp3",
+      "vi": "Ôi! Tàu Shinkansen kìa! Nhanh quá!",
+      "pron_vi": "Át! Sin-kan-xên đa! Ha-dai nê!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t21_norimono_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t21_kuruma",
+        "ja_t21_basu",
+        "ja_t21_jitensha"
+      ],
+      "sentence": "ja_p_shinkansen_hayai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t21_kuruma",
+            "ja_t21_basu",
+            "ja_t21_jitensha"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t21_kuruma",
+            "ja_t21_basu",
+            "ja_t21_jitensha"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t21_kuruma",
+            "ja_t21_basu"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_drive_car"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t21_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_shinkansen_hayai"
+        ],
+        "activity_vi": "Khi đi ngoài đường, bố mẹ cùng bé chỉ các loại xe và đọc tên tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t21_norimono_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t21_baiku",
+        "ja_t21_densha",
+        "ja_t21_shinkansen"
+      ],
+      "sentence": "ja_p_shinkansen_hayai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t21_baiku",
+            "ja_t21_densha",
+            "ja_t21_shinkansen"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t21_baiku",
+            "ja_t21_densha",
+            "ja_t21_shinkansen"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t21_baiku",
+            "ja_t21_densha",
+            "ja_t21_shinkansen"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t21_baiku",
+            "ja_t21_densha"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_fly_bird"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t21_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_shinkansen_hayai"
+        ],
+        "activity_vi": "Khi đi ngoài đường, bố mẹ cùng bé chỉ các loại xe và đọc tên tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t21_norimono_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t21_hikouki",
+        "ja_t21_herikoputaa",
+        "ja_t21_fune"
+      ],
+      "sentence": "ja_p_shinkansen_hayai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t21_hikouki",
+            "ja_t21_herikoputaa",
+            "ja_t21_fune"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t21_hikouki",
+            "ja_t21_herikoputaa",
+            "ja_t21_fune"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t21_hikouki",
+            "ja_t21_herikoputaa",
+            "ja_t21_fune"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t21_hikouki",
+            "ja_t21_herikoputaa",
+            "ja_t21_fune"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_drive_car"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t21_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_shinkansen_hayai"
+        ],
+        "activity_vi": "Khi đi ngoài đường, bố mẹ cùng bé chỉ các loại xe và đọc tên tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t21_norimono_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t21_torakku",
+        "ja_t21_shoubousha",
+        "ja_t21_patokaa"
+      ],
+      "sentence": "ja_p_shinkansen_hayai",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t21_torakku",
+            "ja_t21_shoubousha",
+            "ja_t21_patokaa"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t21_kuruma",
+            "ja_t21_basu",
+            "ja_t21_jitensha",
+            "ja_t21_baiku",
+            "ja_t21_densha",
+            "ja_t21_shinkansen",
+            "ja_t21_hikouki",
+            "ja_t21_herikoputaa",
+            "ja_t21_fune",
+            "ja_t21_torakku",
+            "ja_t21_shoubousha",
+            "ja_t21_patokaa"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t21_torakku",
+            "ja_t21_shoubousha",
+            "ja_t21_patokaa"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t21_torakku",
+            "ja_t21_shoubousha",
+            "ja_t21_patokaa"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t21_torakku",
+            "ja_t21_shoubousha",
+            "ja_t21_patokaa"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_fly_bird"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t21_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_shinkansen_hayai"
+        ],
+        "activity_vi": "Khi đi ngoài đường, bố mẹ cùng bé chỉ các loại xe và đọc tên tiếng Nhật nhé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_drive_car",
+      "text": "くるまを うんてん！ ぶーぶー！",
+      "image": "images/tpr/cmd_drive_car.png",
+      "audio": "audio/instructions/ja/ja_cmd_drive_car.mp3"
+    },
+    {
+      "id": "ja_cmd_fly_bird",
+      "text": "ことりさんみたいに とぼう！",
+      "image": "images/tpr/cmd_fly_bird.png",
+      "audio": "audio/instructions/ja/ja_cmd_fly_bird.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s21_norimono",
+    "title": "ぶーぶー・ガタンゴトン のりもの！",
+    "audio": "audio/songs/ja_s21.mp3",
+    "cover": "images/songs/cover_s21_vehicles.png",
+    "lyrics": [
+      {
+        "t": 12,
+        "text": "ぶーぶー くるま と おおきな バス"
+      },
+      {
+        "t": 16,
+        "text": "チリンチリン じてんしゃ ブーン バイク"
+      },
+      {
+        "t": 20,
+        "text": "ガタンゴトン でんしゃ が はしるよ"
+      },
+      {
+        "t": 24,
+        "text": "ビューン しんかんせん とっても はやい"
+      },
+      {
+        "t": 28,
+        "text": "そら を とぶ ひこうき ヘリコプター"
+      },
+      {
+        "t": 32.1,
+        "text": "うみ の ふね と おおきな トラック"
+      },
+      {
+        "t": 36.2,
+        "text": "うーうー しょうぼうしゃ ぴーぽー パトカー"
+      },
+      {
+        "t": 40.3,
+        "text": "みんな の のりもの しゅっぱつ だ"
+      }
+    ]
+  }
+}

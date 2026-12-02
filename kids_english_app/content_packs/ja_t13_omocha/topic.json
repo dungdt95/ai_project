@@ -1,0 +1,444 @@
+{
+  "id": "ja_t13_omocha",
+  "lang": "ja",
+  "level": 3,
+  "order": 13,
+  "title_en": "おもちゃ",
+  "title_vi": "Đồ chơi của bé",
+  "map_icon": "images/map/island_t13_toys.png",
+  "words": [
+    {
+      "id": "ja_t13_booru",
+      "text": "ボール",
+      "reading": "booru",
+      "vi": "Bóng",
+      "image": "images/topics/ja_t13_omocha/booru.png",
+      "audio": "audio/words/ja_t13_booru.mp3",
+      "sentence": "ボールを ぽーんと なげよう！",
+      "sentence_audio": "audio/sentences/ja_t13_booru_s.mp3"
+    },
+    {
+      "id": "ja_t13_ningyou",
+      "text": "にんぎょう",
+      "reading": "ningyou",
+      "vi": "Búp bê",
+      "image": "images/topics/ja_t13_omocha/ningyou.png",
+      "audio": "audio/words/ja_t13_ningyou.mp3",
+      "sentence": "にんぎょうと おままごと！",
+      "sentence_audio": "audio/sentences/ja_t13_ningyou_s.mp3"
+    },
+    {
+      "id": "ja_t13_nuigurumi",
+      "text": "ぬいぐるみ",
+      "reading": "nuigurumi",
+      "vi": "Gấu bông",
+      "image": "images/topics/ja_t13_omocha/nuigurumi.png",
+      "audio": "audio/words/ja_t13_nuigurumi.mp3",
+      "sentence": "ぬいぐるみを ぎゅー！",
+      "sentence_audio": "audio/sentences/ja_t13_nuigurumi_s.mp3"
+    },
+    {
+      "id": "ja_t13_minikaa",
+      "text": "ミニカー",
+      "reading": "minikaa",
+      "vi": "Xe đồ chơi",
+      "image": "images/topics/ja_t13_omocha/minikaa.png",
+      "audio": "audio/words/ja_t13_minikaa.mp3",
+      "sentence": "ミニカーが ぶーぶー！",
+      "sentence_audio": "audio/sentences/ja_t13_minikaa_s.mp3"
+    },
+    {
+      "id": "ja_t13_tsumiki",
+      "text": "つみき",
+      "reading": "tsumiki",
+      "vi": "Khối xếp gỗ",
+      "image": "images/topics/ja_t13_omocha/tsumiki.png",
+      "audio": "audio/words/ja_t13_tsumiki.mp3",
+      "sentence": "つみきを つんで どーん！",
+      "sentence_audio": "audio/sentences/ja_t13_tsumiki_s.mp3"
+    },
+    {
+      "id": "ja_t13_tako",
+      "text": "たこ",
+      "reading": "tako",
+      "vi": "Cánh diều",
+      "image": "images/topics/ja_t13_omocha/tako.png",
+      "audio": "audio/words/ja_t13_tako.mp3",
+      "sentence": "たこが ひゅーっと あがる！",
+      "sentence_audio": "audio/sentences/ja_t13_tako_s.mp3"
+    },
+    {
+      "id": "ja_t13_robotto",
+      "text": "ロボット",
+      "reading": "robotto",
+      "vi": "Người máy",
+      "image": "images/topics/ja_t13_omocha/robotto.png",
+      "audio": "audio/words/ja_t13_robotto.mp3",
+      "sentence": "ロボットが ガシャガシャ！",
+      "sentence_audio": "audio/sentences/ja_t13_robotto_s.mp3"
+    },
+    {
+      "id": "ja_t13_fuusen",
+      "text": "ふうせん",
+      "reading": "fuusen",
+      "vi": "Bóng bay",
+      "image": "images/topics/ja_t13_omocha/fuusen.png",
+      "audio": "audio/words/ja_t13_fuusen.mp3",
+      "sentence": "ふうせんが ふわふわ！",
+      "sentence_audio": "audio/sentences/ja_t13_fuusen_s.mp3"
+    },
+    {
+      "id": "ja_t13_pazuru",
+      "text": "パズル",
+      "reading": "pazuru",
+      "vi": "Xếp hình",
+      "image": "images/topics/ja_t13_omocha/pazuru.png",
+      "audio": "audio/words/ja_t13_pazuru.mp3",
+      "sentence": "パズルが ぴったり！",
+      "sentence_audio": "audio/sentences/ja_t13_pazuru_s.mp3"
+    },
+    {
+      "id": "ja_t13_taiko",
+      "text": "たいこ",
+      "reading": "taiko",
+      "vi": "Cái trống",
+      "image": "images/topics/ja_t13_omocha/taiko.png",
+      "audio": "audio/words/ja_t13_taiko.mp3",
+      "sentence": "たいこを どんどん！",
+      "sentence_audio": "audio/sentences/ja_t13_taiko_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_issho_ni_asobou",
+      "text": "いっしょに あそぼう！",
+      "audio": "audio/sentences/ja_p_issho_ni_asobou.mp3",
+      "vi": "Cùng chơi nào!",
+      "pron_vi": "Ít-sô-ni a-xô-bô!"
+    },
+    {
+      "id": "ja_p_okatazuke_shiyou",
+      "text": "おかたづけ しようね！",
+      "audio": "audio/sentences/ja_p_okatazuke_shiyou.mp3",
+      "vi": "Dọn đồ chơi gọn gàng nhé!",
+      "pron_vi": "Ô-ka-ta-dư-kê si-dô nê!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t13_omocha_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t13_booru",
+        "ja_t13_ningyou",
+        "ja_t13_nuigurumi"
+      ],
+      "sentence": "ja_p_issho_ni_asobou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t13_booru",
+            "ja_t13_ningyou",
+            "ja_t13_nuigurumi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t13_booru",
+            "ja_t13_ningyou",
+            "ja_t13_nuigurumi"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t13_booru",
+            "ja_t13_ningyou"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_walk_robot"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t13_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_issho_ni_asobou"
+        ],
+        "activity_vi": "Bố mẹ chơi cùng bé và nhắc bé đọc tên món đồ chơi khi dọn vào thùng."
+      }
+    },
+    {
+      "id": "ja_t13_omocha_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t13_minikaa",
+        "ja_t13_tsumiki",
+        "ja_t13_tako"
+      ],
+      "sentence": "ja_p_okatazuke_shiyou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t13_minikaa",
+            "ja_t13_tsumiki",
+            "ja_t13_tako"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t13_minikaa",
+            "ja_t13_tsumiki",
+            "ja_t13_tako"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t13_minikaa",
+            "ja_t13_tsumiki",
+            "ja_t13_tako"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t13_minikaa",
+            "ja_t13_tsumiki"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t13_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_okatazuke_shiyou"
+        ],
+        "activity_vi": "Bố mẹ chơi cùng bé và nhắc bé đọc tên món đồ chơi khi dọn vào thùng."
+      }
+    },
+    {
+      "id": "ja_t13_omocha_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t13_robotto",
+        "ja_t13_fuusen"
+      ],
+      "sentence": "ja_p_issho_ni_asobou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t13_robotto",
+            "ja_t13_fuusen"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t13_robotto",
+            "ja_t13_fuusen"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t13_robotto",
+            "ja_t13_fuusen"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t13_robotto",
+            "ja_t13_fuusen"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_walk_robot"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t13_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_issho_ni_asobou"
+        ],
+        "activity_vi": "Bố mẹ chơi cùng bé và nhắc bé đọc tên món đồ chơi khi dọn vào thùng."
+      }
+    },
+    {
+      "id": "ja_t13_omocha_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t13_pazuru",
+        "ja_t13_taiko"
+      ],
+      "sentence": "ja_p_okatazuke_shiyou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t13_pazuru",
+            "ja_t13_taiko"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t13_booru",
+            "ja_t13_ningyou",
+            "ja_t13_nuigurumi",
+            "ja_t13_minikaa",
+            "ja_t13_tsumiki",
+            "ja_t13_tako",
+            "ja_t13_robotto",
+            "ja_t13_fuusen",
+            "ja_t13_pazuru",
+            "ja_t13_taiko"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t13_pazuru",
+            "ja_t13_taiko"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t13_pazuru",
+            "ja_t13_taiko"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t13_pazuru",
+            "ja_t13_taiko"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_jump_high"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t13_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_okatazuke_shiyou"
+        ],
+        "activity_vi": "Bố mẹ chơi cùng bé và nhắc bé đọc tên món đồ chơi khi dọn vào thùng."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_walk_robot",
+      "text": "ロボットみたいに ガシャガシャ あるこう！",
+      "image": "images/tpr/cmd_walk_robot.png",
+      "audio": "audio/instructions/ja/ja_cmd_walk_robot.mp3"
+    },
+    {
+      "id": "ja_cmd_jump_high",
+      "text": "たかく ジャンプ！",
+      "image": "images/tpr/cmd_jump_high.png",
+      "audio": "audio/instructions/ja/ja_cmd_jump_high.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s13_omocha",
+    "title": "おもちゃばこ が あくよ！",
+    "audio": "audio/songs/ja_s13.mp3",
+    "cover": "images/songs/cover_s13_toys.png",
+    "lyrics": [
+      {
+        "t": 2,
+        "text": "おもちゃばこ が パカッと あくよ"
+      },
+      {
+        "t": 6.6,
+        "text": "ボール が ポーン と はねるよ"
+      },
+      {
+        "t": 14.6,
+        "text": "ミニカー ブーブー はしるよ"
+      },
+      {
+        "t": 19,
+        "text": "ぬいぐるみ と にんぎょう にこにこ"
+      },
+      {
+        "t": 23.2,
+        "text": "つみき と パズル たかく つもう"
+      },
+      {
+        "t": 27.4,
+        "text": "ロボット たいこ ドンドン"
+      },
+      {
+        "t": 31.8,
+        "text": "ふうせん たこ は おそら へ"
+      },
+      {
+        "t": 35.6,
+        "text": "あそんだら じょうず に おかたづけ"
+      }
+    ]
+  }
+}

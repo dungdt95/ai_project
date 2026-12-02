@@ -1,0 +1,437 @@
+{
+  "id": "ja_t25_matsuri",
+  "lang": "ja",
+  "level": 5,
+  "order": 25,
+  "title_en": "おまつり",
+  "title_vi": "Sinh nhật & Lễ hội Nhật Bản",
+  "map_icon": "images/map/island_t25_party_holidays.png",
+  "words": [
+    {
+      "id": "ja_t25_tanjoubi",
+      "text": "たんじょうび",
+      "reading": "tanjoubi",
+      "vi": "Sinh nhật",
+      "image": "images/topics/ja_t25_matsuri/tanjoubi.png",
+      "audio": "audio/words/ja_t25_tanjoubi.mp3",
+      "sentence": "たんじょうび おめでとう！",
+      "sentence_audio": "audio/sentences/ja_t25_tanjoubi_s.mp3"
+    },
+    {
+      "id": "ja_t25_purezento",
+      "text": "プレゼント",
+      "reading": "purezento",
+      "vi": "Hộp quà",
+      "image": "images/topics/ja_t25_matsuri/purezento.png",
+      "audio": "audio/words/ja_t25_purezento.mp3",
+      "sentence": "プレゼント わくわく！",
+      "sentence_audio": "audio/sentences/ja_t25_purezento_s.mp3"
+    },
+    {
+      "id": "ja_t25_rousoku",
+      "text": "ろうそく",
+      "reading": "rousoku",
+      "vi": "Ngọn nến",
+      "image": "images/topics/ja_t25_matsuri/rousoku.png",
+      "audio": "audio/words/ja_t25_rousoku.mp3",
+      "sentence": "ろうそくを ふーっ！",
+      "sentence_audio": "audio/sentences/ja_t25_rousoku_s.mp3"
+    },
+    {
+      "id": "ja_t25_oukan",
+      "text": "おうかん",
+      "reading": "oukan",
+      "vi": "Vương miện",
+      "image": "images/topics/ja_t25_matsuri/oukan.png",
+      "audio": "audio/words/ja_t25_oukan.mp3",
+      "sentence": "おうかんを かぶろう！",
+      "sentence_audio": "audio/sentences/ja_t25_oukan_s.mp3"
+    },
+    {
+      "id": "ja_t25_ongaku",
+      "text": "おんがく",
+      "reading": "ongaku",
+      "vi": "Âm nhạc",
+      "image": "images/topics/ja_t25_matsuri/ongaku.png",
+      "audio": "audio/words/ja_t25_ongaku.mp3",
+      "sentence": "おんがくで ルンルン！",
+      "sentence_audio": "audio/sentences/ja_t25_ongaku_s.mp3"
+    },
+    {
+      "id": "ja_t25_hanabi",
+      "text": "はなび",
+      "reading": "hanabi",
+      "vi": "Pháo hoa",
+      "image": "images/topics/ja_t25_matsuri/hanabi.png",
+      "audio": "audio/words/ja_t25_hanabi.mp3",
+      "sentence": "はなびが どーん！",
+      "sentence_audio": "audio/sentences/ja_t25_hanabi_s.mp3"
+    },
+    {
+      "id": "ja_t25_chouchin",
+      "text": "ちょうちん",
+      "reading": "chouchin",
+      "vi": "Đèn lồng Nhật",
+      "image": "images/topics/ja_t25_matsuri/chouchin.png",
+      "audio": "audio/words/ja_t25_chouchin.mp3",
+      "sentence": "ちょうちんが ぽわっ！",
+      "sentence_audio": "audio/sentences/ja_t25_chouchin_s.mp3"
+    },
+    {
+      "id": "ja_t25_koinobori",
+      "text": "こいのぼり",
+      "reading": "koinobori",
+      "vi": "Cờ cá chép Nhật",
+      "image": "images/topics/ja_t25_matsuri/koinobori.png",
+      "audio": "audio/words/ja_t25_koinobori.mp3",
+      "sentence": "こいのぼりが ひらひら！",
+      "sentence_audio": "audio/sentences/ja_t25_koinobori_s.mp3"
+    },
+    {
+      "id": "ja_t25_yukidaruma",
+      "text": "ゆきだるま",
+      "reading": "yukidaruma",
+      "vi": "Người tuyết",
+      "image": "images/topics/ja_t25_matsuri/yukidaruma.png",
+      "audio": "audio/words/ja_t25_yukidaruma.mp3",
+      "sentence": "ゆきだるまが にっこり！",
+      "sentence_audio": "audio/sentences/ja_t25_yukidaruma_s.mp3"
+    },
+    {
+      "id": "ja_t25_omedetou",
+      "text": "おめでとう",
+      "reading": "omedetou",
+      "vi": "Chúc mừng!",
+      "image": "images/topics/ja_t25_matsuri/omedetou.png",
+      "audio": "audio/words/ja_t25_omedetou.mp3",
+      "sentence": "おめでとう！ ぱちぱち！",
+      "sentence_audio": "audio/sentences/ja_t25_omedetou_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_otanjoubi_omedetou",
+      "text": "おたんじょうび おめでとう！",
+      "audio": "audio/sentences/ja_p_otanjoubi_omedetou.mp3",
+      "vi": "Chúc mừng sinh nhật con!",
+      "pron_vi": "Ô-tan-jô-bi ô-mê-đê-tô!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t25_matsuri_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t25_tanjoubi",
+        "ja_t25_purezento",
+        "ja_t25_rousoku"
+      ],
+      "sentence": "ja_p_otanjoubi_omedetou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t25_tanjoubi",
+            "ja_t25_purezento",
+            "ja_t25_rousoku"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t25_tanjoubi",
+            "ja_t25_purezento",
+            "ja_t25_rousoku"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t25_tanjoubi",
+            "ja_t25_purezento"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_dance_spin"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t25_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_otanjoubi_omedetou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé hát bài chúc mừng sinh nhật và tập nói lời cảm ơn khi nhận quà."
+      }
+    },
+    {
+      "id": "ja_t25_matsuri_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t25_oukan",
+        "ja_t25_ongaku",
+        "ja_t25_hanabi"
+      ],
+      "sentence": "ja_p_otanjoubi_omedetou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t25_oukan",
+            "ja_t25_ongaku",
+            "ja_t25_hanabi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t25_oukan",
+            "ja_t25_ongaku",
+            "ja_t25_hanabi"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t25_oukan",
+            "ja_t25_ongaku",
+            "ja_t25_hanabi"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t25_oukan",
+            "ja_t25_ongaku"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_put_on_hat"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t25_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_otanjoubi_omedetou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé hát bài chúc mừng sinh nhật và tập nói lời cảm ơn khi nhận quà."
+      }
+    },
+    {
+      "id": "ja_t25_matsuri_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t25_chouchin",
+        "ja_t25_koinobori"
+      ],
+      "sentence": "ja_p_otanjoubi_omedetou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t25_chouchin",
+            "ja_t25_koinobori"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t25_chouchin",
+            "ja_t25_koinobori"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t25_chouchin",
+            "ja_t25_koinobori"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t25_chouchin",
+            "ja_t25_koinobori"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_dance_spin"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t25_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_otanjoubi_omedetou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé hát bài chúc mừng sinh nhật và tập nói lời cảm ơn khi nhận quà."
+      }
+    },
+    {
+      "id": "ja_t25_matsuri_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t25_yukidaruma",
+        "ja_t25_omedetou"
+      ],
+      "sentence": "ja_p_otanjoubi_omedetou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t25_yukidaruma",
+            "ja_t25_omedetou"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t25_tanjoubi",
+            "ja_t25_purezento",
+            "ja_t25_rousoku",
+            "ja_t25_oukan",
+            "ja_t25_ongaku",
+            "ja_t25_hanabi",
+            "ja_t25_chouchin",
+            "ja_t25_koinobori",
+            "ja_t25_yukidaruma",
+            "ja_t25_omedetou"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t25_yukidaruma",
+            "ja_t25_omedetou"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t25_yukidaruma",
+            "ja_t25_omedetou"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t25_yukidaruma",
+            "ja_t25_omedetou"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_put_on_hat"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t25_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_otanjoubi_omedetou"
+        ],
+        "activity_vi": "Bố mẹ cùng bé hát bài chúc mừng sinh nhật và tập nói lời cảm ơn khi nhận quà."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_dance_spin",
+      "text": "くるくる まわって おどろう！",
+      "image": "images/tpr/cmd_dance_spin.png",
+      "audio": "audio/instructions/ja/ja_cmd_dance_spin.mp3"
+    },
+    {
+      "id": "ja_cmd_put_on_hat",
+      "text": "かっこいい ぼうしを かぶろう！",
+      "image": "images/tpr/cmd_put_on_hat.png",
+      "audio": "audio/instructions/ja/ja_cmd_put_on_hat.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s25_matsuri",
+    "title": "わっしょい！モモの たのしい おまつり",
+    "audio": "audio/songs/ja_s25.mp3",
+    "cover": "images/songs/cover_s25_party.png",
+    "lyrics": [
+      {
+        "t": 20.1,
+        "text": "わっしょい わっしょい おまつり だよ"
+      },
+      {
+        "t": 24,
+        "text": "あかい ちょうちん ゆらゆら"
+      },
+      {
+        "t": 28,
+        "text": "そら に ドーン と きれいな はなび"
+      },
+      {
+        "t": 31.6,
+        "text": "こいのぼり が そら を およぐよ"
+      },
+      {
+        "t": 35.8,
+        "text": "ころころ ゆきだるま にこにこ"
+      },
+      {
+        "t": 40,
+        "text": "たんじょうび の ろうそく ふうー"
+      },
+      {
+        "t": 44,
+        "text": "おうかん プレゼント たのしい おんがく"
+      },
+      {
+        "t": 47.5,
+        "text": "みんな おめでとう やったね"
+      }
+    ]
+  }
+}

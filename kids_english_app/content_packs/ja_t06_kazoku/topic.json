@@ -1,0 +1,444 @@
+{
+  "id": "ja_t06_kazoku",
+  "lang": "ja",
+  "level": 2,
+  "order": 6,
+  "title_en": "かぞく",
+  "title_vi": "Gia đình yêu thương",
+  "map_icon": "images/map/island_t06_family.png",
+  "words": [
+    {
+      "id": "ja_t06_kazoku",
+      "text": "かぞく",
+      "reading": "kazoku",
+      "vi": "Gia đình",
+      "image": "images/topics/ja_t06_kazoku/kazoku.png",
+      "audio": "audio/words/ja_t06_kazoku.mp3",
+      "sentence": "かぞくが だいすき！",
+      "sentence_audio": "audio/sentences/ja_t06_kazoku_s.mp3"
+    },
+    {
+      "id": "ja_t06_mama",
+      "text": "ママ",
+      "reading": "mama",
+      "vi": "Mẹ",
+      "image": "images/topics/ja_t06_kazoku/mama.png",
+      "audio": "audio/words/ja_t06_mama.mp3",
+      "sentence": "ママ、ぎゅーして！",
+      "sentence_audio": "audio/sentences/ja_t06_mama_s.mp3"
+    },
+    {
+      "id": "ja_t06_papa",
+      "text": "パパ",
+      "reading": "papa",
+      "vi": "Bố",
+      "image": "images/topics/ja_t06_kazoku/papa.png",
+      "audio": "audio/words/ja_t06_papa.mp3",
+      "sentence": "パパと たかい たかい！",
+      "sentence_audio": "audio/sentences/ja_t06_papa_s.mp3"
+    },
+    {
+      "id": "ja_t06_akachan",
+      "text": "あかちゃん",
+      "reading": "akachan",
+      "vi": "Em bé",
+      "image": "images/topics/ja_t06_kazoku/akachan.png",
+      "audio": "audio/words/ja_t06_akachan.mp3",
+      "sentence": "あかちゃんが にこにこ！",
+      "sentence_audio": "audio/sentences/ja_t06_akachan_s.mp3"
+    },
+    {
+      "id": "ja_t06_oniichan",
+      "text": "おにいちゃん",
+      "reading": "oniichan",
+      "vi": "Anh trai",
+      "image": "images/topics/ja_t06_kazoku/oniichan.png",
+      "audio": "audio/words/ja_t06_oniichan.mp3",
+      "sentence": "おにいちゃんと あそぶよ！",
+      "sentence_audio": "audio/sentences/ja_t06_oniichan_s.mp3"
+    },
+    {
+      "id": "ja_t06_oneechan",
+      "text": "おねえちゃん",
+      "reading": "oneechan",
+      "vi": "Chị gái",
+      "image": "images/topics/ja_t06_kazoku/oneechan.png",
+      "audio": "audio/words/ja_t06_oneechan.mp3",
+      "sentence": "おねえちゃんと うたうよ！",
+      "sentence_audio": "audio/sentences/ja_t06_oneechan_s.mp3"
+    },
+    {
+      "id": "ja_t06_obaachan",
+      "text": "おばあちゃん",
+      "reading": "obaachan",
+      "vi": "Bà",
+      "image": "images/topics/ja_t06_kazoku/obaachan.png",
+      "audio": "audio/words/ja_t06_obaachan.mp3",
+      "sentence": "おばあちゃんの おにぎり おいしい！",
+      "sentence_audio": "audio/sentences/ja_t06_obaachan_s.mp3"
+    },
+    {
+      "id": "ja_t06_ojiichan",
+      "text": "おじいちゃん",
+      "reading": "ojiichan",
+      "vi": "Ông",
+      "image": "images/topics/ja_t06_kazoku/ojiichan.png",
+      "audio": "audio/words/ja_t06_ojiichan.mp3",
+      "sentence": "おじいちゃんと さんぽ てくてく！",
+      "sentence_audio": "audio/sentences/ja_t06_ojiichan_s.mp3"
+    },
+    {
+      "id": "ja_t06_tomodachi",
+      "text": "ともだち",
+      "reading": "tomodachi",
+      "vi": "Bạn bè",
+      "image": "images/topics/ja_t06_kazoku/tomodachi.png",
+      "audio": "audio/words/ja_t06_tomodachi.mp3",
+      "sentence": "ともだちと あそぼう！",
+      "sentence_audio": "audio/sentences/ja_t06_tomodachi_s.mp3"
+    },
+    {
+      "id": "ja_t06_daisuki",
+      "text": "だいすき",
+      "reading": "daisuki",
+      "vi": "Yêu lắm!",
+      "image": "images/topics/ja_t06_kazoku/daisuki.png",
+      "audio": "audio/words/ja_t06_daisuki.mp3",
+      "sentence": "みんな、だいすき！",
+      "sentence_audio": "audio/sentences/ja_t06_daisuki_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_dare_kana_obaachan",
+      "text": "だれ かな？ おばあちゃん だよ！",
+      "audio": "audio/sentences/ja_p_dare_kana_obaachan.mp3",
+      "vi": "Ai đây nhỉ? Là bà đấy!",
+      "pron_vi": "Đa-rê ka-na? Ô-ba-chan đa-dô!"
+    },
+    {
+      "id": "ja_p_mama_daisuki",
+      "text": "ママ、だいすき！",
+      "audio": "audio/sentences/ja_p_mama_daisuki.mp3",
+      "vi": "Con yêu mẹ lắm!",
+      "pron_vi": "Ma-ma, đai-xư-ki!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t06_kazoku_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t06_kazoku",
+        "ja_t06_mama",
+        "ja_t06_papa"
+      ],
+      "sentence": "ja_p_dare_kana_obaachan",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t06_kazoku",
+            "ja_t06_mama",
+            "ja_t06_papa"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t06_kazoku",
+            "ja_t06_mama",
+            "ja_t06_papa"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t06_kazoku",
+            "ja_t06_mama"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_give_hug"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t06_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_dare_kana_obaachan"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t06_kazoku_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t06_akachan",
+        "ja_t06_oniichan",
+        "ja_t06_oneechan"
+      ],
+      "sentence": "ja_p_mama_daisuki",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t06_akachan",
+            "ja_t06_oniichan",
+            "ja_t06_oneechan"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t06_akachan",
+            "ja_t06_oniichan",
+            "ja_t06_oneechan"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t06_akachan",
+            "ja_t06_oniichan",
+            "ja_t06_oneechan"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t06_akachan",
+            "ja_t06_oniichan"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t06_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_mama_daisuki"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t06_kazoku_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t06_obaachan",
+        "ja_t06_ojiichan"
+      ],
+      "sentence": "ja_p_dare_kana_obaachan",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t06_obaachan",
+            "ja_t06_ojiichan"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t06_obaachan",
+            "ja_t06_ojiichan"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t06_obaachan",
+            "ja_t06_ojiichan"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t06_obaachan",
+            "ja_t06_ojiichan"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_give_hug"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t06_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_dare_kana_obaachan"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    },
+    {
+      "id": "ja_t06_kazoku_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t06_tomodachi",
+        "ja_t06_daisuki"
+      ],
+      "sentence": "ja_p_mama_daisuki",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t06_tomodachi",
+            "ja_t06_daisuki"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t06_kazoku",
+            "ja_t06_mama",
+            "ja_t06_papa",
+            "ja_t06_akachan",
+            "ja_t06_oniichan",
+            "ja_t06_oneechan",
+            "ja_t06_obaachan",
+            "ja_t06_ojiichan",
+            "ja_t06_tomodachi",
+            "ja_t06_daisuki"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t06_tomodachi",
+            "ja_t06_daisuki"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t06_tomodachi",
+            "ja_t06_daisuki"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t06_tomodachi",
+            "ja_t06_daisuki"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_smile_happy"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t06_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_mama_daisuki"
+        ],
+        "activity_vi": "Bố mẹ cùng bé chỉ vào ảnh người thân trong nhà và gọi tên bằng tiếng Nhật nhé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_give_hug",
+      "text": "ぎゅーっと じぶんを だきしめて！",
+      "image": "images/tpr/cmd_give_hug.png",
+      "audio": "audio/instructions/ja/ja_cmd_give_hug.mp3"
+    },
+    {
+      "id": "ja_cmd_smile_happy",
+      "text": "にっこり えがおを みせて！",
+      "image": "images/tpr/cmd_smile_happy.png",
+      "audio": "audio/instructions/ja/ja_cmd_smile_happy.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s06_kazoku",
+    "title": "だいすき！わたし の かぞく",
+    "audio": "audio/songs/ja_s06.mp3",
+    "cover": "images/songs/cover_s06_family.png",
+    "lyrics": [
+      {
+        "t": 4.4,
+        "text": "ママ だいすき やさしい ママ"
+      },
+      {
+        "t": 9.2,
+        "text": "パパ だいすき たのもしい パパ"
+      },
+      {
+        "t": 18.8,
+        "text": "おにいちゃん おねえちゃん あそぼうよ"
+      },
+      {
+        "t": 23.6,
+        "text": "あかちゃん にこにこ かわいいね"
+      },
+      {
+        "t": 28.6,
+        "text": "おじいちゃん おばあちゃん げんき かな"
+      },
+      {
+        "t": 33.4,
+        "text": "ともだち も いっしょに わらおう"
+      },
+      {
+        "t": 38.1,
+        "text": "ぎゅっと だっこ で あったかい"
+      },
+      {
+        "t": 42.9,
+        "text": "わたし の かぞく が だいすき"
+      }
+    ]
+  }
+}

@@ -1,0 +1,479 @@
+{
+  "id": "ja_t05_karada",
+  "lang": "ja",
+  "level": 1,
+  "order": 5,
+  "title_en": "からだ",
+  "title_vi": "Cơ thể của bé",
+  "map_icon": "images/map/island_t05_body.png",
+  "words": [
+    {
+      "id": "ja_t05_atama",
+      "text": "あたま",
+      "reading": "atama",
+      "vi": "Đầu",
+      "image": "images/topics/ja_t05_karada/atama.png",
+      "audio": "audio/words/ja_t05_atama.mp3",
+      "sentence": "あたまを なでなで！",
+      "sentence_audio": "audio/sentences/ja_t05_atama_s.mp3"
+    },
+    {
+      "id": "ja_t05_me",
+      "text": "め",
+      "reading": "me",
+      "vi": "Mắt",
+      "image": "images/topics/ja_t05_karada/me.png",
+      "audio": "audio/words/ja_t05_me.mp3",
+      "sentence": "めを ぱちぱち！",
+      "sentence_audio": "audio/sentences/ja_t05_me_s.mp3"
+    },
+    {
+      "id": "ja_t05_mimi",
+      "text": "みみ",
+      "reading": "mimi",
+      "vi": "Tai",
+      "image": "images/topics/ja_t05_karada/mimi.png",
+      "audio": "audio/words/ja_t05_mimi.mp3",
+      "sentence": "みみを すませて きこう！",
+      "sentence_audio": "audio/sentences/ja_t05_mimi_s.mp3"
+    },
+    {
+      "id": "ja_t05_hana",
+      "text": "はな",
+      "reading": "hana",
+      "vi": "Mũi",
+      "image": "images/topics/ja_t05_karada/hana.png",
+      "audio": "audio/words/ja_t05_hana.mp3",
+      "sentence": "はなで くんくん！",
+      "sentence_audio": "audio/sentences/ja_t05_hana_s.mp3"
+    },
+    {
+      "id": "ja_t05_kuchi",
+      "text": "くち",
+      "reading": "kuchi",
+      "vi": "Miệng",
+      "image": "images/topics/ja_t05_karada/kuchi.png",
+      "audio": "audio/words/ja_t05_kuchi.mp3",
+      "sentence": "くちを あーん！",
+      "sentence_audio": "audio/sentences/ja_t05_kuchi_s.mp3"
+    },
+    {
+      "id": "ja_t05_kami",
+      "text": "かみ",
+      "reading": "kami",
+      "vi": "Tóc",
+      "image": "images/topics/ja_t05_karada/kami.png",
+      "audio": "audio/words/ja_t05_kami.mp3",
+      "sentence": "かみを さらさら とかそう！",
+      "sentence_audio": "audio/sentences/ja_t05_kami_s.mp3"
+    },
+    {
+      "id": "ja_t05_te",
+      "text": "て",
+      "reading": "te",
+      "vi": "Bàn tay",
+      "image": "images/topics/ja_t05_karada/te.png",
+      "audio": "audio/words/ja_t05_te.mp3",
+      "sentence": "てを ぱちぱち たたこう！",
+      "sentence_audio": "audio/sentences/ja_t05_te_s.mp3"
+    },
+    {
+      "id": "ja_t05_yubi",
+      "text": "ゆび",
+      "reading": "yubi",
+      "vi": "Ngón tay",
+      "image": "images/topics/ja_t05_karada/yubi.png",
+      "audio": "audio/words/ja_t05_yubi.mp3",
+      "sentence": "ゆびで ちょんちょん！",
+      "sentence_audio": "audio/sentences/ja_t05_yubi_s.mp3"
+    },
+    {
+      "id": "ja_t05_ude",
+      "text": "うで",
+      "reading": "ude",
+      "vi": "Cánh tay",
+      "image": "images/topics/ja_t05_karada/ude.png",
+      "audio": "audio/words/ja_t05_ude.mp3",
+      "sentence": "うでを ぐるぐる まわそう！",
+      "sentence_audio": "audio/sentences/ja_t05_ude_s.mp3"
+    },
+    {
+      "id": "ja_t05_ashi",
+      "text": "あし",
+      "reading": "ashi",
+      "vi": "Chân",
+      "image": "images/topics/ja_t05_karada/ashi.png",
+      "audio": "audio/words/ja_t05_ashi.mp3",
+      "sentence": "あしで とんとん ふもう！",
+      "sentence_audio": "audio/sentences/ja_t05_ashi_s.mp3"
+    },
+    {
+      "id": "ja_t05_onaka",
+      "text": "おなか",
+      "reading": "onaka",
+      "vi": "Bụng",
+      "image": "images/topics/ja_t05_karada/onaka.png",
+      "audio": "audio/words/ja_t05_onaka.mp3",
+      "sentence": "おなかが ぺこぺこ！",
+      "sentence_audio": "audio/sentences/ja_t05_onaka_s.mp3"
+    },
+    {
+      "id": "ja_t05_ha",
+      "text": "は",
+      "reading": "ha",
+      "vi": "Răng",
+      "image": "images/topics/ja_t05_karada/ha.png",
+      "audio": "audio/words/ja_t05_ha.mp3",
+      "sentence": "はを ごしごし みがこう！",
+      "sentence_audio": "audio/sentences/ja_t05_ha_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_hana_ni_sawatte",
+      "text": "はな に さわって！",
+      "audio": "audio/sentences/ja_p_hana_ni_sawatte.mp3",
+      "vi": "Chạm vào mũi nào!",
+      "pron_vi": "Ha-na ni xa-oa-tê!"
+    },
+    {
+      "id": "ja_p_te_wo_tatakou",
+      "text": "て を たたこう！ぱちぱち！",
+      "audio": "audio/sentences/ja_p_te_wo_tatakou.mp3",
+      "vi": "Vỗ tay nào!",
+      "pron_vi": "Tê ô ta-ta-kô! Pa-chi pa-chi!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t05_karada_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t05_atama",
+        "ja_t05_me",
+        "ja_t05_mimi"
+      ],
+      "sentence": "ja_p_hana_ni_sawatte",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t05_atama",
+            "ja_t05_me",
+            "ja_t05_mimi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t05_atama",
+            "ja_t05_me",
+            "ja_t05_mimi"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t05_atama",
+            "ja_t05_me",
+            "ja_t05_mimi"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t05_atama",
+            "ja_t05_me"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_touch_nose"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t05_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_hana_ni_sawatte"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t05_karada_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t05_hana",
+        "ja_t05_kuchi",
+        "ja_t05_kami"
+      ],
+      "sentence": "ja_p_te_wo_tatakou",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t05_hana",
+            "ja_t05_kuchi",
+            "ja_t05_kami"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t05_hana",
+            "ja_t05_kuchi",
+            "ja_t05_kami"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t05_hana",
+            "ja_t05_kuchi",
+            "ja_t05_kami"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t05_hana",
+            "ja_t05_kuchi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_touch_head"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t05_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_te_wo_tatakou"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t05_karada_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t05_te",
+        "ja_t05_yubi",
+        "ja_t05_ude"
+      ],
+      "sentence": "ja_p_hana_ni_sawatte",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t05_te",
+            "ja_t05_yubi",
+            "ja_t05_ude"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t05_te",
+            "ja_t05_yubi",
+            "ja_t05_ude"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t05_te",
+            "ja_t05_yubi",
+            "ja_t05_ude"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t05_te",
+            "ja_t05_yubi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_stamp_feet"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t05_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_hana_ni_sawatte"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t05_karada_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t05_ashi",
+        "ja_t05_onaka",
+        "ja_t05_ha"
+      ],
+      "sentence": "ja_p_hana_ni_sawatte",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t05_ashi",
+            "ja_t05_onaka",
+            "ja_t05_ha"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t05_ashi",
+            "ja_t05_onaka",
+            "ja_t05_ha"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t05_ashi",
+            "ja_t05_onaka",
+            "ja_t05_ha"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t05_ashi",
+            "ja_t05_onaka"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t05_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_hana_ni_sawatte"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_touch_nose",
+      "text": "はなを さわって！",
+      "image": "images/tpr/cmd_touch_nose.png",
+      "audio": "audio/instructions/ja/ja_cmd_touch_nose.mp3"
+    },
+    {
+      "id": "ja_cmd_touch_head",
+      "text": "あたまを さわって！",
+      "image": "images/tpr/cmd_touch_head.png",
+      "audio": "audio/instructions/ja/ja_cmd_touch_head.mp3"
+    },
+    {
+      "id": "ja_cmd_stamp_feet",
+      "text": "あしを ふみふみ！",
+      "image": "images/tpr/cmd_stamp_feet.png",
+      "audio": "audio/instructions/ja/ja_cmd_stamp_feet.mp3"
+    },
+    {
+      "id": "ja_cmd_clap_hands",
+      "text": "てを たたこう！",
+      "image": "images/tpr/cmd_clap_hands.png",
+      "audio": "audio/instructions/ja/ja_cmd_clap_hands.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s05_karada",
+    "title": "あたま・おなか・てと あし",
+    "audio": "audio/songs/ja_s05.mp3",
+    "cover": "images/songs/cover_s05_body.png",
+    "lyrics": [
+      {
+        "t": 2.7,
+        "text": "あたま に ポンポン さわってみよう"
+      },
+      {
+        "t": 11.4,
+        "text": "め と みみ はな と くち"
+      },
+      {
+        "t": 15.5,
+        "text": "おなか を ポンポン げんき かな"
+      },
+      {
+        "t": 22,
+        "text": "て と ゆび ぱちぱち たたこう"
+      },
+      {
+        "t": 24.2,
+        "text": "あし を トントン ふみならそう"
+      },
+      {
+        "t": 28.5,
+        "text": "うで を ぐるぐる まわそうよ"
+      },
+      {
+        "t": 32.7,
+        "text": "しろい は ピカピカ にこにこ"
+      },
+      {
+        "t": 34.9,
+        "text": "わたし の からだ げんき だよ"
+      }
+    ]
+  }
+}

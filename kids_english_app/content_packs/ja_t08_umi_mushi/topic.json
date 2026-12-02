@@ -1,0 +1,444 @@
+{
+  "id": "ja_t08_umi_mushi",
+  "lang": "ja",
+  "level": 2,
+  "order": 8,
+  "title_en": "うみと むし",
+  "title_vi": "Sinh vật biển & Côn trùng",
+  "map_icon": "images/map/island_t08_sea_bugs.png",
+  "words": [
+    {
+      "id": "ja_t08_same",
+      "text": "さめ",
+      "reading": "same",
+      "vi": "Cá mập",
+      "image": "images/topics/ja_t08_umi_mushi/same.png",
+      "audio": "audio/words/ja_t08_same.mp3",
+      "sentence": "さめが ざぶざぶ およぐ！",
+      "sentence_audio": "audio/sentences/ja_t08_same_s.mp3"
+    },
+    {
+      "id": "ja_t08_kujira",
+      "text": "くじら",
+      "reading": "kujira",
+      "vi": "Cá voi",
+      "image": "images/topics/ja_t08_umi_mushi/kujira.png",
+      "audio": "audio/words/ja_t08_kujira.mp3",
+      "sentence": "くじらが ぶわー！ しおふき！",
+      "sentence_audio": "audio/sentences/ja_t08_kujira_s.mp3"
+    },
+    {
+      "id": "ja_t08_iruka",
+      "text": "いるか",
+      "reading": "iruka",
+      "vi": "Cá heo",
+      "image": "images/topics/ja_t08_umi_mushi/iruka.png",
+      "audio": "audio/words/ja_t08_iruka.mp3",
+      "sentence": "いるかが ぴょーん ジャンプ！",
+      "sentence_audio": "audio/sentences/ja_t08_iruka_s.mp3"
+    },
+    {
+      "id": "ja_t08_kame",
+      "text": "かめ",
+      "reading": "kame",
+      "vi": "Rùa",
+      "image": "images/topics/ja_t08_umi_mushi/kame.png",
+      "audio": "audio/words/ja_t08_kame.mp3",
+      "sentence": "かめが のそのそ あるく！",
+      "sentence_audio": "audio/sentences/ja_t08_kame_s.mp3"
+    },
+    {
+      "id": "ja_t08_kani",
+      "text": "かに",
+      "reading": "kani",
+      "vi": "Cua",
+      "image": "images/topics/ja_t08_umi_mushi/kani.png",
+      "audio": "audio/words/ja_t08_kani.mp3",
+      "sentence": "かにが チョキチョキ！",
+      "sentence_audio": "audio/sentences/ja_t08_kani_s.mp3"
+    },
+    {
+      "id": "ja_t08_tako",
+      "text": "たこ",
+      "reading": "tako",
+      "vi": "Bạch tuộc",
+      "image": "images/topics/ja_t08_umi_mushi/tako.png",
+      "audio": "audio/words/ja_t08_tako.mp3",
+      "sentence": "たこが くねくね おどる！",
+      "sentence_audio": "audio/sentences/ja_t08_tako_s.mp3"
+    },
+    {
+      "id": "ja_t08_hitode",
+      "text": "ひとで",
+      "reading": "hitode",
+      "vi": "Sao biển",
+      "image": "images/topics/ja_t08_umi_mushi/hitode.png",
+      "audio": "audio/words/ja_t08_hitode.mp3",
+      "sentence": "ひとでが きらきら ひかる！",
+      "sentence_audio": "audio/sentences/ja_t08_hitode_s.mp3"
+    },
+    {
+      "id": "ja_t08_hachi",
+      "text": "はち",
+      "reading": "hachi",
+      "vi": "Ong",
+      "image": "images/topics/ja_t08_umi_mushi/hachi.png",
+      "audio": "audio/words/ja_t08_hachi.mp3",
+      "sentence": "はちが ぶんぶん とぶよ！",
+      "sentence_audio": "audio/sentences/ja_t08_hachi_s.mp3"
+    },
+    {
+      "id": "ja_t08_choucho",
+      "text": "ちょうちょ",
+      "reading": "choucho",
+      "vi": "Bướm",
+      "image": "images/topics/ja_t08_umi_mushi/choucho.png",
+      "audio": "audio/words/ja_t08_choucho.mp3",
+      "sentence": "ちょうちょが ひらひら！",
+      "sentence_audio": "audio/sentences/ja_t08_choucho_s.mp3"
+    },
+    {
+      "id": "ja_t08_tentoumushi",
+      "text": "てんとうむし",
+      "reading": "tentoumushi",
+      "vi": "Bọ rùa",
+      "image": "images/topics/ja_t08_umi_mushi/tentoumushi.png",
+      "audio": "audio/words/ja_t08_tentoumushi.mp3",
+      "sentence": "てんとうむしが ちょこちょこ！",
+      "sentence_audio": "audio/sentences/ja_t08_tentoumushi_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_umi_ni_iruka",
+      "text": "うみ に いるか が いるよ！",
+      "audio": "audio/sentences/ja_p_umi_ni_iruka.mp3",
+      "vi": "Có cá heo ở dưới biển kìa!",
+      "pron_vi": "Ư-mi ni i-rư-ka ga i-rư dô!"
+    },
+    {
+      "id": "ja_p_choucho_hirahira",
+      "text": "ちょうちょ が ひらひら！",
+      "audio": "audio/sentences/ja_p_choucho_hirahira.mp3",
+      "vi": "Chú bướm bay dập dờn!",
+      "pron_vi": "Chô-chô ga hi-ra hi-ra!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t08_umi_mushi_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t08_same",
+        "ja_t08_kujira",
+        "ja_t08_iruka"
+      ],
+      "sentence": "ja_p_umi_ni_iruka",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t08_same",
+            "ja_t08_kujira",
+            "ja_t08_iruka"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t08_same",
+            "ja_t08_kujira",
+            "ja_t08_iruka"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t08_same",
+            "ja_t08_kujira"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_swim_fish"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t08_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_umi_ni_iruka"
+        ],
+        "activity_vi": "Bố mẹ cùng bé làm động tác bơi như cá heo hoặc vẫy cánh như bướm nhé."
+      }
+    },
+    {
+      "id": "ja_t08_umi_mushi_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t08_kame",
+        "ja_t08_kani",
+        "ja_t08_tako"
+      ],
+      "sentence": "ja_p_choucho_hirahira",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t08_kame",
+            "ja_t08_kani",
+            "ja_t08_tako"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t08_kame",
+            "ja_t08_kani",
+            "ja_t08_tako"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t08_kame",
+            "ja_t08_kani",
+            "ja_t08_tako"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t08_kame",
+            "ja_t08_kani"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_fly_bird"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t08_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_choucho_hirahira"
+        ],
+        "activity_vi": "Bố mẹ cùng bé làm động tác bơi như cá heo hoặc vẫy cánh như bướm nhé."
+      }
+    },
+    {
+      "id": "ja_t08_umi_mushi_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t08_hitode",
+        "ja_t08_hachi"
+      ],
+      "sentence": "ja_p_umi_ni_iruka",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t08_hitode",
+            "ja_t08_hachi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t08_hitode",
+            "ja_t08_hachi"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t08_hitode",
+            "ja_t08_hachi"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t08_hitode",
+            "ja_t08_hachi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_swim_fish"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t08_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_umi_ni_iruka"
+        ],
+        "activity_vi": "Bố mẹ cùng bé làm động tác bơi như cá heo hoặc vẫy cánh như bướm nhé."
+      }
+    },
+    {
+      "id": "ja_t08_umi_mushi_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t08_choucho",
+        "ja_t08_tentoumushi"
+      ],
+      "sentence": "ja_p_choucho_hirahira",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t08_choucho",
+            "ja_t08_tentoumushi"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t08_same",
+            "ja_t08_kujira",
+            "ja_t08_iruka",
+            "ja_t08_kame",
+            "ja_t08_kani",
+            "ja_t08_tako",
+            "ja_t08_hitode",
+            "ja_t08_hachi",
+            "ja_t08_choucho",
+            "ja_t08_tentoumushi"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t08_choucho",
+            "ja_t08_tentoumushi"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t08_choucho",
+            "ja_t08_tentoumushi"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t08_choucho",
+            "ja_t08_tentoumushi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_fly_bird"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t08_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_choucho_hirahira"
+        ],
+        "activity_vi": "Bố mẹ cùng bé làm động tác bơi như cá heo hoặc vẫy cánh như bướm nhé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_swim_fish",
+      "text": "おさかなさんみたいに およごう！",
+      "image": "images/tpr/cmd_swim_fish.png",
+      "audio": "audio/instructions/ja/ja_cmd_swim_fish.mp3"
+    },
+    {
+      "id": "ja_cmd_fly_bird",
+      "text": "ことりさんみたいに とぼう！",
+      "image": "images/tpr/cmd_fly_bird.png",
+      "audio": "audio/instructions/ja/ja_cmd_fly_bird.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s08_umi_mushi",
+    "title": "うみ の なか で およごう！",
+    "audio": "audio/songs/ja_s08.mp3",
+    "cover": "images/songs/cover_s08_ocean.png",
+    "lyrics": [
+      {
+        "t": 1.9,
+        "text": "あおい うみ で すいすい およごう"
+      },
+      {
+        "t": 6.6,
+        "text": "おおきな くじら ザブーン と ジャンプ"
+      },
+      {
+        "t": 11,
+        "text": "いるか と かめ が なかよし"
+      },
+      {
+        "t": 15.5,
+        "text": "かに は チョキチョキ たこ は にゅる"
+      },
+      {
+        "t": 19.5,
+        "text": "さめ と ひとで も こんにちは"
+      },
+      {
+        "t": 24,
+        "text": "おはなばたけ に ちょうちょ ひらひら"
+      },
+      {
+        "t": 33.6,
+        "text": "はち は ブンブン てんとうむし"
+      },
+      {
+        "t": 37.9,
+        "text": "うみ も おか も たのしいね"
+      }
+    ]
+  }
+}

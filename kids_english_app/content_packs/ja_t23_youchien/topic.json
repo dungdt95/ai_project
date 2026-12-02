@@ -1,0 +1,437 @@
+{
+  "id": "ja_t23_youchien",
+  "lang": "ja",
+  "level": 5,
+  "order": 23,
+  "title_en": "ようちえん",
+  "title_vi": "Trường mẫu giáo Nhật Bản",
+  "map_icon": "images/map/island_t23_school.png",
+  "words": [
+    {
+      "id": "ja_t23_youchien",
+      "text": "ようちえん",
+      "reading": "youchien",
+      "vi": "Trường mẫu giáo",
+      "image": "images/topics/ja_t23_youchien/youchien.png",
+      "audio": "audio/words/ja_t23_youchien.mp3",
+      "sentence": "ようちえんで あそぼう！",
+      "sentence_audio": "audio/sentences/ja_t23_youchien_s.mp3"
+    },
+    {
+      "id": "ja_t23_sensei",
+      "text": "せんせい",
+      "reading": "sensei",
+      "vi": "Cô / Thầy giáo",
+      "image": "images/topics/ja_t23_youchien/sensei.png",
+      "audio": "audio/words/ja_t23_sensei.mp3",
+      "sentence": "せんせい、おはよう！",
+      "sentence_audio": "audio/sentences/ja_t23_sensei_s.mp3"
+    },
+    {
+      "id": "ja_t23_kyoushitsu",
+      "text": "きょうしつ",
+      "reading": "kyoushitsu",
+      "vi": "Lớp học",
+      "image": "images/topics/ja_t23_youchien/kyoushitsu.png",
+      "audio": "audio/words/ja_t23_kyoushitsu.mp3",
+      "sentence": "きょうしつで うたおう！",
+      "sentence_audio": "audio/sentences/ja_t23_kyoushitsu_s.mp3"
+    },
+    {
+      "id": "ja_t23_ehon",
+      "text": "えほん",
+      "reading": "ehon",
+      "vi": "Sách tranh",
+      "image": "images/topics/ja_t23_youchien/ehon.png",
+      "audio": "audio/words/ja_t23_ehon.mp3",
+      "sentence": "えほんを よもう！",
+      "sentence_audio": "audio/sentences/ja_t23_ehon_s.mp3"
+    },
+    {
+      "id": "ja_t23_kureyon",
+      "text": "クレヨン",
+      "reading": "kureyon",
+      "vi": "Bút sáp màu",
+      "image": "images/topics/ja_t23_youchien/kureyon.png",
+      "audio": "audio/words/ja_t23_kureyon.mp3",
+      "sentence": "クレヨンで ぐるぐる！",
+      "sentence_audio": "audio/sentences/ja_t23_kureyon_s.mp3"
+    },
+    {
+      "id": "ja_t23_enpitsu",
+      "text": "えんぴつ",
+      "reading": "enpitsu",
+      "vi": "Bút chì",
+      "image": "images/topics/ja_t23_youchien/enpitsu.png",
+      "audio": "audio/words/ja_t23_enpitsu.mp3",
+      "sentence": "えんぴつで かきかき！",
+      "sentence_audio": "audio/sentences/ja_t23_enpitsu_s.mp3"
+    },
+    {
+      "id": "ja_t23_origami",
+      "text": "おりがみ",
+      "reading": "origami",
+      "vi": "Giấy gấp Origami",
+      "image": "images/topics/ja_t23_youchien/origami.png",
+      "audio": "audio/words/ja_t23_origami.mp3",
+      "sentence": "おりがみを おりおり！",
+      "sentence_audio": "audio/sentences/ja_t23_origami_s.mp3"
+    },
+    {
+      "id": "ja_t23_ryukku",
+      "text": "リュック",
+      "reading": "ryukku",
+      "vi": "Ba lô",
+      "image": "images/topics/ja_t23_youchien/ryukku.png",
+      "audio": "audio/words/ja_t23_ryukku.mp3",
+      "sentence": "リュックを せおおう！",
+      "sentence_audio": "audio/sentences/ja_t23_ryukku_s.mp3"
+    },
+    {
+      "id": "ja_t23_hasami",
+      "text": "はさみ",
+      "reading": "hasami",
+      "vi": "Cái kéo",
+      "image": "images/topics/ja_t23_youchien/hasami.png",
+      "audio": "audio/words/ja_t23_hasami.mp3",
+      "sentence": "はさみで チョキチョキ！",
+      "sentence_audio": "audio/sentences/ja_t23_hasami_s.mp3"
+    },
+    {
+      "id": "ja_t23_suberidai",
+      "text": "すべりだい",
+      "reading": "suberidai",
+      "vi": "Cầu trượt",
+      "image": "images/topics/ja_t23_youchien/suberidai.png",
+      "audio": "audio/words/ja_t23_suberidai.mp3",
+      "sentence": "すべりだい すーっ！",
+      "sentence_audio": "audio/sentences/ja_t23_suberidai_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_youchien_tanoshii",
+      "text": "ようちえん たのしいね！",
+      "audio": "audio/sentences/ja_p_youchien_tanoshii.mp3",
+      "vi": "Trường mẫu giáo vui quá!",
+      "pron_vi": "Dô-chi-ên ta-nô-si nê!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t23_youchien_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t23_youchien",
+        "ja_t23_sensei",
+        "ja_t23_kyoushitsu"
+      ],
+      "sentence": "ja_p_youchien_tanoshii",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t23_youchien",
+            "ja_t23_sensei",
+            "ja_t23_kyoushitsu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t23_youchien",
+            "ja_t23_sensei",
+            "ja_t23_kyoushitsu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t23_youchien",
+            "ja_t23_sensei"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_draw_circle"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t23_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_youchien_tanoshii"
+        ],
+        "activity_vi": "Bố mẹ cùng bé soạn ba lô đi học và gọi tên sách, bút chì, bút màu bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t23_youchien_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t23_ehon",
+        "ja_t23_kureyon",
+        "ja_t23_enpitsu"
+      ],
+      "sentence": "ja_p_youchien_tanoshii",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t23_ehon",
+            "ja_t23_kureyon",
+            "ja_t23_enpitsu"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t23_ehon",
+            "ja_t23_kureyon",
+            "ja_t23_enpitsu"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t23_ehon",
+            "ja_t23_kureyon",
+            "ja_t23_enpitsu"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t23_ehon",
+            "ja_t23_kureyon"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t23_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_youchien_tanoshii"
+        ],
+        "activity_vi": "Bố mẹ cùng bé soạn ba lô đi học và gọi tên sách, bút chì, bút màu bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t23_youchien_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t23_origami",
+        "ja_t23_ryukku"
+      ],
+      "sentence": "ja_p_youchien_tanoshii",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t23_origami",
+            "ja_t23_ryukku"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t23_origami",
+            "ja_t23_ryukku"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t23_origami",
+            "ja_t23_ryukku"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t23_origami",
+            "ja_t23_ryukku"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_draw_circle"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t23_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_youchien_tanoshii"
+        ],
+        "activity_vi": "Bố mẹ cùng bé soạn ba lô đi học và gọi tên sách, bút chì, bút màu bằng tiếng Nhật."
+      }
+    },
+    {
+      "id": "ja_t23_youchien_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t23_hasami",
+        "ja_t23_suberidai"
+      ],
+      "sentence": "ja_p_youchien_tanoshii",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t23_hasami",
+            "ja_t23_suberidai"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t23_youchien",
+            "ja_t23_sensei",
+            "ja_t23_kyoushitsu",
+            "ja_t23_ehon",
+            "ja_t23_kureyon",
+            "ja_t23_enpitsu",
+            "ja_t23_origami",
+            "ja_t23_ryukku",
+            "ja_t23_hasami",
+            "ja_t23_suberidai"
+          ],
+          "rounds": 8,
+          "choices": 3
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t23_hasami",
+            "ja_t23_suberidai"
+          ],
+          "pairs": 2
+        },
+        {
+          "type": "drag_drop",
+          "words": [
+            "ja_t23_hasami",
+            "ja_t23_suberidai"
+          ]
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t23_hasami",
+            "ja_t23_suberidai"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t23_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_youchien_tanoshii"
+        ],
+        "activity_vi": "Bố mẹ cùng bé soạn ba lô đi học và gọi tên sách, bút chì, bút màu bằng tiếng Nhật."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_draw_circle",
+      "text": "おおきな まるを かこう！",
+      "image": "images/tpr/cmd_draw_circle.png",
+      "audio": "audio/instructions/ja/ja_cmd_draw_circle.mp3"
+    },
+    {
+      "id": "ja_cmd_clap_hands",
+      "text": "てを たたこう！",
+      "image": "images/tpr/cmd_clap_hands.png",
+      "audio": "audio/instructions/ja/ja_cmd_clap_hands.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s23_youchien",
+    "title": "ルンルン ようちえん へ いこう！",
+    "audio": "audio/songs/ja_s23.mp3",
+    "cover": "images/songs/cover_s23_school.png",
+    "lyrics": [
+      {
+        "t": 24.2,
+        "text": "リュック を しょって ようちえん"
+      },
+      {
+        "t": 28.2,
+        "text": "せんせい おはよう ともだち"
+      },
+      {
+        "t": 36.2,
+        "text": "あかるい きょうしつ に あつまろう"
+      },
+      {
+        "t": 40.3,
+        "text": "クレヨン えんぴつ で え を かこう"
+      },
+      {
+        "t": 44.3,
+        "text": "おりがみ パタパタ はさみ チョキチョキ"
+      },
+      {
+        "t": 48.3,
+        "text": "えほん を いっしょに よもうよ"
+      },
+      {
+        "t": 52.2,
+        "text": "そと で シューッ と すべりだい"
+      },
+      {
+        "t": 56.3,
+        "text": "ようちえん って たのしいね"
+      }
+    ]
+  }
+}

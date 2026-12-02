@@ -1,0 +1,467 @@
+{
+  "id": "ja_t04_doubutsu",
+  "lang": "ja",
+  "level": 1,
+  "order": 4,
+  "title_en": "どうぶつ",
+  "title_vi": "Thú cưng & Nông trại",
+  "map_icon": "images/map/island_t04_animals.png",
+  "words": [
+    {
+      "id": "ja_t04_inu",
+      "text": "いぬ",
+      "reading": "inu",
+      "vi": "Chó",
+      "image": "images/topics/ja_t04_doubutsu/inu.png",
+      "audio": "audio/words/ja_t04_inu.mp3",
+      "sentence": "いぬが わんわん ほえるよ！",
+      "sentence_audio": "audio/sentences/ja_t04_inu_s.mp3"
+    },
+    {
+      "id": "ja_t04_neko",
+      "text": "ねこ",
+      "reading": "neko",
+      "vi": "Mèo",
+      "image": "images/topics/ja_t04_doubutsu/neko.png",
+      "audio": "audio/words/ja_t04_neko.mp3",
+      "sentence": "ねこが にゃーにゃー ないてる！",
+      "sentence_audio": "audio/sentences/ja_t04_neko_s.mp3"
+    },
+    {
+      "id": "ja_t04_tori",
+      "text": "とり",
+      "reading": "tori",
+      "vi": "Chim",
+      "image": "images/topics/ja_t04_doubutsu/tori.png",
+      "audio": "audio/words/ja_t04_tori.mp3",
+      "sentence": "とりが ちゅんちゅん うたってる！",
+      "sentence_audio": "audio/sentences/ja_t04_tori_s.mp3"
+    },
+    {
+      "id": "ja_t04_sakana",
+      "text": "さかな",
+      "reading": "sakana",
+      "vi": "Cá",
+      "image": "images/topics/ja_t04_doubutsu/sakana.png",
+      "audio": "audio/words/ja_t04_sakana.mp3",
+      "sentence": "さかなが すいすい およぐよ！",
+      "sentence_audio": "audio/sentences/ja_t04_sakana_s.mp3"
+    },
+    {
+      "id": "ja_t04_ahiru",
+      "text": "あひる",
+      "reading": "ahiru",
+      "vi": "Vịt",
+      "image": "images/topics/ja_t04_doubutsu/ahiru.png",
+      "audio": "audio/words/ja_t04_ahiru.mp3",
+      "sentence": "あひるが がーがー あるくよ！",
+      "sentence_audio": "audio/sentences/ja_t04_ahiru_s.mp3"
+    },
+    {
+      "id": "ja_t04_niwatori",
+      "text": "にわとり",
+      "reading": "niwatori",
+      "vi": "Gà",
+      "image": "images/topics/ja_t04_doubutsu/niwatori.png",
+      "audio": "audio/words/ja_t04_niwatori.mp3",
+      "sentence": "にわとりが こけこっこー！",
+      "sentence_audio": "audio/sentences/ja_t04_niwatori_s.mp3"
+    },
+    {
+      "id": "ja_t04_ushi",
+      "text": "うし",
+      "reading": "ushi",
+      "vi": "Bò",
+      "image": "images/topics/ja_t04_doubutsu/ushi.png",
+      "audio": "audio/words/ja_t04_ushi.mp3",
+      "sentence": "うしが もーもー ないてる！",
+      "sentence_audio": "audio/sentences/ja_t04_ushi_s.mp3"
+    },
+    {
+      "id": "ja_t04_buta",
+      "text": "ぶた",
+      "reading": "buta",
+      "vi": "Heo",
+      "image": "images/topics/ja_t04_doubutsu/buta.png",
+      "audio": "audio/words/ja_t04_buta.mp3",
+      "sentence": "ぶたが ぶーぶー いってる！",
+      "sentence_audio": "audio/sentences/ja_t04_buta_s.mp3"
+    },
+    {
+      "id": "ja_t04_uma",
+      "text": "うま",
+      "reading": "uma",
+      "vi": "Ngựa",
+      "image": "images/topics/ja_t04_doubutsu/uma.png",
+      "audio": "audio/words/ja_t04_uma.mp3",
+      "sentence": "うまが パカパカ はしるよ！",
+      "sentence_audio": "audio/sentences/ja_t04_uma_s.mp3"
+    },
+    {
+      "id": "ja_t04_usagi",
+      "text": "うさぎ",
+      "reading": "usagi",
+      "vi": "Thỏ",
+      "image": "images/topics/ja_t04_doubutsu/usagi.png",
+      "audio": "audio/words/ja_t04_usagi.mp3",
+      "sentence": "うさぎが ぴょんぴょん はねる！",
+      "sentence_audio": "audio/sentences/ja_t04_usagi_s.mp3"
+    },
+    {
+      "id": "ja_t04_nezumi",
+      "text": "ねずみ",
+      "reading": "nezumi",
+      "vi": "Chuột",
+      "image": "images/topics/ja_t04_doubutsu/nezumi.png",
+      "audio": "audio/words/ja_t04_nezumi.mp3",
+      "sentence": "ねずみが ちゅーちゅー にげる！",
+      "sentence_audio": "audio/sentences/ja_t04_nezumi_s.mp3"
+    },
+    {
+      "id": "ja_t04_hitsuji",
+      "text": "ひつじ",
+      "reading": "hitsuji",
+      "vi": "Cừu",
+      "image": "images/topics/ja_t04_doubutsu/hitsuji.png",
+      "audio": "audio/words/ja_t04_hitsuji.mp3",
+      "sentence": "ひつじが めーめー ないてる！",
+      "sentence_audio": "audio/sentences/ja_t04_hitsuji_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_kore_nani_inu",
+      "text": "これ なに？ いぬ だよ！",
+      "audio": "audio/sentences/ja_p_kore_nani_inu.mp3",
+      "vi": "Con gì đây? Là con chó đấy!",
+      "pron_vi": "Kô-rê na-ni? I-nư đa-dô!"
+    },
+    {
+      "id": "ja_p_neko_nyaanyaa",
+      "text": "ねこ は にゃーにゃー！",
+      "audio": "audio/sentences/ja_p_neko_nyaanyaa.mp3",
+      "vi": "Con mèo kêu meo meo!",
+      "pron_vi": "Nê-kô oa nha-nha!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t04_doubutsu_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t04_inu",
+        "ja_t04_neko",
+        "ja_t04_tori"
+      ],
+      "sentence": "ja_p_kore_nani_inu",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t04_inu",
+            "ja_t04_neko",
+            "ja_t04_tori"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t04_inu",
+            "ja_t04_neko",
+            "ja_t04_tori"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t04_inu",
+            "ja_t04_neko",
+            "ja_t04_tori"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t04_inu",
+            "ja_t04_neko"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_fly_bird"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t04_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kore_nani_inu"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t04_doubutsu_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t04_sakana",
+        "ja_t04_ahiru",
+        "ja_t04_niwatori"
+      ],
+      "sentence": "ja_p_neko_nyaanyaa",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t04_sakana",
+            "ja_t04_ahiru",
+            "ja_t04_niwatori"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t04_sakana",
+            "ja_t04_ahiru",
+            "ja_t04_niwatori"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t04_sakana",
+            "ja_t04_ahiru",
+            "ja_t04_niwatori"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t04_sakana",
+            "ja_t04_ahiru"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_swim_fish"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t04_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_neko_nyaanyaa"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t04_doubutsu_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t04_ushi",
+        "ja_t04_buta",
+        "ja_t04_uma"
+      ],
+      "sentence": "ja_p_kore_nani_inu",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t04_ushi",
+            "ja_t04_buta",
+            "ja_t04_uma"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t04_ushi",
+            "ja_t04_buta",
+            "ja_t04_uma"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t04_ushi",
+            "ja_t04_buta",
+            "ja_t04_uma"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t04_ushi",
+            "ja_t04_buta"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_fly_bird"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t04_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kore_nani_inu"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t04_doubutsu_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t04_usagi",
+        "ja_t04_nezumi",
+        "ja_t04_hitsuji"
+      ],
+      "sentence": "ja_p_kore_nani_inu",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t04_usagi",
+            "ja_t04_nezumi",
+            "ja_t04_hitsuji"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t04_usagi",
+            "ja_t04_nezumi",
+            "ja_t04_hitsuji"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t04_usagi",
+            "ja_t04_nezumi",
+            "ja_t04_hitsuji"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t04_usagi",
+            "ja_t04_nezumi"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_swim_fish"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t04_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_kore_nani_inu"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_fly_bird",
+      "text": "ことりさんみたいに とぼう！",
+      "image": "images/tpr/cmd_fly_bird.png",
+      "audio": "audio/instructions/ja/ja_cmd_fly_bird.mp3"
+    },
+    {
+      "id": "ja_cmd_swim_fish",
+      "text": "おさかなさんみたいに およごう！",
+      "image": "images/tpr/cmd_swim_fish.png",
+      "audio": "audio/instructions/ja/ja_cmd_swim_fish.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s04_doubutsu",
+    "title": "モモの たのしい まきば",
+    "audio": "audio/songs/ja_s04.mp3",
+    "cover": "images/songs/cover_s04_animals.png",
+    "lyrics": [
+      {
+        "t": 9.2,
+        "text": "モモ の まきば に あつまれ"
+      },
+      {
+        "t": 13.5,
+        "text": "いぬ は わんわん げんき だよ"
+      },
+      {
+        "t": 25.5,
+        "text": "ねこ は にゃーにゃー かわいいね"
+      },
+      {
+        "t": 29.7,
+        "text": "うし は もーもー おおきいね"
+      },
+      {
+        "t": 38.2,
+        "text": "ぶた は ぶーぶー ころころ"
+      },
+      {
+        "t": 42.4,
+        "text": "あひる は がーがー およぐよ"
+      },
+      {
+        "t": 51.1,
+        "text": "ひつじ は めーめー ふわふわ"
+      },
+      {
+        "t": 55.6,
+        "text": "みんな なかよし たのしいね"
+      }
+    ]
+  }
+}

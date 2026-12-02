@@ -1,0 +1,432 @@
+{
+  "id": "ja_t02_iro",
+  "lang": "ja",
+  "level": 1,
+  "order": 2,
+  "title_en": "いろ",
+  "title_vi": "Màu sắc quanh bé",
+  "map_icon": "images/map/island_t02_colors.png",
+  "words": [
+    {
+      "id": "ja_t02_aka",
+      "text": "あか",
+      "reading": "aka",
+      "vi": "Đỏ",
+      "image": "images/topics/ja_t02_iro/aka.png",
+      "audio": "audio/words/ja_t02_aka.mp3",
+      "sentence": "あかい りんご、つやつや！",
+      "sentence_audio": "audio/sentences/ja_t02_aka_s.mp3"
+    },
+    {
+      "id": "ja_t02_ao",
+      "text": "あお",
+      "reading": "ao",
+      "vi": "Xanh dương",
+      "image": "images/topics/ja_t02_iro/ao.png",
+      "audio": "audio/words/ja_t02_ao.mp3",
+      "sentence": "あおい そら、ひろいね！",
+      "sentence_audio": "audio/sentences/ja_t02_ao_s.mp3"
+    },
+    {
+      "id": "ja_t02_kiiro",
+      "text": "きいろ",
+      "reading": "kiiro",
+      "vi": "Vàng",
+      "image": "images/topics/ja_t02_iro/kiiro.png",
+      "audio": "audio/words/ja_t02_kiiro.mp3",
+      "sentence": "きいろい ひよこ、ぴよぴよ！",
+      "sentence_audio": "audio/sentences/ja_t02_kiiro_s.mp3"
+    },
+    {
+      "id": "ja_t02_midori",
+      "text": "みどり",
+      "reading": "midori",
+      "vi": "Xanh lá",
+      "image": "images/topics/ja_t02_iro/midori.png",
+      "audio": "audio/words/ja_t02_midori.mp3",
+      "sentence": "みどりの はっぱ、ゆらゆら！",
+      "sentence_audio": "audio/sentences/ja_t02_midori_s.mp3"
+    },
+    {
+      "id": "ja_t02_orenji",
+      "text": "オレンジ",
+      "reading": "orenji",
+      "vi": "Cam",
+      "image": "images/topics/ja_t02_iro/orenji.png",
+      "audio": "audio/words/ja_t02_orenji.mp3",
+      "sentence": "オレンジの みかん、あまいね！",
+      "sentence_audio": "audio/sentences/ja_t02_orenji_s.mp3"
+    },
+    {
+      "id": "ja_t02_pinku",
+      "text": "ピンク",
+      "reading": "pinku",
+      "vi": "Hồng",
+      "image": "images/topics/ja_t02_iro/pinku.png",
+      "audio": "audio/words/ja_t02_pinku.mp3",
+      "sentence": "ピンクの はな、ふわふわ！",
+      "sentence_audio": "audio/sentences/ja_t02_pinku_s.mp3"
+    },
+    {
+      "id": "ja_t02_murasaki",
+      "text": "むらさき",
+      "reading": "murasaki",
+      "vi": "Tím",
+      "image": "images/topics/ja_t02_iro/murasaki.png",
+      "audio": "audio/words/ja_t02_murasaki.mp3",
+      "sentence": "むらさきの ぶどう、つぶつぶ！",
+      "sentence_audio": "audio/sentences/ja_t02_murasaki_s.mp3"
+    },
+    {
+      "id": "ja_t02_kuro",
+      "text": "くろ",
+      "reading": "kuro",
+      "vi": "Đen",
+      "image": "images/topics/ja_t02_iro/kuro.png",
+      "audio": "audio/words/ja_t02_kuro.mp3",
+      "sentence": "くろい ねこ、にゃーにゃー！",
+      "sentence_audio": "audio/sentences/ja_t02_kuro_s.mp3"
+    },
+    {
+      "id": "ja_t02_shiro",
+      "text": "しろ",
+      "reading": "shiro",
+      "vi": "Trắng",
+      "image": "images/topics/ja_t02_iro/shiro.png",
+      "audio": "audio/words/ja_t02_shiro.mp3",
+      "sentence": "しろい ゆき、ふわふわ！",
+      "sentence_audio": "audio/sentences/ja_t02_shiro_s.mp3"
+    },
+    {
+      "id": "ja_t02_chairo",
+      "text": "ちゃいろ",
+      "reading": "chairo",
+      "vi": "Nâu",
+      "image": "images/topics/ja_t02_iro/chairo.png",
+      "audio": "audio/words/ja_t02_chairo.mp3",
+      "sentence": "ちゃいろい くま、のしのし！",
+      "sentence_audio": "audio/sentences/ja_t02_chairo_s.mp3"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "ja_p_nani_iro_aka",
+      "text": "なにいろ？ あか だよ！",
+      "audio": "audio/sentences/ja_p_nani_iro_aka.mp3",
+      "vi": "Màu gì đây? Màu đỏ đấy!",
+      "pron_vi": "Na-ni i-rô? A-ka đa-dô!"
+    },
+    {
+      "id": "ja_p_ao_ga_suki",
+      "text": "あお が すき！",
+      "audio": "audio/sentences/ja_p_ao_ga_suki.mp3",
+      "vi": "Con thích màu xanh dương!",
+      "pron_vi": "A-ô ga xư-ki!"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ja_t02_iro_l1",
+      "order": 1,
+      "new_words": [
+        "ja_t02_aka",
+        "ja_t02_ao",
+        "ja_t02_kiiro"
+      ],
+      "sentence": "ja_p_nani_iro_aka",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t02_aka",
+            "ja_t02_ao",
+            "ja_t02_kiiro"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t02_aka",
+            "ja_t02_ao",
+            "ja_t02_kiiro"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t02_aka",
+            "ja_t02_ao",
+            "ja_t02_kiiro"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t02_aka",
+            "ja_t02_ao"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t02_1"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_nani_iro_aka"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t02_iro_l2",
+      "order": 2,
+      "new_words": [
+        "ja_t02_midori",
+        "ja_t02_orenji",
+        "ja_t02_pinku"
+      ],
+      "sentence": "ja_p_ao_ga_suki",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t02_midori",
+            "ja_t02_orenji",
+            "ja_t02_pinku"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t02_midori",
+            "ja_t02_orenji",
+            "ja_t02_pinku"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t02_midori",
+            "ja_t02_orenji",
+            "ja_t02_pinku"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t02_midori",
+            "ja_t02_orenji"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t02_2"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ao_ga_suki"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t02_iro_l3",
+      "order": 3,
+      "new_words": [
+        "ja_t02_murasaki",
+        "ja_t02_kuro",
+        "ja_t02_shiro"
+      ],
+      "sentence": "ja_p_nani_iro_aka",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t02_murasaki",
+            "ja_t02_kuro",
+            "ja_t02_shiro"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t02_murasaki",
+            "ja_t02_kuro",
+            "ja_t02_shiro"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t02_murasaki",
+            "ja_t02_kuro",
+            "ja_t02_shiro"
+          ],
+          "pairs": 3
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t02_murasaki",
+            "ja_t02_kuro"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t02_3"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_nani_iro_aka"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    },
+    {
+      "id": "ja_t02_iro_l4",
+      "order": 4,
+      "new_words": [
+        "ja_t02_chairo"
+      ],
+      "sentence": "ja_p_ao_ga_suki",
+      "steps": [
+        {
+          "type": "warmup",
+          "audio": "audio/instructions/ja/warmup_start.mp3"
+        },
+        {
+          "type": "discover",
+          "words": [
+            "ja_t02_chairo"
+          ]
+        },
+        {
+          "type": "tap_find",
+          "words": [
+            "ja_t02_chairo"
+          ],
+          "rounds": 6,
+          "choices": 2
+        },
+        {
+          "type": "memory_match",
+          "words": [
+            "ja_t02_chairo"
+          ],
+          "pairs": 1
+        },
+        {
+          "type": "repeat_record",
+          "words": [
+            "ja_t02_chairo"
+          ]
+        },
+        {
+          "type": "simon_says",
+          "commands": [
+            "ja_cmd_clap_hands"
+          ]
+        },
+        {
+          "type": "celebrate",
+          "sticker": "stk_t02_4"
+        }
+      ],
+      "parent_tip": {
+        "sentences": [
+          "ja_p_ao_ga_suki"
+        ],
+        "activity_vi": "Bố mẹ dùng các từ này trong lúc chơi và sinh hoạt hằng ngày cùng bé."
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ja_cmd_clap_hands",
+      "text": "てを たたこう！",
+      "image": "images/tpr/cmd_clap_hands.png",
+      "audio": "audio/instructions/ja/ja_cmd_clap_hands.mp3"
+    }
+  ],
+  "song": {
+    "id": "ja_s02_iro",
+    "title": "にじの いろ うたおう！",
+    "audio": "audio/songs/ja_s02.mp3",
+    "cover": "images/songs/cover_s02_colors.png",
+    "lyrics": [
+      {
+        "t": 2.4,
+        "text": "あか は りんご まっかな いろ"
+      },
+      {
+        "t": 7,
+        "text": "あお は おそら ひろい いろ"
+      },
+      {
+        "t": 15.2,
+        "text": "きいろ は たいよう ぽかぽか"
+      },
+      {
+        "t": 19.6,
+        "text": "みどり は はっぱ ぐんぐん"
+      },
+      {
+        "t": 24,
+        "text": "オレンジ ピンク かわいいね"
+      },
+      {
+        "t": 28.6,
+        "text": "むらさき ぶどう あまいね"
+      },
+      {
+        "t": 37.1,
+        "text": "しろ と くろ と ちゃいろ だよ"
+      },
+      {
+        "t": 42.5,
+        "text": "キラキラ にじ の いろ うたおう"
+      }
+    ]
+  }
+}
