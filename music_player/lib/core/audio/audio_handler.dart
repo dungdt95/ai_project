@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -10,9 +11,24 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   // Giữ tham chiếu để xoá phần tử mà không phải nạp lại cả hàng đợi.
   ConcatenatingAudioSource? _source;
   var _shuffleOrder = AnchoredShuffleOrder();
+  final _errors = StreamController<String>.broadcast();
+
+  /// Lỗi phát nhạc dạng câu tiếng Việt để UI hiện SnackBar.
+  Stream<String> get errorStream => _errors.stream;
+
+  void reportError(Object e) {
+    debugPrint('Lỗi phát nhạc: $e');
+    _errors.add(describePlayerError(e));
+  }
+
+  /// Đẩy một câu thông báo đã soạn sẵn.
+  void reportMessage(String message) => _errors.add(message);
 
   MusicAudioHandler() {
-    _player.playbackEventStream.listen(_broadcastState);
+    // Lỗi ExoPlayer (file hỏng, không có quyền đọc, codec...) đến qua onError của
+    // playbackEventStream; không nghe thì lỗi bị nuốt và trình phát im lặng.
+    _player.playbackEventStream.listen(_broadcastState,
+        onError: (Object e, StackTrace _) => reportError(e));
     _player.currentIndexStream.listen(_onCurrentIndex);
     _configureSession();
   }
@@ -131,7 +147,14 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   // ── Controls ─────────────────────────────────────────────────────────────────
 
   @override
-  Future<void> play() => _player.play();
+  Future<void> play() async {
+    // Người gọi không await (Future chỉ xong khi pause/stop) nên phải tự bắt lỗi ở đây.
+    try {
+      await _player.play();
+    } catch (e) {
+      reportError(e);
+    }
+  }
 
   @override
   Future<void> pause() => _player.pause();
@@ -252,4 +275,17 @@ class AnchoredShuffleOrder extends DefaultShuffleOrder {
     final pos = indices.indexOf(a) + 1;
     indices.insertAll(pos, List.generate(count, (i) => index + i));
   }
+}
+
+/// Đổi lỗi của just_audio/ExoPlayer sang câu tiếng Việt ngắn (kèm mã để chẩn đoán).
+String describePlayerError(Object e) {
+  if (e is PlayerException) {
+    final detail = e.message ?? '';
+    return 'Không phát được bài hát (mã ${e.code}${detail.isEmpty ? '' : ': $detail'}). '
+        'File có thể bị hỏng, đã bị xoá hoặc app không còn quyền đọc.';
+  }
+  if (e is PlayerInterruptedException) {
+    return 'Việc nạp bài hát bị gián đoạn, vui lòng thử lại.';
+  }
+  return 'Không phát được bài hát: $e';
 }

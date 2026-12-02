@@ -84,6 +84,14 @@ class _HomeShellState extends ConsumerState<_HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Lỗi phát nhạc từ bất kỳ đâu (tự chuyển bài, màn hình khoá...) hiện ở đây.
+    ref.listen<AsyncValue<String>>(playerErrorProvider, (_, next) {
+      final msg = next.valueOrNull;
+      if (msg == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 6)));
+    });
     return Scaffold(
       body: IndexedStack(index: _tab, children: _screens),
       bottomNavigationBar: Column(

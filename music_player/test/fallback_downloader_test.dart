@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/features/youtube/data/audio_downloader.dart';
+import 'package:music_player/features/youtube/data/youtube_repo.dart'
+    show friendlyYoutubeErrorMessage;
 
 class _FakeDownloader implements AudioDownloader {
   _FakeDownloader(this.name, {this.error, this.progress});
@@ -78,11 +80,27 @@ void main() {
     expect(fallback.calls, 0);
   });
 
-  test('cả hai lỗi thì ném lỗi của fallback', () async {
+  test('cả hai lỗi thì ném AllEnginesFailed giữ cả hai lỗi', () async {
     final d = FallbackDownloader(
       _FakeDownloader('p', error: Exception('a')),
       _FakeDownloader('f', error: StateError('b')),
     );
-    await expectLater(_run(d, []), throwsStateError);
+    await expectLater(
+      _run(d, []),
+      throwsA(isA<AllEnginesFailed>()
+          .having((e) => e.primaryError.toString(), 'primary', contains('a'))
+          .having((e) => e.fallbackError, 'fallback', isA<StateError>())),
+    );
+  });
+
+  test('thông báo khi cả hai lỗi nêu tên cả hai engine', () {
+    final msg = friendlyYoutubeErrorMessage(AllEnginesFailed(
+      primaryName: 'yt-dlp',
+      primaryError: Exception('a'),
+      fallbackName: 'youtube_explode',
+      fallbackError: StateError('b'),
+    ));
+    expect(msg, contains('yt-dlp'));
+    expect(msg, contains('youtube_explode'));
   });
 }

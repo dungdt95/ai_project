@@ -13,12 +13,11 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.Collections
 
@@ -40,10 +39,22 @@ class YoutubeDlChannel(private val context: Context) {
     // Các taskId đã bị yêu cầu huỷ: yt-dlp có thể báo lỗi thường thay vì CanceledException.
     private val cancelledTasks: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
 
-    // Init một lần; mọi lệnh khác await kết quả này.
-    private val initJob: Deferred<Unit> = scope.async {
-        YoutubeDL.getInstance().init(context)
-        FFmpeg.getInstance().init(context)
+    // Init tách riêng yt-dlp và FFmpeg, KHÔNG lưu lỗi vĩnh viễn: lần gọi sau thử lại.
+    // FFmpeg chỉ là tuỳ chọn (dùng để convert sang .m4a) — lỗi FFmpeg không được chặn tải.
+    private val initMutex = Mutex()
+    @Volatile private var ytdlReady = false
+    @Volatile private var ffmpegReady = false
+    @Volatile private var ffmpegError: String? = null
+
+    init {
+        // Khởi động sớm ở nền cho lượt tải đầu nhanh hơn; lỗi để lần gọi thật báo.
+        scope.launch {
+            try {
+                awaitInit()
+            } catch (e: Throwable) {
+                if (e is CancellationException) throw e
+            }
+        }
     }
 
     fun register(messenger: BinaryMessenger) {
@@ -59,10 +70,6 @@ class YoutubeDlChannel(private val context: Context) {
         })
     }
 
-    fun dispose() {
-        eventSink = null
-        scope.cancel()
-    }
 
     private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -142,11 +149,16 @@ class YoutubeDlChannel(private val context: Context) {
                 if (cancelledTasks.contains(taskId)) throw IllegalStateException("cancelled")
                 dir.mkdirs()
 
+                val useFfmpeg = ffmpegReady
                 val request = YoutubeDLRequest(url).apply {
                     addOption("--no-playlist")
                     addOption("-f", "bestaudio[ext=m4a]/bestaudio")
-                    addOption("-x")
-                    addOption("--audio-format", "m4a")
+                    // Chỉ convert khi FFmpeg chạy được; không thì giữ nguyên file gốc
+                    // (.m4a nếu có, nếu không .webm/opus — ExoPlayer vẫn phát được).
+                    if (useFfmpeg) {
+                        addOption("-x")
+                        addOption("--audio-format", "m4a")
+                    }
                     addOption("-o", "${dir.absolutePath}/%(title).80B.%(id)s.%(ext)s")
                     addOption("--no-mtime")
                     // --print ngầm bật chế độ yên lặng; --progress giữ lại dòng tiến độ.
@@ -178,9 +190,11 @@ class YoutubeDlChannel(private val context: Context) {
                     postResult { result.error("CANCELLED", "Đã huỷ", null) }
                 } else {
                     Log.w(TAG, "download failed", e)
-                    postResult {
-                        result.error("DOWNLOAD_FAILED", e.message ?: e.javaClass.simpleName, null)
+                    val detail = buildString {
+                        append(lastLines(e.message) ?: e.javaClass.simpleName)
+                        ffmpegError?.let { append(" [FFmpeg: $it]") }
                     }
+                    postResult { result.error("DOWNLOAD_FAILED", detail, null) }
                 }
             } finally {
                 cancelledTasks.remove(taskId)
@@ -207,23 +221,62 @@ class YoutubeDlChannel(private val context: Context) {
             ?.let { return it }
 
         if (videoId == null) return null
+        val audioExt = setOf("m4a", "webm", "opus", "mp3", "aac", "ogg")
         return dir.listFiles { f ->
-            f.isFile && f.name.contains(".$videoId.") && f.name.endsWith(".m4a") &&
+            f.isFile && f.name.contains(".$videoId.") &&
+                f.extension.lowercase() in audioExt &&
                 f.lastModified() >= startedAt - 5_000
         }?.maxByOrNull { it.lastModified() }?.absolutePath
     }
 
-    private class InitFailure(cause: Throwable) :
-        Exception(cause.message ?: "Khởi tạo yt-dlp thất bại", cause)
+    /** Lỗi yt-dlp là cả stderr dài; dòng "ERROR:" cuối mới là lý do thật. */
+    private fun lastLines(message: String?): String? {
+        if (message.isNullOrBlank()) return null
+        val lines = message.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        return lines.lastOrNull { it.startsWith("ERROR") } ?: lines.takeLast(2).joinToString(" | ")
+    }
 
+    // Báo cả lớp lỗi và nguyên nhân gốc: lỗi kiểu ExceptionInInitializerError thường
+    // không có message, chỉ báo "thất bại" thì không chẩn đoán được.
+    private class InitFailure(cause: Throwable) : Exception(describe(cause), cause) {
+        companion object {
+            fun describe(t: Throwable): String {
+                var root = t
+                while (root.cause != null && root.cause !== root) root = root.cause!!
+                val top = "${t.javaClass.simpleName}: ${t.message ?: ""}"
+                return if (root === t) top
+                else "$top <- ${root.javaClass.simpleName}: ${root.message ?: ""}"
+            }
+        }
+    }
+
+    /** Bảo đảm yt-dlp đã init (thử lại nếu lần trước lỗi); FFmpeg thử init kèm, lỗi thì bỏ qua. */
     private suspend fun awaitInit() {
-        try {
-            initJob.await()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Throwable) {
-            Log.w(TAG, "init failed", e)
-            throw InitFailure(e)
+        initMutex.withLock {
+            if (!ytdlReady) {
+                try {
+                    YoutubeDL.getInstance().init(context)
+                    ytdlReady = true
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    Log.w(TAG, "yt-dlp init failed", e)
+                    throw InitFailure(e)
+                }
+            }
+            if (!ffmpegReady) {
+                try {
+                    FFmpeg.getInstance().init(context)
+                    ffmpegReady = true
+                    ffmpegError = null
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    // Không có FFmpeg vẫn tải được: lấy thẳng luồng audio, bỏ bước convert.
+                    ffmpegError = InitFailure.describe(e)
+                    Log.w(TAG, "FFmpeg init failed, tải không convert", e)
+                }
+            }
         }
     }
 

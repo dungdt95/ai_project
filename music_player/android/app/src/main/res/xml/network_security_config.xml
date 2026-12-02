@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- just_audio (StreamAudioSource - "Nghe thử") phát qua proxy HTTP nội bộ 127.0.0.1.
+     Android 9+ chặn cleartext mặc định; chỉ mở cho localhost, internet vẫn bắt buộc HTTPS. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

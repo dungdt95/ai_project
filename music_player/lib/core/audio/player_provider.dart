@@ -203,13 +203,18 @@ class PlayerState {
 
 /// Kết quả [PlayerNotifier.playSong] để UI báo người dùng.
 class PlayResult {
-  const PlayResult({this.skipped = 0, this.selectedMissing = false});
+  const PlayResult({this.skipped = 0, this.selectedMissing = false, this.error});
 
   /// Số bài bị bỏ qua vì file không còn trên máy.
   final int skipped;
 
   /// Bài được chọn mất file nên không phát.
   final bool selectedMissing;
+
+  /// Trình phát không nạp được nguồn (câu tiếng Việt), null nếu ổn.
+  final String? error;
+
+  bool get ok => !selectedMissing && error == null;
 }
 
 /// Kết quả "Phát tiếp theo / Thêm vào hàng đợi" để UI báo người dùng.
@@ -310,9 +315,15 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     _persistEnabled = true;
     state = state.copyWith(
         queue: r.songs, currentIndex: r.index, currentSong: r.songs[r.index]);
-    await _handler.setQueueFromSongs(r.songs, r.index);
+    try {
+      await _handler.setQueueFromSongs(r.songs, r.index);
+    } catch (e) {
+      // Nạp nguồn lỗi (file hỏng, mất quyền đọc...): báo rõ thay vì im lặng.
+      return PlayResult(skipped: r.skipped, error: describePlayerError(e));
+    }
     // Không await: Future của just_audio play() chỉ hoàn tất khi pause/stop,
-    // await ở đây sẽ treo người gọi (UI không mở được NowPlaying).
+    // await ở đây sẽ treo người gọi (UI không mở được NowPlaying). Lỗi khi phát
+    // được handler bắt và đẩy qua errorStream.
     unawaited(_handler.play());
     _persist(position: Duration.zero);
     return PlayResult(skipped: r.skipped);
@@ -432,6 +443,9 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
 
   Future<QueueAddResult> _startWith(Song song) async {
     final r = await playSong([song], 0);
+    // Lỗi nạp nguồn: đẩy qua errorStream để SnackBar toàn cục hiện (menu SongTile
+    // chỉ hiểu QueueAddResult).
+    if (r.error != null) _handler.reportMessage(r.error!);
     return r.selectedMissing ? QueueAddResult.missingFile : QueueAddResult.started;
   }
 
@@ -484,4 +498,9 @@ final playerProvider = StateNotifierProvider<PlayerNotifier, PlayerState>((ref) 
 /// Vị trí phát tách riêng: đổi nhiều lần/giây nên chỉ widget cần mới watch.
 final playerPositionProvider = StreamProvider<Duration>((ref) {
   return ref.watch(audioHandlerProvider).positionStream;
+});
+
+/// Lỗi phát nhạc từ handler (ExoPlayer), để màn gốc hiện SnackBar.
+final playerErrorProvider = StreamProvider<String>((ref) {
+  return ref.watch(audioHandlerProvider).errorStream;
 });

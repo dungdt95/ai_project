@@ -205,13 +205,44 @@ class FallbackDownloader implements AudioDownloader {
       if (cancelled) rethrow;
       debugPrint('${primary.name} lỗi ($e), chuyển sang ${fallback.name}');
       onProgress(0);
-      final path = await fallback.download(videoId,
-          title: title,
-          outputDir: outputDir,
-          onProgress: onProgress,
-          cancelToken: cancelToken);
-      debugPrint('Tải $videoId bằng ${fallback.name}');
-      return path;
+      try {
+        final path = await fallback.download(videoId,
+            title: title,
+            outputDir: outputDir,
+            onProgress: onProgress,
+            cancelToken: cancelToken);
+        debugPrint('Tải $videoId bằng ${fallback.name}');
+        return path;
+      } catch (e2) {
+        final cancelled2 = (cancelToken?.isCancelled ?? false) ||
+            (e2 is DioException && CancelToken.isCancel(e2));
+        if (cancelled2) rethrow;
+        // Không để lỗi của engine dự phòng che mất lý do thật của engine chính.
+        throw AllEnginesFailed(
+            primaryName: primary.name,
+            primaryError: e,
+            fallbackName: fallback.name,
+            fallbackError: e2);
+      }
     }
   }
+}
+
+/// Cả engine chính lẫn dự phòng đều lỗi; giữ cả hai lỗi để báo người dùng.
+class AllEnginesFailed implements Exception {
+  const AllEnginesFailed({
+    required this.primaryName,
+    required this.primaryError,
+    required this.fallbackName,
+    required this.fallbackError,
+  });
+
+  final String primaryName;
+  final Object primaryError;
+  final String fallbackName;
+  final Object fallbackError;
+
+  @override
+  String toString() =>
+      'AllEnginesFailed($primaryName: $primaryError; $fallbackName: $fallbackError)';
 }

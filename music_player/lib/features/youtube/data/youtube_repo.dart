@@ -14,6 +14,11 @@ import 'ytdlp_service.dart';
 /// Turns exceptions from `youtube_explode_dart`/`dio`/`dart:io` into a short
 /// Vietnamese message fit for display, instead of the raw exception dump.
 String friendlyYoutubeErrorMessage(Object error) {
+  if (error is AllEnginesFailed) {
+    return 'Không tải được.\n'
+        '• ${error.primaryName}: ${friendlyYoutubeErrorMessage(error.primaryError)}\n'
+        '• ${error.fallbackName}: ${friendlyYoutubeErrorMessage(error.fallbackError)}';
+  }
   if (error is RequestLimitExceededException) {
     return 'YouTube đang tạm giới hạn do có quá nhiều yêu cầu từ mạng này. '
         'Vui lòng đợi vài phút rồi thử lại.';
@@ -41,15 +46,25 @@ String friendlyYoutubeErrorMessage(Object error) {
     switch (error.code) {
       case 'CANCELLED':
         return 'Đã huỷ tải.';
+      // Kèm chi tiết kỹ thuật (rút gọn) để người dùng chụp màn hình gửi lại khi cần
+      // chẩn đoán. Không khuyên "mở lại app": lỗi init không tự hết khi mở lại.
       case 'INIT_FAILED':
-        return 'Không khởi động được lõi tải (yt-dlp). Vui lòng khởi động lại ứng dụng.';
+        return 'Không khởi động được lõi tải yt-dlp; app sẽ tải bằng engine dự phòng. '
+            'Chi tiết: ${_brief(error.message)}';
       case 'DOWNLOAD_FAILED':
-        return 'Lõi yt-dlp không tải được video này. Hãy thử cập nhật lõi tải hoặc thử lại sau.';
+        return 'Lõi yt-dlp không tải được (hãy thử Cập nhật lõi tải). '
+            'Chi tiết: ${_brief(error.message)}';
       case 'COMMAND_FAILED':
-        return 'Lệnh yt-dlp thất bại. Vui lòng kiểm tra mạng và thử lại.';
+        return 'Lệnh yt-dlp thất bại. Vui lòng kiểm tra mạng và thử lại. '
+            'Chi tiết: ${_brief(error.message)}';
     }
   }
   return 'Đã có lỗi xảy ra, vui lòng thử lại.';
+}
+
+String _brief(String? message) {
+  final m = (message ?? 'không rõ').trim().replaceAll(RegExp(r'\s+'), ' ');
+  return m.length > 160 ? '${m.substring(0, 160)}…' : m;
 }
 
 class YoutubeRepo {
