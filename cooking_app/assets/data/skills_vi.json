@@ -1,0 +1,1010 @@
+{
+ "contentVersion": 1,
+ "levels": [
+  {
+   "id": "level-1",
+   "order": 1,
+   "title": "Cấp 1 · Cơ bản",
+   "description": "Nền tảng của mọi bữa cơm: dùng dao an toàn, sơ chế sạch, nấu cơm, luộc, chiên đơn giản và nêm nếm cho vừa miệng."
+  },
+  {
+   "id": "level-2",
+   "order": 2,
+   "title": "Cấp 2 · Cơm nhà",
+   "description": "Các kỹ thuật làm nên món cơm nhà Việt: kho, xào, nấu canh và pha nước chấm chuẩn vị."
+  },
+  {
+   "id": "level-3",
+   "order": 3,
+   "title": "Cấp 3 · Nâng cao",
+   "description": "Phối hợp cả mâm cơm trong 30 phút, thử món Á đơn giản và làm món ngọt không cần lò nướng."
+  }
+ ],
+ "skills": [
+  {
+   "id": "an-toan-cam-dao",
+   "levelId": "level-1",
+   "order": 1,
+   "title": "An toàn & cầm dao",
+   "summary": "Cầm dao đúng cách, giữ tay an toàn và giữ bếp sạch ngay từ đầu.",
+   "estimatedMinutes": 15,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Phần lớn tai nạn trong bếp đến từ dao trượt và dầu bắn. Cầm dao và đặt tay đúng cách giúp bạn thái nhanh, đều và không bị đứt tay. Giữ thớt, dao sạch cũng ngăn vi khuẩn từ thịt sống lây sang món ăn chín."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Cầm dao kiểu kẹp: ngón cái và ngón trỏ kẹp hai bên lưỡi dao sát cán, ba ngón còn lại ôm lấy cán dao. Cách này kiểm soát lưỡi dao tốt hơn nắm cả bàn tay vào cán.",
+      "Tay giữ thức ăn thu các đầu ngón tay vào trong như móng vuốt, đốt ngón tay làm điểm tựa cho lưỡi dao. Ngón cái giấu phía sau, không đưa ra phía trước.",
+      "Đặt thớt trên khăn ẩm hoặc tấm chống trượt để thớt không xê dịch. Củ tròn (cà chua, khoai) nên cắt đôi rồi úp mặt phẳng xuống thớt trước khi thái.",
+      "Thái bằng cách đưa lưỡi dao đi tới – xuống – về, mũi dao không nhấc khỏi thớt quá cao."
+     ]
+    },
+    {
+     "heading": "An toàn trong bếp",
+     "bullets": [
+      "Dùng dao sắc: dao cùn phải dùng nhiều lực hơn nên dễ trượt và nguy hiểm hơn dao sắc.",
+      "Khi dao rơi, lùi lại và để dao rơi, không đưa tay chụp.",
+      "Đưa dao cho người khác theo hướng cán đưa ra, mũi dao hướng xuống; khi cầm dao đi lại thì hướng mũi dao xuống đất.",
+      "Rửa dao ngay sau khi dùng, không ngâm dao trong chậu nước đục vì không nhìn thấy lưỡi dao.",
+      "Dùng thớt riêng (hoặc rửa sạch bằng xà phòng) cho thịt cá sống và cho rau củ ăn sống, trái cây, đồ đã nấu chín. Rửa tay bằng xà phòng trước khi nấu và sau khi cầm thịt sống.",
+      "Khi chiên xào: lau khô thức ăn trước khi cho vào dầu, giữ trẻ nhỏ tránh xa bếp, quay cán chảo vào trong, không đổ nước vào dầu đang nóng."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Thái khi thớt trượt: luôn kiểm tra thớt chắc rồi mới thái.",
+      "Để ngón tay duỗi thẳng khi giữ thức ăn: hãy gập đầu ngón tay vào trong.",
+      "Dùng một thớt cho tất cả: thịt sống chạm vào rau ăn sống là cách vi khuẩn lây lan phổ biến nhất.",
+      "Thái nhanh khi chưa quen: hãy bắt đầu chậm và đều, tốc độ sẽ đến sau."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Cầm dao kẹp ở gốc lưỡi, ôm cán bằng ba ngón còn lại",
+    "Tay giữ thức ăn gập đầu ngón như móng vuốt, đốt ngón tay làm điểm tựa",
+    "Dao sắc an toàn hơn dao cùn; dao rơi thì tránh ra, không chụp",
+    "Thớt riêng cho thịt cá sống; rửa tay sau khi cầm thịt sống",
+    "Chiên xào: đồ phải khô, không đổ nước vào dầu nóng"
+   ],
+   "practiceRecipeIds": [
+    "builtin-muop-xao-trung"
+   ],
+   "relatedTipIds": [
+    "tip-chien-an-toan",
+    "tip-thai-thit-mong",
+    "tip-so-che-hanh-tay"
+   ]
+  },
+  {
+   "id": "so-che-rau-cu",
+   "levelId": "level-1",
+   "order": 2,
+   "title": "Sơ chế rau củ",
+   "summary": "Rửa sạch, gọt và cắt rau củ đúng kiểu để món xào, canh, luộc ngon hơn.",
+   "estimatedMinutes": 15,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Rau củ rửa chưa kỹ còn đất cát, rửa sai cách thì nhũn hoặc mất vị. Cắt đúng kiểu giúp rau chín đều cùng lúc: miếng to nhỏ lẫn lộn thì miếng nhỏ nát, miếng to vẫn sống."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Nhặt bỏ lá già, phần úa, gốc dập. Rau lá nên rửa cả cọng rồi mới ngắt hoặc cắt.",
+      "Ngâm rau lá trong nước sạch hoặc nước muối loãng khoảng 5 phút cho đất bong ra, rồi rửa lại dưới vòi nước chảy 2–3 lần, vớt lên rổ để ráo.",
+      "Củ quả cứng (cà rốt, khoai, bí): chà rửa vỏ trước, sau đó mới gọt, để không kéo đất vào phần ruột.",
+      "Rau ăn sống phải rửa kỹ hơn: rửa từng lá dưới vòi nước chảy rồi để ráo.",
+      "Để rau ráo nước trước khi xào: giũ nhẹ trong rổ hoặc thấm bằng khăn giấy sạch."
+     ]
+    },
+    {
+     "heading": "Các kiểu cắt thường dùng",
+     "bullets": [
+      "Khúc dài 5–6 cm: rau muống, đậu que, cho món xào và luộc.",
+      "Lát xéo mỏng 0,5 cm: mướp, dưa leo, cà rốt cho món xào, mặt cắt rộng chín nhanh và đẹp.",
+      "Múi cau: cà chua, hành tây cắt múi cho món sốt, xào, canh chua.",
+      "Sợi: gừng, hành tây, cà rốt cắt sợi cho món xào, trộn.",
+      "Hạt lựu: cà rốt, khoai tây khoảng 1 cm cho cháo, súp."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Cắt nhỏ rồi mới rửa hoặc ngâm lâu: rau bị mất vị và nhũn. Hãy rửa trước, cắt sau.",
+      "Xào rau còn ướt: rau tiết nhiều nước, bị luộc thay vì xào.",
+      "Gọt vỏ trước khi rửa: đất bẩn dính sang phần ruột.",
+      "Cắt miếng không đều: món chín không đều."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Rửa rau dưới nước chảy 2–3 lần, rau ăn sống phải rửa kỹ hơn",
+    "Rửa trước khi cắt, không ngâm rau đã cắt nhỏ quá lâu",
+    "Để rau ráo trước khi xào để không ra nước",
+    "Cắt đều miếng để chín cùng lúc",
+    "Xéo, múi cau, khúc, sợi: mỗi kiểu hợp một loại món"
+   ],
+   "practiceRecipeIds": [
+    "builtin-rau-muong-xao-toi"
+   ],
+   "relatedTipIds": [
+    "tip-so-che-rau-ngam-muoi",
+    "tip-boc-vo-toi",
+    "tip-chon-rau-xanh",
+    "tip-bao-quan-rau-la"
+   ]
+  },
+  {
+   "id": "so-che-thit-ca",
+   "levelId": "level-1",
+   "order": 3,
+   "title": "Sơ chế thịt cá (khử mùi)",
+   "summary": "Làm sạch và khử mùi hôi, tanh của thịt cá trước khi nấu.",
+   "estimatedMinutes": 20,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Thịt cá sơ chế không kỹ sẽ hôi, tanh và nước canh đục. Ngoài ra thịt cá sống mang vi khuẩn nên sơ chế cũng là bước giữ an toàn thực phẩm."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Thịt heo: cạo sạch lông còn sót, chà muối hạt khoảng 2 phút rồi rửa lại. Xương và thịt hôi nhiều có thể chần qua nước sôi 3–4 phút rồi rửa sạch.",
+      "Gà: nhặt lông còn sót, chà muối với gừng giã nhỏ khắp mình, trong bụng và cổ rồi rửa sạch. Nên rửa nhẹ trong chậu, tránh xả vòi mạnh làm nước bắn khắp bếp; rửa tay và bồn rửa sau khi xong.",
+      "Cá có vảy: cạo vảy, bỏ mang, mổ bụng bỏ ruột và màng đen trong bụng, rửa sạch với nước lạnh.",
+      "Cá nhớt (cá trê, lươn): bóp với muối hạt và chút giấm hoặc chanh rồi rửa sạch nhiều lần cho hết nhớt.",
+      "Khử mùi bằng cách ướp 10–15 phút với gừng, rượu trắng (tuỳ chọn), sả, hành tím hoặc nước cốt chanh. Cá hợp với gừng và chanh, thịt hợp với hành tím và tiêu."
+     ]
+    },
+    {
+     "heading": "Thái và bảo quản",
+     "bullets": [
+      "Thịt thái ngược thớ để thịt mềm khi ăn.",
+      "Thịt sống để ở ngăn mát trong hộp kín, đặt ngăn dưới cùng để nước không nhỏ xuống thức ăn khác.",
+      "Rã đông trong ngăn mát hoặc ngâm nước lạnh trong túi kín, không để ngoài bàn nhiều giờ.",
+      "Rửa sạch thớt, dao, tay bằng nước xà phòng sau khi xử lý thịt cá sống."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Rửa thịt bằng nước nóng: bề mặt thịt bị săn lại, mùi hôi khó thoát.",
+      "Ngâm thịt quá lâu trong nước: thịt nhạt và mất vị ngọt.",
+      "Quên bỏ màng đen trong bụng cá: kho lên vẫn có vị đắng và tanh.",
+      "Dùng chung dao thớt cho thịt sống và rau ăn sống."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Chà muối hạt rồi rửa nước lạnh để thịt bớt hôi",
+    "Cá: bỏ mang, ruột, màng đen trong bụng; cá nhớt dùng muối với giấm hoặc chanh",
+    "Khử mùi bằng gừng, hành tím, sả, chanh hoặc rượu trước khi nấu",
+    "Rã đông trong ngăn mát, không để ngoài bàn nhiều giờ",
+    "Rửa tay, dao, thớt sau khi xử lý thịt cá sống"
+   ],
+   "practiceRecipeIds": [
+    "builtin-ca-kho-to"
+   ],
+   "relatedTipIds": [
+    "tip-khu-tanh-ca",
+    "tip-so-che-tom",
+    "tip-so-che-long-heo",
+    "tip-ra-dong-an-toan",
+    "tip-chon-ca-tuoi"
+   ]
+  },
+  {
+   "id": "nau-com",
+   "levelId": "level-1",
+   "order": 4,
+   "title": "Nấu cơm ngon",
+   "summary": "Tỉ lệ gạo và nước, vo gạo, ủ cơm để có nồi cơm tơi dẻo.",
+   "estimatedMinutes": 10,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Cơm là nền của bữa ăn Việt. Nhão hay khô đều làm hỏng cả mâm cơm, trong khi cách nấu rất đơn giản nếu nhớ đúng tỉ lệ."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Vo gạo nhẹ tay 2–3 lần đến khi nước gần trong.",
+      "Cho nước theo tỉ lệ gạo : nước khoảng 1 : 1,2 với gạo tẻ thường (300 g gạo cần khoảng 360 ml nước). Gạo mới giảm nước còn khoảng 1 : 1; gạo cũ khô tăng lên khoảng 1 : 1,3.",
+      "Ngâm gạo 15 phút cho hạt nở đều, cơm chín đều và mềm hơn.",
+      "Lau khô đáy thố, bấm nấu. Không mở nắp khi đang nấu.",
+      "Khi nút nhảy, ủ thêm 10 phút rồi xới tơi bằng đũa cả hoặc muỗng."
+     ]
+    },
+    {
+     "heading": "Mẹo tinh chỉnh",
+     "bullets": [
+      "Cơm dẻo thì giảm nước một chút, cơm mềm thì tăng nước một chút (mỗi lần chỉ chỉnh khoảng 30–50 ml).",
+      "Thêm 1 lá dứa hoặc vài giọt dầu ăn vào nồi cho cơm thơm và bóng hạt.",
+      "Cơm thừa cất vào tủ lạnh trong vòng 1–2 giờ và hâm nóng kỹ trước khi ăn lại."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Cơm nhão: nhiều nước hoặc gạo mới mà vẫn cho nước theo tỉ lệ cũ. Lần sau giảm nước.",
+      "Cơm khô, cứng: thiếu nước hoặc không ngâm gạo. Rưới thêm vài thìa nước nóng, đậy nắp ủ 10 phút.",
+      "Cơm nát vì vo mạnh tay hoặc mở nắp giữa chừng.",
+      "Cơm có mùi ôi: gạo cũ hoặc để cơm nguội ngoài nhiệt độ phòng quá lâu."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Tỉ lệ gạo : nước khoảng 1 : 1,2 với gạo tẻ thường",
+    "Gạo mới giảm nước, gạo cũ tăng nước một chút",
+    "Ngâm gạo 15 phút trước khi nấu",
+    "Ủ cơm 10 phút rồi mới xới tơi",
+    "Cơm thừa cất tủ lạnh trong 1–2 giờ, hâm kỹ khi ăn lại"
+   ],
+   "practiceRecipeIds": [
+    "builtin-com-trang"
+   ],
+   "relatedTipIds": [
+    "tip-nau-com-ngon",
+    "tip-chon-gao",
+    "tip-cuu-com-nhao",
+    "tip-bao-quan-com-thua"
+   ]
+  },
+  {
+   "id": "luoc",
+   "levelId": "level-1",
+   "order": 5,
+   "title": "Luộc (rau xanh, trứng, thịt)",
+   "summary": "Luộc rau xanh giòn, trứng đúng độ chín, thịt chín kỹ mà vẫn mềm.",
+   "estimatedMinutes": 15,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Luộc là cách nấu đơn giản nhất nhưng dễ sai: rau nhũn úa, trứng sượng, thịt dai hoặc chưa chín. Mỗi nguyên liệu có một nhịp riêng."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Rau xanh: nước thật nhiều và sôi mạnh, thêm chút muối và dầu ăn. Cho rau vào, nhấn ngập, luộc không đậy nắp 1–2 phút rồi vớt ngay.",
+      "Trứng: hạ trứng vào nước sôi lăn tăn. Lòng đào khoảng 7 phút, chín hẳn khoảng 11 phút (trứng gà cỡ vừa). Ngâm nước lạnh 3 phút cho dễ bóc.",
+      "Thịt: cho vào nước lạnh có gừng, hành, chút muối, đun sôi, vớt bọt rồi hạ lửa nhỏ. Miếng ba chỉ 500 g luộc khoảng 25 phút.",
+      "Kiểm tra thịt chín: xiên đũa chỗ dày nhất, nước chảy ra trong, không còn hồng. Chưa chín thì luộc thêm."
+     ]
+    },
+    {
+     "heading": "Lưu ý an toàn",
+     "bullets": [
+      "Trứng lòng đào chỉ dành cho người lớn khoẻ mạnh. Bà bầu, trẻ nhỏ, người già yếu chỉ nên ăn trứng chín hẳn.",
+      "Thịt heo, thịt gà phải chín kỹ; không ăn thịt còn hồng hoặc nước chảy ra còn đục đỏ.",
+      "Giữ lại nước luộc thịt, gà để nấu canh hoặc cháo."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Rau úa vàng, nhũn: luộc quá lâu hoặc đậy nắp.",
+      "Trứng nứt vỏ: cho trứng lạnh vào nước sôi bùng. Hạ nhẹ vào nước sôi lăn tăn, thêm chút muối.",
+      "Lòng đỏ có viền xám xanh: luộc quá lâu. Hãy hẹn giờ và ngâm lạnh ngay.",
+      "Thịt dai, bở: nước sôi mạnh suốt quá trình luộc. Hãy giữ lửa nhỏ."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Rau: nước nhiều, sôi bùng, không đậy nắp, 1–2 phút",
+    "Trứng lòng đào khoảng 7 phút, chín hẳn khoảng 11 phút, ngâm nước lạnh để dễ bóc",
+    "Thịt: bắt đầu từ nước lạnh, lửa nhỏ, xiên đũa kiểm tra chín",
+    "Trứng lòng đào không cho bà bầu, trẻ nhỏ; thịt heo và gà phải chín kỹ"
+   ],
+   "practiceRecipeIds": [
+    "builtin-rau-luoc",
+    "builtin-trung-luoc",
+    "builtin-thit-luoc"
+   ],
+   "relatedTipIds": [
+    "tip-luoc-rau-xanh",
+    "tip-luoc-trung",
+    "tip-thit-chin-ky"
+   ]
+  },
+  {
+   "id": "chien-trung-ca",
+   "levelId": "level-1",
+   "order": 6,
+   "title": "Chiên trứng & chiên cá",
+   "summary": "Chiên trứng ốp la, trứng chiên xốp và cá giòn không dính chảo.",
+   "estimatedMinutes": 20,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Chiên là món đầu tiên người mới học nấu thường làm, nhưng cũng là món dễ cháy, dính chảo, bắn dầu nhất. Nắm đúng nhiệt độ và thứ tự sẽ giải quyết hầu hết các vấn đề."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Làm nóng chảo trước, rồi cho dầu, đợi dầu nóng mới cho thức ăn. Chảo chống dính chỉ cần lửa vừa.",
+      "Trứng ốp la: đập trứng ra chén trước, trượt nhẹ vào chảo dầu nóng vừa, chiên lửa nhỏ khoảng 3 phút cho lòng trắng đông, lòng đỏ còn mềm.",
+      "Trứng chiên xốp: đánh tan trứng với chút muối và 1 thìa canh nước lọc cho 3 quả. Đổ vào chảo nóng, đảo nhẹ khi vừa đông, gấp lại.",
+      "Cá: lau thật khô, ướp muối, lăn qua bột bắp mỏng, thả vào dầu nóng, chiên một mặt 5 phút rồi mới lật. Chiên thêm lửa nhỏ để chín đến xương."
+     ]
+    },
+    {
+     "heading": "Lưu ý an toàn",
+     "bullets": [
+      "Trứng ốp la lòng đỏ mềm không dành cho bà bầu, trẻ nhỏ, người già yếu: chiên chín hẳn cả hai mặt cho những người này.",
+      "Cá phải chín tới xương: thịt trắng đục, tách ra dễ ở chỗ dày nhất.",
+      "Thả thức ăn vào dầu từ từ, hướng ra xa người; chuẩn bị vung đậy khi dầu bắn; không đổ nước vào dầu nóng."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Trứng dính chảo, rách: chảo chưa đủ nóng hoặc lật quá sớm.",
+      "Trứng cháy cạnh, lòng trắng còn sống: lửa quá to. Hạ lửa nhỏ.",
+      "Cá nát, dính chảo: cá còn ướt, lật sớm hoặc dầu chưa nóng.",
+      "Cá không giòn: không lăn bột, dầu nguội hoặc cho quá nhiều cá cùng lúc."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Làm nóng chảo, rồi mới cho dầu và thức ăn",
+    "Trứng ốp la chiên lửa nhỏ khoảng 3 phút",
+    "Trứng chiên xốp: 1 thìa canh nước cho 3 quả trứng",
+    "Cá phải lau khô, không lật sớm, chiên chín đến xương",
+    "Lòng đỏ chưa chín không dành cho bà bầu, trẻ nhỏ"
+   ],
+   "practiceRecipeIds": [
+    "builtin-banh-mi-op-la",
+    "builtin-ca-chien"
+   ],
+   "relatedTipIds": [
+    "tip-chien-ca-khong-dinh",
+    "tip-chien-an-toan",
+    "tip-khu-tanh-ca"
+   ]
+  },
+  {
+   "id": "nem-nem-co-ban",
+   "levelId": "level-1",
+   "order": 7,
+   "title": "Nêm nếm cơ bản (mặn–ngọt–chua–cay)",
+   "summary": "Nêm từng chút, nếm sau mỗi lần để cân bằng bốn vị.",
+   "estimatedMinutes": 15,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Món ăn ngon không chỉ nhờ nguyên liệu mà còn do vị cân bằng. Người nấu giỏi nêm nếm từng chút một và nếm sau mỗi lần thêm, vì bớt mặn còn khó hơn thêm mặn."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Nêm nhạt trước, thêm dần. Món ăn cạn nước sẽ mặn lên.",
+      "Mỗi lần chỉ thêm một vị với lượng nhỏ (khoảng 1/2 thìa cà phê muối hoặc nước mắm), khuấy đều rồi nếm bằng thìa sạch.",
+      "Thứ tự thường dùng: mặn (nước mắm, muối) → ngọt (đường) → chua (me, chanh, giấm) → cay (ớt, tiêu).",
+      "Nêm vị chua và rau thơm gần cuối để vị không bay hết.",
+      "Món kho nêm khoảng 70% lúc đầu, nêm lại lần cuối khi nước đã sánh. Món canh nêm khi nước đã sôi và gần tắt bếp."
+     ]
+    },
+    {
+     "heading": "Chỉnh khi lệch vị",
+     "bullets": [
+      "Ngọt làm dịu vị mặn và chua; nếu món quá chua, thêm chút đường và nước.",
+      "Nếu món hơi nhạt nhưng không muốn mặn thêm, thử thêm chút chua (vài giọt chanh) hoặc tiêu.",
+      "Món quá mặn: thêm nước hoặc nguyên liệu không mặn (rau, đậu hũ, khoai) và chút đường, không có cách nào làm hết mặn hoàn toàn.",
+      "Để bàn ăn có sẵn nước mắm, chanh, ớt, muối tiêu để mỗi người tự chỉnh theo khẩu vị."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Nêm cả lượng gia vị một lần ngay từ đầu rồi mới nếm.",
+      "Nếm bằng thìa khuấy cả nồi: dùng thìa nếm sạch riêng.",
+      "Nêm khi món đang sôi mạnh: không cảm nhận đúng vị. Hạ lửa nhỏ rồi nếm.",
+      "Chỉ dùng muối: nước mắm, đường, tiêu, hành tỏi phi tạo chiều sâu cho vị."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Nêm nhạt trước, thêm dần, nếm sau mỗi lần",
+    "Thứ tự mặn → ngọt → chua → cay",
+    "Món cạn nước sẽ mặn lên: nêm lần cuối khi sắp tắt bếp",
+    "Quá chua thì thêm chút đường và nước",
+    "Quá mặn: thêm nước hoặc nguyên liệu nhạt, không thể gỡ hết"
+   ],
+   "practiceRecipeIds": [
+    "builtin-trung-xao-ca-chua"
+   ],
+   "relatedTipIds": [
+    "tip-cuu-mon-nhat",
+    "tip-cuu-canh-man",
+    "tip-cuu-canh-chua-ngot",
+    "tip-cuu-mon-cay"
+   ]
+  },
+  {
+   "id": "thang-nuoc-mau-kho",
+   "levelId": "level-2",
+   "order": 1,
+   "title": "Thắng nước màu & kho",
+   "summary": "Thắng đường thành nước màu cánh gián và kho thịt cá đậm đà, nước sánh.",
+   "estimatedMinutes": 25,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Món kho là linh hồn của cơm nhà miền Nam và nhiều gia đình Bắc, Trung. Màu cánh gián đẹp, vị đậm đà đến từ nước màu và lửa nhỏ liu riu, nhưng chỉ cháy một chút là đắng cả nồi."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Cho 1 thìa canh đường (không thêm nước) vào nồi, bật lửa nhỏ. Không khuấy mạnh; đảo nhẹ cho đường tan đều.",
+      "Đường tan chảy, sủi bọt lớn và chuyển màu cánh gián (nâu vàng) thì dừng ngay: chuyển sang bước tiếp theo trong vài giây.",
+      "Cho thịt hoặc cá đã ướp vào, đảo cho thấm màu khoảng 5 phút.",
+      "Đổ nước dừa hoặc nước nóng vào từ từ, đứng xa và nghiêng mặt vì nước sôi bắn mạnh khi gặp đường nóng. Nước vừa ngập thịt.",
+      "Đun sôi, vớt bọt, hạ lửa nhỏ nhất, đậy hé nắp kho liu riu. Kho ba chỉ miếng 3 cm khoảng 40–45 phút, sườn khoảng 30 phút, cá khoảng 30 phút.",
+      "Nêm lại gia vị khi gần xong, mở nắp tăng lửa cho nước sánh, rắc tiêu."
+     ]
+    },
+    {
+     "heading": "Mẹo kho đậm vị",
+     "bullets": [
+      "Màu càng đậm càng dễ đắng: dừng ở màu cánh gián, không đợi màu đen.",
+      "Nước phải ngập thịt khi mới nấu; cá thì ngập khoảng 2/3 để không nát khi kho.",
+      "Cho trứng luộc, ớt, tiêu vào cuối khi nước đã sánh nhẹ.",
+      "Thịt kho để qua đêm trong tủ lạnh thường ngon hơn; hâm lại thật nóng trước khi ăn."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Nước màu đen đắng: để đường cháy. Phải đổ bỏ và làm lại, không cứu được.",
+      "Thịt dai, khô: kho lửa quá lớn hoặc nước cạn sớm. Giữ lửa nhỏ, thêm nước nóng khi cần.",
+      "Nước kho loãng nhạt: chưa đủ thời gian hoặc nhiều nước. Mở nắp, tăng lửa cuối để cạn bớt.",
+      "Đường vón cục khi cho nước lạnh vào: dùng nước nóng hoặc để sôi nhẹ cho đường tan lại."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Đường thắng lửa nhỏ đến màu cánh gián, không để đen",
+    "Đổ nước vào đường nóng từ từ, đứng xa vì nước bắn",
+    "Kho lửa nhỏ, hé nắp, 30–45 phút tuỳ nguyên liệu",
+    "Nêm 70% đầu, nêm lại khi nước sánh",
+    "Nước màu cháy đắng thì phải làm lại"
+   ],
+   "practiceRecipeIds": [
+    "builtin-thit-kho-trung",
+    "builtin-ga-kho-gung",
+    "builtin-suon-rim"
+   ],
+   "relatedTipIds": [
+    "tip-thang-nuoc-mau",
+    "tip-thit-kho-mem",
+    "tip-cuu-nuoc-kho-loang",
+    "tip-cuu-mon-khet"
+   ]
+  },
+  {
+   "id": "xao-rau-gion",
+   "levelId": "level-2",
+   "order": 2,
+   "title": "Xào giòn rau",
+   "summary": "Xào rau lửa lớn, nhanh tay để rau xanh giòn, không ra nước.",
+   "estimatedMinutes": 15,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Rau xào ngon nhờ giòn và giữ màu xanh. Chỉ cần vài phút sai nhiệt hoặc chảo quá đầy là rau ra nước, nhũn và thâm. Nguyên tắc của xào là lửa lớn, nhanh, ít rau mỗi mẻ."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Rau rửa sạch, để thật ráo, cắt đều. Chuẩn bị sẵn tỏi băm và gia vị trước khi bật bếp.",
+      "Đun chảo thật nóng, cho dầu, phi thơm tỏi vài giây (không để cháy).",
+      "Cho rau vào xào lửa lớn, đảo liên tục. Rau lá (rau muống, cải) xào khoảng 2 phút.",
+      "Rau củ cứng (đậu que, cà rốt, súp lơ) cắt mỏng, xào trước hoặc chần sơ 1 phút trước khi xào.",
+      "Nêm vào cuối, đảo đều rồi tắt bếp và dọn ra đĩa ngay."
+     ]
+    },
+    {
+     "heading": "Mẹo giữ giòn",
+     "bullets": [
+      "Mỗi mẻ không quá một nửa chảo; nhiều rau hơn thì xào làm hai mẻ.",
+      "Không đậy nắp khi xào rau xanh, nắp giữ hơi nước làm rau nhũn và thâm.",
+      "Muối làm rau ra nước nên nêm sau cùng, ngay trước khi tắt bếp.",
+      "Rau xào xong nên ăn ngay; để lâu sẽ mềm nhũn và đổi màu."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Rau ra nước: rau còn ướt, lửa nhỏ, nhiều rau trong chảo hoặc nêm muối sớm.",
+      "Rau thâm đen: đậy nắp hoặc xào quá lâu.",
+      "Tỏi cháy đắng: cho tỏi vào dầu quá nóng quá lâu. Phi vài giây rồi cho rau vào ngay.",
+      "Rau mềm nhũn: xào lửa nhỏ, lâu. Hãy xào lửa lớn và nhanh."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Chảo nóng, dầu nóng, rau khô ráo",
+    "Mỗi mẻ không quá một nửa chảo, xào lửa lớn",
+    "Rau củ cứng xào trước hoặc chần sơ, rau lá cho sau",
+    "Nêm muối ở cuối và dọn ngay",
+    "Không đậy nắp khi xào rau xanh"
+   ],
+   "practiceRecipeIds": [
+    "builtin-rau-muong-xao-toi",
+    "builtin-dau-que-xao-thit-bam"
+   ],
+   "relatedTipIds": [
+    "tip-xao-rau-xanh",
+    "tip-cuu-rau-xao-ra-nuoc",
+    "tip-chon-rau-xanh"
+   ]
+  },
+  {
+   "id": "xao-thit-mem",
+   "levelId": "level-2",
+   "order": 3,
+   "title": "Xào thịt mềm (ướp + lửa)",
+   "summary": "Thái ngược thớ, ướp đúng cách và xào lửa lớn để thịt mềm, không dai.",
+   "estimatedMinutes": 20,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Thịt xào dai và khô là lỗi phổ biến nhất của người mới. Ba yếu tố quyết định độ mềm là hướng thái, lớp ướp và lửa xào: thái đúng, ướp đúng và xào nhanh."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Thái thịt mỏng khoảng 3 mm, cắt vuông góc với đường vân thớ thịt (ngược thớ).",
+      "Ướp cho 300 g thịt: khoảng 1 thìa canh nước tương hoặc dầu hào, 1 thìa cà phê bột bắp, chút đường, tiêu, tỏi băm và 1 thìa cà phê dầu ăn. Ướp 15–20 phút.",
+      "Đun chảo thật nóng, cho dầu rồi phi tỏi. Cho thịt vào trải đều, để yên vài giây rồi mới đảo.",
+      "Xào lửa lớn 1–2 phút (bò) rồi múc ra đĩa; xào rau củ; sau cùng cho thịt vào đảo 30 giây và nêm lại.",
+      "Nếu thịt nhiều, xào làm hai mẻ để thịt không ra nước."
+     ]
+    },
+    {
+     "heading": "Lưu ý an toàn và mẹo",
+     "bullets": [
+      "Thịt heo và thịt gà phải xào chín kỹ, không còn hồng ở giữa (xào lâu hơn, khoảng 3–4 phút).",
+      "Thịt bò xào vừa chín tái chỉ dành cho người lớn; bà bầu và trẻ nhỏ nên ăn bò chín kỹ.",
+      "Để thịt trong ngăn đá khoảng 20 phút trước khi thái sẽ giúp thái mỏng và đều dễ hơn."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Thịt dai: thái xuôi thớ, xào quá lâu hoặc lửa nhỏ.",
+      "Thịt ra nước, luộc thay vì xào: chảo nguội hoặc cho quá nhiều thịt một lần.",
+      "Thịt khô, xác: ướp muối quá lâu hoặc xào quá lâu.",
+      "Thịt dính chảo: chảo chưa đủ nóng hoặc đảo ngay khi mới cho vào."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Thái mỏng, ngược thớ thịt",
+    "Ướp nước tương/dầu hào, bột bắp, chút dầu 15–20 phút",
+    "Chảo thật nóng, xào lửa lớn, từng mẻ nhỏ",
+    "Thịt heo và gà phải chín kỹ; bò chín tái chỉ cho người lớn",
+    "Múc thịt ra trước, cho lại sau khi xào rau"
+   ],
+   "practiceRecipeIds": [
+    "builtin-bo-xao-hanh-tay"
+   ],
+   "relatedTipIds": [
+    "tip-xao-thit-mem",
+    "tip-thai-thit-mong",
+    "tip-cuu-thit-dai",
+    "tip-chon-thit-bo"
+   ]
+  },
+  {
+   "id": "canh-rau-nhanh",
+   "levelId": "level-2",
+   "order": 4,
+   "title": "Canh rau nhanh",
+   "summary": "Nấu canh rau trong 15–20 phút: xào thơm, nước sôi mới cho rau.",
+   "estimatedMinutes": 15,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Canh rau là món cơm nhà làm nhanh nhất. Rau chín tới vẫn xanh, ngọt nước; nấu quá lâu rau nhũn và canh có mùi hăng. Thời điểm cho rau quyết định món canh."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Phi thơm hành tím băm với chút dầu, cho thịt bằm hoặc tôm vào xào săn, nêm một ít nước mắm.",
+      "Đổ nước vào, đun sôi, hớt bọt rồi nấu thêm 3 phút cho nước ngọt.",
+      "Chờ nước sôi hẳn rồi mới cho rau vào. Rau lá mềm (rau ngót, rau dền, mồng tơi, cải) nấu 1–2 phút; rau củ cứng (bí xanh, su su, mướp) nấu 5–8 phút.",
+      "Nêm lại gia vị khi rau vừa chín, tắt bếp ngay. Không đậy nắp khi nấu canh rau xanh."
+     ]
+    },
+    {
+     "heading": "Mẹo nhỏ",
+     "bullets": [
+      "Thịt bằm nên xào sơ với hành cho săn rồi mới cho nước, canh trong hơn và không vón cục.",
+      "Hớt bọt kỹ và giữ lửa vừa; đun sôi mạnh lâu làm canh đục.",
+      "Canh rau ăn ngay là ngon nhất, hâm lại nhiều lần rau sẽ nhũn và đổi màu."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Rau nhũn, úa vàng: nấu quá lâu hoặc đậy nắp.",
+      "Canh đục: nước sôi mạnh, không hớt bọt.",
+      "Canh nhạt: nêm quá sớm rồi để rau ra nước. Nêm lại lúc cuối.",
+      "Thịt bằm vón cục: thả thịt vào nước đang sôi mà không khuấy. Hãy xào sơ trước."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Xào thơm hành rồi mới đổ nước",
+    "Nước sôi hẳn mới cho rau",
+    "Rau lá 1–2 phút, rau củ cứng 5–8 phút",
+    "Không đậy nắp khi nấu rau xanh",
+    "Nêm lại lúc rau vừa chín rồi tắt bếp"
+   ],
+   "practiceRecipeIds": [
+    "builtin-canh-rau-ngot-thit-bam",
+    "builtin-canh-bi-xanh-tom",
+    "builtin-canh-ca-chua-trung"
+   ],
+   "relatedTipIds": [
+    "tip-nau-canh-rau",
+    "tip-cuu-canh-man",
+    "tip-so-che-rau-ngam-muoi"
+   ]
+  },
+  {
+   "id": "canh-xuong-ngot",
+   "levelId": "level-2",
+   "order": 5,
+   "title": "Canh xương ngọt nước",
+   "summary": "Chần và hầm xương lửa nhỏ để nước canh trong, ngọt tự nhiên.",
+   "estimatedMinutes": 25,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Nước hầm xương là nền của nhiều món canh, cháo, bún. Xương hầm đúng cách cho nước ngọt tự nhiên, trong, không hôi; hầm sai thì đục và nặng mùi."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Chần xương: cho xương vào nước lạnh, đun sôi 3–4 phút cho bọt và máu nổi lên, đổ nước đi và rửa xương sạch.",
+      "Hầm xương: xương cho vào nồi nước lạnh mới, thêm hành tím nướng hoặc đập dập và gừng. Đun sôi, vớt bọt rồi hạ lửa nhỏ.",
+      "Xương ống heo hầm khoảng 45–60 phút; nồi áp suất khoảng 20 phút sau khi nồi lên áp.",
+      "Cho củ quả (bí đỏ, củ cải, su su, cà rốt) vào lúc xương sắp mềm và nấu cho đến khi củ mềm vừa.",
+      "Nêm muối hoặc nước mắm sau cùng, rắc hành lá và tiêu."
+     ]
+    },
+    {
+     "heading": "Mẹo giữ nước trong",
+     "bullets": [
+      "Giữ lửa nhỏ để nước chỉ sủi lăn tăn: sôi mạnh làm nước đục.",
+      "Nêm gia vị cuối cùng vì nước canh cạn dần và sẽ mặn lên.",
+      "Nước hầm dư để nguội, cất tủ lạnh dùng trong 1–2 ngày, đun sôi lại trước khi dùng."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Canh hôi, nặng mùi: bỏ qua bước chần xương.",
+      "Canh đục: đun sôi mạnh hoặc không hớt bọt.",
+      "Củ quả nát, đục nước: cho vào quá sớm.",
+      "Nước nhạt vị: ít xương, hầm quá ngắn hoặc cho quá nhiều nước."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Chần xương 3–4 phút trước khi hầm",
+    "Hầm lửa nhỏ, hớt bọt để nước trong",
+    "Xương ống heo hầm 45–60 phút (áp suất 20 phút)",
+    "Cho củ sau, nêm muối ở cuối",
+    "Nước hầm dư cất tủ lạnh 1–2 ngày, đun sôi lại trước khi dùng"
+   ],
+   "practiceRecipeIds": [
+    "builtin-canh-xuong-bi-do"
+   ],
+   "relatedTipIds": [
+    "tip-chan-xuong",
+    "tip-nau-canh-ngot-nuoc",
+    "tip-cuu-canh-duc"
+   ]
+  },
+  {
+   "id": "canh-chua",
+   "levelId": "level-2",
+   "order": 6,
+   "title": "Canh chua",
+   "summary": "Cân bằng chua–ngọt–mặn và cho nguyên liệu đúng thứ tự.",
+   "estimatedMinutes": 20,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Canh chua là món cân bằng vị tinh tế nhất của cơm nhà miền Nam: chua của me, thơm, cà chua; ngọt của đường, dứa; mặn của nước mắm. Cho nguyên liệu sai thứ tự thì cá nát, rau nhũn."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Ướp cá với chút nước mắm và tiêu 10 phút. Phi thơm tỏi.",
+      "Đun nước sôi, cho nước me (khoảng 2 thìa canh cho 1,2 lít nước), tỏi phi, dứa và cà chua nấu khoảng 5 phút cho nước chua ngọt.",
+      "Cho cá vào khi nước đang sôi, nấu khoảng 8 phút, không khuấy mạnh để cá không nát.",
+      "Cho rau củ cứng (đậu bắp, bạc hà) trước, rau mềm (giá đỗ, rau thơm) sau cùng.",
+      "Nêm nước mắm và đường cho cân bằng chua–ngọt–mặn, tắt bếp ngay khi sôi lại."
+     ]
+    },
+    {
+     "heading": "Nêm vị",
+     "bullets": [
+      "Nếm trước khi nêm: nước dùng cần chua thanh vừa phải, ngọt dịu, mặn vừa.",
+      "Quá chua thì thêm chút đường và nước; quá nhạt thì thêm nước mắm từng chút.",
+      "Cá phải chín kỹ: thịt trắng đục và tách ra dễ dàng."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Cá nát, tanh: cho cá vào nước chưa sôi hoặc khuấy mạnh.",
+      "Rau nhũn, thâm: cho rau mềm vào sớm hoặc nấu quá lâu.",
+      "Canh quá chua gắt: cho nhiều me hoặc không cân bằng với đường.",
+      "Rau thơm nấu quá lâu bị sạm và mất mùi: cho vào sau cùng."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Nước sôi rồi mới cho cá, không khuấy mạnh",
+    "Cân bằng chua (me) – ngọt (đường, dứa) – mặn (nước mắm)",
+    "Rau cứng cho trước, giá và rau thơm cho sau cùng",
+    "Cá phải chín kỹ",
+    "Nếm trước khi nêm, nêm từng chút"
+   ],
+   "practiceRecipeIds": [
+    "builtin-canh-chua-ca"
+   ],
+   "relatedTipIds": [
+    "tip-cuu-canh-chua-ngot",
+    "tip-chon-ca-chua",
+    "tip-chon-ca-tuoi"
+   ]
+  },
+  {
+   "id": "nuoc-cham-chuan-vi",
+   "levelId": "level-2",
+   "order": 7,
+   "title": "Pha nước chấm chuẩn vị",
+   "summary": "Công thức nền 1 : 1 : 2 rồi biến tấu cho từng món.",
+   "estimatedMinutes": 15,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Một chén nước chấm cân vị làm món ăn đơn giản (thịt luộc, gà luộc, cá chiên, bún) ngon hẳn lên. Với tỉ lệ nền dễ nhớ, bạn không cần công thức mỗi lần pha."
+    },
+    {
+     "heading": "Các bước",
+     "bullets": [
+      "Nền: nước mắm : đường : nước lọc = 1 : 1 : 2 (ví dụ 3 thìa canh nước mắm, 3 thìa canh đường, 6 thìa canh nước).",
+      "Hoà đường với nước cho tan hẳn rồi mới cho nước mắm.",
+      "Thêm nước cốt chanh hoặc giấm (khoảng 2 thìa canh) cho vị chua thanh.",
+      "Tỏi, ớt băm cho vào sau cùng, để 5 phút cho thơm rồi nêm lại."
+     ]
+    },
+    {
+     "heading": "Các biến tấu",
+     "bullets": [
+      "Nước mắm chua ngọt: chấm thịt luộc, chả giò, bún, bánh cuốn.",
+      "Nước mắm gừng: thêm gừng giã nhuyễn, bớt đường, hợp cá chiên, cá hấp, gỏi cuốn.",
+      "Muối tiêu chanh: muối + tiêu + nước cốt chanh + ớt, chấm gà luộc, thịt bò.",
+      "Nước tương tỏi ớt: nước tương + nước lọc + chút đường + tỏi ớt, dùng cho món chay hoặc ai không ăn nước mắm."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Nước chấm quá mặn: thêm nước và chút đường, nêm lại.",
+      "Đường không tan, lợn cợn: dùng nước ấm để hoà trước.",
+      "Chua đắng: để chanh ngâm lâu hoặc vắt cả hạt. Vắt chanh sau cùng, bỏ hạt.",
+      "Nước chấm nhạt vị: nước mắm loãng hoặc tỉ lệ nước quá nhiều. Nêm lại từng chút."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Tỉ lệ nền nước mắm : đường : nước = 1 : 1 : 2",
+    "Hoà tan đường trước khi cho nước mắm",
+    "Cho chanh sau cùng, bỏ hạt để không đắng",
+    "Tỏi ớt cho cuối và để ngấm 5 phút",
+    "Mỗi món một biến tấu: chua ngọt, gừng, muối tiêu chanh"
+   ],
+   "practiceRecipeIds": [
+    "builtin-nuoc-mam-cham"
+   ],
+   "relatedTipIds": [
+    "tip-chon-nuoc-mam",
+    "tip-cuu-mon-nhat",
+    "tip-cuu-mon-cay"
+   ]
+  },
+  {
+   "id": "mam-com-30-phut",
+   "levelId": "level-3",
+   "order": 1,
+   "title": "Mâm cơm 30 phút",
+   "summary": "Phối 1 mặn + 1 canh + 1 rau và làm song song để xong trong 30 phút.",
+   "estimatedMinutes": 30,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Nấu cơm cho cả nhà không phải làm từng món một: nếu nấu lần lượt thì mất cả tiếng và món nguội. Biết sắp xếp thứ tự và làm song song, bạn có đủ mâm cơm trong khoảng 30 phút."
+    },
+    {
+     "heading": "Phối món",
+     "bullets": [
+      "Chọn đủ 3 nhóm: 1 món mặn (đạm: thịt, cá, trứng, đậu hũ), 1 canh, 1 món rau, cộng với cơm.",
+      "Chọn món lệch vị cho cân bằng: món mặn đậm (kho, rim) đi với canh thanh và rau luộc; món mặn nhẹ (trứng, đậu) đi với canh và rau xào.",
+      "Khi chỉ có 30 phút, chọn món mỗi món không quá 20–25 phút: đậu hũ sốt cà chua, trứng đúc thịt, canh rau ngót, rau luộc."
+     ]
+    },
+    {
+     "heading": "Thứ tự làm song song",
+     "bullets": [
+      "Phút 0–2: vo gạo, bật nồi cơm. Đặt nước nấu canh hoặc luộc rau lên bếp.",
+      "Phút 2–10: sơ chế toàn bộ cùng lúc: rửa rau, cắt rau, ướp thịt, băm hành tỏi, đánh trứng.",
+      "Phút 10–22: nấu món mặn (cần nhiều thời gian hơn) trên bếp thứ nhất; nấu canh trên bếp thứ hai hoặc xen kẽ.",
+      "Phút 22–28: luộc hoặc xào rau cuối cùng vì rau cần ăn nóng và giòn.",
+      "Phút 28–30: nêm lại, dọn mâm; cơm ủ xong, xới tơi."
+     ]
+    },
+    {
+     "heading": "Nguyên tắc",
+     "bullets": [
+      "Chuẩn bị sẵn tất cả nguyên liệu trước khi bật bếp.",
+      "Rửa dao và thớt giữa lần dùng cho thịt sống và rau chín.",
+      "Thịt, trứng, cá phải chín kỹ; không vì vội mà bỏ qua kiểm tra chín."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Nấu từng món một: đồ nguội trước khi xong. Hãy làm song song.",
+      "Chọn món nào cũng tốn thời gian (kho + hầm + chiên): hãy chọn một món lâu, hai món nhanh.",
+      "Sơ chế dở dang giữa lúc đang nấu: nên sơ chế xong trước khi bật bếp.",
+      "Xào rau quá sớm: rau nguội, nhũn. Rau luôn làm cuối cùng."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Mâm cơm = cơm + 1 mặn + 1 canh + 1 rau",
+    "Bật nồi cơm và đặt nước trước, rồi sơ chế tất cả",
+    "Món cần nhiều thời gian làm trước, rau xào hoặc luộc làm sau cùng",
+    "Món đậm đi với canh thanh và rau luộc",
+    "Thịt, cá, trứng phải chín kỹ dù đang vội"
+   ],
+   "practiceRecipeIds": [
+    "builtin-dau-hu-sot-ca",
+    "builtin-trung-duc-thit"
+   ],
+   "relatedTipIds": [
+    "tip-thit-chin-ky",
+    "tip-bao-quan-do-an-chin",
+    "tip-bao-quan-thit-song"
+   ]
+  },
+  {
+   "id": "mon-a-don-gian",
+   "levelId": "level-3",
+   "order": 2,
+   "title": "Món Á đơn giản",
+   "summary": "Cơm chiên và bò xào kiểu Hoa: chảo nóng, lửa lớn, đảo nhanh.",
+   "estimatedMinutes": 25,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Món xào kiểu Hoa chín trong vài phút ở lửa lớn nên giữ được độ giòn, thơm nồng đặc trưng. Nắm được hai món cơ bản này là có thể biến tấu thành nhiều món khác."
+    },
+    {
+     "heading": "Cơm chiên",
+     "bullets": [
+      "Cơm chiên nên dùng cơm nguội (để ngăn mát vài tiếng hoặc trải mỏng cho nguội và ráo hơi). Cơm vừa nấu còn ẩm sẽ bết.",
+      "Bóp tơi cơm trước khi chiên. Đánh trứng, thái nhỏ hành lá, băm tỏi.",
+      "Phi tỏi, cho trứng vào đảo tơi khi vừa đông, cho cơm vào đảo lửa lớn 3–4 phút cho khô và săn.",
+      "Nêm nước tương, muối, tiêu; rắc hành lá, đảo thêm 30 giây rồi tắt bếp."
+     ]
+    },
+    {
+     "heading": "Bò xào kiểu Hoa",
+     "bullets": [
+      "Thái bò mỏng ngược thớ, ướp dầu hào, nước tương, bột bắp, đường, tiêu và tỏi băm.",
+      "Chảo thật nóng, xào bò lửa lớn 1–2 phút rồi múc ra đĩa. Xào hành tây 2 phút, rồi cho bò lại đảo 30 giây.",
+      "Mỗi mẻ nhỏ để chảo không nguội; không đậy nắp."
+     ]
+    },
+    {
+     "heading": "Lưu ý an toàn",
+     "bullets": [
+      "Cơm nguội cho cơm chiên cần được bảo quản đúng: cất tủ lạnh trong vòng 1–2 giờ sau khi nấu và dùng trong ngày hôm sau.",
+      "Bò tái chỉ dành cho người lớn; bà bầu và trẻ nhỏ nên ăn bò chín kỹ."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Cơm chiên bết, nhão: dùng cơm còn nóng ẩm hoặc cho quá nhiều dầu và nước tương.",
+      "Cơm chiên nhạt, không thơm: lửa nhỏ. Cần lửa lớn và đảo liên tục.",
+      "Bò dai: thái xuôi thớ hoặc xào quá lâu.",
+      "Món ra nước: nhiều nguyên liệu một lần. Chia nhiều mẻ."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Dùng cơm nguội, bóp tơi trước khi chiên",
+    "Lửa lớn, chảo nóng, đảo nhanh",
+    "Bò thái ngược thớ, ướp bột bắp, xào 1–2 phút rồi múc ra",
+    "Mỗi mẻ nhỏ để chảo không nguội",
+    "Cơm nguội cất tủ lạnh trong 1–2 giờ"
+   ],
+   "practiceRecipeIds": [
+    "builtin-com-chien-trung",
+    "builtin-bo-xao-hanh-tay"
+   ],
+   "relatedTipIds": [
+    "tip-xao-thit-mem",
+    "tip-bao-quan-com-thua",
+    "tip-chon-thit-bo"
+   ]
+  },
+  {
+   "id": "banh-khong-can-lo",
+   "levelId": "level-3",
+   "order": 3,
+   "title": "Bánh không cần lò",
+   "summary": "Bánh flan hấp và chè đậu xanh: món ngọt chỉ cần nồi và bếp.",
+   "estimatedMinutes": 30,
+   "sections": [
+    {
+     "heading": "Vì sao quan trọng",
+     "body": "Không có lò nướng vẫn làm được món ngọt cho cả nhà. Hấp và nấu chè chỉ cần nồi, và cho kết quả mịn mượt nếu giữ lửa nhỏ."
+    },
+    {
+     "heading": "Bánh flan hấp",
+     "bullets": [
+      "Caramel: cho 3 thìa canh đường và 1 thìa canh nước vào nồi nhỏ, đun lửa nhỏ đến màu cánh gián rồi rót ngay vào khuôn.",
+      "Trộn 3 quả trứng gà với 350 ml sữa tươi và 3 thìa canh đường, khuấy nhẹ tay (đánh quá mạnh sinh nhiều bọt khí). Lọc qua rây để hỗn hợp mịn.",
+      "Rót hỗn hợp vào khuôn đã có caramel, vớt hết bọt trên mặt, bọc kín bằng giấy bạc.",
+      "Đặt khuôn vào nồi hấp nước đã sôi, hấp lửa nhỏ khoảng 20 phút (nước chỉ sủi nhẹ). Chọc tăm vào giữa, tăm sạch là chín.",
+      "Để nguội, cho tủ lạnh 2 giờ rồi úp ra đĩa."
+     ]
+    },
+    {
+     "heading": "Chè đậu xanh",
+     "bullets": [
+      "Đậu xanh cà vỏ ngâm khoảng 2 giờ, nấu lửa nhỏ đến khi nhừ (khoảng 30 phút), vớt bọt.",
+      "Cho đường vào sau khi đậu đã mềm vì đường cho sớm làm đậu lâu mềm. Nêm vừa miệng.",
+      "Chè nguội hoặc nóng đều ngon; chè để ngoài không quá vài giờ ở trời nóng, nên cất tủ lạnh."
+     ]
+    },
+    {
+     "heading": "Lỗi hay gặp",
+     "bullets": [
+      "Flan có lỗ tổ ong: lửa hấp quá lớn hoặc không bọc giấy để nước đọng rớt vào. Hãy giữ lửa nhỏ và đậy kín.",
+      "Flan bị sống hoặc lỏng: chưa đủ thời gian hấp. Thử lại bằng tăm; trứng phải chín hoàn toàn.",
+      "Caramel đắng: thắng quá đậm. Dừng ở màu cánh gián.",
+      "Hỗn hợp có bọt: đánh trứng quá mạnh; hãy lọc qua rây và vớt bọt."
+     ]
+    }
+   ],
+   "keyPoints": [
+    "Flan: 3 trứng : 350 ml sữa : 3 thìa canh đường",
+    "Lọc hỗn hợp qua rây, vớt bọt để flan mịn",
+    "Hấp lửa nhỏ, bọc kín khuôn để nước không rớt vào",
+    "Chọc tăm: tăm sạch là chín; trứng phải chín hoàn toàn",
+    "Caramel dừng ở màu cánh gián, không để đen"
+   ],
+   "practiceRecipeIds": [],
+   "relatedTipIds": [
+    "tip-chon-trung",
+    "tip-bao-quan-trung"
+   ]
+  }
+ ]
+}

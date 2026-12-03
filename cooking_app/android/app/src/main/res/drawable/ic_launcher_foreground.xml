@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nồi nấu + hơi nước + ngôi sao AI. Viewport 108 (adaptive icon), nội dung trong vùng an toàn bán kính 33 quanh tâm. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Hơi nước -->
+    <path
+        android:pathData="M44,37 q-3,-2.5 0,-5 q3,-2.5 0,-5 M54,35 q-3,-2.5 0,-5 q3,-2.5 0,-5 M64,37 q-3,-2.5 0,-5 q3,-2.5 0,-5"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <!-- Nắp: núm + vòm -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,40.5 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M37,51 Q54,36 71,51 Z" />
+    <!-- Vành nồi -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30.5,52 H77.5 a2.5,2.5 0 0 1 0,5 H30.5 a2.5,2.5 0 0 1 0,-5 Z" />
+    <!-- Thân nồi + 2 quai -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,59 H75 V68 Q75,79 64,79 H44 Q33,79 33,68 Z M26,60 H33 V65 H26 a2.5,2.5 0 0 1 0,-5 Z M75,60 H82 a2.5,2.5 0 0 1 0,5 H75 Z" />
+    <!-- Ngôi sao AI -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M76,33 Q77,39 82,40 Q77,41 76,47 Q75,41 70,40 Q75,39 76,33 Z" />
+</vector>

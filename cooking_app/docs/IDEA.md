@@ -88,7 +88,7 @@
 
 - **Framework:** Flutter (hỗ trợ Android & iOS từ 1 codebase).
 - **Quản lý trạng thái:** `flutter_riverpod` (gọn nhẹ, dễ mở rộng).
-- **Lưu trữ Offline:** `drift` (SQLite) hoặc `hive` / `isar` — giúp xem công thức và nấu ăn mượt mà ngay cả khi bếp không có Wi-Fi mạnh.
+- **Lưu trữ Offline:** `sqflite` (đã chốt ở PLAN v2) — giúp xem công thức và nấu ăn mượt mà ngay cả khi bếp không có Wi-Fi mạnh.
 - **Tích hợp AI:** **Google Gemini API** (Multimodal):
   - Nhận diện ảnh tủ lạnh / nguyên liệu / thành phẩm.
   - Trả về công thức dạng JSON có cấu trúc (Structured Output) để app render thẳng thành các bước có hẹn giờ.
@@ -133,6 +133,8 @@ CookingLog (Nhật ký bếp)
 ---
 
 ## 7. Bước tiếp theo để bắt đầu
+
+> Đã cụ thể hóa trong [PLAN.md](./PLAN.md) v2 (milestone M0–M4). Quyết định kỹ thuật và mô hình dữ liệu chuẩn xem PLAN §0 và §3 — mục 5–6 ở trên chỉ là phác thảo ban đầu (đã đổi: chốt `sqflite`, API key do người dùng nhập trong app thay vì nhúng vào APK, giọng nói kiểu bấm-để-nói, calo/ảnh món dời sau MVP).
 
 1. Chốt **Phase 1 (MVP)** gồm các màn hình cần làm trước.
 2. Tạo project Flutter trong thư mục `cooking_app`.
