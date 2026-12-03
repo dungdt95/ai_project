@@ -14,7 +14,11 @@ abstract final class AppConfig {
   static const String geminiLiveWebSocketBaseUrl =
       'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
   static const String geminiLiveModel =
-      'gemini-2.5-flash-native-audio-preview';
+      'gemini-2.5-flash-native-audio-latest';
+  static const List<String> geminiLiveFallbackModels = [
+    'gemini-2.5-flash-native-audio-latest',
+    'gemini-2.5-flash-native-audio-preview-12-2025',
+  ];
 
   static const Duration uploadTimeout = Duration(minutes: 5);
   static const Duration analyzeTimeout = Duration(minutes: 3);
