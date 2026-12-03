@@ -8,6 +8,8 @@ class ParsedChapter {
     this.driveFileId = '',
     this.contentHash = '',
     this.driveModified = '',
+    this.downloaded = true,
+    this.driveIsDoc = false,
   });
 
   final int number;
@@ -18,6 +20,8 @@ class ParsedChapter {
   final String driveFileId;
   final String contentHash;
   final String driveModified;
+  final bool downloaded;
+  final bool driveIsDoc;
 
   int get wordCount =>
       content.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;

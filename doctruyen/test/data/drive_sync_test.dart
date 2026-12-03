@@ -294,7 +294,7 @@ void main() {
         },
       ),
     );
-    await Migrations.run(file, 1, 2);
+    await Migrations.run(file, 1, 3);
     final rows = await file.query('books');
     expect(rows.single['drive_folder_id'], '');
     expect(rows.single['drive_synced_at'], isNull);
@@ -307,6 +307,8 @@ void main() {
     });
     final c = await file.query('chapters');
     expect(c.single['content_hash'], '');
+    expect(c.single['downloaded'], 1);
+    expect(c.single['drive_is_doc'], 0);
     await file.close();
   });
 }

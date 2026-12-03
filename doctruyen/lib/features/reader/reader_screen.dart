@@ -8,11 +8,14 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/data_providers.dart';
+import '../../domain/ai/story_bible.dart';
 import '../../domain/models/book.dart';
 import '../../domain/models/reading_settings.dart';
 import '../../domain/text/markdown_lite.dart';
 import '../../domain/text/paragraph.dart';
 import '../../services/tts_audio_handler.dart';
+import '../ai/ai_bible_sheet.dart';
+import '../ai/ai_write_chapter_screen.dart';
 import '../drive/drive_provider.dart';
 import '../drive/drive_ui.dart';
 import '../settings/settings_provider.dart';
@@ -47,7 +50,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   List<StoryParagraph> _paras = const [];
   Set<int> _bookmarked = <int>{};
   bool _loading = true;
+  String _loadingMessage = '';
   String? _error;
+  VoidCallback? _retryAction;
   bool _showBars = true;
 
   final ValueNotifier<int> _current = ValueNotifier<int>(0);
@@ -113,13 +118,26 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         });
         return;
       }
-      final chapters = await repo.listChapters(widget.bookId);
+      var chapters = await repo.listChapters(widget.bookId);
       final arcs = await repo.listArcs(widget.bookId);
+      if (chapters.isEmpty && book.isDrive) {
+        if (mounted) {
+          setState(() {
+            _book = book;
+            _loading = true;
+            _loadingMessage = 'Đang tải mục lục từ Google Drive...';
+            _error = null;
+          });
+        }
+        await ref.read(driveSyncServiceProvider).syncBookIndex(book);
+        chapters = await repo.listChapters(widget.bookId);
+      }
       if (chapters.isEmpty) {
         setState(() {
           _book = book;
           _loading = false;
           _error = 'Truyện chưa có chương nào.';
+          _retryAction = book.isDrive ? () => unawaited(_bootstrap()) : null;
         });
         return;
       }
@@ -146,6 +164,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         setState(() {
           _loading = false;
           _error = 'Lỗi mở truyện: $e';
+          _retryAction = () => unawaited(_bootstrap());
         });
       }
     }
@@ -153,8 +172,32 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 
   Future<void> _openChapter(int chapterId, int paragraph) async {
     final repo = ref.read(libraryRepositoryProvider);
-    final chapter = await repo.getChapter(chapterId);
+    var chapter = await repo.getChapter(chapterId);
     if (chapter == null || !mounted) return;
+    if (!chapter.info.downloaded && chapter.info.driveFileId.isNotEmpty) {
+      setState(() {
+        _chapter = chapter!.info;
+        _loading = true;
+        _loadingMessage = 'Đang tải ${chapter.info.title}...';
+        _error = null;
+      });
+      try {
+        chapter = await ref
+            .read(driveSyncServiceProvider)
+            .ensureChapterDownloaded(chapter.info);
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _loading = false;
+            _error = 'Không tải được chương: $e';
+            _retryAction = () => unawaited(_openChapter(chapterId, paragraph));
+          });
+        }
+        return;
+      }
+      if (chapter == null || !mounted) return;
+      unawaited(_refreshChapterList());
+    }
     final paras = MarkdownLite.parseChapter(chapter.title, chapter.content);
     final marks = (await repo.bookmarks(widget.bookId))
         .where((b) => b.chapterId == chapterId)
@@ -163,18 +206,31 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (!mounted) return;
     final p = paragraph.clamp(0, paras.length - 1);
     setState(() {
-      _chapter = chapter.info;
+      _chapter = chapter!.info;
       _paras = paras;
       _bookmarked = marks;
       _finishedMarked = chapter.info.finished;
       _loading = false;
+      _loadingMessage = '';
       _error = null;
+      _retryAction = null;
       _userMoved = false;
       _scroll = ItemScrollController();
       _pagesKey = '';
     });
     _current.value = p;
     _scheduleSave();
+    if (_book?.isDrive ?? false) {
+      final num = chapter.info.number;
+      unawaited(
+        ref
+            .read(driveSyncServiceProvider)
+            .prefetchAround(widget.bookId, num, count: 4)
+            .then((_) {
+              if (mounted) unawaited(_refreshChapterList());
+            }),
+      );
+    }
   }
 
   // ───────────────────────── vị trí & lưu ─────────────────────────
@@ -276,8 +332,62 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   Future<void> _syncDrive() async {
     final book = _book;
     if (book == null) return;
-    final report = await DriveUi.syncNow(context, ref, book);
+    final report = await DriveUi.syncIndexNow(context, ref, book);
     if (report != null && mounted) await _refreshChapterList();
+  }
+
+  Future<void> _downloadOffline() async {
+    final book = _book;
+    if (book == null) return;
+    final report = await DriveUi.downloadOffline(
+      context,
+      ref,
+      book,
+      fromChapterNumber: _chapter?.number,
+    );
+    if (report != null && mounted) await _refreshChapterList();
+  }
+
+  Future<void> _writeNextWithAi() async {
+    await _saveNow();
+    if (!mounted) return;
+    final newChapterId = await Navigator.of(context).push<int>(
+      MaterialPageRoute(
+        builder: (_) => AiWriteChapterScreen(
+          bookId: widget.bookId,
+          openReaderOnSave: false,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    final freshBook = await ref
+        .read(libraryRepositoryProvider)
+        .getBook(widget.bookId);
+    if (freshBook != null && mounted) _book = freshBook;
+    await _refreshChapterList();
+    if (newChapterId != null && mounted) {
+      await _openChapter(newChapterId, 0);
+    }
+  }
+
+  Future<void> _openStoryBible() async {
+    final book = _book;
+    if (book == null) return;
+    final edited = await showStoryBibleSheet(
+      context,
+      bookTitle: book.title,
+      bible: StoryBible.parse(book.aiContext),
+      style: book.aiStyle,
+    );
+    if (edited == null || !mounted) return;
+    final repo = ref.read(libraryRepositoryProvider);
+    await repo.updateAiMeta(
+      book.id,
+      aiContext: edited.bible.toJsonString(),
+      aiStyle: edited.style,
+    );
+    final fresh = await repo.getBook(book.id);
+    if (fresh != null && mounted) setState(() => _book = fresh);
   }
 
   Future<void> _refreshChapterList() async {
@@ -637,15 +747,48 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       );
 
   Widget _body(ReadingSettings settings, ReaderPalette pal, TtsUiState? tts) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            if (_loadingMessage.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  _loadingMessage,
+                  style: TextStyle(color: pal.muted),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     if (_error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            _error!,
-            style: TextStyle(color: pal.text),
-            textAlign: TextAlign.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _error!,
+                style: TextStyle(color: pal.text),
+                textAlign: TextAlign.center,
+              ),
+              if (_retryAction != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _retryAction,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Thử lại'),
+                ),
+              ],
+            ],
           ),
         ),
       );
@@ -798,14 +941,41 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           icon: const Icon(Icons.text_fields),
           onPressed: () => showReaderSettingsSheet(context),
         ),
-        if (_book?.isDrive ?? false)
-          PopupMenuButton<String>(
-            tooltip: 'Thêm',
-            onSelected: (_) => unawaited(_syncDrive()),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'drive', child: Text('Cập nhật từ Drive')),
-            ],
-          ),
+        PopupMenuButton<String>(
+          tooltip: 'Thêm',
+          onSelected: (v) {
+            switch (v) {
+              case 'drive':
+                unawaited(_syncDrive());
+              case 'offline':
+                unawaited(_downloadOffline());
+              case 'ai_write':
+                unawaited(_writeNextWithAi());
+              case 'ai_bible':
+                unawaited(_openStoryBible());
+            }
+          },
+          itemBuilder: (_) => [
+            if (_book?.isDrive ?? false)
+              const PopupMenuItem(
+                value: 'drive',
+                child: Text('Cập nhật mục lục'),
+              ),
+            if (_book?.isDrive ?? false)
+              const PopupMenuItem(
+                value: 'offline',
+                child: Text('Tải đọc offline'),
+              ),
+            const PopupMenuItem(
+              value: 'ai_write',
+              child: Text('Viết tiếp bằng AI'),
+            ),
+            const PopupMenuItem(
+              value: 'ai_bible',
+              child: Text('Hồ sơ truyện (Bối cảnh · Nhân vật)'),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -915,8 +1085,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
               icon: const Icon(Icons.skip_next),
               label: const Text('Chương tiếp theo'),
             )
-          else
+          else ...[
             Text('Đã đến chương mới nhất.', style: TextStyle(color: pal.muted)),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _writeNextWithAi,
+              icon: const Icon(Icons.auto_awesome),
+              label: const Text('Viết tiếp chương mới bằng AI'),
+            ),
+          ],
         ],
       ),
     );

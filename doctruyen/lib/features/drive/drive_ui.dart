@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/drive/drive_models.dart';
 import '../../domain/models/book.dart';
 import '../../services/drive_sync_service.dart';
+import '../library/library_provider.dart';
 import 'drive_provider.dart';
 
 /// Giao diện đồng bộ từ Google Drive.
@@ -60,6 +61,110 @@ class DriveUi {
     return problems.isEmpty
         ? '$head.'
         : '$head. ${problems.join(', ')}, sẽ thử lại lần sau.';
+  }
+
+  /// Cập nhật mục lục nhanh (chỉ lấy danh sách chương mới, không tải nội dung).
+  static Future<DriveIndexReport?> syncIndexNow(
+    BuildContext context,
+    WidgetRef ref,
+    Book book,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Đang kiểm tra chương mới...'),
+          duration: Duration(seconds: 15),
+        ),
+      );
+    try {
+      final report = await ref
+          .read(driveUpdatesProvider.notifier)
+          .syncIndex(book);
+      _show(messenger, indexMessage(report));
+      return report;
+    } on DriveCancelledException {
+      _show(messenger, 'Đã hủy cập nhật.');
+    } on DriveException catch (e) {
+      _show(messenger, e.message);
+    } catch (e) {
+      _show(messenger, 'Cập nhật thất bại: $e');
+    }
+    return null;
+  }
+
+  static String indexMessage(DriveIndexReport r) {
+    if (r.nothingChanged) {
+      return r.failedUpdates > 0
+          ? 'Không có chương mới (${r.failedUpdates} chương lỗi, thử lại sau).'
+          : 'Mục lục đã là bản mới nhất.';
+    }
+    final parts = <String>[
+      if (r.addedStubs > 0) 'thêm ${r.addedStubs} chương mới vào mục lục',
+      if (r.updatedDownloaded > 0) 'cập nhật ${r.updatedDownloaded} chương',
+    ];
+    final failed = r.failedUpdates > 0 ? ' (${r.failedUpdates} chương lỗi)' : '';
+    return 'Đã ${parts.join(', ')}$failed.';
+  }
+
+  /// Tải toàn bộ chương chưa tải của truyện để đọc offline (lưu từng chương
+  /// nên hủy giữa chừng vẫn giữ các chương đã tải).
+  static Future<DriveOfflineReport?> downloadOffline(
+    BuildContext context,
+    WidgetRef ref,
+    Book book, {
+    int? fromChapterNumber,
+    int? limit,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final progress = ValueNotifier<(int, int)>((0, 0));
+    final cancel = CancelToken();
+    final dialog = _showProgress(
+      context,
+      progress,
+      cancel,
+      title: 'Tải đọc offline',
+    );
+    try {
+      final report = await ref
+          .read(driveUpdatesProvider.notifier)
+          .downloadOffline(
+            book,
+            fromChapterNumber: fromChapterNumber,
+            limit: limit,
+            cancel: cancel,
+            onProgress: (d, t) => progress.value = (d, t),
+          );
+      _show(messenger, offlineMessage(report));
+      return report;
+    } on DriveCancelledException {
+      // Đã lưu các chương tải được trước khi hủy -> làm mới thư viện.
+      await ref.read(libraryProvider.notifier).refresh();
+      _show(messenger, 'Đã dừng tải. Các chương đã tải xong vẫn được giữ lại.');
+    } on DriveException catch (e) {
+      _show(messenger, e.message);
+    } catch (e) {
+      _show(messenger, 'Tải offline thất bại: $e');
+    } finally {
+      await dialog();
+      progress.dispose();
+    }
+    return null;
+  }
+
+  static String offlineMessage(DriveOfflineReport r) {
+    if (r.downloaded == 0 && r.updated == 0) {
+      return r.failed > 0
+          ? 'Chưa tải thêm được chương nào (${r.failed} chương lỗi).'
+          : 'Tất cả chương đã được tải sẵn để đọc offline.';
+    }
+    final parts = <String>[
+      if (r.downloaded > 0) 'tải ${r.downloaded} chương',
+      if (r.updated > 0) 'cập nhật ${r.updated} chương',
+    ];
+    final failed = r.failed > 0 ? ' (${r.failed} chương lỗi)' : '';
+    return 'Đã ${parts.join(', ')} để đọc offline$failed.';
   }
 
   /// "Cập nhật từ Drive": đồng bộ ngay và báo kết quả.
@@ -135,8 +240,9 @@ class DriveUi {
   static Future<void> Function() _showProgress(
     BuildContext context,
     ValueNotifier<(int, int)> progress,
-    CancelToken cancel,
-  ) {
+    CancelToken cancel, {
+    String title = 'Google Drive',
+  }) {
     final navigator = Navigator.of(context, rootNavigator: true);
     var open = true;
     unawaited(
@@ -147,7 +253,7 @@ class DriveUi {
         builder: (ctx) => PopScope(
           canPop: false,
           child: AlertDialog(
-            title: const Text('Google Drive'),
+            title: Text(title),
             content: ValueListenableBuilder<(int, int)>(
               valueListenable: progress,
               builder: (_, p, _) {

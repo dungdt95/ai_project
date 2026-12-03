@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/activity_tracker.dart';
+import '../services/backup_service.dart';
 import '../services/import_service.dart';
 import '../services/system_channel.dart';
 import '../services/tts_audio_handler.dart';
@@ -56,4 +57,11 @@ final statsRepositoryProvider = Provider<StatsRepository>(
 
 final importServiceProvider = Provider<ImportService>(
   (ref) => ImportService(ref.watch(libraryRepositoryProvider)),
+);
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(
+    ref.watch(databaseProvider),
+    ref.watch(sharedPreferencesProvider),
+  ),
 );

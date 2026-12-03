@@ -4,7 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/format.dart';
+import '../../data/data_providers.dart';
+import '../../domain/ai/story_bible.dart';
 import '../../domain/models/book.dart';
+import '../ai/ai_bible_sheet.dart';
+import '../ai/ai_new_book_screen.dart';
+import '../ai/ai_settings_sheet.dart';
+import '../ai/ai_write_chapter_screen.dart';
+import '../backup/backup_sheet.dart';
 import '../drive/drive_provider.dart';
 import '../drive/drive_ui.dart';
 import '../import/import_controller.dart';
@@ -63,10 +70,46 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   }
 
   Future<void> _openBook(Book book) async {
+    if (book.isAi && book.chapterCount == 0) {
+      await _openAiWriter(book);
+      return;
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => ReaderScreen(bookId: book.id)),
     );
     if (mounted) await ref.read(libraryProvider.notifier).refresh();
+  }
+
+  Future<void> _openAiNewBook() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const AiNewBookScreen()),
+    );
+    if (mounted) await ref.read(libraryProvider.notifier).refresh();
+  }
+
+  Future<void> _openAiWriter(Book book) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => AiWriteChapterScreen(bookId: book.id)),
+    );
+    if (mounted) await ref.read(libraryProvider.notifier).refresh();
+  }
+
+  Future<void> _editStoryBible(Book book) async {
+    final edited = await showStoryBibleSheet(
+      context,
+      bookTitle: book.title,
+      bible: StoryBible.parse(book.aiContext),
+      style: book.aiStyle,
+    );
+    if (edited == null || !mounted) return;
+    await ref
+        .read(libraryRepositoryProvider)
+        .updateAiMeta(
+          book.id,
+          aiContext: edited.bible.toJsonString(),
+          aiStyle: edited.style,
+        );
+    await ref.read(libraryProvider.notifier).refresh();
   }
 
   /// Kéo để làm mới = bấm "Cập nhật": đồng bộ kỹ với thư mục Drive chung.
@@ -80,7 +123,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
 
   Future<void> _onBookMenu(Book book, String action) async {
     if (action == 'drive') {
-      await DriveUi.syncNow(context, ref, book);
+      await DriveUi.syncIndexNow(context, ref, book);
+    } else if (action == 'offline') {
+      await DriveUi.downloadOffline(context, ref, book);
+    } else if (action == 'ai_write') {
+      await _openAiWriter(book);
+    } else if (action == 'ai_bible') {
+      await _editStoryBible(book);
     } else {
       await _confirmDelete(book);
     }
@@ -114,6 +163,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     await ref.read(libraryProvider.notifier).delete(book.id);
   }
 
+  String _bookSubtitle(Book b, DateTime now) {
+    if (b.isDrive && b.chapterCount == 0) {
+      return 'Chạm để mở mục lục · Google Drive';
+    }
+    if (b.isAi && b.chapterCount == 0) {
+      return 'Chạm để viết Chương 1 · Gemini AI';
+    }
+    final pct = '${(b.progress * 100).round()}%';
+    final chap = b.isDrive && b.downloadedCount < b.chapterCount
+        ? '${b.chapterCount} chương (đã tải ${b.downloadedCount})'
+        : '${b.chapterCount} chương';
+    return '$pct · $chap · ${Fmt.relative(b.lastReadAt, now)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final books = ref.watch(visibleBooksProvider);
@@ -140,6 +203,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         bottom: sync.running ? _SyncProgressBar(state: sync) : null,
         actions: [
           IconButton(
+            tooltip: 'Tạo truyện mới bằng AI',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: _openAiNewBook,
+          ),
+          IconButton(
             tooltip: sync.running ? 'Đang cập nhật...' : 'Cập nhật truyện',
             icon: const Icon(Icons.sync),
             onPressed: sync.running ? null : () => _syncLibrary(manual: true),
@@ -162,6 +230,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   );
                 case 'tts':
                   showTtsSettingsSheet(context);
+                case 'ai_settings':
+                  showAiSettingsSheet(context);
+                case 'backup':
+                  showBackupSheet(context);
                 case 'restore':
                   unawaited(_restoreHidden());
               }
@@ -180,6 +252,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               const PopupMenuDivider(),
               const PopupMenuItem(value: 'stats', child: Text('Thống kê đọc')),
               const PopupMenuItem(value: 'tts', child: Text('Giọng đọc (TTS)')),
+              const PopupMenuItem(
+                value: 'ai_settings',
+                child: Text('Cài đặt AI (Gemini)'),
+              ),
+              const PopupMenuItem(
+                value: 'backup',
+                child: Text('Sao lưu & Phục hồi (Drive)'),
+              ),
               if (hiddenCount > 0)
                 PopupMenuItem(
                   value: 'restore',
@@ -235,6 +315,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                                 TextSpan(
                                   children: [
                                     TextSpan(text: b.title),
+                                    if (b.isAi)
+                                      const WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: Padding(
+                                          padding: EdgeInsets.only(left: 6),
+                                          child: _AiBadge(),
+                                        ),
+                                      ),
                                     if (updates.containsKey(b.id))
                                       WidgetSpan(
                                         alignment: PlaceholderAlignment.middle,
@@ -267,7 +355,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${(b.progress * 100).round()}% · ${b.chapterCount} chương · ${Fmt.relative(b.lastReadAt, now)}',
+                                _bookSubtitle(b, now),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
@@ -280,8 +368,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                             if (b.isDrive)
                               const PopupMenuItem(
                                 value: 'drive',
-                                child: Text('Cập nhật từ Drive'),
+                                child: Text('Cập nhật mục lục'),
                               ),
+                            if (b.isDrive && !b.isFullyDownloaded)
+                              const PopupMenuItem(
+                                value: 'offline',
+                                child: Text('Tải đọc offline'),
+                              ),
+                            const PopupMenuItem(
+                              value: 'ai_write',
+                              child: Text('Viết tiếp bằng AI'),
+                            ),
+                            const PopupMenuItem(
+                              value: 'ai_bible',
+                              child: Text('Hồ sơ truyện (Bối cảnh · Nhân vật)'),
+                            ),
                             const PopupMenuItem(
                               value: 'delete',
                               child: Text('Xóa truyện'),
@@ -296,6 +397,30 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _AiBadge extends StatelessWidget {
+  const _AiBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        'AI',
+        style: TextStyle(
+          color: scheme.onTertiaryContainer,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

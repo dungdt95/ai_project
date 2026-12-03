@@ -68,6 +68,43 @@ class DriveUpdatesNotifier extends Notifier<Map<int, DriveCheck>> {
     await Future.wait(books.map((b) => check(b, force: force)));
   }
 
+  /// Đồng bộ mục lục nhanh (không tải toàn bộ chương chưa đọc).
+  Future<DriveIndexReport> syncIndex(
+    Book book, {
+    CancelToken? cancel,
+  }) async {
+    final report = await ref
+        .read(driveSyncServiceProvider)
+        .syncBookIndex(book, cancel: cancel);
+    _lastCheck[book.id] = DateTime.now();
+    state = {...state}..remove(book.id);
+    await ref.read(libraryProvider.notifier).refresh();
+    return report;
+  }
+
+  /// Tải toàn bộ chương chưa tải của truyện để đọc offline.
+  Future<DriveOfflineReport> downloadOffline(
+    Book book, {
+    int? fromChapterNumber,
+    int? limit,
+    DriveProgress? onProgress,
+    CancelToken? cancel,
+  }) async {
+    final report = await ref
+        .read(driveSyncServiceProvider)
+        .downloadOffline(
+          book,
+          fromChapterNumber: fromChapterNumber,
+          limit: limit,
+          onProgress: onProgress,
+          cancel: cancel,
+        );
+    _lastCheck[book.id] = DateTime.now();
+    state = {...state}..remove(book.id);
+    await ref.read(libraryProvider.notifier).refresh();
+    return report;
+  }
+
   /// Đồng bộ ngay; xóa dấu "có cập nhật" và làm mới thư viện.
   Future<DriveSyncReport> sync(
     Book book, {
@@ -168,13 +205,13 @@ class LibrarySyncNotifier extends Notifier<LibrarySyncState> {
     try {
       final report = await ref
           .read(driveSyncServiceProvider)
-          .syncLibrary(
+          .syncCatalog(
             AppConstants.driveLibraryFolderId,
             ignoredFolderIds: ignoredFolders,
-            thorough: manual,
+            checkExistingIndex: true,
             cancel: cancel,
             onProgress: (title, i, total, done, chapters) {
-              // Sang truyện mới: hiện ngay truyện vừa tải xong trong thư viện.
+              // Sang truyện mới: hiện ngay truyện vừa cập nhật trong thư viện.
               if (i != lastIndex && lastIndex >= 0) {
                 unawaited(ref.read(libraryProvider.notifier).refresh());
               }

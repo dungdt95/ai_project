@@ -24,6 +24,24 @@ class Migrations {
         "ALTER TABLE chapters ADD COLUMN drive_modified TEXT NOT NULL DEFAULT ''",
       );
     },
+    // v3: tải chương theo nhu cầu (trạng thái đã tải nội dung + loại tệp Google Docs).
+    3: (db) async {
+      await db.execute(
+        'ALTER TABLE chapters ADD COLUMN downloaded INTEGER NOT NULL DEFAULT 1',
+      );
+      await db.execute(
+        'ALTER TABLE chapters ADD COLUMN drive_is_doc INTEGER NOT NULL DEFAULT 0',
+      );
+    },
+    // v4: ngữ cảnh & phong cách để AI (Gemini) viết tiếp truyện xuyên suốt.
+    4: (db) async {
+      await db.execute(
+        "ALTER TABLE books ADD COLUMN ai_context TEXT NOT NULL DEFAULT ''",
+      );
+      await db.execute(
+        "ALTER TABLE books ADD COLUMN ai_style TEXT NOT NULL DEFAULT ''",
+      );
+    },
   };
 
   static Future<void> run(Database db, int from, int to) async {

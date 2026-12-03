@@ -45,6 +45,43 @@ class LibraryRepository {
   Future<bool> markChapterFinished(int chapterId) =>
       _books.markFinished(chapterId, _clock());
 
+  // ── AI viết truyện ──
+  Future<int> createAiBook({
+    required String title,
+    String author = 'Gemini AI',
+    String aiContext = '',
+    String aiStyle = '',
+  }) => _books.createAiBook(
+    title: title,
+    author: author,
+    aiContext: aiContext,
+    aiStyle: aiStyle,
+    now: _clock(),
+  );
+
+  Future<void> updateAiMeta(
+    int bookId, {
+    String? aiContext,
+    String? aiStyle,
+  }) => _books.updateAiMeta(bookId, aiContext: aiContext, aiStyle: aiStyle);
+
+  Future<int> nextChapterNumber(int bookId) => _books.nextChapterNumber(bookId);
+
+  Future<List<Chapter>> recentChapters(int bookId, {int limit = 2}) =>
+      _books.recentChapters(bookId, limit: limit);
+
+  Future<int> saveAiChapter(
+    int bookId, {
+    required int number,
+    required String title,
+    required String content,
+  }) => _books.saveAiChapter(
+    bookId,
+    number: number,
+    title: title,
+    content: content,
+  );
+
   // ── Dấu trang ──
   Future<List<Bookmark>> bookmarks(int bookId) => _bookmarks.list(bookId);
 
