@@ -182,11 +182,21 @@ void main() {
       expect(utf8.decode(await ctl.encode()), 'a,,b,c\n1\n');
     });
 
-    test('undo trở lại nội dung gốc', () async {
-      final ctl = _ctl('a,b\n');
+    test('undo trở lại nội dung gốc và khôi phục isDirty=false + byte gốc', () async {
+      const original = 'a ,  b\n"1",2\n';
+      final ctl = _ctl(original);
       ctl.setCellInput(0, 0, 'z');
+      expect(ctl.isDirty, isTrue);
       ctl.undo();
-      expect(utf8.decode(await ctl.encode()), 'a,b\n');
+      expect(ctl.isDirty, isFalse);
+      expect(utf8.decode(await ctl.encode()), original);
+
+      // Chèn cột + undo khôi phục kCsvFieldsAttr và cho phép changeDelimiter
+      ctl.insertColumn(1);
+      ctl.undo();
+      expect(ctl.isDirty, isFalse);
+      ctl.changeDelimiter(',');
+      expect(ctl.isDirty, isFalse);
     });
 
     test('lưu xong rồi encode lại → trả bản vừa lưu', () async {

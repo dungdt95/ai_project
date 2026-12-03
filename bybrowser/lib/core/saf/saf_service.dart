@@ -25,13 +25,17 @@ class SafService {
 
   static const _allMimeTypes = <String>[
     'text/*',
+    'text/markdown',
+    'text/html',
     'application/json',
     'application/xml',
+    'application/pdf',
     'application/octet-stream',
     // Một số trình quản lý file gán .csv là mime của Excel cũ.
     'application/vnd.ms-excel',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   ];
 
   /// Mở hộp thoại chọn file của hệ thống. Trả về `null` nếu người dùng hủy.

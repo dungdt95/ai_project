@@ -3,29 +3,40 @@ import 'dart:convert';
 /// Loại tài liệu mà app có thể xử lý, xác định theo phần mở rộng / mime.
 enum DocumentKind {
   text,
+  markdown,
+  html,
   xlsx,
   csv,
   docx,
+  pdf,
+  pptx,
   unsupported;
 
   /// Tên hiển thị tiếng Việt.
   String get label => switch (this) {
         DocumentKind.text => 'Văn bản',
+        DocumentKind.markdown => 'Markdown',
+        DocumentKind.html => 'Trang HTML',
         DocumentKind.xlsx => 'Bảng tính Excel',
         DocumentKind.csv => 'Bảng CSV',
         DocumentKind.docx => 'Tài liệu Word',
+        DocumentKind.pdf => 'Tài liệu PDF',
+        DocumentKind.pptx => 'Bài trình chiếu',
         DocumentKind.unsupported => 'Không hỗ trợ',
       };
 }
 
 /// Các phần mở rộng được coi là file text (mở bằng text editor).
 const kTextExtensions = <String>{
-  'txt', 'md', 'markdown', 'json', 'xml', 'yaml', 'yml',
+  'txt', 'json', 'xml', 'yaml', 'yml',
   'log', 'ini', 'cfg', 'conf', 'properties', 'env', 'toml',
-  'html', 'htm', 'css', 'scss', 'js', 'ts', 'jsx', 'tsx', 'dart', 'java',
+  'css', 'scss', 'js', 'ts', 'jsx', 'tsx', 'dart', 'java',
   'kt', 'kts', 'py', 'rb', 'go', 'rs', 'c', 'h', 'cpp', 'hpp', 'cs', 'php',
   'sh', 'bat', 'ps1', 'sql', 'gradle', 'lock', 'gitignore',
 };
+
+const kMarkdownExtensions = <String>{'md', 'markdown'};
+const kHtmlExtensions = <String>{'html', 'htm'};
 
 /// File bảng dữ liệu dạng chữ, mặc định mở bằng lưới bảng tính.
 const kCsvExtensions = <String>{'csv', 'tsv'};
@@ -66,10 +77,24 @@ class DocumentRef {
     final ext = extension;
     if (ext == 'xlsx' || ext == 'xlsm') return DocumentKind.xlsx;
     if (ext == 'docx') return DocumentKind.docx;
+    if (ext == 'pdf') return DocumentKind.pdf;
+    if (ext == 'pptx') return DocumentKind.pptx;
+    if (kMarkdownExtensions.contains(ext)) return DocumentKind.markdown;
+    if (kHtmlExtensions.contains(ext)) return DocumentKind.html;
     if (kCsvExtensions.contains(ext)) return DocumentKind.csv;
     if (kTextExtensions.contains(ext)) return DocumentKind.text;
-    // Không có đuôi hoặc đuôi lạ nhưng mime là text → vẫn mở dạng text.
-    final m = mime ?? '';
+    // Không có đuôi hoặc đuôi lạ nhưng mime khớp → nhận diện theo mime.
+    final m = (mime ?? '').toLowerCase();
+    if (m == 'application/pdf') return DocumentKind.pdf;
+    if (m == 'application/vnd.openxmlformats-officedocument.presentationml.presentation') {
+      return DocumentKind.pptx;
+    }
+    if (m == 'text/markdown' || m == 'text/x-markdown') {
+      return DocumentKind.markdown;
+    }
+    if (m == 'text/html' || m == 'application/xhtml+xml') {
+      return DocumentKind.html;
+    }
     if (kCsvMimeTypes.contains(m)) return DocumentKind.csv;
     if (m.startsWith('text/') ||
         m == 'application/json' ||

@@ -4,6 +4,8 @@ import '../../core/models/document_ref.dart';
 import '../../core/recent/recent_files.dart';
 import '../../core/saf/saf_service.dart';
 import '../../shared/dialogs.dart';
+import '../ai_assistant/ai_assistant_sheet.dart';
+import '../ai_assistant/document_context_extractor.dart';
 import 'document_editor.dart';
 
 /// Khung chung cho mọi màn hình sửa file: AppBar với tên file, dấu `*` khi
@@ -21,6 +23,8 @@ class EditorShell extends StatefulWidget {
     this.onMenuSelected,
     this.switchViewLabel,
     this.onSwitchView,
+    this.aiContextLoader,
+    this.onInsertAiText,
   });
 
   final DocumentRef document;
@@ -42,18 +46,103 @@ class EditorShell extends StatefulWidget {
   final String? switchViewLabel;
   final ValueChanged<DocumentRef>? onSwitchView;
 
+  /// Nếu khác null, hiển thị nút Trợ lý AI trên AppBar.
+  final Future<DocumentAiContext> Function()? aiContextLoader;
+  final ValueChanged<String>? onInsertAiText;
+
   @override
   State<EditorShell> createState() => _EditorShellState();
+
+  /// Đóng tuần tự mọi màn hình đang mở phía trên Home theo đúng [PopScope].
+  /// Trả về `false` nếu người dùng chọn Hủy hoặc lưu thất bại.
+  static Future<bool> closeActiveEditors(
+    NavigatorState navigator, {
+    Route<dynamic>? rootRoute,
+  }) =>
+      _EditorShellState.closeActiveEditors(navigator, rootRoute: rootRoute);
 }
 
 class _EditorShellState extends State<EditorShell> {
+  static final List<_EditorShellState> _activeShells = [];
+
   late DocumentRef _doc = widget.document;
   bool _saving = false;
+  Future<bool>? _inFlightClose;
+  Route<dynamic>? _route;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeShells.add(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
+
+  @override
+  void dispose() {
+    _route = null;
+    _activeShells.remove(this);
+    super.dispose();
+  }
+
+  static Future<bool> closeActiveEditors(
+    NavigatorState navigator, {
+    Route<dynamic>? rootRoute,
+  }) async {
+    var steps = 0;
+    const maxSteps = 16;
+    while (navigator.canPop() && steps < maxSteps) {
+      if (rootRoute != null && rootRoute.isCurrent) return true;
+      steps++;
+
+      // 1. Nếu có EditorShell đang mở hộp thoại "Lưu thay đổi?" (từ Back/Intent trước),
+      //    chờ hộp thoại đó hoàn tất thay vì gọi maybePop() làm đóng nhầm dialog.
+      final pending = _activeShells
+          .map((s) => s._inFlightClose)
+          .whereType<Future<bool>>()
+          .firstOrNull;
+      if (pending != null) {
+        final closed = await pending;
+        if (!closed) return false;
+        continue;
+      }
+
+      // 2. Nếu route trên cùng là một EditorShell:
+      final currentShell = _activeShells.where((s) {
+        if (!s.mounted) return false;
+        final r = s._route;
+        return r != null && r.navigator == navigator && r.isCurrent;
+      }).firstOrNull;
+
+      if (currentShell != null) {
+        await navigator.maybePop();
+        final inFlight = currentShell._inFlightClose;
+        if (inFlight != null) {
+          final closed = await inFlight;
+          if (!closed) return false;
+        }
+        if (currentShell.mounted && (currentShell._route?.isCurrent ?? false)) {
+          return false;
+        }
+        continue;
+      }
+
+      // 3. Route trên cùng không phải EditorShell (vd: dialog cảnh báo, AboutPage, UnsupportedPage).
+      final popped = await navigator.maybePop();
+      if (!popped) return false;
+    }
+    return !navigator.canPop() || (rootRoute?.isCurrent ?? false);
+  }
 
   Future<bool> _save() async {
     if (_saving) return false;
     setState(() => _saving = true);
     try {
+      widget.controller.commitPending();
       final bytes = await widget.controller.encode();
       await SafService.writeBytes(_doc.uri, bytes);
       widget.controller.markSaved();
@@ -62,34 +151,58 @@ class _EditorShellState extends State<EditorShell> {
       if (mounted) showSnack(context, 'Đã lưu "${_doc.name}"');
       return true;
     } on SafException catch (e) {
+      if (mounted) setState(() => _saving = false);
       if (mounted) await showErrorDialog(context, 'Không lưu được', e.message);
       return false;
     } catch (e) {
+      if (mounted) setState(() => _saving = false);
       if (mounted) await showErrorDialog(context, 'Không lưu được', '$e');
       return false;
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted && _saving) setState(() => _saving = false);
     }
   }
 
   Future<void> _saveAs() async {
-    DocumentRef? target;
+    if (_saving) return;
+    setState(() => _saving = true);
     try {
-      target = await SafService.createDocument(
-        suggestedName: _doc.name,
-        mime: widget.controller.saveMime,
-      );
+      widget.controller.commitPending();
+      final bytes = await widget.controller.encode();
+      DocumentRef? target;
+      try {
+        target = await SafService.createDocument(
+          suggestedName: _doc.name,
+          mime: widget.controller.saveMime,
+        );
+      } on SafException catch (e) {
+        if (mounted) setState(() => _saving = false);
+        if (mounted) {
+          await showErrorDialog(context, 'Không tạo được file', e.message);
+        }
+        return;
+      }
+      if (target == null) return;
+      await SafService.writeBytes(target.uri, bytes);
+      widget.controller.markSaved();
+      final savedDoc = target.copyWith(size: bytes.length);
+      if (mounted) setState(() => _doc = savedDoc);
+      await widget.recents.touch(savedDoc);
+      if (mounted) showSnack(context, 'Đã lưu "${savedDoc.name}"');
     } on SafException catch (e) {
-      if (mounted) await showErrorDialog(context, 'Không tạo được file', e.message);
-      return;
+      if (mounted) setState(() => _saving = false);
+      if (mounted) await showErrorDialog(context, 'Không lưu được', e.message);
+    } catch (e) {
+      if (mounted) setState(() => _saving = false);
+      if (mounted) await showErrorDialog(context, 'Không lưu được', '$e');
+    } finally {
+      if (mounted && _saving) setState(() => _saving = false);
     }
-    if (target == null) return;
-    setState(() => _doc = target!);
-    await _save();
   }
 
   Future<void> _switchView() async {
-    if (widget.controller.isDirty) {
+    widget.controller.commitPending();
+    if (widget.controller.hasPendingChanges) {
       final action = await showUnsavedDialog(context, _doc.name);
       if (action == UnsavedAction.cancel) return;
       if (action == UnsavedAction.save && !await _save()) return;
@@ -97,19 +210,38 @@ class _EditorShellState extends State<EditorShell> {
     if (mounted) widget.onSwitchView?.call(_doc);
   }
 
+  Future<bool> _requestClose() {
+    final existing = _inFlightClose;
+    if (existing != null) return existing;
+    final future = _performClose();
+    _inFlightClose = future;
+    return future.whenComplete(() => _inFlightClose = null);
+  }
+
   Future<void> _onBack() async {
-    if (!widget.controller.isDirty) {
+    await _requestClose();
+  }
+
+  Future<bool> _performClose() async {
+    widget.controller.commitPending();
+    if (!widget.controller.hasPendingChanges) {
       if (mounted) Navigator.of(context).pop();
-      return;
+      return true;
     }
     final action = await showUnsavedDialog(context, _doc.name);
+    if (!mounted) return false;
     switch (action) {
       case UnsavedAction.cancel:
-        return;
+        return false;
       case UnsavedAction.discard:
-        if (mounted) Navigator.of(context).pop();
+        Navigator.of(context).pop();
+        return true;
       case UnsavedAction.save:
-        if (await _save() && mounted) Navigator.of(context).pop();
+        if (await _save() && mounted) {
+          Navigator.of(context).pop();
+          return true;
+        }
+        return false;
     }
   }
 
@@ -118,7 +250,7 @@ class _EditorShellState extends State<EditorShell> {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
-        final dirty = widget.controller.isDirty;
+        final dirty = widget.controller.hasPendingChanges;
         return PopScope(
           canPop: !dirty,
           onPopInvokedWithResult: (didPop, _) {
@@ -132,6 +264,19 @@ class _EditorShellState extends State<EditorShell> {
                 overflow: TextOverflow.ellipsis,
               ),
               actions: [
+                if (widget.aiContextLoader != null)
+                  IconButton(
+                    tooltip: 'Trợ lý AI',
+                    icon: const Icon(Icons.auto_awesome_outlined),
+                    onPressed: () {
+                      widget.controller.commitPending();
+                      showAiAssistantSheet(
+                        context,
+                        loadContext: widget.aiContextLoader!,
+                        onInsertText: widget.onInsertAiText,
+                      );
+                    },
+                  ),
                 ...widget.actions,
                 IconButton(
                   tooltip: 'Lưu (ghi đè file gốc)',
@@ -153,9 +298,10 @@ class _EditorShellState extends State<EditorShell> {
                     }
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'saveAs',
-                      child: ListTile(
+                      enabled: !_saving,
+                      child: const ListTile(
                         dense: true,
                         leading: Icon(Icons.save_as_outlined),
                         title: Text('Lưu thành…'),
@@ -164,6 +310,7 @@ class _EditorShellState extends State<EditorShell> {
                     if (widget.switchViewLabel != null)
                       PopupMenuItem(
                         value: 'switchView',
+                        enabled: !_saving,
                         child: ListTile(
                           dense: true,
                           leading: const Icon(Icons.swap_horiz),

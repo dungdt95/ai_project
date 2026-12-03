@@ -51,12 +51,15 @@ class SheetGrid extends StatelessWidget {
     final gridLine = scheme.outlineVariant.withValues(alpha: 0.6);
     final selected = controller.selected;
 
+    final pinnedRows = (1 + ws.frozenRows).clamp(1, 21);
+    final pinnedCols = (1 + ws.frozenCols).clamp(1, 11);
+
     return TableView.builder(
       verticalDetails: ScrollableDetails.vertical(controller: vertical),
       horizontalDetails: ScrollableDetails.horizontal(controller: horizontal),
       diagonalDragBehavior: DiagonalDragBehavior.free,
-      pinnedRowCount: 1,
-      pinnedColumnCount: 1,
+      pinnedRowCount: pinnedRows,
+      pinnedColumnCount: pinnedCols,
       rowCount: rowCount(ws) + 1,
       columnCount: colCount(ws) + 1,
       columnBuilder: (i) => TableSpan(
@@ -130,7 +133,18 @@ class SheetGrid extends StatelessWidget {
         final isSelected = selected.row == anchorR && selected.col == anchorC;
         final text = controller.displayFor(anchorR, anchorC);
         final bold = controller.styles.bold(cell?.styleIndex);
+        final bgArgb = controller.styles.bgColor(cell?.styleIndex);
+        final fgArgb = controller.styles.fontColor(cell?.styleIndex);
+        final hasBorder = controller.styles.hasBorder(cell?.styleIndex);
         final align = _alignment(controller.styles.align(cell?.styleIndex), cell, controller);
+        final isMultiline = text.contains('\n');
+        final borderColor = hasBorder ? scheme.outline : gridLine;
+        final bgColor = isSelected
+            ? scheme.primary.withValues(alpha: 0.14)
+            : (bgArgb != null ? Color(bgArgb) : null);
+        final textColor = cell?.type == CellType.error
+            ? scheme.error
+            : (fgArgb != null ? Color(fgArgb) : scheme.onSurface);
 
         return TableViewCell(
           rowMergeStart: merge == null ? null : merge.r1 + 1,
@@ -143,22 +157,25 @@ class SheetGrid extends StatelessWidget {
             onDoubleTap: () => onDoubleTapCell(anchorR, anchorC),
             child: Container(
               alignment: align,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               decoration: BoxDecoration(
-                color: isSelected ? scheme.primary.withValues(alpha: 0.10) : null,
+                color: bgColor,
                 border: isSelected
                     ? Border.all(color: scheme.primary, width: 2)
-                    : Border(right: BorderSide(color: gridLine), bottom: BorderSide(color: gridLine)),
+                    : Border(
+                        right: BorderSide(color: borderColor),
+                        bottom: BorderSide(color: borderColor),
+                      ),
               ),
               child: Text(
                 text,
-                maxLines: 1,
+                maxLines: isMultiline ? null : 1,
                 overflow: TextOverflow.clip,
-                softWrap: false,
+                softWrap: isMultiline,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                  color: cell?.type == CellType.error ? scheme.error : scheme.onSurface,
+                  color: textColor,
                   fontStyle: cell?.formula != null && cell?.type == CellType.empty
                       ? FontStyle.italic
                       : FontStyle.normal,

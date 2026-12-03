@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Tài liệu HTML mẫu — ByBrowser</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Giới thiệu trình xem HTML ngoại tuyến</h1>
+  <p>Đây là tài liệu HTML5 tiếng Việt dùng để kiểm tra chế độ Reader Preview và chỉnh sửa mã nguồn.</p>
+  <h2>Danh sách và Bảng dữ liệu</h2>
+  <ul>
+    <li>Hiển thị nội dung văn bản tiếng Việt có dấu</li>
+    <li>Chặn tải tài nguyên từ mạng ngoài</li>
+  </ul>
+  <table>
+    <thead>
+      <tr><th>Thành phần</th><th>Trạng thái</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Văn bản &amp; Bảng</td><td>Hoạt động ngoại tuyến</td></tr>
+      <tr><td>Ảnh từ internet</td><td>Bị chặn</td></tr>
+    </tbody>
+  </table>
+  <pre><code>const greeting = "Xin chào ByBrowser";</code></pre>
+  <p>Liên kết thử nghiệm: <a href="https://example.com">Trang ví dụ</a></p>
+  <img src="https://example.com/pixel.png" alt="remote">
+  <script>console.log('blocked');</script>
+</body>
+</html>

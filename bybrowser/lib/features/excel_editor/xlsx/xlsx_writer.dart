@@ -14,11 +14,14 @@ class XlsxWriter {
 
   static Uint8List write(Workbook wb) {
     final parts = Map<String, List<int>>.of(wb.parts);
-    var anyDirty = false;
+    var anyDirty = wb.sheetsChanged;
     for (final ws in wb.sheets) {
       if (!ws.dirty) continue;
       anyDirty = true;
       parts[ws.path] = utf8.encode(rewriteSheetXml(ws));
+    }
+    if (wb.sheetsChanged) {
+      _rewriteWorkbookStructure(wb, parts);
     }
     if (anyDirty) {
       _dropCalcChain(parts);
@@ -29,6 +32,86 @@ class XlsxWriter {
       archive.add(ArchiveFile.bytes(e.key, e.value));
     }
     return ZipEncoder().encodeBytes(archive);
+  }
+
+  /// Cập nhật `xl/workbook.xml`, `xl/_rels/workbook.xml.rels` và `[Content_Types].xml`
+  /// khi người dùng thêm / đổi tên / xóa sheet.
+  static void _rewriteWorkbookStructure(
+    Workbook wb,
+    Map<String, List<int>> parts,
+  ) {
+    final activePaths = wb.sheets.map((s) => s.path).toSet();
+    // Xóa các worksheet part không còn trong danh sách sheet.
+    parts.removeWhere(
+      (k, _) => k.startsWith('xl/worksheets/sheet') && k.endsWith('.xml') && !activePaths.contains(k),
+    );
+
+    // Đọc rels hiện có để giữ nguyên các rel khác (styles, sharedStrings, theme...).
+    final relsRaw = parts['xl/_rels/workbook.xml.rels'];
+    var relsXml = relsRaw == null
+        ? '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
+        : utf8.decode(relsRaw, allowMalformed: true);
+    // Loại bỏ mọi Relationship worksheet cũ rồi ghi lại theo danh sách mới.
+    relsXml = relsXml.replaceAll(
+      RegExp(
+        r'<Relationship\b[^>]*Type="[^"]*relationships/worksheet"[^>]*/>',
+      ),
+      '',
+    );
+    var maxId = 0;
+    for (final m in RegExp(r'Id="rId(\d+)"').allMatches(relsXml)) {
+      final n = int.tryParse(m.group(1)!) ?? 0;
+      if (n > maxId) maxId = n;
+    }
+
+    final sheetRelEntries = StringBuffer();
+    final sheetXmlEntries = StringBuffer();
+    final ctRaw = parts['[Content_Types].xml'];
+    var ctXml = ctRaw == null ? null : utf8.decode(ctRaw, allowMalformed: true);
+
+    for (var i = 0; i < wb.sheets.length; i++) {
+      final ws = wb.sheets[i];
+      final rid = 'rId${++maxId}';
+      final target = ws.path.startsWith('xl/') ? ws.path.substring(3) : ws.path;
+      sheetRelEntries.write(
+        '<Relationship Id="$rid" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+        'Target="${_esc(target)}"/>',
+      );
+      sheetXmlEntries.write(
+        '<sheet name="${_esc(ws.name)}" sheetId="${i + 1}" r:id="$rid"/>',
+      );
+      if (ctXml != null) {
+        final partName = '/${ws.path}';
+        if (!ctXml.contains('PartName="$partName"')) {
+          ctXml = ctXml.replaceFirst(
+            '</Types>',
+            '<Override PartName="$partName" '
+            'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+          );
+        }
+      }
+    }
+
+    relsXml = relsXml.replaceFirst(
+      '</Relationships>',
+      '${sheetRelEntries.toString()}</Relationships>',
+    );
+    parts['xl/_rels/workbook.xml.rels'] = utf8.encode(relsXml);
+    if (ctXml != null) {
+      parts['[Content_Types].xml'] = utf8.encode(ctXml);
+    }
+
+    final wbRaw = parts['xl/workbook.xml'];
+    if (wbRaw != null) {
+      var wbXml = utf8.decode(wbRaw, allowMalformed: true);
+      wbXml = wbXml.replaceFirst(
+        RegExp(r'<sheets\b[^>]*>[\s\S]*?</sheets>|<sheets\b[^>]*/>'),
+        '<sheets>${sheetXmlEntries.toString()}</sheets>',
+      );
+      parts['xl/workbook.xml'] = utf8.encode(wbXml);
+    }
   }
 
   // ------------------------------------------------------------- sheet xml

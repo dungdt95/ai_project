@@ -2,6 +2,8 @@
 /// mà vẫn giữ nguyên các phần còn lại của file khi ghi (xem `xlsx_writer.dart`).
 library;
 
+import 'dart:collection';
+
 enum CellType { empty, text, number, bool, error }
 
 class XlsxCell {
@@ -99,11 +101,15 @@ class Worksheet {
     required this.originalXml,
   });
 
-  final String name;
+  String name;
 
   /// Đường dẫn trong zip, ví dụ `xl/worksheets/sheet1.xml`.
   final String path;
   final String originalXml;
+
+  /// Số dòng / cột ghim cố định (freeze panes) đọc từ `<sheetView><pane/>`.
+  int frozenRows = 0;
+  int frozenCols = 0;
 
   /// row0 → col0 → ô. Chỉ chứa ô có dữ liệu hoặc style.
   Map<int, Map<int, XlsxCell>> cells = {};
@@ -112,7 +118,22 @@ class Worksheet {
   Map<int, Map<String, String>> rowAttrs = {};
 
   List<ColSpec> cols = [];
-  List<CellRange> merges = [];
+  late final _MergeList _mergesView = _MergeList(this);
+  List<CellRange> _merges = [];
+  Map<(int, int), CellRange>? _mergeCache;
+  List<CellRange> _largeMerges = const [];
+  static const int _kMaxCachedMergeCells = 4096;
+
+  List<CellRange> get merges => _mergesView;
+  set merges(List<CellRange> value) {
+    _merges = value;
+    invalidateMergeCache();
+  }
+
+  void invalidateMergeCache() {
+    _mergeCache = null;
+    _largeMerges = const [];
+  }
 
   int maxRow = -1;
   int maxCol = -1;
@@ -137,6 +158,23 @@ class Worksheet {
     return cell;
   }
 
+  void setCell(int r, int c, XlsxCell? cell) {
+    if (cell == null) {
+      final row = cells[r];
+      if (row != null) {
+        row.remove(c);
+        if (row.isEmpty) cells.remove(r);
+      }
+      if (r == maxRow || c == maxCol) {
+        recomputeBounds();
+      }
+    } else {
+      cells.putIfAbsent(r, () => {})[c] = cell;
+      if (r > maxRow) maxRow = r;
+      if (c > maxCol) maxCol = c;
+    }
+  }
+
   /// Chiều rộng cột theo đơn vị "ký tự" của Excel (mặc định 8.43).
   double columnWidth(int c) {
     for (final spec in cols) {
@@ -158,13 +196,34 @@ class Worksheet {
 
   /// Vùng gộp chứa ô (r, c), nếu có.
   CellRange? mergeAt(int r, int c) {
-    for (final m in merges) {
+    if (_merges.isEmpty) return null;
+    var cache = _mergeCache;
+    if (cache == null) {
+      cache = <(int, int), CellRange>{};
+      final large = <CellRange>[];
+      for (final m in _merges) {
+        if (m.rowSpan * m.colSpan <= _kMaxCachedMergeCells) {
+          for (var mr = m.r1; mr <= m.r2; mr++) {
+            for (var mc = m.c1; mc <= m.c2; mc++) {
+              cache.putIfAbsent((mr, mc), () => m);
+            }
+          }
+        } else {
+          large.add(m);
+        }
+      }
+      _mergeCache = cache;
+      _largeMerges = large;
+    }
+    final hit = cache[(r, c)];
+    if (hit != null) return hit;
+    for (final m in _largeMerges) {
       if (m.contains(r, c)) return m;
     }
     return null;
   }
 
-  void _recomputeBounds() {
+  void recomputeBounds() {
     maxRow = -1;
     maxCol = -1;
     for (final e in cells.entries) {
@@ -183,7 +242,7 @@ class Worksheet {
   void insertRow(int at) {
     cells = _shiftKeys(cells, at, 1);
     rowAttrs = _shiftKeys(rowAttrs, at, 1);
-    merges = merges
+    merges = _merges
         .map((m) => CellRange(
               m.r1 >= at ? m.r1 + 1 : m.r1,
               m.c1,
@@ -193,7 +252,7 @@ class Worksheet {
         .toList();
     dirty = true;
     structureChanged = true;
-    _recomputeBounds();
+    recomputeBounds();
   }
 
   void deleteRow(int at) {
@@ -201,7 +260,7 @@ class Worksheet {
     rowAttrs.remove(at);
     cells = _shiftKeys(cells, at + 1, -1);
     rowAttrs = _shiftKeys(rowAttrs, at + 1, -1);
-    merges = merges
+    merges = _merges
         .where((m) => !(m.r1 == at && m.r2 == at))
         .map((m) => CellRange(
               m.r1 > at ? m.r1 - 1 : m.r1,
@@ -212,7 +271,7 @@ class Worksheet {
         .toList();
     dirty = true;
     structureChanged = true;
-    _recomputeBounds();
+    recomputeBounds();
   }
 
   void insertColumn(int at) {
@@ -227,7 +286,7 @@ class Worksheet {
         spec.max++;
       }
     }
-    merges = merges
+    merges = _merges
         .map((m) => CellRange(
               m.r1,
               m.c1 >= at ? m.c1 + 1 : m.c1,
@@ -237,7 +296,7 @@ class Worksheet {
         .toList();
     dirty = true;
     structureChanged = true;
-    _recomputeBounds();
+    recomputeBounds();
   }
 
   void deleteColumn(int at) {
@@ -257,7 +316,7 @@ class Worksheet {
       next.add(spec);
     }
     cols = next;
-    merges = merges
+    merges = _merges
         .where((m) => !(m.c1 == at && m.c2 == at))
         .map((m) => CellRange(
               m.r1,
@@ -268,7 +327,7 @@ class Worksheet {
         .toList();
     dirty = true;
     structureChanged = true;
-    _recomputeBounds();
+    recomputeBounds();
   }
 
   static Map<int, T> _shiftKeys<T>(Map<int, T> map, int from, int delta) {
@@ -286,7 +345,7 @@ class Worksheet {
       ..maxCol = maxCol
       ..dirty = dirty
       ..structureChanged = structureChanged
-      ..merges = List.of(merges)
+      ..merges = List.of(_merges)
       ..cols = cols.map((c) => c.copy()).toList()
       ..rowAttrs = {for (final e in rowAttrs.entries) e.key: Map.of(e.value)};
     s.cells = {
@@ -301,10 +360,51 @@ class Worksheet {
     maxCol = s.maxCol;
     dirty = s.dirty;
     structureChanged = s.structureChanged;
-    merges = s.merges;
+    merges = List.of(s._merges);
     cols = s.cols;
     rowAttrs = s.rowAttrs;
     cells = s.cells;
+  }
+}
+
+class _MergeList extends ListBase<CellRange> {
+  _MergeList(this._owner);
+  final Worksheet _owner;
+
+  @override
+  int get length => _owner._merges.length;
+
+  @override
+  set length(int newLength) {
+    _owner._merges.length = newLength;
+    _owner.invalidateMergeCache();
+  }
+
+  @override
+  CellRange operator [](int index) => _owner._merges[index];
+
+  @override
+  void operator []=(int index, CellRange value) {
+    _owner._merges[index] = value;
+    _owner.invalidateMergeCache();
+  }
+
+  @override
+  void add(CellRange element) {
+    _owner._merges.add(element);
+    _owner.invalidateMergeCache();
+  }
+
+  @override
+  void addAll(Iterable<CellRange> iterable) {
+    _owner._merges.addAll(iterable);
+    _owner.invalidateMergeCache();
+  }
+
+  @override
+  void clear() {
+    _owner._merges.clear();
+    _owner.invalidateMergeCache();
   }
 }
 
@@ -317,6 +417,15 @@ class XlsxStyles {
   /// 'left' | 'center' | 'right' | null theo chỉ số cellXfs.
   final List<String?> xfAlign = [];
 
+  /// Màu nền ô (ARGB 32-bit) theo chỉ số cellXfs.
+  final List<int?> xfBgColor = [];
+
+  /// Màu chữ (ARGB 32-bit) theo chỉ số cellXfs.
+  final List<int?> xfFontColor = [];
+
+  /// Ô có viền tùy chỉnh trong styles.xml hay không.
+  final List<bool> xfBorder = [];
+
   /// numFmtId → formatCode cho định dạng tùy chỉnh (id ≥ 164).
   final Map<int, String> customFormats = {};
 
@@ -325,6 +434,12 @@ class XlsxStyles {
   bool bold(int? xf) => xf != null && xf >= 0 && xf < xfBold.length && xfBold[xf];
   String? align(int? xf) =>
       xf == null || xf < 0 || xf >= xfAlign.length ? null : xfAlign[xf];
+  int? bgColor(int? xf) =>
+      xf == null || xf < 0 || xf >= xfBgColor.length ? null : xfBgColor[xf];
+  int? fontColor(int? xf) =>
+      xf == null || xf < 0 || xf >= xfFontColor.length ? null : xfFontColor[xf];
+  bool hasBorder(int? xf) =>
+      xf != null && xf >= 0 && xf < xfBorder.length && xfBorder[xf];
 }
 
 class Workbook {
@@ -342,7 +457,10 @@ class Workbook {
   /// Toàn bộ file trong zip (đường dẫn → bytes) để ghi lại nguyên vẹn.
   final Map<String, List<int>> parts;
 
-  bool get isDirty => sheets.any((s) => s.dirty);
+  /// True khi đã thêm/đổi tên/xóa sheet để `XlsxWriter` cập nhật `workbook.xml`.
+  bool sheetsChanged = false;
+
+  bool get isDirty => sheetsChanged || sheets.any((s) => s.dirty);
 }
 
 // --------------------------------------------------------------- tham chiếu

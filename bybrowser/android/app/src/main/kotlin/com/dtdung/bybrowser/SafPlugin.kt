@@ -11,7 +11,9 @@ import android.provider.OpenableColumns
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
+import java.io.FileOutputStream
 import java.util.concurrent.Executors
 
 /**
@@ -28,6 +30,7 @@ class SafPlugin(private val activity: Activity, messenger: BinaryMessenger) :
         const val CHANNEL = "com.dtdung.bybrowser/saf"
         private const val REQ_OPEN = 0x5A01
         private const val REQ_CREATE = 0x5A02
+        private const val MAX_READ_BYTES = 50 * 1024 * 1024 // 50 MB
     }
 
     private val channel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(this) }
@@ -108,13 +111,21 @@ class SafPlugin(private val activity: Activity, messenger: BinaryMessenger) :
             return true
         }
         runIo(result) {
+            val resolver = activity.contentResolver
             try {
-                activity.contentResolver.takePersistableUriPermission(
+                resolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
                 )
             } catch (_: SecurityException) {
-                // Một số provider không cho persist; vẫn dùng được trong phiên này.
+                try {
+                    resolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                } catch (_: SecurityException) {
+                    // Một số provider không cho persist; vẫn dùng được trong phiên này.
+                }
             }
             describe(uri, requireAccess = false)
         }
@@ -126,13 +137,32 @@ class SafPlugin(private val activity: Activity, messenger: BinaryMessenger) :
     private fun readBytes(uri: Uri): ByteArray {
         val stream = activity.contentResolver.openInputStream(uri)
             ?: throw SafError("not_found", "Không mở được file để đọc")
-        return stream.use { it.readBytes() }
+        return stream.use { input ->
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(64 * 1024)
+            var total = 0
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                if (n == 0) continue
+                total += n
+                if (total > MAX_READ_BYTES) {
+                    throw SafError(
+                        "too_large",
+                        "File quá lớn (vượt quá giới hạn 50 MB)",
+                    )
+                }
+                out.write(buf, 0, n)
+            }
+            out.toByteArray()
+        }
     }
 
     private fun writeBytes(uri: Uri, bytes: ByteArray) {
-        // "wt" = ghi + truncate. Một số provider không hỗ trợ "wt" → thử "rwt" rồi "w".
+        // Ưu tiên "wt" / "rwt" (ghi + truncate). Nếu provider không hỗ trợ,
+        // mở ParcelFileDescriptor và truncate(0) tường minh để không để lại byte rác.
         val resolver = activity.contentResolver
-        val stream = sequenceOf("wt", "rwt", "w").firstNotNullOfOrNull { mode ->
+        val stream = sequenceOf("wt", "rwt").firstNotNullOfOrNull { mode ->
             try {
                 resolver.openOutputStream(uri, mode)
             } catch (_: FileNotFoundException) {
@@ -142,10 +172,34 @@ class SafPlugin(private val activity: Activity, messenger: BinaryMessenger) :
             } catch (_: UnsupportedOperationException) {
                 null
             }
+        }
+        if (stream != null) {
+            stream.use {
+                it.write(bytes)
+                it.flush()
+            }
+            return
+        }
+
+        val pfd = sequenceOf("w", "rw").firstNotNullOfOrNull { mode ->
+            try {
+                resolver.openFileDescriptor(uri, mode)
+            } catch (_: FileNotFoundException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            } catch (_: UnsupportedOperationException) {
+                null
+            }
         } ?: throw SafError("write_failed", "Không mở được file để ghi")
-        stream.use {
-            it.write(bytes)
-            it.flush()
+
+        pfd.use { descriptor ->
+            FileOutputStream(descriptor.fileDescriptor).use { fos ->
+                fos.channel.truncate(0)
+                fos.channel.position(0)
+                fos.write(bytes)
+                fos.flush()
+            }
         }
     }
 

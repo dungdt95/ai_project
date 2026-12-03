@@ -53,6 +53,18 @@ class RecentFilesStore extends ChangeNotifier {
     await _save(_items.where((e) => e.uri != uri).toList());
   }
 
+  Future<void> restoreAt(int index, DocumentRef ref) async {
+    final next = List<DocumentRef>.of(_items.where((e) => e.uri != ref.uri));
+    final safeIdx = index.clamp(0, next.length);
+    next.insert(safeIdx, ref);
+    if (next.length > maxItems) next.removeRange(maxItems, next.length);
+    await _save(next);
+  }
+
+  Future<void> clearAll() async {
+    await _save(const []);
+  }
+
   Future<void> _save(List<DocumentRef> next) async {
     _items = next;
     notifyListeners();

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/models/document_ref.dart';
 import '../../core/recent/recent_files.dart';
+import '../../core/saf/saf_service.dart';
 import '../../shared/dialogs.dart';
+import '../ai_assistant/document_context_extractor.dart';
 import '../editor/editor_shell.dart';
+import '../home/file_templates.dart';
 import '../home/open_document.dart';
 import 'csv/csv_codec.dart';
 import 'csv/csv_controller.dart';
@@ -47,12 +51,16 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
   /// Ô mà thanh công thức đang hiển thị (để commit khi đổi ô).
   CellPos _editing = const CellPos(0, 0);
   int _seenMutation = 0;
+  int _seenRevision = 0;
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onControllerChanged);
     _syncInput();
+    _seenMutation = _controller.mutation;
+    _seenRevision = _controller.revision;
+    _controller.onCommitPending = _commitPending;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final csv = _csv;
@@ -64,7 +72,7 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
       } else if (csv.hadMalformedBytes) {
         showSnack(
           context,
-          'File không phải UTF-8 hợp lệ, đang hiển thị theo Latin-1. Lưu có thể làm mất ký tự.',
+          'File không phải UTF-8, đang hiển thị theo ${csv.format.encoding.label}.',
         );
       }
     });
@@ -72,6 +80,7 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
 
   @override
   void dispose() {
+    _controller.onCommitPending = null;
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
     _vertical.dispose();
@@ -82,8 +91,17 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
     super.dispose();
   }
 
+  void _commitPending() {
+    _controller.setCellInput(_editing.row, _editing.col, _input.text);
+  }
+
   void _onControllerChanged() {
-    if (_controller.selected != _editing) {
+    if (_controller.mutation != _seenMutation) {
+      // Chèn/xóa dòng cột, undo/redo, đổi sheet: nội dung ô đang chọn có thể
+      // đã khác (hoặc đã được commitPending trước đó) → nạp lại thanh công thức.
+      _editing = _controller.selected;
+      _input.text = _controller.inputFor(_editing.row, _editing.col);
+    } else if (_controller.selected != _editing) {
       // Đổi ô: ghi nội dung thanh công thức vào ô cũ trước, rồi nạp ô mới.
       // Cập nhật _editing trước khi setCellInput để tránh gọi lại đệ quy
       // (setCellInput cũng notifyListeners).
@@ -92,13 +110,12 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
       _editing = _controller.selected;
       _controller.setCellInput(old.row, old.col, text);
       _input.text = _controller.inputFor(_editing.row, _editing.col);
-    } else if (_controller.mutation != _seenMutation) {
-      // Chèn/xóa dòng cột, undo/redo, đổi sheet: nội dung ô đang chọn có thể
-      // đã khác → nạp lại thanh công thức (bỏ nội dung đang gõ dở).
-      _input.text = _controller.inputFor(_editing.row, _editing.col);
     }
     _seenMutation = _controller.mutation;
-    setState(() {});
+    if (_controller.revision != _seenRevision) {
+      _seenRevision = _controller.revision;
+      setState(() {});
+    }
   }
 
   void _syncInput() {
@@ -167,6 +184,10 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
   void _onMenu(String v) {
     final sel = _controller.selected;
     switch (v) {
+      case 'copyCell':
+        _copyCell();
+      case 'pasteCell':
+        _pasteCell();
       case 'rowAbove':
         _controller.insertRow(sel.row);
       case 'rowBelow':
@@ -181,15 +202,138 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
         _controller.select(sel.row, sel.col + 1);
       case 'colDelete':
         _controller.deleteColumn(sel.col);
+      case 'addSheet':
+        _addSheet();
+      case 'renameSheet':
+        _renameSheet();
+      case 'deleteSheet':
+        _deleteSheet();
       case 'delimiter':
         _pickDelimiter();
+      case 'exportXlsx':
+        _exportCsvToXlsx();
+    }
+  }
+
+  Future<void> _copyCell() async {
+    _controller.commitPending();
+    final sel = _controller.selected;
+    final val = _controller.inputFor(sel.row, sel.col);
+    await Clipboard.setData(ClipboardData(text: val));
+    if (mounted) showSnack(context, 'Đã sao chép ô ${cellRef(sel.row, sel.col)}.');
+  }
+
+  Future<void> _pasteCell() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text;
+    if (text == null || !mounted) return;
+    final sel = _controller.selected;
+    _input.text = text;
+    _controller.setCellInput(sel.row, sel.col, text);
+    setState(() {});
+  }
+
+  Future<void> _addSheet() async {
+    final ctrl = TextEditingController(
+      text: 'Sheet${_controller.workbook.sheets.length + 1}',
+    );
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Thêm sheet mới'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Tên sheet'),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Hủy')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text),
+            child: const Text('Thêm'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    _controller.addSheet(name);
+  }
+
+  Future<void> _renameSheet() async {
+    final ctrl = TextEditingController(text: _controller.sheet.name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Đổi tên sheet'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Tên sheet mới'),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Hủy')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text),
+            child: const Text('Lưu'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    _controller.renameSheet(_controller.sheetIndex, name);
+  }
+
+  Future<void> _deleteSheet() async {
+    if (_controller.workbook.sheets.length <= 1) {
+      showSnack(context, 'Không thể xóa sheet duy nhất.');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa sheet?'),
+        content: Text('Xóa sheet "${_controller.sheet.name}"?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Hủy')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Xóa')),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      _controller.deleteSheet(_controller.sheetIndex);
+    }
+  }
+
+  Future<void> _exportCsvToXlsx() async {
+    _controller.commitPending();
+    final base = widget.document.name.contains('.')
+        ? widget.document.name.substring(0, widget.document.name.lastIndexOf('.'))
+        : widget.document.name;
+    try {
+      final target = await SafService.createDocument(
+        suggestedName: '$base.xlsx',
+        mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      if (target == null) return;
+      final bytes = FileTemplates.xlsxFromWorksheet(_controller.sheet);
+      await SafService.writeBytes(target.uri, bytes);
+      await widget.recents.touch(target.copyWith(size: bytes.length));
+      if (mounted) showSnack(context, 'Đã xuất "${target.name}".');
+    } on SafException catch (e) {
+      if (mounted) await showErrorDialog(context, 'Không xuất được .xlsx', e.message);
+    } catch (e) {
+      if (mounted) await showErrorDialog(context, 'Không xuất được .xlsx', '$e');
     }
   }
 
   /// Đọc lại CSV với dấu phân cách khác (khi tự nhận diện sai).
   Future<void> _pickDelimiter() async {
     final csv = _csv!;
-    if (csv.isDirty) {
+    if (csv.hasPendingChanges) {
       showSnack(
         context,
         'Hãy lưu hoặc hoàn tác các thay đổi trước khi đổi dấu phân cách.',
@@ -231,6 +375,10 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
       document: widget.document,
       controller: _controller,
       recents: widget.recents,
+      aiContextLoader: () async => DocumentContextExtractor.fromWorkbook(
+        widget.document,
+        _controller.workbook,
+      ),
       actions: [
         IconButton(
           tooltip: 'Tìm trong sheet',
@@ -239,6 +387,9 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
         ),
       ],
       menuItems: [
+        _item('copyCell', Icons.copy_outlined, 'Sao chép ô $ref'),
+        _item('pasteCell', Icons.paste_outlined, 'Dán vào ô $ref'),
+        const PopupMenuDivider(),
         _item(
           'rowAbove',
           Icons.arrow_upward,
@@ -262,9 +413,17 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
           Icons.delete_outline,
           'Xóa cột ${columnLetters(sel.col)}',
         ),
+        if (_csv == null) ...[
+          const PopupMenuDivider(),
+          _item('addSheet', Icons.add_box_outlined, 'Thêm sheet mới…'),
+          _item('renameSheet', Icons.drive_file_rename_outline, 'Đổi tên sheet…'),
+          if (_controller.workbook.sheets.length > 1)
+            _item('deleteSheet', Icons.tab_unselected, 'Xóa sheet hiện tại'),
+        ],
         if (_csv != null) ...[
           const PopupMenuDivider(),
           _item('delimiter', Icons.view_column_outlined, 'Đổi dấu phân cách…'),
+          _item('exportXlsx', Icons.file_download_outlined, 'Xuất ra .xlsx…'),
         ],
       ],
       onMenuSelected: _onMenu,
@@ -341,6 +500,11 @@ class _ExcelEditorPageState extends State<ExcelEditorPage> {
                 focusNode: _inputFocus,
                 style: const TextStyle(fontSize: 14),
                 textInputAction: TextInputAction.done,
+                onChanged: (text) {
+                  _controller.setPendingInput(
+                    text != _controller.inputFor(_editing.row, _editing.col),
+                  );
+                },
                 onSubmitted: (_) => _commitInput(moveDown: true),
                 decoration: InputDecoration(
                   hintText: _csv == null
