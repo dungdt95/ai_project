@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import '../editor/document_editor.dart';
 import 'xlsx/formula_shift.dart';
@@ -20,11 +20,30 @@ class CellPos {
   int get hashCode => Object.hash(row, col);
 }
 
-class _UndoEntry {
-  _UndoEntry(this.sheetIndex, this.snapshots);
+sealed class _UndoEntry {
+  _UndoEntry(this.sheetIndex);
 
   /// Sheet đang mở lúc thao tác (để quay lại đúng sheet khi undo).
   final int sheetIndex;
+}
+
+class _CellEditEntry extends _UndoEntry {
+  _CellEditEntry(
+    super.sheetIndex, {
+    required this.row,
+    required this.col,
+    required this.oldCell,
+    required this.newCell,
+  });
+
+  final int row;
+  final int col;
+  final XlsxCell? oldCell;
+  final XlsxCell? newCell;
+}
+
+class _SheetSnapshotEntry extends _UndoEntry {
+  _SheetSnapshotEntry(super.sheetIndex, this.snapshots);
 
   /// Bản chụp của các sheet bị ảnh hưởng (chỉ số sheet → snapshot).
   final Map<int, Worksheet> snapshots;
@@ -41,13 +60,22 @@ class ExcelController extends DocumentEditorController {
   final List<_UndoEntry> _redo = [];
   static const _maxUndo = 30;
 
-  /// Bản đã lưu lần cuối có thay đổi cấu trúc chưa (để tính isDirty sau save).
-  bool _dirtySinceSave = false;
+  /// Chỉ số trong [_undo] khớp với bản đã lưu gần nhất (null nếu nhánh đã bị
+  /// ghi đè hoặc bị đẩy khỏi lịch sử).
+  int? _savedUndoIndex = 0;
+
+  bool _hasPendingInput = false;
+  int _revision = 0;
+
+  /// Callback do UI (ExcelEditorPage) đăng ký để đẩy nội dung thanh công thức
+  /// đang gõ dở vào ô hiện tại khi [commitPending] được gọi.
+  VoidCallback? onCommitPending;
 
   /// Tăng mỗi khi cấu trúc/nội dung đổi ngoài thao tác gõ ở ô đang chọn
   /// (chèn/xóa dòng cột, undo/redo, đổi sheet) để UI nạp lại thanh công thức.
   int mutation = 0;
 
+  int get revision => _revision;
   Worksheet get sheet => workbook.sheets[_sheetIndex];
   int get sheetIndex => _sheetIndex;
   XlsxStyles get styles => workbook.styles;
@@ -56,30 +84,50 @@ class ExcelController extends DocumentEditorController {
   bool get canRedo => _redo.isNotEmpty;
 
   @override
-  bool get isDirty => _dirtySinceSave;
+  bool get isDirty => _savedUndoIndex != _undo.length;
+
+  @override
+  bool get hasPendingChanges => isDirty || _hasPendingInput;
+
+  @override
+  void commitPending() => onCommitPending?.call();
+
+  void setPendingInput(bool value) {
+    if (_hasPendingInput == value) return;
+    _hasPendingInput = value;
+    notifyListeners();
+  }
+
+  void _notifyModelChanged() {
+    _revision++;
+    notifyListeners();
+  }
 
   @override
   String get saveMime =>
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
   @override
-  Future<Uint8List> encode() async => XlsxWriter.write(workbook);
+  Future<Uint8List> encode() => compute(XlsxWriter.write, workbook);
 
   @override
   void markSaved() {
-    _dirtySinceSave = false;
+    _hasPendingInput = false;
+    _savedUndoIndex = _undo.length;
     for (final s in workbook.sheets) {
       s.unsaved = false;
     }
-    notifyListeners();
+    _notifyModelChanged();
   }
 
   void selectSheet(int i) {
     if (i == _sheetIndex || i < 0 || i >= workbook.sheets.length) return;
+    commitPending();
+    _hasPendingInput = false;
     _sheetIndex = i;
     _selected = const CellPos(0, 0);
     mutation++;
-    notifyListeners();
+    _notifyModelChanged();
   }
 
   void select(int row, int col) {
@@ -88,7 +136,7 @@ class ExcelController extends DocumentEditorController {
     final pos = m == null ? CellPos(row, col) : CellPos(m.r1, m.c1);
     if (pos == _selected) return;
     _selected = pos;
-    notifyListeners();
+    _notifyModelChanged();
   }
 
   /// Chuỗi để đưa vào thanh công thức khi chọn ô.
@@ -112,9 +160,25 @@ class ExcelController extends DocumentEditorController {
 
   /// Ghi giá trị người dùng nhập vào ô. Trả về false nếu không có gì đổi.
   bool setCellInput(int row, int col, String input) {
-    if (inputFor(row, col) == input) return false;
-    _pushUndo();
-    applyInput(sheet.ensureCell(row, col), input);
+    if (inputFor(row, col) == input) {
+      if (_hasPendingInput) {
+        _hasPendingInput = false;
+        notifyListeners();
+      }
+      return false;
+    }
+    _hasPendingInput = false;
+    final oldCell = sheet.cellAt(row, col)?.copy();
+    final cell = sheet.ensureCell(row, col);
+    applyInput(cell, input);
+    final newCell = cell.copy();
+    _pushEntry(_CellEditEntry(
+      _sheetIndex,
+      row: row,
+      col: col,
+      oldCell: oldCell,
+      newCell: newCell,
+    ));
     _markChanged();
     return true;
   }
@@ -153,9 +217,14 @@ class ExcelController extends DocumentEditorController {
   void resetHistory() {
     _undo.clear();
     _redo.clear();
+    _hasPendingInput = false;
+    _savedUndoIndex = 0;
+    for (final s in workbook.sheets) {
+      s.unsaved = false;
+    }
     _selected = const CellPos(0, 0);
     mutation++;
-    notifyListeners();
+    _notifyModelChanged();
   }
 
   static final _numRe = RegExp(r'^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$');
@@ -169,7 +238,8 @@ class ExcelController extends DocumentEditorController {
   }
 
   void insertRow(int at) {
-    _pushUndo(all: true);
+    commitPending();
+    _pushSnapshotAll();
     sheet.insertRow(at);
     _shiftFormulas(rows: true, insert: true, at: at);
     mutation++;
@@ -177,7 +247,8 @@ class ExcelController extends DocumentEditorController {
   }
 
   void deleteRow(int at) {
-    _pushUndo(all: true);
+    commitPending();
+    _pushSnapshotAll();
     sheet.deleteRow(at);
     _shiftFormulas(rows: true, insert: false, at: at);
     mutation++;
@@ -188,7 +259,8 @@ class ExcelController extends DocumentEditorController {
   }
 
   void insertColumn(int at) {
-    _pushUndo(all: true);
+    commitPending();
+    _pushSnapshotAll();
     sheet.insertColumn(at);
     _shiftFormulas(rows: false, insert: true, at: at);
     mutation++;
@@ -196,7 +268,8 @@ class ExcelController extends DocumentEditorController {
   }
 
   void deleteColumn(int at) {
-    _pushUndo(all: true);
+    commitPending();
+    _pushSnapshotAll();
     sheet.deleteColumn(at);
     _shiftFormulas(rows: false, insert: false, at: at);
     mutation++;
@@ -206,26 +279,131 @@ class ExcelController extends DocumentEditorController {
     _markChanged();
   }
 
-  void undo() => _swap(_undo, _redo);
-
-  void redo() => _swap(_redo, _undo);
-
-  /// Lấy mục cuối của [from], chụp trạng thái hiện tại vào [to], rồi khôi phục.
-  void _swap(List<_UndoEntry> from, List<_UndoEntry> to) {
-    if (from.isEmpty) return;
-    final e = from.removeLast();
-    to.add(_UndoEntry(_sheetIndex, {
-      for (final i in e.snapshots.keys) i: workbook.sheets[i].snapshot(),
-    }));
-    for (final s in e.snapshots.entries) {
-      workbook.sheets[s.key]
-        ..restore(s.value)
-        ..unsaved = true;
+  /// Thêm một sheet trống mới vào cuối workbook và chuyển sang sheet đó.
+  void addSheet(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    commitPending();
+    var idx = workbook.sheets.length + 1;
+    var path = 'xl/worksheets/sheet$idx.xml';
+    final used = workbook.sheets.map((s) => s.path).toSet();
+    while (used.contains(path)) {
+      idx++;
+      path = 'xl/worksheets/sheet$idx.xml';
     }
-    _sheetIndex = e.sheetIndex;
-    _dirtySinceSave = true;
+    const emptyXml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        '<dimension ref="A1"/><sheetData/></worksheet>';
+    final ws = Worksheet(name: trimmed, path: path, originalXml: emptyXml)
+      ..dirty = true
+      ..unsaved = true;
+    workbook.sheets.add(ws);
+    workbook.sheetsChanged = true;
+    _sheetIndex = workbook.sheets.length - 1;
+    _selected = const CellPos(0, 0);
+    _savedUndoIndex = -1;
     mutation++;
-    notifyListeners();
+    _notifyModelChanged();
+  }
+
+  /// Đổi tên sheet tại chỉ số [index].
+  void renameSheet(int index, String newName) {
+    final trimmed = newName.trim();
+    if (trimmed.isEmpty || index < 0 || index >= workbook.sheets.length) return;
+    if (workbook.sheets[index].name == trimmed) return;
+    commitPending();
+    workbook.sheets[index]
+      ..name = trimmed
+      ..unsaved = true;
+    workbook.sheetsChanged = true;
+    _savedUndoIndex = -1;
+    mutation++;
+    _notifyModelChanged();
+  }
+
+  /// Xóa sheet tại chỉ số [index] (chỉ khi workbook còn > 1 sheet).
+  bool deleteSheet(int index) {
+    if (workbook.sheets.length <= 1 ||
+        index < 0 ||
+        index >= workbook.sheets.length) {
+      return false;
+    }
+    commitPending();
+    workbook.sheets.removeAt(index);
+    workbook.sheetsChanged = true;
+    if (_sheetIndex >= workbook.sheets.length) {
+      _sheetIndex = workbook.sheets.length - 1;
+    }
+    _selected = const CellPos(0, 0);
+    _undo.clear();
+    _redo.clear();
+    _savedUndoIndex = -1;
+    mutation++;
+    _notifyModelChanged();
+    return true;
+  }
+
+  void undo() => _step(_undo, _redo, isUndo: true);
+
+  void redo() => _step(_redo, _undo, isUndo: false);
+
+  /// Lấy mục cuối của [from], đẩy thao tác nghịch đảo vào [to], rồi khôi phục.
+  void _step(List<_UndoEntry> from, List<_UndoEntry> to, {required bool isUndo}) {
+    if (from.isEmpty) return;
+    final entry = from.removeLast();
+    switch (entry) {
+      case _CellEditEntry():
+        final ws = workbook.sheets[entry.sheetIndex];
+        final cell = isUndo ? entry.oldCell : entry.newCell;
+        ws.setCell(entry.row, entry.col, cell?.copy());
+        ws.dirty = true;
+        to.add(entry);
+      case _SheetSnapshotEntry():
+        to.add(_SheetSnapshotEntry(_sheetIndex, {
+          for (final i in entry.snapshots.keys) i: workbook.sheets[i].snapshot(),
+        }));
+        for (final s in entry.snapshots.entries) {
+          workbook.sheets[s.key].restore(s.value);
+        }
+    }
+    _hasPendingInput = false;
+    _sheetIndex = entry.sheetIndex;
+    _recomputeUnsaved(fallbackSheetIndex: entry.sheetIndex);
+    mutation++;
+    _notifyModelChanged();
+  }
+
+  void _recomputeUnsaved({required int fallbackSheetIndex}) {
+    final saved = _savedUndoIndex;
+    if (saved == null) {
+      workbook.sheets[fallbackSheetIndex].unsaved = true;
+      return;
+    }
+    for (final s in workbook.sheets) {
+      s.unsaved = false;
+    }
+    if (_undo.length > saved) {
+      for (var i = saved; i < _undo.length; i++) {
+        _markEntryUnsaved(_undo[i]);
+      }
+    } else if (_undo.length < saved) {
+      final stepsIntoRedo = saved - _undo.length;
+      for (var k = 0; k < stepsIntoRedo && k < _redo.length; k++) {
+        _markEntryUnsaved(_redo[_redo.length - 1 - k]);
+      }
+    }
+  }
+
+  void _markEntryUnsaved(_UndoEntry entry) {
+    switch (entry) {
+      case _CellEditEntry():
+        workbook.sheets[entry.sheetIndex].unsaved = true;
+      case _SheetSnapshotEntry():
+        for (final i in entry.snapshots.keys) {
+          workbook.sheets[i].unsaved = true;
+        }
+    }
   }
 
   /// Cập nhật tham chiếu trong công thức của MỌI sheet trỏ tới sheet hiện tại.
@@ -284,19 +462,30 @@ class ExcelController extends DocumentEditorController {
     return positions.last;
   }
 
-  void _pushUndo({bool all = false}) {
-    final snaps = all
-        ? {for (var i = 0; i < workbook.sheets.length; i++) i: workbook.sheets[i].snapshot()}
-        : {_sheetIndex: sheet.snapshot()};
-    _undo.add(_UndoEntry(_sheetIndex, snaps));
-    if (_undo.length > _maxUndo) _undo.removeAt(0);
+  void _pushSnapshotAll() {
+    _pushEntry(_SheetSnapshotEntry(_sheetIndex, {
+      for (var i = 0; i < workbook.sheets.length; i++)
+        i: workbook.sheets[i].snapshot(),
+    }));
+  }
+
+  void _pushEntry(_UndoEntry entry) {
+    if (_savedUndoIndex != null && _savedUndoIndex! > _undo.length) {
+      _savedUndoIndex = null;
+    }
+    _undo.add(entry);
+    if (_undo.length > _maxUndo) {
+      _undo.removeAt(0);
+      if (_savedUndoIndex != null) {
+        _savedUndoIndex = _savedUndoIndex == 0 ? null : _savedUndoIndex! - 1;
+      }
+    }
     _redo.clear();
   }
 
   void _markChanged() {
     sheet.dirty = true;
     sheet.unsaved = true;
-    _dirtySinceSave = true;
-    notifyListeners();
+    _notifyModelChanged();
   }
 }

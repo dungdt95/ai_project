@@ -130,11 +130,40 @@ class XlsxReader {
       if (id != null && code != null) styles.customFormats[id] = code;
     }
     final fontsBold = <bool>[];
+    final fontsColor = <int?>[];
     final fonts = doc.findAllElements('fonts').firstOrNull;
     if (fonts != null) {
       for (final f in fonts.findElements('font')) {
         final b = f.findElements('b').firstOrNull;
         fontsBold.add(b != null && (b.getAttribute('val') ?? '1') != '0');
+        final c = f.findElements('color').firstOrNull;
+        fontsColor.add(_parseArgb(c?.getAttribute('rgb')));
+      }
+    }
+    final fillsBg = <int?>[];
+    final fills = doc.findAllElements('fills').firstOrNull;
+    if (fills != null) {
+      for (final fill in fills.findElements('fill')) {
+        final pf = fill.findElements('patternFill').firstOrNull;
+        final pt = pf?.getAttribute('patternType');
+        if (pt == 'solid') {
+          final fg = pf?.findElements('fgColor').firstOrNull;
+          fillsBg.add(_parseArgb(fg?.getAttribute('rgb')));
+        } else {
+          fillsBg.add(null);
+        }
+      }
+    }
+    final bordersHas = <bool>[];
+    final borders = doc.findAllElements('borders').firstOrNull;
+    if (borders != null) {
+      for (final bd in borders.findElements('border')) {
+        final hasAny = const ['left', 'right', 'top', 'bottom'].any((side) {
+          final el = bd.findElements(side).firstOrNull;
+          final st = el?.getAttribute('style');
+          return st != null && st.isNotEmpty && st != 'none';
+        });
+        bordersHas.add(hasAny);
       }
     }
     final cellXfs = doc.findAllElements('cellXfs').firstOrNull;
@@ -143,11 +172,38 @@ class XlsxReader {
         styles.xfNumFmt.add(int.tryParse(xf.getAttribute('numFmtId') ?? '') ?? 0);
         final fontId = int.tryParse(xf.getAttribute('fontId') ?? '') ?? -1;
         styles.xfBold.add(fontId >= 0 && fontId < fontsBold.length && fontsBold[fontId]);
+        styles.xfFontColor.add(
+          fontId >= 0 && fontId < fontsColor.length ? fontsColor[fontId] : null,
+        );
+        final fillId = int.tryParse(xf.getAttribute('fillId') ?? '') ?? -1;
+        styles.xfBgColor.add(
+          fillId >= 0 && fillId < fillsBg.length ? fillsBg[fillId] : null,
+        );
+        final borderId = int.tryParse(xf.getAttribute('borderId') ?? '') ?? -1;
+        styles.xfBorder.add(
+          borderId >= 0 && borderId < bordersHas.length && bordersHas[borderId],
+        );
         styles.xfAlign.add(
             xf.findElements('alignment').firstOrNull?.getAttribute('horizontal'));
       }
     }
     return styles;
+  }
+
+  /// Chuyển chuỗi ARGB/RGB hex (`FFRRGGBB` hoặc `RRGGBB`) sang số int ARGB.
+  static int? _parseArgb(String? hex) {
+    if (hex == null) return null;
+    final clean = hex.trim().replaceFirst('#', '');
+    if (clean.length == 6) {
+      final v = int.tryParse(clean, radix: 16);
+      return v == null ? null : 0xFF000000 | v;
+    }
+    if (clean.length == 8) {
+      final v = int.tryParse(clean, radix: 16);
+      if (v == null || (v >> 24) == 0) return null;
+      return v;
+    }
+    return null;
   }
 
   static void _readSheet(Worksheet ws, List<String> shared) {
@@ -164,6 +220,23 @@ class XlsxReader {
       if (e is XmlStartElementEvent) {
         final n = e.localName;
         switch (n) {
+          case 'pane':
+            String? state;
+            int? xSplit, ySplit;
+            for (final a in e.attributes) {
+              switch (a.localName) {
+                case 'state':
+                  state = a.value;
+                case 'xSplit':
+                  xSplit = double.tryParse(a.value)?.round();
+                case 'ySplit':
+                  ySplit = double.tryParse(a.value)?.round();
+              }
+            }
+            if (state == 'frozen' || state == 'frozenSplit') {
+              if (ySplit != null && ySplit > 0) ws.frozenRows = ySplit;
+              if (xSplit != null && xSplit > 0) ws.frozenCols = xSplit;
+            }
           case 'cols':
             inCols = true;
           case 'col':

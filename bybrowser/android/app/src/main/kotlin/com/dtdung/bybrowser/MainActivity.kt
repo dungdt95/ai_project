@@ -31,15 +31,24 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun handleViewIntent(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_VIEW) return
+        val action = intent?.action
+        if (action != Intent.ACTION_VIEW && action != Intent.ACTION_EDIT) return
         val uri = intent.data ?: return
-        // Quyền từ ACTION_VIEW thường chỉ tạm thời; thử persist, không được thì thôi.
+        // Quyền từ ACTION_VIEW/ACTION_EDIT thường tạm thời; thử persist READ|WRITE,
+        // nếu provider chỉ đọc thì fallback sang READ.
         try {
             contentResolver.takePersistableUriPermission(
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
             )
         } catch (_: SecurityException) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            } catch (_: SecurityException) {
+            }
         }
         pendingUri = uri
     }

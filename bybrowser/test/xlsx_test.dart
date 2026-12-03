@@ -1,11 +1,11 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:bybrowser/features/excel_editor/excel_controller.dart';
 import 'package:bybrowser/features/excel_editor/xlsx/number_format.dart';
 import 'package:bybrowser/features/excel_editor/xlsx/xlsx_model.dart';
 import 'package:bybrowser/features/excel_editor/xlsx/xlsx_reader.dart';
 import 'package:bybrowser/features/excel_editor/xlsx/xlsx_writer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Uint8List _fixture() => File('test/fixtures/mau.xlsx').readAsBytesSync();
@@ -185,6 +185,153 @@ void controllerTests() {
       expect(ctl.findNext('vở'), const CellPos(2, 0));
       expect(ctl.findNext('sum'), const CellPos(4, 3));
       expect(ctl.findNext('không có'), isNull);
+    });
+
+    test('delta undo/redo: xóa ô mới, giữ style ô trống, _savedUndoIndex chính xác', () {
+      final wb = XlsxReader.read(_fixture());
+      final ctl = ExcelController(wb);
+      final ws = ctl.sheet;
+      final origMaxRow = ws.maxRow;
+      final origMaxCol = ws.maxCol;
+
+      // 1. Sửa ô mới ngoài biên → undo phải dọn row map và thu gọn maxRow/maxCol.
+      ctl.setCellInput(25, 6, 'hello');
+      expect(ws.maxRow, 25);
+      expect(ws.maxCol, 6);
+      expect(ctl.isDirty, isTrue);
+      expect(ws.unsaved, isTrue);
+
+      ctl.undo();
+      expect(ws.cellAt(25, 6), isNull);
+      expect(ws.cells.containsKey(25), isFalse);
+      expect(ws.maxRow, origMaxRow);
+      expect(ws.maxCol, origMaxCol);
+      expect(ctl.isDirty, isFalse);
+      expect(ws.unsaved, isFalse);
+
+      // 2. Ô trống có styleIndex → sửa rồi undo phải giữ nguyên styleIndex & empty.
+      ws.ensureCell(15, 0)
+        ..type = CellType.empty
+        ..styleIndex = 2;
+      ctl.setCellInput(15, 0, 'styled');
+      expect(ws.cellAt(15, 0)?.styleIndex, 2);
+      ctl.undo();
+      expect(ws.cellAt(15, 0)?.type, CellType.empty);
+      expect(ws.cellAt(15, 0)?.styleIndex, 2);
+
+      // 3. markSaved + edit + undo về mốc lưu + undo quá mốc lưu + redo về mốc lưu.
+      ctl.setCellInput(0, 0, 'V1');
+      ctl.markSaved();
+      expect(ctl.isDirty, isFalse);
+      expect(ws.unsaved, isFalse);
+
+      ctl.setCellInput(0, 0, 'V2');
+      expect(ctl.isDirty, isTrue);
+      expect(ws.unsaved, isTrue);
+
+      ctl.undo();
+      expect(ws.cellAt(0, 0)?.raw, 'V1');
+      expect(ctl.isDirty, isFalse);
+      expect(ws.unsaved, isFalse);
+      expect(ws.dirty, isTrue); // XlsxWriter vẫn phải serialize sheet đã sửa trước đó
+
+      ctl.undo();
+      expect(ctl.isDirty, isTrue); // lùi trước mốc lưu
+      expect(ws.unsaved, isTrue);
+
+      ctl.redo();
+      expect(ws.cellAt(0, 0)?.raw, 'V1');
+      expect(ctl.isDirty, isFalse);
+      expect(ws.unsaved, isFalse);
+    });
+
+    test('rẽ nhánh xóa redo & đẩy khỏi _maxUndo làm mất mốc lưu', () {
+      // Nhánh mới cắt bỏ redo chứa mốc lưu
+      final ctl = ExcelController(XlsxReader.read(_fixture()));
+      ctl.setCellInput(0, 0, 'A');
+      ctl.markSaved();
+      ctl.undo();
+      expect(ctl.isDirty, isTrue);
+      ctl.setCellInput(0, 0, 'B'); // xóa redo
+      expect(ctl.isDirty, isTrue);
+      ctl.undo();
+      expect(ctl.isDirty, isTrue); // không bao giờ quay về sạch vì mốc lưu đã mất
+
+      // Đẩy khỏi _maxUndo = 30
+      final ctl2 = ExcelController(XlsxReader.read(_fixture()));
+      for (var i = 0; i < 31; i++) {
+        ctl2.setCellInput(0, 0, 'v$i');
+      }
+      for (var i = 0; i < 30; i++) {
+        ctl2.undo();
+      }
+      expect(ctl2.canUndo, isFalse);
+      expect(ctl2.isDirty, isTrue);
+
+      // Lưu ở bước 2 rồi sửa thêm 30 bước → mốc lưu dịch về 0
+      final ctl3 = ExcelController(XlsxReader.read(_fixture()));
+      ctl3.setCellInput(0, 0, 's1');
+      ctl3.setCellInput(0, 0, 's2');
+      ctl3.markSaved();
+      for (var i = 0; i < 30; i++) {
+        ctl3.setCellInput(0, 0, 'x$i');
+      }
+      for (var i = 0; i < 30; i++) {
+        ctl3.undo();
+      }
+      expect(ctl3.canUndo, isFalse);
+      expect(ctl3.isDirty, isFalse);
+    });
+
+    test('mergeAt cache & invalidation khi thêm, chèn/xóa dòng cột, restore và vùng lớn', () {
+      final ws = Worksheet(name: 'S', path: 'xl/worksheets/sheet1.xml', originalXml: '');
+      expect(ws.mergeAt(0, 0), isNull);
+
+      ws.merges.add(const CellRange(1, 1, 2, 2));
+      expect(ws.mergeAt(2, 2), const CellRange(1, 1, 2, 2));
+      expect(ws.mergeAt(0, 0), isNull);
+
+      // Vùng chồng lấp: vùng đầu tiên thắng
+      ws.merges.add(const CellRange(2, 2, 3, 3));
+      expect(ws.mergeAt(2, 2), const CellRange(1, 1, 2, 2));
+      expect(ws.mergeAt(3, 3), const CellRange(2, 2, 3, 3));
+
+      // Chèn/xóa dòng cột tự động invalidate cache
+      ws.insertRow(0);
+      expect(ws.mergeAt(1, 1), isNull);
+      expect(ws.mergeAt(2, 1), const CellRange(2, 1, 3, 2));
+      ws.deleteColumn(0);
+      expect(ws.mergeAt(2, 0), const CellRange(2, 0, 3, 1));
+
+      // snapshot & restore không alias list và invalidate cache
+      final snap = ws.snapshot();
+      ws.merges.clear();
+      expect(ws.mergeAt(2, 0), isNull);
+      ws.restore(snap);
+      expect(ws.mergeAt(2, 0), const CellRange(2, 0, 3, 1));
+      ws.merges.add(const CellRange(10, 10, 11, 11));
+      expect(snap.mergeAt(10, 10), isNull);
+
+      // Vùng lớn > 4096 ô rơi vào fallback không OOM
+      ws.merges.add(const CellRange(100, 0, 5100, 1));
+      expect(ws.mergeAt(3000, 1), const CellRange(100, 0, 5100, 1));
+      expect(ws.mergeAt(3000, 2), isNull);
+    });
+
+    test('compute() round-trip cho XlsxReader / ExcelController.encode và lỗi định dạng', () async {
+      final wb = await compute(XlsxReader.read, _fixture());
+      final ctl = ExcelController(wb);
+      ctl.setCellInput(0, 0, 'Đã sửa isolate');
+      ctl.insertRow(1);
+      final out = await ctl.encode();
+      final again = await compute(XlsxReader.read, out);
+      expect(again.sheets.first.cellAt(0, 0)?.raw, 'Đã sửa isolate');
+      expect(again.sheets.first.cellAt(2, 3)?.formula, 'B3*C3');
+
+      await expectLater(
+        compute(XlsxReader.read, Uint8List.fromList([1, 2, 3])),
+        throwsA(isA<XlsxFormatException>()),
+      );
     });
   });
 }

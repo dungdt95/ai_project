@@ -1,0 +1,4 @@
+﻿Mã;Tên sản phẩm;Ghi chú;Số lượng;Công thức
+007;Cà phê sữa đá;"Dòng 1
+Dòng 2";2;=SUM(A1:A2)
+008;Bánh mì;"Có ""ngoặc""";3;=D2+D3

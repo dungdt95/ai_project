@@ -1,13 +1,18 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-/// Bảng mã của file text. Chỉ hỗ trợ các bảng mã Unicode phổ biến + Latin-1
-/// làm phương án dự phòng khi dữ liệu không phải UTF-8 hợp lệ.
+import 'ansi_codec.dart';
+
+/// Bảng mã của file text: Unicode phổ biến + các bảng mã ANSI một byte
+/// (Windows-1258 tiếng Việt, Windows-1252, Latin-1) khi dữ liệu không phải
+/// UTF-8 hợp lệ.
 enum TextEncoding {
   utf8,
   utf8Bom,
   utf16Le,
   utf16Be,
+  windows1258,
+  windows1252,
   latin1;
 
   String get label => switch (this) {
@@ -15,8 +20,14 @@ enum TextEncoding {
         TextEncoding.utf8Bom => 'UTF-8 BOM',
         TextEncoding.utf16Le => 'UTF-16 LE',
         TextEncoding.utf16Be => 'UTF-16 BE',
+        TextEncoding.windows1258 => 'Windows-1258',
+        TextEncoding.windows1252 => 'Windows-1252',
         TextEncoding.latin1 => 'Latin-1',
       };
+
+  /// Bảng mã có thể giữ đầy đủ mọi ký tự Unicode (tiếng Việt…).
+  bool get isUnicode =>
+      this == utf8 || this == utf8Bom || this == utf16Le || this == utf16Be;
 }
 
 /// Kiểu xuống dòng trong file. Editor luôn làm việc với `\n`; khi lưu sẽ
@@ -78,11 +89,48 @@ class TextCodec {
       return _finish(_decodeUtf16(bytes, 2, Endian.big), TextEncoding.utf16Be);
     }
 
-    // 2. Không BOM: thử UTF-8 nghiêm ngặt, hỏng thì Latin-1 (không bao giờ ném lỗi).
+    // 2. Không BOM: thử UTF-8 nghiêm ngặt; hỏng thì đoán bảng mã ANSI
+    //    (Windows-1258 tiếng Việt → Windows-1252 → Latin-1). Không bao giờ ném lỗi.
     try {
       return _finish(utf8.decode(bytes), TextEncoding.utf8);
     } on FormatException {
+      if (AnsiCodec.looksVietnamese1258(bytes)) {
+        return _finish(AnsiCodec.decode1258(bytes), TextEncoding.windows1258,
+            malformed: true);
+      }
+      if (AnsiCodec.hasCp1252Specials(bytes)) {
+        return _finish(AnsiCodec.decode1252(bytes), TextEncoding.windows1252,
+            malformed: true);
+      }
       return _finish(latin1.decode(bytes), TextEncoding.latin1, malformed: true);
+    }
+  }
+
+  /// Giải mã lại [bytes] theo bảng mã do người dùng chọn (menu "Mở lại với bảng mã…").
+  static DecodedText decodeAs(Uint8List bytes, TextEncoding enc) {
+    switch (enc) {
+      case TextEncoding.utf8:
+        return _finish(utf8.decode(bytes, allowMalformed: true), enc);
+      case TextEncoding.utf8Bom:
+        final start = (bytes.length >= 3 &&
+                bytes[0] == 0xEF &&
+                bytes[1] == 0xBB &&
+                bytes[2] == 0xBF)
+            ? 3
+            : 0;
+        return _finish(utf8.decode(bytes.sublist(start), allowMalformed: true), enc);
+      case TextEncoding.utf16Le:
+      case TextEncoding.utf16Be:
+        final endian = enc == TextEncoding.utf16Le ? Endian.little : Endian.big;
+        final hasBom = bytes.length >= 2 &&
+            ((bytes[0] == 0xFF && bytes[1] == 0xFE) || (bytes[0] == 0xFE && bytes[1] == 0xFF));
+        return _finish(_decodeUtf16(bytes, hasBom ? 2 : 0, endian), enc);
+      case TextEncoding.windows1258:
+        return _finish(AnsiCodec.decode1258(bytes), enc);
+      case TextEncoding.windows1252:
+        return _finish(AnsiCodec.decode1252(bytes), enc);
+      case TextEncoding.latin1:
+        return _finish(latin1.decode(bytes), enc);
     }
   }
 
@@ -99,6 +147,10 @@ class TextCodec {
         return _encodeUtf16(normalized, Endian.little, bom: const [0xFF, 0xFE]);
       case TextEncoding.utf16Be:
         return _encodeUtf16(normalized, Endian.big, bom: const [0xFE, 0xFF]);
+      case TextEncoding.windows1258:
+        return Uint8List.fromList(AnsiCodec.encode1258(normalized));
+      case TextEncoding.windows1252:
+        return Uint8List.fromList(AnsiCodec.encode1252(normalized));
       case TextEncoding.latin1:
         // Ký tự ngoài Latin-1 (ví dụ tiếng Việt) không biểu diễn được → thay bằng '?'.
         return Uint8List.fromList(

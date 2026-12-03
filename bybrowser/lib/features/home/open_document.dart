@@ -5,6 +5,8 @@ import '../../core/models/document_ref.dart';
 import '../../core/recent/recent_files.dart';
 import '../../core/saf/saf_service.dart';
 import '../../shared/dialogs.dart';
+import '../ai_assistant/ai_assistant_sheet.dart';
+import '../ai_assistant/document_context_extractor.dart';
 import '../editor/unsupported_page.dart';
 import '../docx_editor/docx/docx_reader.dart';
 import '../docx_editor/docx_editor_page.dart';
@@ -13,6 +15,11 @@ import '../excel_editor/csv/csv_document.dart';
 import '../excel_editor/excel_controller.dart';
 import '../excel_editor/excel_editor_page.dart';
 import '../excel_editor/xlsx/xlsx_reader.dart';
+import '../html_viewer/html_viewer_page.dart';
+import '../markdown_editor/markdown_editor_page.dart';
+import '../pdf_viewer/pdf_viewer_page.dart';
+import '../pptx_viewer/pptx_reader.dart';
+import '../pptx_viewer/pptx_viewer_page.dart';
 import '../text_editor/text_editor_page.dart';
 
 /// Quá ngưỡng này (số ô có dữ liệu) thì hỏi trước khi mở CSV dạng bảng,
@@ -32,16 +39,23 @@ Future<void> openDocument(
   bool replace = false,
 }) async {
   // Hiện loading trong lúc đọc file (file lớn có thể mất vài giây).
+  final navigator = Navigator.of(context);
   var loading = true;
-  showDialog<void>(
+  final loadingRoute = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
   );
+  navigator.push(loadingRoute);
   void closeLoading() {
     if (!loading) return;
     loading = false;
-    Navigator.of(context).pop();
+    if (loadingRoute.isActive && navigator.mounted) {
+      navigator.removeRoute(loadingRoute);
+    }
   }
 
   try {
@@ -53,8 +67,10 @@ Future<void> openDocument(
         : await SafService.readBytes(fresh.uri);
     await recents.touch(fresh);
 
-    if (!context.mounted) return;
-    final navigator = Navigator.of(context);
+    if (!context.mounted) {
+      closeLoading();
+      return;
+    }
 
     Widget textPage() =>
         TextEditorPage(document: fresh, bytes: bytes!, recents: recents);
@@ -63,7 +79,10 @@ Future<void> openDocument(
     switch (kind) {
       case DocumentKind.csv:
         final csv = await compute(_readCsv, (bytes!, fresh));
-        if (!context.mounted) return;
+        if (!context.mounted) {
+          closeLoading();
+          return;
+        }
         closeLoading();
         var asGrid = true;
         if (bytes.length > kMaxEditableTextBytes || csv.cellCount > kMaxCsvGridCells) {
@@ -80,16 +99,76 @@ Future<void> openDocument(
             : textPage();
       case DocumentKind.text:
         page = textPage();
+      case DocumentKind.markdown:
+        page = MarkdownEditorPage(
+          document: fresh,
+          bytes: bytes!,
+          recents: recents,
+        );
+      case DocumentKind.html:
+        page = HtmlViewerPage(
+          document: fresh,
+          bytes: bytes!,
+          recents: recents,
+        );
+      case DocumentKind.pdf:
+        page = Builder(
+          builder: (pageCtx) => PdfViewerPage(
+            document: fresh,
+            bytes: bytes!,
+            onOpenAi: () => showAiAssistantSheet(
+              pageCtx,
+              loadContext: () async {
+                final text = await extractPdfText(
+                  bytes,
+                  sourceName: fresh.uri,
+                );
+                return DocumentContextExtractor.fromPdf(
+                  fresh,
+                  bytes,
+                  extractedText: text,
+                );
+              },
+            ),
+          ),
+        );
+      case DocumentKind.pptx:
+        final pptx = await compute(PptxReader.read, bytes!);
+        if (!context.mounted) {
+          closeLoading();
+          return;
+        }
+        page = Builder(
+          builder: (pageCtx) => PptxViewerPage(
+            document: fresh,
+            pptx: pptx,
+            onOpenAi: () => showAiAssistantSheet(
+              pageCtx,
+              loadContext: () async =>
+                  DocumentContextExtractor.fromPptx(fresh, pptx),
+            ),
+          ),
+        );
       case DocumentKind.xlsx:
+        final wb = await compute(XlsxReader.read, bytes!);
+        if (!context.mounted) {
+          closeLoading();
+          return;
+        }
         page = ExcelEditorPage(
           document: fresh,
-          controller: ExcelController(XlsxReader.read(bytes!)),
+          controller: ExcelController(wb),
           recents: recents,
         );
       case DocumentKind.docx:
+        final doc = await compute(DocxReader.read, bytes!);
+        if (!context.mounted) {
+          closeLoading();
+          return;
+        }
         page = DocxEditorPage(
           document: fresh,
-          doc: DocxReader.read(bytes!),
+          doc: doc,
           recents: recents,
         );
       case DocumentKind.unsupported:
@@ -99,16 +178,20 @@ Future<void> openDocument(
     final route = MaterialPageRoute<void>(builder: (_) => page);
     await (replace ? navigator.pushReplacement(route) : navigator.push(route));
   } on XlsxFormatException catch (e) {
-    if (!context.mounted) return;
     closeLoading();
+    if (!context.mounted) return;
     await showErrorDialog(context, 'Không đọc được file Excel', e.message);
-  } on DocxFormatException catch (e) {
-    if (!context.mounted) return;
+  } on PptxFormatException catch (e) {
     closeLoading();
+    if (!context.mounted) return;
+    await showErrorDialog(context, 'Không đọc được file PowerPoint', e.message);
+  } on DocxFormatException catch (e) {
+    closeLoading();
+    if (!context.mounted) return;
     await showErrorDialog(context, 'Không đọc được file Word', e.message);
   } on SafException catch (e) {
-    if (!context.mounted) return;
     closeLoading();
+    if (!context.mounted) return;
     if (e.code == 'not_found' || e.code == 'no_permission') {
       await recents.remove(ref.uri);
       if (!context.mounted) return;
@@ -122,8 +205,8 @@ Future<void> openDocument(
       await showErrorDialog(context, 'Không mở được file', e.message);
     }
   } catch (e) {
-    if (!context.mounted) return;
     closeLoading();
+    if (!context.mounted) return;
     await showErrorDialog(context, 'Không mở được file', '$e');
   }
 }

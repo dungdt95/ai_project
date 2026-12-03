@@ -33,7 +33,10 @@ class CsvController extends ExcelController {
 
   @override
   Future<Uint8List> encode() async {
-    if (!isDirty) return _savedBytes;
+    if (!isDirty) {
+      _pending = null;
+      return _savedBytes;
+    }
     return _pending = CsvDocument.encodeSheet(sheet, format);
   }
 

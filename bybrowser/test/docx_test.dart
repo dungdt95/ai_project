@@ -1,9 +1,9 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:bybrowser/features/docx_editor/docx/docx_model.dart';
 import 'package:bybrowser/features/docx_editor/docx/docx_reader.dart';
 import 'package:bybrowser/features/docx_editor/docx/docx_writer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_quill/quill_delta.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,6 +41,9 @@ List<(String, Map<String, dynamic>)> lines(Delta d) {
   }
   return out;
 }
+
+Uint8List _writeDocxInIsolate((DocxDocument, Delta) args) =>
+    DocxWriter.write(args.$1, args.$2);
 
 void main() {
   group('DocxReader với file do Word tạo', () {
@@ -194,6 +197,27 @@ void main() {
       expect(ls[0].$2['header'], 3);
       expect(ls[1].$2['list'], 'bullet');
       expect(ls[2].$2['list'], 'ordered');
+    });
+
+    test('compute() isolate round-trip và ném DocxFormatException khi file hỏng', () async {
+      final doc = await compute(DocxReader.read, _fixture());
+      final edited = Delta()
+        ..insert('Đoạn từ isolate\n')
+        ..insert({kEmbedBlock: doc.blockRaws.keys.first})
+        ..insert('\n')
+        ..insert({kEmbedImage: doc.inlineRaws.keys.first})
+        ..insert('\n');
+      final out = await compute(_writeDocxInIsolate, (doc, edited));
+      final again = await compute(DocxReader.read, out);
+      expect(lines(again.delta).first.$1, 'Đoạn từ isolate');
+      expect(again.blockRaws.length, doc.blockRaws.length);
+      expect(again.inlineRaws.length, doc.inlineRaws.length);
+      expect(again.parts['word/media/image1.png'], doc.parts['word/media/image1.png']);
+
+      await expectLater(
+        compute(DocxReader.read, Uint8List.fromList([1, 2, 3])),
+        throwsA(isA<DocxFormatException>()),
+      );
     });
   });
 }
