@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../../core/utils/vn_text.dart';
 import '../../../domain/models/bill.dart';
 import '../../../domain/models/bill_item.dart';
 import '../../../domain/models/bill_participant.dart';
@@ -68,6 +69,35 @@ class BillFormState {
       // Hóa đơn mới mở thẳng ở chia theo món: chọn món có sẵn rồi chọn người
       // là đường chính. `inputMode` phải đi cùng `splitType` (xem
       // `withSplitType`), nếu không validator báo `itemizedNeedsItems` sai chỗ.
+      splitType: SplitType.itemized,
+      inputMode: InputMode.items,
+      roundingUnit: roundingUnit,
+      roundingMode: roundingMode,
+    );
+  }
+
+  /// Tạo nhanh hóa đơn ăn trưa: tự điền tên "Ăn trưa dd/MM", danh mục, nhóm
+  /// và mở sẵn chế độ chia theo món.
+  factory BillFormState.quickLunch({
+    required DateTime date,
+    Member? self,
+    String? categoryId,
+    String? groupId,
+    List<String> participantIds = const [],
+    String? payerId,
+    int roundingUnit = 1000,
+    RoundingMode roundingMode = RoundingMode.up,
+  }) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    final selfId = self?.id;
+    return BillFormState(
+      id: const Uuid().v4(),
+      date: DateTime(date.year, date.month, date.day),
+      title: 'Ăn trưa ${two(date.day)}/${two(date.month)}',
+      categoryId: categoryId,
+      groupId: groupId,
+      payerId: payerId ?? selfId,
+      participantIds: participantIds.isNotEmpty ? participantIds : [?selfId],
       splitType: SplitType.itemized,
       inputMode: InputMode.items,
       roundingUnit: roundingUnit,
@@ -285,6 +315,148 @@ class BillFormState {
           ),
       ],
     );
+  }
+
+  // ─── Chọn món theo từng người (tối ưu hóa đơn ăn trưa) ───
+
+  /// Những người tham gia hóa đơn nhưng chưa có món nào.
+  ///
+  /// Nếu có món chung (không gán riêng ai) thì ai cũng có phần nên danh sách
+  /// trả về rỗng.
+  List<String> get unassignedParticipantIds {
+    if (splitType != SplitType.itemized) return const [];
+    if (items.any((item) => item.hasNoParticipants)) return const [];
+
+    final assigned = <String>{
+      for (final item in items)
+        for (final user in item.participants) user.memberId,
+    };
+    return [
+      for (final id in participantIds)
+        if (!assigned.contains(id)) id,
+    ];
+  }
+
+  /// Các món đã gán cho [memberId], kèm số phần của người đó trong từng món.
+  List<({BillItem item, int portions})> itemsForMember(String memberId) {
+    final result = <({BillItem item, int portions})>[];
+    for (final item in items) {
+      for (final user in item.participants) {
+        if (user.memberId == memberId) {
+          result.add((item: item, portions: user.weightNum));
+        }
+      }
+    }
+    return result;
+  }
+
+  /// Tạm tính phần món của riêng [memberId] (trước phụ phí và làm tròn).
+  int memberItemsTotal(String memberId) {
+    var sum = 0;
+    for (final entry in itemsForMember(memberId)) {
+      sum += entry.item.unitPrice * entry.portions;
+    }
+    return sum;
+  }
+
+  /// Gán nhanh một phần món `(name, unitPrice)` cho [memberId].
+  ///
+  /// Tự gộp vào món đã có nếu trùng tên (bỏ dấu) và trùng đơn giá, để bảng
+  /// chi tiết và ảnh chia sẻ luôn gọn gàng thay vì lặp lại nhiều dòng giống nhau.
+  BillFormState assignItemToMember({
+    required String memberId,
+    required String name,
+    required int unitPrice,
+  }) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || unitPrice <= 0) return this;
+    if (!participantIds.contains(memberId)) return this;
+
+    final targetNorm = VnText.normalize(trimmed);
+    final matchIndex = items.indexWhere(
+      (item) =>
+          VnText.normalize(item.name) == targetNorm &&
+          item.unitPrice == unitPrice,
+    );
+
+    if (matchIndex == -1) {
+      return addItem(
+        BillItem(
+          id: const Uuid().v4(),
+          name: trimmed,
+          unitPrice: unitPrice,
+          quantity: 1,
+          sortOrder: items.length,
+          participants: [ItemParticipant(memberId: memberId)],
+        ),
+      );
+    }
+
+    final existing = items[matchIndex];
+    final userIndex = existing.participants.indexWhere(
+      (user) => user.memberId == memberId,
+    );
+    final updatedParticipants = [...existing.participants];
+    if (userIndex == -1) {
+      updatedParticipants.add(ItemParticipant(memberId: memberId));
+    } else {
+      final current = updatedParticipants[userIndex];
+      updatedParticipants[userIndex] = ItemParticipant(
+        memberId: memberId,
+        weightNum: current.weightNum + 1,
+        weightDen: current.weightDen,
+      );
+    }
+
+    return updateItem(existing.copyWith(participants: updatedParticipants));
+  }
+
+  /// Giảm 1 phần của [memberId] trong món [itemId]; về 0 thì bỏ người đó khỏi
+  /// món, và nếu món không còn ai thì xóa luôn món.
+  BillFormState decrementMemberItem({
+    required String itemId,
+    required String memberId,
+  }) {
+    final matchIndex = items.indexWhere((item) => item.id == itemId);
+    if (matchIndex == -1) return this;
+
+    final existing = items[matchIndex];
+    final nextParticipants = <ItemParticipant>[];
+    for (final user in existing.participants) {
+      if (user.memberId != memberId) {
+        nextParticipants.add(user);
+      } else if (user.weightNum > 1) {
+        nextParticipants.add(
+          ItemParticipant(
+            memberId: user.memberId,
+            weightNum: user.weightNum - 1,
+            weightDen: user.weightDen,
+          ),
+        );
+      }
+    }
+
+    if (nextParticipants.isEmpty) {
+      return removeItem(itemId);
+    }
+    return updateItem(existing.copyWith(participants: nextParticipants));
+  }
+
+  /// Gán nhanh 1 phần món chung `(name, unitPrice)` cho **tất cả** người tham
+  /// gia (ví dụ: Trà đá, Khăn lạnh).
+  BillFormState assignSharedItemToAll({
+    required String name,
+    required int unitPrice,
+  }) {
+    var next = this;
+    for (final id in participantIds) {
+      next = next.assignItemToMember(
+        memberId: id,
+        name: name,
+        unitPrice: unitPrice,
+      );
+    }
+    return next;
   }
 
   // ─── Tham số của từng kiểu chia (SPEC FR-4.3 → FR-4.5) ───

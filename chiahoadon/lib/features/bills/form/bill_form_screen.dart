@@ -18,6 +18,7 @@ import '../../../domain/models/expense_category.dart';
 import '../../../domain/models/member.dart';
 import '../../../domain/split/split_engine.dart';
 import '../../../domain/split/split_result.dart';
+import '../../../services/image_service.dart';
 import '../../groups/groups_provider.dart';
 import '../../members/member_picker_sheet.dart';
 import '../../members/members_provider.dart';
@@ -25,6 +26,8 @@ import '../bills_provider.dart';
 import 'bill_form_state.dart';
 import 'bill_image_picker.dart';
 import 'item_editor.dart';
+import 'payer_quick_bar.dart';
+import 'person_item_assigner.dart';
 import 'split_params_editor.dart';
 import 'split_preview_card.dart';
 import 'surcharge_panel.dart';
@@ -36,10 +39,26 @@ import 'surcharge_panel.dart';
 /// vẫn test được độc lập; còn vòng đời thì đơn giản hơn hẳn — không phải lo
 /// provider bị dựng lại giữa chừng và xóa mất thứ người dùng đang gõ.
 class BillFormScreen extends ConsumerStatefulWidget {
-  const BillFormScreen({super.key, this.bill});
+  const BillFormScreen({
+    super.key,
+    this.bill,
+    this.quickLunch = false,
+    this.initialCategoryId,
+    this.initialGroupId,
+    this.initialParticipantIds = const [],
+    this.initialPayerId,
+  });
 
   /// `null` nghĩa là tạo mới.
   final Bill? bill;
+
+  /// Chế độ tạo nhanh hóa đơn ăn trưa: tự điền tên + danh mục + nhóm, bỏ qua
+  /// bước 1 và mở sẵn giao diện chọn món theo từng người.
+  final bool quickLunch;
+  final String? initialCategoryId;
+  final String? initialGroupId;
+  final List<String> initialParticipantIds;
+  final String? initialPayerId;
 
   /// Khóa của danh sách cuộn ở bước "Chia tiền", dùng trong widget test.
   static const String splitStepListKey = 'split-step-list';
@@ -50,6 +69,24 @@ class BillFormScreen extends ConsumerStatefulWidget {
           builder: (context) => BillFormScreen(bill: bill),
         ),
       );
+
+  static Future<void> pushQuickLunch(
+    BuildContext context, {
+    String? categoryId,
+    String? groupId,
+    List<String> participantIds = const [],
+    String? payerId,
+  }) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => BillFormScreen(
+        quickLunch: true,
+        initialCategoryId: categoryId,
+        initialGroupId: groupId,
+        initialParticipantIds: participantIds,
+        initialPayerId: payerId,
+      ),
+    ),
+  );
 
   @override
   ConsumerState<BillFormScreen> createState() => _BillFormScreenState();
@@ -72,9 +109,10 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
   bool get _isDraft => widget.bill?.status == BillStatus.draft;
 
   /// Nháp không phải "sửa": nó là việc nhập dở đang được nhặt lại.
-  String get _screenTitle => switch ((_isEditing, _isDraft)) {
-    (_, true) => 'Tiếp tục nháp',
-    (true, _) => 'Sửa hóa đơn',
+  String get _screenTitle => switch ((_isEditing, _isDraft, widget.quickLunch)) {
+    (_, true, _) => 'Tiếp tục nháp',
+    (true, _, _) => 'Sửa hóa đơn',
+    (_, _, true) => 'Ăn trưa nhanh',
     _ => 'Tạo hóa đơn',
   };
 
@@ -94,6 +132,18 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
       // tiền. Nhưng nháp thì mở lại từ đầu: người dùng đang nhập dở ở bước
       // nào không rõ, và nháp thường còn thiếu cả tên lẫn người tham gia.
       _step = bill.status == BillStatus.draft ? 0 : 2;
+    } else if (widget.quickLunch) {
+      _form = BillFormState.quickLunch(
+        date: DateTime.now(),
+        categoryId: widget.initialCategoryId,
+        groupId: widget.initialGroupId,
+        participantIds: widget.initialParticipantIds,
+        payerId: widget.initialPayerId,
+      );
+      _titleController.text = _form.title;
+      // Đã có đủ nhóm thì nhảy thẳng sang bước chọn món; chưa có nhóm thì dừng
+      // ở bước chọn người để chạm nhóm trong 1 bước.
+      _step = _form.participantCount >= 2 ? 2 : 1;
     } else {
       _form = BillFormState.create(date: DateTime.now());
     }
@@ -117,10 +167,19 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
   ///
   /// Chỉ chạy một lần, và chỉ khi người dùng chưa đụng vào gì — nếu không thì
   /// dữ liệu tới muộn sẽ ghi đè lên thứ họ vừa chọn.
-  void _applyDefaults(Member? self, int roundingUnit) {
+  void _applyDefaults(
+    Member? self,
+    int roundingUnit,
+    RoundingMode roundingMode,
+  ) {
     if (_isEditing || _dirty) return;
     if (self == null) return;
-    if (_form.payerId == self.id && _form.roundingUnit == roundingUnit) return;
+    if (_form.payerId != null &&
+        _form.participantIds.isNotEmpty &&
+        _form.roundingUnit == roundingUnit &&
+        _form.roundingMode == roundingMode) {
+      return;
+    }
 
     _form = _form.copyWith(
       payerId: _form.payerId ?? self.id,
@@ -128,6 +187,7 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
           ? [self.id]
           : _form.participantIds,
       roundingUnit: roundingUnit,
+      roundingMode: roundingMode,
     );
   }
 
@@ -166,7 +226,9 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
   Widget build(BuildContext context) {
     final self = ref.watch(selfMemberProvider).value;
     final defaultUnit = ref.watch(defaultRoundingUnitProvider).value ?? 1000;
-    _applyDefaults(self, defaultUnit);
+    final defaultMode =
+        ref.watch(defaultRoundingModeProvider).value ?? RoundingMode.up;
+    _applyDefaults(self, defaultUnit, defaultMode);
 
     final allMembers = ref.watch(membersProvider).value ?? const <Member>[];
     final byId = {for (final member in allMembers) member.id: member};
@@ -220,6 +282,7 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
               members: byId,
               preview: preview,
               totalController: _totalController,
+              defaultByPerson: widget.quickLunch,
               onChanged: _update,
             ),
           ],
@@ -285,6 +348,10 @@ class _BillFormScreenState extends ConsumerState<BillFormScreen> {
 
     result.when(
       ok: (bill) {
+        final previousImage = widget.bill?.imagePath;
+        if (previousImage != null && previousImage != bill.imagePath) {
+          unawaited(ImageService.delete(previousImage));
+        }
         _dirty = false;
         AppSnackBar.success(
           context,
@@ -530,10 +597,38 @@ class _StepParticipants extends ConsumerWidget {
                       isSelf: members[id]?.isSelf ?? false,
                     ),
                     title: Text(members[id]?.displayName ?? '?'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.remove_circle_outline),
-                      tooltip: 'Bỏ khỏi hóa đơn',
-                      onPressed: () => onChanged(form.toggleParticipant(id)),
+                    subtitle: form.payerId == id
+                        ? Text(
+                            'Người trả trước',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          )
+                        : null,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            form.payerId == id
+                                ? Icons.account_balance_wallet
+                                : Icons.account_balance_wallet_outlined,
+                            color: form.payerId == id
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                          tooltip: form.payerId == id
+                              ? 'Đang là người trả trước'
+                              : 'Đặt làm người trả trước',
+                          onPressed: () => onChanged(form.withPayer(id)),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.remove_circle_outline),
+                          tooltip: 'Bỏ khỏi hóa đơn',
+                          onPressed: () => onChanged(form.toggleParticipant(id)),
+                        ),
+                      ],
                     ),
                   ),
               ],
@@ -556,22 +651,56 @@ class _StepParticipants extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppTheme.s8),
-        Wrap(
-          spacing: AppTheme.s8,
-          runSpacing: AppTheme.s8,
-          children: [
-            for (final member in selectable)
-              ChoiceChip(
-                avatar: MemberAvatar.small(
-                  name: member.displayName,
-                  color: member.avatarColor,
-                ),
-                label: Text(member.displayName),
-                selected: form.payerId == member.id,
-                onSelected: (selected) =>
-                    onChanged(form.withPayer(selected ? member.id : null)),
-              ),
-          ],
+        Builder(
+          builder: (context) {
+            final participantSet = form.participantIds.toSet();
+            final prioritized = <Member>[
+              for (final id in form.participantIds)
+                if (members[id] != null) members[id]!,
+              // Giữ người trả hiện tại trong danh sách nếu họ không tham gia ăn.
+              if (form.payerId != null &&
+                  !participantSet.contains(form.payerId) &&
+                  members[form.payerId!] != null)
+                members[form.payerId!]!,
+            ];
+            final shown = prioritized.isNotEmpty ? prioritized : selectable;
+            final shownIds = {for (final m in shown) m.id};
+            final hasOthers = selectable.any((m) => !shownIds.contains(m.id));
+
+            return Wrap(
+              spacing: AppTheme.s8,
+              runSpacing: AppTheme.s8,
+              children: [
+                for (final member in shown)
+                  ChoiceChip(
+                    avatar: MemberAvatar.small(
+                      name: member.displayName,
+                      color: member.avatarColor,
+                    ),
+                    label: Text(member.displayName),
+                    selected: form.payerId == member.id,
+                    onSelected: (selected) =>
+                        onChanged(form.withPayer(selected ? member.id : null)),
+                  ),
+                if (hasOthers)
+                  ActionChip(
+                    avatar: const Icon(Icons.person_search_outlined, size: 18),
+                    label: const Text('Người khác'),
+                    onPressed: () async {
+                      final picked = await PayerPickerSheet.show(
+                        context,
+                        currentPayerId: form.payerId,
+                        participantIds: form.participantIds,
+                        allMembers: selectable,
+                      );
+                      if (picked != null && picked.isNotEmpty) {
+                        onChanged(form.withPayer(picked));
+                      }
+                    },
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -580,12 +709,13 @@ class _StepParticipants extends ConsumerWidget {
 
 // ───────────────────────────── bước 3 ─────────────────────────────
 
-class _StepSplit extends StatelessWidget {
+class _StepSplit extends ConsumerWidget {
   const _StepSplit({
     required this.form,
     required this.members,
     required this.preview,
     required this.totalController,
+    required this.defaultByPerson,
     required this.onChanged,
   });
 
@@ -593,16 +723,26 @@ class _StepSplit extends StatelessWidget {
   final Map<String, Member> members;
   final SplitResult preview;
   final TextEditingController totalController;
+  final bool defaultByPerson;
   final ValueChanged<BillFormState> onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final selectable = ref.watch(selectableMembersProvider);
 
     return ListView(
       key: const Key(BillFormScreen.splitStepListKey),
       padding: const EdgeInsets.all(AppTheme.s16),
       children: [
+        PayerQuickBar(
+          payerId: form.payerId,
+          participantIds: form.participantIds,
+          allMembers: selectable,
+          onSelected: (id) => onChanged(form.withPayer(id)),
+        ),
+        const SizedBox(height: AppTheme.s16),
+
         Text('Cách chia', style: theme.textTheme.labelLarge),
         const SizedBox(height: AppTheme.s8),
         Wrap(
@@ -620,7 +760,12 @@ class _StepSplit extends StatelessWidget {
         const SizedBox(height: AppTheme.s24),
 
         if (form.splitType == SplitType.itemized)
-          _ItemList(form: form, members: members, onChanged: onChanged)
+          _ItemList(
+            form: form,
+            members: members,
+            defaultByPerson: defaultByPerson,
+            onChanged: onChanged,
+          )
         else ...[
           Text('Tổng tiền', style: theme.textTheme.labelLarge),
           const SizedBox(height: AppTheme.s8),
@@ -690,20 +835,42 @@ class _StepSplit extends StatelessWidget {
 }
 
 /// Danh sách món ở bước chia tiền (SPEC FR-3.6, FR-3.7, FR-4.2).
-class _ItemList extends StatelessWidget {
+///
+/// Hỗ trợ hai góc nhìn trên cùng một dữ liệu `BillItem`:
+/// - **Theo món**: thêm từng món rồi chọn người ăn (hợp bàn nhậu/món chung).
+/// - **Theo người**: chạm từng người rồi chạm chip món có sẵn (tối ưu ăn trưa).
+class _ItemList extends StatefulWidget {
   const _ItemList({
     required this.form,
     required this.members,
+    required this.defaultByPerson,
     required this.onChanged,
   });
 
   final BillFormState form;
   final Map<String, Member> members;
+  final bool defaultByPerson;
   final ValueChanged<BillFormState> onChanged;
+
+  @override
+  State<_ItemList> createState() => _ItemListState();
+}
+
+class _ItemListState extends State<_ItemList> {
+  late bool _byPerson;
+  String? _focusedMemberId;
+
+  @override
+  void initState() {
+    super.initState();
+    _byPerson = widget.defaultByPerson;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final form = widget.form;
+    final members = widget.members;
     final participants = [
       for (final id in form.participantIds)
         if (members[id] != null) members[id]!,
@@ -731,67 +898,117 @@ class _ItemList extends StatelessWidget {
         ),
         const SizedBox(height: AppTheme.s8),
 
-        if (form.items.isEmpty)
-          Card(
-            child: InkWell(
-              onTap: () => _addItem(context, participants),
-              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.s24),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.restaurant_menu,
-                      size: 32,
-                      color: theme.colorScheme.outline,
-                    ),
-                    const SizedBox(height: AppTheme.s8),
-                    Text(
-                      'Chạm để thêm món đầu tiên',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+        // Chuyển nhanh giữa hai cách nhập: theo từng người (ăn trưa) hoặc
+        // theo từng món (truyền thống).
+        Wrap(
+          spacing: AppTheme.s8,
+          runSpacing: AppTheme.s4,
+          children: [
+            ChoiceChip(
+              avatar: const Icon(Icons.restaurant_menu_outlined, size: 16),
+              label: const Text('Nhập theo món'),
+              selected: !_byPerson,
+              onSelected: (_) => setState(() => _byPerson = false),
+            ),
+            ChoiceChip(
+              avatar: const Icon(Icons.person_outline, size: 16),
+              label: const Text('Chọn theo người'),
+              selected: _byPerson,
+              onSelected: (_) => setState(() => _byPerson = true),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTheme.s12),
+
+        if (_byPerson || form.items.isNotEmpty) ...[
+          UnassignedStatusBar(
+            form: form,
+            members: members,
+            onTapMissingMember: (memberId) {
+              if (_byPerson) {
+                setState(() => _focusedMemberId = memberId);
+              } else {
+                _addItem(context, participants, initialUserIds: {memberId});
+              }
+            },
+          ),
+          if (form.participantIds.isNotEmpty)
+            const SizedBox(height: AppTheme.s12),
+        ],
+
+        if (_byPerson)
+          PersonItemAssigner(
+            form: form,
+            members: members,
+            focusedMemberId: _focusedMemberId,
+            onChanged: widget.onChanged,
+          )
+        else ...[
+          if (form.items.isEmpty)
+            Card(
+              child: InkWell(
+                onTap: () => _addItem(context, participants),
+                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTheme.s24),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.restaurant_menu,
+                        size: 32,
+                        color: theme.colorScheme.outline,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppTheme.s8),
+                      Text(
+                        'Chạm để thêm món đầu tiên',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            )
+          else
+            Card(
+              child: Column(
+                children: [
+                  for (final item in form.items)
+                    BillItemTile(
+                      item: item,
+                      members: members,
+                      participantCount: form.participantCount,
+                      onTap: () => _editItem(context, participants, item),
+                      onDelete: () =>
+                          widget.onChanged(form.removeItem(item.id)),
+                    ),
+                ],
+              ),
             ),
-          )
-        else
-          Card(
-            child: Column(
-              children: [
-                for (final item in form.items)
-                  BillItemTile(
-                    item: item,
-                    members: members,
-                    participantCount: form.participantCount,
-                    onTap: () => _editItem(context, participants, item),
-                    onDelete: () => onChanged(form.removeItem(item.id)),
-                  ),
-              ],
-            ),
-          ),
 
-        const SizedBox(height: AppTheme.s12),
-        OutlinedButton.icon(
-          onPressed: () => _addItem(context, participants),
-          icon: const Icon(Icons.add),
-          label: const Text('Thêm món'),
-        ),
+          const SizedBox(height: AppTheme.s12),
+          OutlinedButton.icon(
+            onPressed: () => _addItem(context, participants),
+            icon: const Icon(Icons.add),
+            label: const Text('Thêm món'),
+          ),
+        ],
       ],
     );
   }
 
   Future<void> _addItem(
     BuildContext context,
-    List<Member> participants,
-  ) async {
+    List<Member> participants, {
+    Set<String>? initialUserIds,
+  }) async {
     final item = await ItemEditorSheet.show(
       context,
       participants: participants,
+      initialUserIds: initialUserIds,
     );
-    if (item != null) onChanged(form.addItem(item));
+    if (item != null) widget.onChanged(widget.form.addItem(item));
   }
 
   Future<void> _editItem(
@@ -804,7 +1021,7 @@ class _ItemList extends StatelessWidget {
       participants: participants,
       item: item,
     );
-    if (edited != null) onChanged(form.updateItem(edited));
+    if (edited != null) widget.onChanged(widget.form.updateItem(edited));
   }
 }
 

@@ -56,6 +56,25 @@ class ImageService {
         if (file != null) await file.delete();
       });
 
+  /// Xóa toàn bộ thư mục ảnh hóa đơn (dùng khi xóa sạch dữ liệu).
+  ///
+  /// Bỏ qua lỗi môi trường (ví dụ trong widget test không có `path_provider`).
+  static Future<void> deleteAll() async {
+    try {
+      final dir = Directory(
+        p.join(
+          (await getApplicationDocumentsDirectory()).path,
+          AppConstants.billImageDir,
+        ),
+      );
+      if (dir.existsSync()) {
+        await dir.delete(recursive: true);
+      }
+    } on Object {
+      // Không để lỗi dọn tệp phụ làm gián đoạn luồng xóa dữ liệu chính.
+    }
+  }
+
   /// Chụp một widget thành ảnh PNG (SPEC FR-8.2).
   ///
   /// Dùng cho việc chia sẻ kết quả chia tiền dưới dạng ảnh: nhiều người đọc

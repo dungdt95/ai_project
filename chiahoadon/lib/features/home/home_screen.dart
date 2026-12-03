@@ -6,15 +6,20 @@ import '../../core/extensions/app_extensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_formatter.dart';
+import '../../core/utils/vn_text.dart';
 import '../../core/widgets/app_feedback.dart';
 import '../../core/widgets/member_avatar.dart';
+import '../../data/data_providers.dart';
 import '../../domain/models/bill.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/models/expense_category.dart';
 import '../../domain/models/member.dart';
+import '../../domain/models/member_group.dart';
 import '../../domain/stats/stats_models.dart';
 import '../bills/bills_provider.dart';
 import '../bills/detail/bill_detail_screen.dart';
 import '../bills/form/bill_form_screen.dart';
+import '../groups/groups_provider.dart';
 import '../members/members_provider.dart';
 import '../settlement/settlement_screen.dart';
 import '../stats/stats_provider.dart';
@@ -48,6 +53,9 @@ class HomeScreen extends ConsumerWidget {
             AsyncError(:final error) => ErrorView.fromError(error),
             _ => const Center(child: CircularProgressIndicator()),
           },
+          const SizedBox(height: AppTheme.s16),
+
+          const _QuickLunchCard(),
           const SizedBox(height: AppTheme.s24),
 
           Text(
@@ -211,6 +219,124 @@ class _MiniTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _QuickLunchCard extends ConsumerWidget {
+  const _QuickLunchCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final categories =
+        ref.watch(categoriesProvider).value ?? const <ExpenseCategory>[];
+    final groups = ref.watch(groupsProvider).value ?? const <MemberGroup>[];
+    final bills = ref.watch(billListProvider).value?.bills ?? const <Bill>[];
+    final activeMembers = ref.watch(selectableMembersProvider);
+    final activeIds = {for (final m in activeMembers) m.id};
+
+    final foodCategory = _findFoodCategory(categories);
+    final preset = _resolveDefaults(
+      bills: bills,
+      groups: groups,
+      activeIds: activeIds,
+      foodCategoryId: foodCategory?.id,
+    );
+
+    final subtitle = preset.participantIds.length >= 2
+        ? 'Giữ sẵn ${preset.label} (${preset.participantIds.length} người) · chọn món theo người'
+        : 'Điền sẵn Ăn trưa hôm nay · chọn món theo người';
+
+    return Card(
+      color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.55),
+      child: ListTile(
+        leading: const Text('🍜', style: TextStyle(fontSize: 24)),
+        title: Text(
+          'Ăn trưa nhanh',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right, size: 20),
+        onTap: () => BillFormScreen.pushQuickLunch(
+          context,
+          categoryId: foodCategory?.id,
+          groupId: preset.groupId,
+          participantIds: preset.participantIds,
+          payerId: preset.payerId,
+        ),
+      ),
+    );
+  }
+
+  ExpenseCategory? _findFoodCategory(List<ExpenseCategory> categories) {
+    for (final category in categories) {
+      if (VnText.normalize(category.name) == 'an trua') return category;
+    }
+    for (final category in categories) {
+      if (VnText.normalize(category.name) == 'an uong') return category;
+    }
+    return categories.firstOrNull;
+  }
+
+  ({
+    String? groupId,
+    List<String> participantIds,
+    String? payerId,
+    String label,
+  })
+  _resolveDefaults({
+    required List<Bill> bills,
+    required List<MemberGroup> groups,
+    required Set<String> activeIds,
+    required String? foodCategoryId,
+  }) {
+    // Ưu tiên 1: nhóm người của bữa ăn uống gần nhất còn hoạt động.
+    for (final bill in bills) {
+      if (bill.status == BillStatus.draft) continue;
+      if (foodCategoryId != null && bill.categoryId != foodCategoryId) continue;
+
+      final ids = [
+        for (final p in bill.participants)
+          if (activeIds.contains(p.memberId)) p.memberId,
+      ];
+      if (ids.length >= 2) {
+        final payerId = bill.payers.isNotEmpty &&
+                activeIds.contains(bill.payers.first.memberId)
+            ? bill.payers.first.memberId
+            : null;
+        return (
+          groupId: bill.groupId,
+          participantIds: ids,
+          payerId: payerId,
+          label: 'nhóm bữa gần nhất',
+        );
+      }
+    }
+
+    // Ưu tiên 2: nhóm đầu tiên có từ 2 thành viên đang hoạt động.
+    for (final group in groups) {
+      final ids = [
+        for (final id in group.memberIds)
+          if (activeIds.contains(id)) id,
+      ];
+      if (ids.length >= 2) {
+        return (
+          groupId: group.id,
+          participantIds: ids,
+          payerId: null,
+          label: 'nhóm ${group.name}',
+        );
+      }
+    }
+
+    return (
+      groupId: null,
+      participantIds: const [],
+      payerId: null,
+      label: '',
     );
   }
 }

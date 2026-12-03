@@ -115,8 +115,12 @@ class StatsDao {
 
   /// Số dư ròng của mọi thành viên (SPEC FR-6.4).
   ///
-  /// Gộp bốn nguồn: đã ứng trả, phải chịu, đã chuyển đi, đã nhận về. Tổng
-  /// `balance` của mọi người phải bằng 0 — đây là bất biến dùng để kiểm thử.
+  /// Gộp bốn nguồn: đã ứng trả, phải chịu, đã chuyển đi, đã nhận về.
+  ///
+  /// Bảng `payments` là nguồn chân lý duy nhất cho các khoản đã chuyển (kể cả
+  /// khoản tạo từ màn Quyết toán lẫn khoản tự sinh khi đánh dấu đã trả trên
+  /// hóa đơn). Các khoản gắn `bill_id` của hóa đơn đã xóa mềm hoặc nháp được
+  /// tự động bỏ qua để giữ bất biến `tổng số dư == 0`.
   Future<List<MemberBalance>> balances() async {
     final rows = await _db.rawQuery('''
       WITH owed AS (
@@ -134,12 +138,18 @@ class StatsDao {
         GROUP BY 1
       ),
       sent AS (
-        SELECT from_member_id AS mid, SUM(amount) AS s
-        FROM ${Tables.payments} GROUP BY 1
+        SELECT p.from_member_id AS mid, SUM(p.amount) AS s
+        FROM ${Tables.payments} p
+        LEFT JOIN ${Tables.bills} b ON b.id = p.bill_id
+        WHERE p.bill_id IS NULL OR ($_liveBill)
+        GROUP BY 1
       ),
       recv AS (
-        SELECT to_member_id AS mid, SUM(amount) AS s
-        FROM ${Tables.payments} GROUP BY 1
+        SELECT p.to_member_id AS mid, SUM(p.amount) AS s
+        FROM ${Tables.payments} p
+        LEFT JOIN ${Tables.bills} b ON b.id = p.bill_id
+        WHERE p.bill_id IS NULL OR ($_liveBill)
+        GROUP BY 1
       )
       SELECT m.id           AS member_id,
              m.name         AS member_name,

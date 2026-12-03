@@ -1,7 +1,11 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/constants/db_constants.dart';
 import '../../core/utils/vn_text.dart';
+import '../../domain/models/enums.dart';
+import '../../domain/settlement/debt_simplifier.dart';
+import '../../domain/stats/stats_models.dart';
 
 /// Nâng cấp lược đồ qua từng phiên bản (PLAN §4.5).
 ///
@@ -21,6 +25,7 @@ class Migrations {
     2: _addBillTitleNorm,
     3: _addItemPresets,
     4: _addSettlementSyncColumns,
+    5: reconcileBillPayments,
   };
 
   /// Chạy mọi bước từ [from] (không bao gồm) tới [to] (bao gồm).
@@ -101,5 +106,120 @@ class Migrations {
       'CREATE INDEX IF NOT EXISTS idx_item_presets_norm '
       'ON ${Tables.itemPresets}(name_norm)',
     );
+  }
+
+  /// v5 — khớp phần chênh lệch giữa "đã trả trên hóa đơn" và bảng `payments`.
+  ///
+  /// Ở các phiên bản trước (<= v4), đánh dấu "đã trả" trên hóa đơn không tạo
+  /// bản ghi trong `payments`, nên những hóa đơn đã đánh dấu trả tay bị lệch
+  /// so với số dư ở màn Quyết toán. Bước này tính đúng phần chênh lệch ròng
+  /// (`tổng đã trả trên hóa đơn > tổng payments`) rồi bù đúng các giao dịch
+  /// tối giản còn thiếu vào `payments` để hai màn khớp nhau mà không tính trùng
+  /// các khoản đã quyết toán từ trước.
+  static Future<void> reconcileBillPayments(DatabaseExecutor db) async {
+    const live = "b.deleted_at IS NULL AND b.status != 'draft'";
+
+    final rows = await db.rawQuery('''
+      WITH bill_payer AS (
+        SELECT bill_id, MIN(member_id) AS payer_id
+        FROM ${Tables.billPayers}
+        GROUP BY bill_id
+      ),
+      bp_paid AS (
+        SELECT bp.member_id      AS from_mid,
+               bp_payer.payer_id AS to_mid,
+               bp.paid_amount    AS amount
+        FROM ${Tables.billParticipants} bp
+        JOIN ${Tables.bills} b ON b.id = bp.bill_id
+        JOIN bill_payer bp_payer ON bp_payer.bill_id = bp.bill_id
+        WHERE $live
+          AND bp.member_id != bp_payer.payer_id
+          AND bp.paid_amount > 0
+      ),
+      bp_sent AS (SELECT from_mid AS mid, SUM(amount) AS s FROM bp_paid GROUP BY 1),
+      bp_recv AS (SELECT to_mid   AS mid, SUM(amount) AS s FROM bp_paid GROUP BY 1),
+      pay_sent AS (
+        SELECT p.from_member_id AS mid, SUM(p.amount) AS s
+        FROM ${Tables.payments} p
+        LEFT JOIN ${Tables.bills} b ON b.id = p.bill_id
+        WHERE p.bill_id IS NULL OR ($live)
+        GROUP BY 1
+      ),
+      pay_recv AS (
+        SELECT p.to_member_id AS mid, SUM(p.amount) AS s
+        FROM ${Tables.payments} p
+        LEFT JOIN ${Tables.bills} b ON b.id = p.bill_id
+        WHERE p.bill_id IS NULL OR ($live)
+        GROUP BY 1
+      )
+      SELECT m.id           AS member_id,
+             m.name         AS member_name,
+             m.avatar_color AS avatar_color,
+             COALESCE(bp_sent.s, 0)  AS bp_sent,
+             COALESCE(bp_recv.s, 0)  AS bp_recv,
+             COALESCE(pay_sent.s, 0) AS pay_sent,
+             COALESCE(pay_recv.s, 0) AS pay_recv
+      FROM ${Tables.members} m
+      LEFT JOIN bp_sent  ON bp_sent.mid  = m.id
+      LEFT JOIN bp_recv  ON bp_recv.mid  = m.id
+      LEFT JOIN pay_sent ON pay_sent.mid = m.id
+      LEFT JOIN pay_recv ON pay_recv.mid = m.id
+      WHERE m.deleted_at IS NULL
+    ''');
+
+    var totalBpPaid = 0;
+    var totalPay = 0;
+    final deltas = <MemberBalance>[];
+
+    for (final row in rows) {
+      final bpSent = (row['bp_sent'] as int?) ?? 0;
+      final bpRecv = (row['bp_recv'] as int?) ?? 0;
+      final paySent = (row['pay_sent'] as int?) ?? 0;
+      final payRecv = (row['pay_recv'] as int?) ?? 0;
+      totalBpPaid += bpSent;
+      totalPay += paySent;
+
+      // delta = (paySent - payRecv) - (bpSent - bpRecv)
+      // Âm nghĩa là người này đã trả trên hóa đơn nhiều hơn `payments` -> cần
+      // bổ sung khoản chuyển đi; dương nghĩa là chủ nợ đã nhận trên hóa đơn
+      // nhiều hơn `payments` -> cần bổ sung khoản nhận về.
+      final delta = (paySent - payRecv) - (bpSent - bpRecv);
+      if (delta != 0) {
+        deltas.add(
+          MemberBalance(
+            memberId: row['member_id']! as String,
+            memberName: row['member_name']! as String,
+            avatarColor: row['avatar_color']! as int,
+            advanced: delta > 0 ? delta : 0,
+            owed: delta < 0 ? -delta : 0,
+            sent: 0,
+            received: 0,
+          ),
+        );
+      }
+    }
+
+    // Chỉ bù khi hóa đơn thực sự có phần đã trả nhiều hơn bảng `payments`.
+    if (totalBpPaid <= totalPay || deltas.isEmpty) return;
+    if (DebtSimplifier.balanceSum(deltas) != 0) return;
+
+    final transfers = DebtSimplifier.simplify(deltas);
+    if (transfers.isEmpty) return;
+
+    const uuid = Uuid();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final transfer in transfers) {
+      await db.insert(Tables.payments, {
+        'id': uuid.v4(),
+        'bill_id': null,
+        'from_member_id': transfer.fromMemberId,
+        'to_member_id': transfer.toMemberId,
+        'amount': transfer.amount,
+        'paid_at': now,
+        'method': PaymentMethod.transfer.dbValue,
+        'note': 'Đồng bộ từ hóa đơn đã trả',
+        'created_at': now,
+      });
+    }
   }
 }

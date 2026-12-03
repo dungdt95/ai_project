@@ -351,4 +351,95 @@ void main() {
       expect(saved.updatedAt, greaterThanOrEqualTo(bill.updatedAt));
     });
   });
+
+  group('Ăn trưa nhanh & chọn món theo từng người', () {
+    test('quickLunch tự điền tên theo ngày và mở sẵn chia theo món', () {
+      final form = BillFormState.quickLunch(
+        date: DateTime(2026, 12, 3),
+        categoryId: 'cat-food',
+        groupId: 'grp-office',
+        participantIds: ['a', 'b', 'c'],
+        payerId: 'b',
+      );
+
+      expect(form.title, 'Ăn trưa 03/12');
+      expect(form.categoryId, 'cat-food');
+      expect(form.groupId, 'grp-office');
+      expect(form.participantIds, ['a', 'b', 'c']);
+      expect(form.payerId, 'b');
+      expect(form.splitType, SplitType.itemized);
+      expect(form.inputMode, InputMode.items);
+    });
+
+    test('assignItemToMember tự gộp cùng món & cộng dồn phần', () {
+      var form = BillFormState.quickLunch(
+        date: DateTime(2026, 12, 3),
+        participantIds: ['a', 'b', 'c'],
+        payerId: 'a',
+      );
+
+      expect(form.unassignedParticipantIds, ['a', 'b', 'c']);
+
+      form = form.assignItemToMember(
+        memberId: 'a',
+        name: 'Cơm sườn',
+        unitPrice: 45000,
+      );
+      form = form.assignItemToMember(
+        memberId: 'b',
+        name: 'cơm sườn',
+        unitPrice: 45000,
+      );
+      form = form.assignItemToMember(
+        memberId: 'a',
+        name: 'Cơm sườn',
+        unitPrice: 45000,
+      );
+
+      expect(form.items, hasLength(1));
+      expect(form.items.first.participants, hasLength(2));
+      expect(form.memberItemsTotal('a'), 90000);
+      expect(form.memberItemsTotal('b'), 45000);
+      expect(form.memberItemsTotal('c'), 0);
+      expect(form.unassignedParticipantIds, ['c']);
+    });
+
+    test('decrementMemberItem giảm phần rồi xóa món khi không còn ai', () {
+      var form = BillFormState.quickLunch(
+        date: DateTime(2026, 12, 3),
+        participantIds: ['a', 'b'],
+        payerId: 'a',
+      );
+
+      form = form
+          .assignItemToMember(memberId: 'a', name: 'Phở bò', unitPrice: 50000)
+          .assignItemToMember(memberId: 'a', name: 'Phở bò', unitPrice: 50000);
+
+      final itemId = form.items.first.id;
+      form = form.decrementMemberItem(itemId: itemId, memberId: 'a');
+      expect(form.memberItemsTotal('a'), 50000);
+      expect(form.items, hasLength(1));
+
+      form = form.decrementMemberItem(itemId: itemId, memberId: 'a');
+      expect(form.items, isEmpty);
+      expect(form.unassignedParticipantIds, ['a', 'b']);
+    });
+
+    test('assignSharedItemToAll gán 1 phần cho toàn bộ thành viên', () {
+      var form = BillFormState.quickLunch(
+        date: DateTime(2026, 12, 3),
+        participantIds: ['a', 'b', 'c'],
+        payerId: 'a',
+      );
+
+      form = form.assignSharedItemToAll(name: 'Trà đá', unitPrice: 5000);
+
+      expect(form.items, hasLength(1));
+      expect(form.unassignedParticipantIds, isEmpty);
+      expect(form.subtotal, 15000);
+      expect(form.memberItemsTotal('a'), 5000);
+      expect(form.memberItemsTotal('b'), 5000);
+      expect(form.memberItemsTotal('c'), 5000);
+    });
+  });
 }

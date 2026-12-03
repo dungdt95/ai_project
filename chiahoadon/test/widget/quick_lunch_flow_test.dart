@@ -1,0 +1,171 @@
+import 'package:chiahoadon/core/utils/vn_text.dart';
+import 'package:chiahoadon/data/dao/bill_dao.dart';
+import 'package:chiahoadon/data/dao/group_dao.dart';
+import 'package:chiahoadon/data/dao/item_preset_dao.dart';
+import 'package:chiahoadon/data/dao/member_dao.dart';
+import 'package:chiahoadon/data/dao/settings_dao.dart';
+import 'package:chiahoadon/data/database/app_database.dart';
+import 'package:chiahoadon/domain/models/bill_filter.dart';
+import 'package:chiahoadon/domain/models/enums.dart';
+import 'package:chiahoadon/domain/models/item_preset.dart';
+import 'package:chiahoadon/domain/models/member.dart';
+import 'package:chiahoadon/domain/models/member_group.dart';
+import 'package:chiahoadon/features/bills/form/bill_form_screen.dart';
+import 'package:chiahoadon/features/home/home_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../data/db_test_helper.dart';
+import 'widget_test_helper.dart';
+
+/// Kiểm thử luồng tối ưu tạo hóa đơn ăn trưa: lối tắt từ Trang chủ, chọn món
+/// theo từng người không bật bàn phím, đổi người trả ngay ở bước 3, và áp dụng
+/// cách làm tròn mặc định từ Cài đặt.
+void main() {
+  setUpAll(WidgetTestHelper.initFfi);
+
+  late AppDatabase database;
+  late Member an;
+  late Member binh;
+  late Member chi;
+
+  setUp(() async {
+    database = await WidgetTestHelper.openDb();
+
+    an = DbTestHelper.member('An');
+    binh = DbTestHelper.member('Bình');
+    chi = DbTestHelper.member('Chi');
+    for (final member in [an, binh, chi]) {
+      await MemberDao(database).insert(member);
+    }
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await GroupDao(database).save(
+      MemberGroup(
+        id: DbTestHelper.uuid.v4(),
+        name: 'Team ăn trưa',
+        color: 0xFF0D9488,
+        createdAt: now,
+        updatedAt: now,
+        memberIds: [an.id, binh.id, chi.id],
+      ),
+    );
+
+    for (final (name, price) in [
+      ('Cơm sườn', 45000),
+      ('Bún bò', 50000),
+      ('Trà đá', 5000),
+    ]) {
+      await ItemPresetDao(database).save(
+        ItemPreset(
+          id: DbTestHelper.uuid.v4(),
+          name: name,
+          nameNorm: VnText.normalize(name),
+          unitPrice: price,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await WidgetTestHelper.settle(tester);
+    await tester.tap(finder);
+    await WidgetTestHelper.settle(tester);
+  }
+
+  testWidgets(
+    'Ăn trưa nhanh từ Trang chủ: nhảy thẳng chọn món theo người, đổi người trả, lưu khớp tổng',
+    (tester) async {
+      await WidgetTestHelper.pump(
+        tester,
+        database: database,
+        child: const HomeScreen(),
+      );
+
+      expect(find.text('Ăn trưa nhanh'), findsOneWidget);
+      await tester.tap(find.text('Ăn trưa nhanh'));
+      await WidgetTestHelper.settle(tester);
+
+      // Mở thẳng ở bước 3 với chế độ Chọn theo người và nhóm Team ăn trưa.
+      expect(find.text('Ăn trưa nhanh'), findsOneWidget);
+      expect(find.textContaining('Chưa có món:'), findsOneWidget);
+
+      // Đổi người trả trước ngay tại bước 3 sang Bình.
+      await tester.tap(find.text('Đổi'));
+      await WidgetTestHelper.settle(tester);
+      await tester.tap(find.widgetWithText(ListTile, 'Bình'));
+      await WidgetTestHelper.settle(tester);
+
+      // An đang được mở sẵn -> chạm Cơm sườn.
+      await tapVisible(
+        tester,
+        find.widgetWithText(ActionChip, 'Cơm sườn · 45 ng').first,
+      );
+
+      // Chuyển sang người chưa có món tiếp theo (Bình) -> chạm Bún bò.
+      await tapVisible(tester, find.text('Tiếp: Bình'));
+      await tapVisible(
+        tester,
+        find.widgetWithText(ActionChip, 'Bún bò · 50 ng').first,
+      );
+
+      // Chuyển sang Chi -> chạm Cơm sườn (tự gộp vào cùng món Cơm sườn).
+      await tapVisible(tester, find.text('Tiếp: Chi'));
+      await tapVisible(
+        tester,
+        find.widgetWithText(ActionChip, 'Cơm sườn · 45 ng').first,
+      );
+
+      // Thanh tiến độ báo đã đủ món cho cả 3 người.
+      await tester.ensureVisible(find.text('Đủ món cho cả 3 người'));
+      expect(find.text('Đủ món cho cả 3 người'), findsOneWidget);
+      // 2 món đã gộp: Cơm sườn (An, Chi) + Bún bò (Bình) = 140.000 đ.
+      expect(find.text('Các món (2)'), findsOneWidget);
+
+      await WidgetTestHelper.tapButton(tester, 'Tạo hóa đơn');
+
+      final bills = await BillDao(database).getPage(const BillFilter());
+      expect(bills, hasLength(1));
+      final saved = (await BillDao(database).getById(bills.first.id))!;
+      expect(saved.title, startsWith('Ăn trưa '));
+      expect(saved.totalAmount, 140000);
+      expect(saved.payers.first.memberId, binh.id);
+      expect(saved.items, hasLength(2));
+    },
+  );
+
+  testWidgets('hóa đơn mới áp dụng cả cách làm tròn mặc định từ Cài đặt', (
+    tester,
+  ) async {
+    await SettingsDao(database).setRoundingUnit(1000);
+    await SettingsDao(database).setRoundingMode(RoundingMode.nearest);
+
+    await WidgetTestHelper.pump(
+      tester,
+      database: database,
+      child: BillFormScreen(
+        quickLunch: true,
+        initialParticipantIds: [an.id, binh.id],
+        initialPayerId: an.id,
+      ),
+    );
+
+    // Chọn 1 món để lưu được.
+    await tapVisible(
+      tester,
+      find.widgetWithText(ActionChip, 'Cơm sườn · 45 ng').first,
+    );
+    await WidgetTestHelper.tapButton(tester, 'Tạo hóa đơn');
+
+    final bills = await BillDao(database).getPage(const BillFilter());
+    expect(bills, hasLength(1));
+    expect(bills.first.roundingMode, RoundingMode.nearest);
+  });
+}

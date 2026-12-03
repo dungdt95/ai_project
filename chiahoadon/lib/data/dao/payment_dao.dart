@@ -64,19 +64,39 @@ class PaymentDao {
       });
 
   /// Xóa ghi nhận và hoàn tác các dấu "đã trả" do quyết toán của người chuyển
-  /// đặt ra (không đụng tới dấu do người dùng tự đặt).
+  /// đặt ra (không đụng tới dấu do người dùng tự đặt). Nếu giao dịch gắn trực
+  /// tiếp với một hóa đơn (`bill_id != null`), hoàn tác luôn dòng đó.
   Future<void> deleteAndRevert(String id) => _database.transaction((txn) async {
     final rows = await txn.query(
       Tables.payments,
-      columns: ['from_member_id'],
+      columns: ['from_member_id', 'bill_id'],
       where: 'id = ?',
       whereArgs: [id],
     );
     await txn.delete(Tables.payments, where: 'id = ?', whereArgs: [id]);
     if (rows.isEmpty) return;
+
+    final fromMemberId = rows.first['from_member_id']! as String;
+    final billId = rows.first['bill_id'] as String?;
+    if (billId != null) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await txn.update(
+        Tables.billParticipants,
+        {
+          'paid_amount': 0,
+          'settled_at': null,
+          'settled_by_payment_id': null,
+          'settle_prev_paid': 0,
+        },
+        where: 'bill_id = ? AND member_id = ?',
+        whereArgs: [billId, fromMemberId],
+      );
+      await BillDao.refreshStatus(txn, billId, now);
+    }
+
     // Người chuyển không còn được coi là đã quyết toán đủ: hoàn tác mọi dấu
     // do các lần chuyển của họ đặt ra (kể cả chính lần vừa xóa).
-    await _revert(txn, rows.first['from_member_id']! as String, id);
+    await _revert(txn, fromMemberId, id);
   });
 
   static const String _live = "b.deleted_at IS NULL AND b.status != 'draft'";
@@ -93,10 +113,16 @@ class PaymentDao {
            FROM ${Tables.billParticipants} bp
            JOIN ${Tables.bills} b ON b.id = bp.bill_id
           WHERE bp.member_id = ?1 AND $_live)
-      + (SELECT COALESCE(SUM(amount), 0) FROM ${Tables.payments}
-          WHERE from_member_id = ?1)
-      - (SELECT COALESCE(SUM(amount), 0) FROM ${Tables.payments}
-          WHERE to_member_id = ?1) AS balance
+      + (SELECT COALESCE(SUM(p.amount), 0)
+           FROM ${Tables.payments} p
+           LEFT JOIN ${Tables.bills} b ON b.id = p.bill_id
+          WHERE p.from_member_id = ?1
+            AND (p.bill_id IS NULL OR ($_live)))
+      - (SELECT COALESCE(SUM(p.amount), 0)
+           FROM ${Tables.payments} p
+           LEFT JOIN ${Tables.bills} b ON b.id = p.bill_id
+          WHERE p.to_member_id = ?1
+            AND (p.bill_id IS NULL OR ($_live))) AS balance
       ''',
       [memberId],
     );
