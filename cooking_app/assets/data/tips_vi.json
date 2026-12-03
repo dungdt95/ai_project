@@ -1,0 +1,793 @@
+{
+  "contentVersion": 1,
+  "tips": [
+    {
+      "id": "tip-khu-tanh-ca",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Khử mùi tanh cá thế nào?",
+      "answer": "Cạo sạch vảy, bỏ mang và lớp màng đen trong bụng cá rồi rửa dưới vòi nước. Chà cá với muối hạt và vài lát gừng đập dập (hoặc ngâm nước muối loãng có chút giấm hay nước cốt chanh) khoảng 5 đến 10 phút, sau đó rửa lại và để ráo. Khi ướp, thêm gừng, sả hoặc nghệ giúp bớt tanh hơn. Cá luôn phải nấu chín kỹ.",
+      "keywords": ["ca", "tanh", "khu mui", "gung", "muoi", "giam", "chanh", "so che ca"]
+    },
+    {
+      "id": "tip-so-che-muc",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Sơ chế mực sao cho sạch và không dai?",
+      "answer": "Tách đầu khỏi thân, bỏ mắt, mỏ (nằm giữa chùm chân) và mai trong suốt trong thân, rồi lột lớp da bên ngoài. Bóp mực với chút muối và nước cốt chanh, xả lại nhiều nước. Mực dai là do nấu lửa vừa quá lâu: hoặc xào lửa thật lớn 2 đến 3 phút, hoặc hầm nhỏ lửa lâu cho mềm. Mực phải chín kỹ trước khi ăn.",
+      "keywords": ["muc", "so che muc", "dai", "hai san", "lot da"]
+    },
+    {
+      "id": "tip-so-che-tom",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Sơ chế tôm thế nào cho sạch?",
+      "answer": "Cắt bỏ râu và chân, rạch nhẹ lưng tôm rồi rút chỉ đen (đường ruột). Rửa tôm với nước muối loãng, để ráo trước khi chế biến. Tôm chín khi toàn thân chuyển màu đỏ cam và cong tròn; không ăn tôm còn sống hoặc nửa chín. Người có tiền sử dị ứng hải sản không nên ăn.",
+      "keywords": ["tom", "rut chi", "so che tom", "hai san", "chi den"]
+    },
+    {
+      "id": "tip-so-che-long-heo",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Làm sạch lòng, dạ dày heo thế nào?",
+      "answer": "Chà bóp lòng hoặc dạ dày với muối hạt và giấm (hoặc nước cốt chanh) khoảng 5 phút rồi rửa lại nhiều nước cho hết nhớt và mùi. Sau đó luộc sơ với vài lát gừng, vớt ra rửa lại. Nội tạng phải nấu chín kỹ hoàn toàn mới ăn.",
+      "keywords": ["long heo", "da day", "long", "noi tang", "nhot", "hoi", "muoi", "giam"]
+    },
+    {
+      "id": "tip-boc-vo-toi",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Bóc vỏ tỏi nhanh nhất là cách nào?",
+      "answer": "Đặt tép tỏi dưới sống dao, ấn mạnh cho dập nhẹ là vỏ tự tách ra. Nếu bóc nhiều tép, cho tỏi vào hai cái bát úp vào nhau (hoặc hộp có nắp) rồi lắc mạnh 10 đến 15 giây. Bỏ phần mầm xanh ở giữa nếu tỏi đã già để bớt hăng.",
+      "keywords": ["toi", "boc toi", "vo toi", "dap toi"]
+    },
+    {
+      "id": "tip-so-che-rau-ngam-muoi",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Rửa rau thế nào cho sạch?",
+      "answer": "Nhặt bỏ lá úa, sâu rồi ngâm rau trong nước muối loãng (khoảng 1 thìa cà phê muối cho 1 lít nước) 10 đến 15 phút cho sạch đất và côn trùng. Sau đó rửa lại dưới vòi nước chảy, xối kỹ từng nắm. Không ngâm quá lâu vì rau sẽ nhũn; rau ăn sống nên rửa thêm vài lần nước sạch.",
+      "keywords": ["rau", "rua rau", "ngam muoi", "nuoc muoi", "sach", "rau song", "sau"]
+    },
+    {
+      "id": "tip-chan-xuong",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Vì sao phải chần xương trước khi ninh canh?",
+      "answer": "Cho xương vào nồi nước lạnh, đun sôi khoảng 3 đến 5 phút cho bọt và máu bẩn nổi lên, đổ bỏ nước đó rồi rửa xương dưới vòi nước. Sau đó mới ninh xương với nước mới và lửa nhỏ. Cách này giúp nước dùng trong hơn và đỡ mùi hôi.",
+      "keywords": ["xuong", "chan xuong", "ninh", "nuoc trong", "hom", "bot", "nuoc dung"]
+    },
+    {
+      "id": "tip-thai-thit-mong",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Thái thịt mỏng, đều tay bằng cách nào?",
+      "answer": "Để miếng thịt nạc hoặc thịt bò vào ngăn đá khoảng 20 đến 30 phút cho se cứng nhẹ rồi thái bằng dao thật sắc, thịt sẽ đỡ trượt. Thái ngang thớ (vuông góc với đường vân thịt) để thịt mềm khi nấu. Thớ thịt dài mà thái dọc theo thì thịt dễ dai.",
+      "keywords": ["thai thit", "thit mong", "ngang tho", "dao sac", "thit bo", "thit nac"]
+    },
+    {
+      "id": "tip-so-che-hanh-tay",
+      "type": "tip",
+      "category": "so_che",
+      "question": "Thái hành tây không bị cay mắt?",
+      "answer": "Để hành tây trong ngăn mát khoảng 30 phút, hoặc ngâm vào nước lạnh 10 đến 15 phút trước khi thái. Dùng dao thật sắc và thái nhanh, chừa phần rễ cuối cùng mới cắt bỏ. Mở quạt hút hoặc quạt nhẹ để hơi cay bay đi.",
+      "keywords": ["hanh tay", "cay mat", "thai hanh", "cay"]
+    },
+    {
+      "id": "tip-chon-ca-tuoi",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn cá tươi như thế nào?",
+      "answer": "Cá tươi có mắt trong và hơi lồi, mang đỏ tươi, vảy bám chắc, thân cá cứng và đàn hồi (ấn ngón tay xuống rồi buông ra thì thịt trở lại). Mùi biển hoặc mùi sông nhẹ, không có mùi ươn hay nhớt. Tránh cá mắt đục lõm, mang thâm, bụng mềm nhão.",
+      "keywords": ["ca", "chon ca", "ca tuoi", "mang ca", "mat ca", "mua ca"]
+    },
+    {
+      "id": "tip-chon-thit-heo",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn thịt heo ngon, tươi ra sao?",
+      "answer": "Thịt tươi có màu hồng nhạt đều, mỡ trắng trong, mặt cắt hơi ẩm nhưng không nhớt. Ấn tay vào thấy đàn hồi, buông ra thịt trở lại ngay. Tránh miếng có mùi lạ, màu xám sẫm, dính nhớt hoặc chảy nhiều nước.",
+      "keywords": ["thit heo", "chon thit", "ba chi", "thit tuoi", "mua thit", "thit lon"]
+    },
+    {
+      "id": "tip-chon-trung",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Làm sao biết trứng còn tươi?",
+      "answer": "Chọn trứng vỏ nguyên, sạch, không nứt. Thả trứng vào cốc nước: trứng tươi chìm và nằm ngang, trứng cũ hơn thì đầu to chổng lên, trứng nổi hẳn lên là đã cũ nên bỏ. Khi đập ra, trứng tươi có lòng đỏ tròn, lòng trắng đặc.",
+      "keywords": ["trung", "tuoi", "chon trung", "tha nuoc", "trung ga", "trung vit"]
+    },
+    {
+      "id": "tip-chon-rau-xanh",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn rau xanh tươi, ít dập úng?",
+      "answer": "Chọn rau lá xanh tươi, giòn, cuống không héo hoặc thâm nhũn, không có nhớt hay mùi lạ. Ưu tiên rau theo mùa vì thường tươi và rẻ hơn. Rau lá nên mua vừa đủ dùng trong 1 đến 2 ngày.",
+      "keywords": ["rau", "chon rau", "rau xanh", "rau tuoi", "mua rau", "theo mua"]
+    },
+    {
+      "id": "tip-chon-ca-chua",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn cà chua chín ngon?",
+      "answer": "Cà chua ngon có vỏ căng bóng, màu đỏ đều, cầm nặng tay và cuống còn xanh tươi. Nếu mua để dùng vài ngày sau, chọn quả chín vừa còn hơi cứng. Tránh quả nứt, mềm nhũn hoặc có đốm thâm.",
+      "keywords": ["ca chua", "chon ca chua", "chin", "mua ca chua"]
+    },
+    {
+      "id": "tip-chon-tom",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn tôm tươi thế nào?",
+      "answer": "Tôm tươi có vỏ bóng trong, đầu dính chặt vào thân, thịt chắc và râu còn nguyên. Mùi biển nhẹ. Tránh tôm đầu long, thân nhũn, vỏ xỉn hoặc có mùi hôi, mùi khai.",
+      "keywords": ["tom", "chon tom", "tom tuoi", "hai san", "mua tom"]
+    },
+    {
+      "id": "tip-chon-thit-bo",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn thịt bò ngon để xào?",
+      "answer": "Thịt bò tươi có màu đỏ tươi tự nhiên, thớ thịt mịn, mỡ trắng hoặc vàng nhạt, ấn vào đàn hồi và không dính nhớt. Để xào nên chọn phần thăn hoặc thịt mềm, thái ngang thớ. Tránh miếng sẫm màu, có mùi lạ hoặc ra nhiều nước.",
+      "keywords": ["thit bo", "bo xao", "chon bo", "than bo", "mua bo"]
+    },
+    {
+      "id": "tip-chon-gao",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn gạo nấu cơm và gạo mới, gạo cũ khác nhau ra sao?",
+      "answer": "Chọn gạo hạt đều, ít gãy, trong, không mùi mốc hay hôi và xem ngày đóng gói trên bao bì; mua lượng vừa dùng, bảo quản kín nơi khô. Gạo mới nhiều nước hơn nên cần giảm nước một chút (khoảng 1:1), gạo cũ khô hơn nên thêm nước nhiều hơn một chút (khoảng 1:1,2). Gạo tẻ thường cho cơm tơi, gạo dẻo cho cơm mềm dính.",
+      "keywords": ["gao", "com", "chon gao", "gao moi", "gao cu", "gao thom", "gao deo"]
+    },
+    {
+      "id": "tip-chon-dau-hu",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Chọn đậu hũ tươi, không bị chua?",
+      "answer": "Đậu hũ tươi có màu trắng ngà, mặt mịn, cầm chắc tay, không nhớt và không có mùi chua. Nên dùng trong ngày; nếu để lại, ngâm trong nước sạch, đậy kín, cho vào ngăn mát, thay nước mỗi ngày và dùng trong 1 đến 2 ngày. Đậu hũ có mùi chua hoặc nhớt thì bỏ.",
+      "keywords": ["dau hu", "dau phu", "chon dau hu", "tuoi", "chua"]
+    },
+    {
+      "id": "tip-chon-nuoc-mam",
+      "type": "tip",
+      "category": "chon_mua",
+      "question": "Đọc nhãn chọn nước mắm thế nào?",
+      "answer": "Xem độ đạm (số °N) trên nhãn: độ đạm cao thì vị đậm, dùng nêm nấu và kho; loại nhẹ hơn hợp để pha nước chấm. Thành phần nên đơn giản (cá, muối), có hạn dùng và đóng chai kín. Mở rồi nên đậy chặt, để nơi thoáng mát.",
+      "keywords": ["nuoc mam", "do dam", "chon nuoc mam", "nhan", "mam"]
+    },
+    {
+      "id": "tip-thit-kho-mem",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Kho thịt thế nào để mềm, không bị dai?",
+      "answer": "Cắt thịt ba chỉ miếng vừa, chần sơ rồi ướp 20 đến 30 phút. Thắng nước màu, xào thịt cho săn, đổ nước dừa hoặc nước sôi ngập khoảng hai phần ba thịt. Đun sôi rồi hạ lửa nhỏ liu riu, đậy hé vung khoảng 40 đến 60 phút đến khi thịt mềm. Lửa quá lớn làm thịt co lại và dai.",
+      "keywords": ["kho", "thit kho", "ba chi", "mem", "dai", "kho thit", "nuoc dua"]
+    },
+    {
+      "id": "tip-xao-rau-xanh",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Xào rau xanh sao cho giòn, xanh mướt?",
+      "answer": "Để rau ráo nước hoàn toàn, làm nóng chảo rồi mới cho dầu, phi thơm tỏi. Xào lửa lớn, mỗi lần một lượng vừa phải để rau không bị ra nước, không đậy vung. Nêm muối hoặc nước mắm lúc gần tắt bếp và dọn ra đĩa ngay.",
+      "keywords": ["xao rau", "rau xanh", "gion", "xanh", "rau muong", "lua lon", "ra nuoc"]
+    },
+    {
+      "id": "tip-chien-ca-khong-dinh",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Chiên cá thế nào để không dính chảo, không vỡ?",
+      "answer": "Lau thật khô cá bằng giấy bếp rồi ướp muối hoặc gừng. Làm nóng chảo, cho dầu vào đủ nóng (nhúng đầu đũa gỗ thấy sủi bọt nhỏ quanh đũa) rồi mới thả cá. Để yên 2 đến 3 phút cho mặt dưới vàng và tự bong khỏi chảo mới lật; lật sớm cá sẽ dính và nát. Cá phải chín kỹ.",
+      "keywords": ["chien ca", "dinh chao", "ca chien", "vo", "nat", "chao", "dau nong"]
+    },
+    {
+      "id": "tip-luoc-rau-xanh",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Luộc rau xanh sao cho giữ màu, không nhũn?",
+      "answer": "Đun nước thật sôi với một chút muối, cho rau vào, đun lửa lớn và vớt ngay khi rau vừa chín (rau muống khoảng 2 đến 3 phút). Không đậy kín vung. Có thể vớt rau vào tô nước lạnh một lát để giữ màu xanh và độ giòn, rồi để ráo.",
+      "keywords": ["luoc rau", "rau muong", "xanh", "nhun", "luoc", "rau luoc"]
+    },
+    {
+      "id": "tip-luoc-trung",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Luộc trứng lòng đào và chín kỹ mất bao lâu?",
+      "answer": "Thả nhẹ trứng vào nước đã sôi, hạ lửa vừa. Tính từ khi nước sôi lại: khoảng 6 đến 7 phút cho lòng đào, 10 đến 12 phút cho trứng chín hẳn. Vớt ra ngâm nước lạnh vài phút cho dễ bóc vỏ. Lòng đào chưa chín hoàn toàn nên không dành cho trẻ nhỏ, bà bầu, người già hoặc người sức khoẻ yếu; những người này hãy ăn trứng chín kỹ.",
+      "keywords": ["luoc trung", "trung luoc", "long dao", "bong vo", "trung chin", "tre nho", "ba bau"]
+    },
+    {
+      "id": "tip-nau-com-ngon",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Nấu cơm ngon, tơi xốp bằng nồi cơm điện?",
+      "answer": "Vo gạo nhẹ tay 2 đến 3 lần cho đến khi nước gần trong, không chà mạnh làm nát hạt. Lượng nước thường khoảng 1 phần gạo : 1 đến 1,2 phần nước (đo cùng một cốc), tuỳ gạo mới hay cũ. Khi cơm chín, để nguyên chế độ giữ ấm thêm 10 phút rồi mở nắp, xới tơi bằng đũa cả hoặc muỗng.",
+      "keywords": ["nau com", "com", "com ngon", "ti le nuoc", "noi com dien", "xoi com", "vo gao", "gao"]
+    },
+    {
+      "id": "tip-xao-thit-mem",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Xào thịt mềm, không dai và không ra nước?",
+      "answer": "Thái thịt ngang thớ, ướp 15 đến 30 phút với gia vị, thêm khoảng 1 thìa cà phê bột bắp và chút dầu ăn cho khoảng 300 g thịt để giữ nước thịt. Xào bằng chảo thật nóng, lửa lớn, chia thịt làm 2 lần nếu nhiều, đảo nhanh tay đến khi vừa chín. Thịt heo và gà phải chín kỹ, không còn màu hồng.",
+      "keywords": ["xao thit", "thit mem", "uop", "bot bap", "thit bo", "lua lon", "dai", "xao"]
+    },
+    {
+      "id": "tip-nau-canh-ngot-nuoc",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Nấu canh xương cho nước ngọt và trong?",
+      "answer": "Chần xương rồi ninh với nước mới, lửa nhỏ, hớt bọt thường xuyên. Có thể thêm củ như bí đỏ, củ cải, hành tây nướng để ngọt tự nhiên. Nêm muối hoặc nước mắm vào cuối vì nêm sớm khi nước còn nhiều bọt dễ làm nước đục. Ninh đủ lâu cho xương ra ngọt, thịt trên xương chín mềm.",
+      "keywords": ["canh xuong", "nuoc ngot", "ham xuong", "ninh", "nuoc trong", "bi do", "nuoc dung"]
+    },
+    {
+      "id": "tip-thang-nuoc-mau",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Thắng nước màu (nước hàng) sao cho đẹp, không đắng?",
+      "answer": "Cho đường cát vào nồi với chút nước, đun lửa nhỏ không khuấy mạnh cho đến khi chuyển màu cánh gián (nâu vàng đậm), nhấc nồi hoặc tắt bếp ngay vì để sẫm đen sẽ bị đắng. Khi cho nước hoặc thịt vào, làm từ từ, tránh đứng sát và đổ nhanh vì đường nóng sôi bắn rất dễ gây bỏng.",
+      "keywords": ["nuoc mau", "nuoc hang", "thang duong", "kho", "dang", "duong", "canh gian"]
+    },
+    {
+      "id": "tip-chien-an-toan",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Chiên rán thế nào cho an toàn, không bị bắn dầu?",
+      "answer": "Lau thật khô thực phẩm trước khi cho vào chảo, đổ dầu vừa phải (không quá nửa chảo). Thả đồ vào nhẹ tay theo hướng từ gần người ra xa và dùng vung chắn dầu bắn. Nếu dầu bắt lửa, tắt bếp và đậy vung kín ngay, tuyệt đối không dội nước. Giữ trẻ nhỏ tránh xa bếp.",
+      "keywords": ["chien ran", "an toan", "bat lua", "bong", "dau nong", "ban dau", "chien"]
+    },
+    {
+      "id": "tip-thit-chin-ky",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Làm sao biết thịt gà, thịt heo đã chín kỹ?",
+      "answer": "Thịt gà và thịt heo phải chín hẳn, không còn màu hồng hay nước thịt đỏ. Chọc đũa vào phần dày nhất (đùi gà, thịt ba chỉ) thấy nước thịt chảy ra trong là đạt. Nếu có nhiệt kế thực phẩm, nhiệt độ phần lõi thịt gà nên đạt khoảng 74 độ C. Thịt băm, xay cũng phải nấu chín hẳn.",
+      "keywords": ["chin", "chin ky", "thit ga", "thit heo", "nhiet do", "nhiet ke", "an toan", "ga luoc"]
+    },
+    {
+      "id": "tip-nau-canh-rau",
+      "type": "tip",
+      "category": "nau_nuong",
+      "question": "Nấu canh rau nhanh mà vẫn ngọt, không nát rau?",
+      "answer": "Nấu nước dùng (nước luộc thịt, tôm khô hoặc thịt băm) trước và nêm vừa ăn. Khi nước sôi mạnh mới cho rau vào, đun sôi lại là tắt bếp để rau xanh, giữ độ giòn. Rau nấu lâu sẽ nhũn, đổi màu và mất vị ngọt.",
+      "keywords": ["canh rau", "canh nhanh", "rau ngot", "bi xanh", "rau nat", "nau canh", "canh"]
+    },
+    {
+      "id": "tip-bao-quan-thit-song",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Bảo quản thịt sống trong tủ lạnh được bao lâu?",
+      "answer": "Thịt sống để ngăn mát (dưới khoảng 5 độ C) trong hộp kín, dùng trong 1 đến 2 ngày; thịt băm, xay nên dùng trong ngày. Muốn để lâu hơn, chia nhỏ từng bữa, bọc kín và cho vào ngăn đá. Để thịt sống riêng, xếp ở tầng dưới để nước thịt không nhỏ xuống đồ ăn chín hoặc rau.",
+      "keywords": ["thit song", "bao quan thit", "ngan mat", "ngan da", "thit bam", "thit xay", "tu lanh"]
+    },
+    {
+      "id": "tip-ra-dong-an-toan",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Rã đông thịt cá đúng cách để an toàn?",
+      "answer": "An toàn nhất là chuyển từ ngăn đá xuống ngăn mát từ tối hôm trước. Cần gấp thì cho thịt vào túi kín và ngâm nước lạnh, thay nước mỗi 30 phút, hoặc dùng lò vi sóng rồi nấu ngay. Không để thịt rã đông ngoài bàn nhiều giờ. Thịt đã rã đông nên nấu sớm, không cấp đông lại khi còn sống.",
+      "keywords": ["ra dong", "da dong", "thit dong", "ca dong", "ngan da", "an toan"]
+    },
+    {
+      "id": "tip-bao-quan-com-thua",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Cơm nguội, cơm thừa bảo quản và hâm lại thế nào?",
+      "answer": "Để cơm nguội bớt hơi trong khoảng 1 đến 2 giờ rồi cho vào hộp kín cất tủ lạnh; không để cơm ngoài nhiệt độ phòng cả ngày. Khi dùng, hâm thật nóng, ăn hết trong 1 ngày và không hâm đi hâm lại nhiều lần. Cơm có mùi chua, nhớt hoặc đổi màu thì bỏ.",
+      "keywords": ["com nguoi", "com thua", "ham com", "bao quan com", "chua", "com chien"]
+    },
+    {
+      "id": "tip-bao-quan-rau-la",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Bảo quản rau lá và rau thơm để lâu tươi?",
+      "answer": "Nhặt bỏ lá úa, không rửa trước, để ráo, bọc giấy báo hoặc khăn giấy khô rồi cho vào hộp hoặc túi thoáng, cất ngăn mát. Rau thơm có thể cắm cuống vào ly nước nông. Rau ướt dễ nhớt và hỏng nhanh, nên chỉ rửa trước khi dùng.",
+      "keywords": ["rau", "bao quan rau", "rau thom", "tu lanh", "gia dinh", "rau la", "tuoi lau"]
+    },
+    {
+      "id": "tip-bao-quan-hanh-toi",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Bảo quản hành, tỏi, gừng thế nào?",
+      "answer": "Hành tím, tỏi, hành tây khô để nơi khô thoáng, không để chỗ ẩm. Hành lá nhặt sạch, để ráo rồi bọc giấy cất ngăn mát. Tỏi, gừng băm sẵn nên bảo quản ngăn mát trong hộp kín và dùng trong vài ngày; không ngâm tỏi hoặc rau thơm trong dầu rồi để ngoài nhiệt độ phòng vì có nguy cơ gây ngộ độc.",
+      "keywords": ["hanh", "toi", "gung", "bao quan hanh", "hanh la", "hanh tim", "toi bam"]
+    },
+    {
+      "id": "tip-bao-quan-trung",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Bảo quản trứng thế nào cho đúng?",
+      "answer": "Cất trứng trong ngăn mát, để đầu nhọn xuống, ở hộp riêng gần cửa tủ hoặc hộp kín. Không rửa trứng trước khi cất vì làm mất lớp màng bảo vệ vỏ; chỉ rửa ngay trước khi dùng. Trứng nứt vỏ nên dùng sớm và nấu chín kỹ.",
+      "keywords": ["trung", "bao quan trung", "ngan mat", "nut vo", "tu lanh"]
+    },
+    {
+      "id": "tip-bao-quan-do-an-chin",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Đồ ăn đã nấu chín bảo quản được bao lâu?",
+      "answer": "Để thức ăn nguội bớt (trong khoảng 2 giờ) rồi chia hộp nhỏ, đậy kín, cho vào ngăn mát và ăn trong 2 đến 3 ngày. Khi ăn, hâm lại thật sôi nóng. Thức ăn có mùi chua, nhớt hoặc xuất hiện mốc thì bỏ cả phần, không gỡ phần mốc để ăn tiếp.",
+      "keywords": ["do an chin", "thuc an thua", "ham lai", "bao quan", "mem", "moc", "thiu", "an thua"]
+    },
+    {
+      "id": "tip-bao-quan-gia-vi",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Bảo quản gia vị khô và nước mắm, dầu ăn thế nào?",
+      "answer": "Gia vị khô (muối, tiêu, bột ngọt, hạt nêm) đựng hũ kín, để nơi khô ráo, không đặt sát bếp. Nước mắm, nước tương, dầu ăn đậy chặt nắp, tránh ánh nắng. Dùng thìa khô, sạch để múc; gia vị bị ẩm, vón cục, có mùi lạ thì không nên dùng.",
+      "keywords": ["gia vi", "bao quan gia vi", "nuoc mam", "dau an", "am", "hu", "tieu", "muoi"]
+    },
+    {
+      "id": "tip-bao-quan-hai-san",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Cá, tôm mua về chưa nấu ngay thì giữ thế nào?",
+      "answer": "Nên chế biến trong ngày. Nếu chưa dùng ngay, làm sạch, để ráo, đựng hộp kín hoặc bọc kín, cho vào ngăn mát và dùng trong 1 ngày, hoặc chia phần cho vào ngăn đá. Cá, tôm có mùi ươn, thịt nhão, nhớt thì bỏ.",
+      "keywords": ["ca", "tom", "hai san", "bao quan ca", "ngan mat", "ngan da", "tuoi"]
+    },
+    {
+      "id": "tip-bao-quan-hanh-phi",
+      "type": "tip",
+      "category": "bao_quan",
+      "question": "Làm hành phi và để được lâu?",
+      "answer": "Thái hành mỏng đều, để thật ráo nước, chiên với dầu lửa nhỏ đến vàng rồi vớt ra ngay vì hành còn chín thêm bằng nhiệt dư. Để nguội hoàn toàn rồi cho vào hũ khô, đậy kín, bảo quản nơi khô mát và dùng trong khoảng 1 đến 2 tuần. Hành bị ẩm, có mùi lạ hoặc mốc thì bỏ.",
+      "keywords": ["hanh phi", "phi hanh", "bao quan", "hu", "gion", "hanh"]
+    },
+    {
+      "id": "tip-cuu-canh-man",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Canh hoặc món bị nêm mặn quá thì cứu thế nào?",
+      "answer": "Không thể lấy muối ra khỏi món, nhưng có thể làm loãng bớt: thêm nước (hoặc nước dùng chưa nêm), thêm rau củ, đậu hũ hay trứng chưa nêm để chia bớt vị mặn. Một ít đường hoặc vài giọt chanh giúp cân bằng vị. Lần sau nêm từng chút một và nêm cuối cùng.",
+      "keywords": ["man", "qua man", "nem man", "cuu canh", "canh man", "muoi", "nuoc mam"]
+    },
+    {
+      "id": "tip-cuu-mon-nhat",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Món nấu bị nhạt, thiếu đậm đà thì làm sao?",
+      "answer": "Nêm thêm từng chút một (khoảng nửa thìa cà phê mỗi lần), khuấy đều rồi nếm lại: nước mắm hoặc muối cho mặn, một chút đường để vị tròn, tiêu hoặc chanh cho vị rõ hơn. Với món kho, đun cô thêm cho nước đậm lại.",
+      "keywords": ["nhat", "thieu vi", "nem nhat", "nem lai", "nuoc mam", "duong", "dam da"]
+    },
+    {
+      "id": "tip-cuu-mon-khet",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Món bị khét đáy nồi thì xử lý ra sao?",
+      "answer": "Tắt bếp ngay, múc món sang nồi sạch bằng thìa, không cạo phần cháy ở đáy. Nếm thử: nếu mùi khét chưa ngấm thì dùng tiếp, thêm chút nước và nêm lại. Nếu khét đã ngấm cả món thì nên bỏ hoặc nấu lại; cố che bằng gia vị thường không hiệu quả. Cơm khét: bỏ phần cháy, chỉ dùng phần cơm phía trên.",
+      "keywords": ["khet", "chay", "chay day noi", "kho khet", "com chay", "cuu mon"]
+    },
+    {
+      "id": "tip-cuu-com-nhao",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Cơm bị nhão hoặc bị sống thì cứu thế nào?",
+      "answer": "Cơm nhão: mở nắp, xới tơi và để bớt hơi nước, hoặc dàn mỏng ra khay cho khô bớt rồi dùng làm cơm chiên hay nấu cháo. Cơm sống: rắc thêm 2 đến 3 thìa canh nước nóng, đậy vung và nấu hoặc ủ thêm khoảng 10 phút. Lần sau đo gạo và nước cùng một cốc.",
+      "keywords": ["com nhao", "com song", "com khong chin", "nhao", "nau com", "com"]
+    },
+    {
+      "id": "tip-cuu-nuoc-kho-loang",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Món kho bị loãng nước, không sánh?",
+      "answer": "Mở vung, đun lửa vừa cho nước cạn bớt và sánh lại, thỉnh thoảng nhấc nồi hoặc đảo nhẹ. Cần nhanh hơn thì hoà 1 thìa cà phê bột bắp với 2 thìa nước lạnh, đổ từ từ vào và khuấy cho sánh. Nêm lại sau cùng vì nước cạn sẽ mặn hơn.",
+      "keywords": ["loang", "nuoc kho", "sanh", "bot bap", "kho", "keo", "dac"]
+    },
+    {
+      "id": "tip-cuu-thit-dai",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Thịt xào, thịt kho bị dai thì cứu được không?",
+      "answer": "Với thịt đã xào dai, cho thêm chút nước hoặc nước dùng, đậy vung và om lửa nhỏ thêm 10 đến 15 phút cho mềm hơn. Với món kho, đun nhỏ lửa thêm cho đến khi thịt mềm. Lần sau thái thịt ngang thớ, ướp trước và tránh xào quá lâu.",
+      "keywords": ["thit dai", "dai", "xao dai", "kho dai", "om", "mem", "cuu thit"]
+    },
+    {
+      "id": "tip-cuu-canh-chua-ngot",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Canh bị chua quá hoặc ngọt quá thì chỉnh thế nào?",
+      "answer": "Chua quá: thêm chút đường, nước dùng hoặc nước nóng rồi nêm lại cho cân. Ngọt quá: thêm vài giọt nước cốt chanh hoặc giấm và chút nước mắm cho thanh vị. Chỉnh từng chút một, nếm sau mỗi lần cho thêm.",
+      "keywords": ["chua", "ngot", "canh chua", "qua chua", "qua ngot", "chinh vi", "can bang"]
+    },
+    {
+      "id": "tip-cuu-canh-duc",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Nước canh bị đục, nhiều bọt thì làm gì?",
+      "answer": "Dùng muỗng hớt bọt ngay khi nước mới sôi, giảm lửa còn sôi lăn tăn và không khuấy mạnh. Có thể lọc qua rây nếu đã đục. Lần sau chần xương kỹ trước khi ninh và không đun sôi bùng quá lâu.",
+      "keywords": ["duc", "bot", "nuoc duc", "hot bot", "canh duc", "nuoc dung", "xuong"]
+    },
+    {
+      "id": "tip-cuu-rau-xao-ra-nuoc",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Rau xào bị ra nhiều nước, nhũn thì xử lý?",
+      "answer": "Vớt rau ra đĩa, đun sôi mạnh phần nước còn lại cho cạn bớt rồi rưới lên. Nguyên nhân thường là rau còn ướt, chảo nguội, cho quá nhiều rau một lần hoặc nêm muối quá sớm. Lần sau để rau ráo, lửa lớn, xào từng mẻ và nêm gần cuối.",
+      "keywords": ["ra nuoc", "rau nhun", "xao rau", "nhao", "rau xao", "nuoc"]
+    },
+    {
+      "id": "tip-cuu-mon-cay",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Món nấu bị cay quá thì làm sao?",
+      "answer": "Thêm nguyên liệu không cay (rau, đậu hũ, khoai, cơm) hoặc thêm nước dùng để chia bớt độ cay. Một chút đường hoặc nước cốt dừa làm dịu vị cay. Ăn kèm cơm trắng, sữa chua hoặc sữa tươi cũng giúp đỡ cay. Vớt bỏ ớt nếu còn nhìn thấy.",
+      "keywords": ["cay", "qua cay", "ot", "bot cay", "cuu mon cay", "giam cay"]
+    },
+    {
+      "id": "tip-cuu-mon-nhieu-dau",
+      "type": "tip",
+      "category": "cuu_bep",
+      "question": "Món bị nhiều dầu mỡ, ngấy thì xử lý?",
+      "answer": "Dùng thìa hớt váng mỡ nổi trên mặt, hoặc để nguội, cho vào ngăn mát cho mỡ đông rồi vớt bỏ. Món chiên có thể thấm dầu bằng giấy bếp. Ăn kèm rau thơm, dưa leo hoặc thêm chút chanh cho đỡ ngán.",
+      "keywords": ["dau mo", "ngay", "nhieu dau", "mo", "hot mo", "chien", "thit mo"]
+    }
+  ],
+  "substitutes": [
+    {
+      "id": "sub-giam",
+      "type": "substitute",
+      "ingredient": "Giấm",
+      "options": [
+        {"name": "Nước cốt chanh", "ratio": "1:1", "note": "Vị chua thơm, hợp món gỏi, nước chấm và canh; không đun quá lâu vì chanh dễ đắng."},
+        {"name": "Nước me", "ratio": "1:1", "note": "Chua dịu, hợp món canh chua, kho."},
+        {"name": "Giấm táo hoặc giấm gạo", "ratio": "1:1", "note": "Dùng thay cho giấm nuôi hoặc giấm trắng, vị khá tương đồng."}
+      ],
+      "keywords": ["giam", "chua", "giam an", "giam gao", "chanh"]
+    },
+    {
+      "id": "sub-me",
+      "type": "substitute",
+      "ingredient": "Me (nước me)",
+      "options": [
+        {"name": "Nước cốt chanh + chút đường", "ratio": "khoảng 1/2 lượng me, thêm 1 nhúm đường", "note": "Chua gắt hơn me nên cho từng chút và nếm lại."},
+        {"name": "Giấm + chút đường", "ratio": "khoảng 1/3 lượng me", "note": "Chỉ dùng khi không có chanh; cho ít vì giấm chua mạnh."}
+      ],
+      "keywords": ["me", "nuoc me", "canh chua", "chua"]
+    },
+    {
+      "id": "sub-nuoc-mau",
+      "type": "substitute",
+      "ingredient": "Nước màu (nước hàng)",
+      "options": [
+        {"name": "Đường thắng tại chỗ", "ratio": "1 thìa canh đường thay 1 thìa canh nước màu", "note": "Thắng đường đến màu cánh gián trong nồi kho, cẩn thận bắn bỏng khi cho nước vào."},
+        {"name": "Nước tương đậm (xì dầu)", "ratio": "1:1 và giảm nước mắm", "note": "Cho màu nâu nhưng không có vị ngọt caramel; bớt nước mắm để khỏi mặn."}
+      ],
+      "keywords": ["nuoc mau", "nuoc hang", "kho", "caramel", "duong"]
+    },
+    {
+      "id": "sub-dau-hao",
+      "type": "substitute",
+      "ingredient": "Dầu hào",
+      "options": [
+        {"name": "Nước tương + chút đường", "ratio": "1 thìa canh dầu hào thay bằng 1 thìa canh nước tương và 1/2 thìa cà phê đường", "note": "Kém đậm và kém sánh; có thể thêm chút bột bắp hoà nước cho sánh."},
+        {"name": "Nước mắm + đường", "ratio": "nêm dần, ít hơn dầu hào", "note": "Nước mắm mặn hơn nên cho ít; vị sẽ khác dầu hào."}
+      ],
+      "keywords": ["dau hao", "xao", "nuoc tuong", "hao"]
+    },
+    {
+      "id": "sub-hat-nem",
+      "type": "substitute",
+      "ingredient": "Hạt nêm",
+      "options": [
+        {"name": "Muối + chút đường", "ratio": "nêm dần, khoảng 1/2 thìa muối + 1/2 thìa đường thay 1 thìa hạt nêm", "note": "Chỉ đủ mặn ngọt, thiếu vị đậm đà của xương."},
+        {"name": "Nước hầm xương hoặc nước luộc thịt", "ratio": "thay một phần nước lọc", "note": "Ngọt tự nhiên, nêm thêm muối hoặc nước mắm vừa ăn."}
+      ],
+      "keywords": ["hat nem", "bot nem", "nem", "ngot", "nuoc dung"]
+    },
+    {
+      "id": "sub-bot-ngot",
+      "type": "substitute",
+      "ingredient": "Bột ngọt (mì chính)",
+      "options": [
+        {"name": "Hạt nêm", "ratio": "khoảng 1:2 (nêm dần)", "note": "Hạt nêm đã có muối nên bớt muối hoặc nước mắm."},
+        {"name": "Nước hầm xương + chút đường", "ratio": "nêm dần", "note": "Ngọt thanh tự nhiên hơn, cần nêm thêm muối."}
+      ],
+      "keywords": ["bot ngot", "mi chinh", "ngot", "nem"]
+    },
+    {
+      "id": "sub-nuoc-dua",
+      "type": "substitute",
+      "ingredient": "Nước dừa tươi",
+      "options": [
+        {"name": "Nước lọc + chút đường", "ratio": "1:1, thêm khoảng 1 đến 2 thìa cà phê đường cho mỗi 200 ml", "note": "Kho thịt vẫn mềm nhưng ít thơm hơn."},
+        {"name": "Nước dừa đóng hộp không đường", "ratio": "1:1", "note": "Dùng được cho món kho; đọc nhãn để chọn loại không thêm đường."}
+      ],
+      "keywords": ["nuoc dua", "dua", "kho", "thit kho", "ngot"]
+    },
+    {
+      "id": "sub-sa",
+      "type": "substitute",
+      "ingredient": "Sả",
+      "options": [
+        {"name": "Lá chanh + gừng", "ratio": "2 đến 3 lá chanh + vài lát gừng thay 1 cây sả", "note": "Giữ mùi thơm và khử tanh cho cá, gà."},
+        {"name": "Sả bột", "ratio": "khoảng 1 thìa cà phê thay 1 cây sả", "note": "Mùi nhẹ hơn sả tươi; cho vào sớm."}
+      ],
+      "keywords": ["sa", "cay sa", "khu tanh", "thom"]
+    },
+    {
+      "id": "sub-rau-ram",
+      "type": "substitute",
+      "ingredient": "Rau răm",
+      "options": [
+        {"name": "Húng quế", "ratio": "1:1", "note": "Thơm khác nhưng hợp món gỏi, cháo, trứng."},
+        {"name": "Ngò gai", "ratio": "1:1", "note": "Hợp món canh chua, bún; vị hăng nhẹ."}
+      ],
+      "keywords": ["rau ram", "ram", "rau thom", "goi"]
+    },
+    {
+      "id": "sub-me-chua",
+      "type": "substitute",
+      "ingredient": "Mẻ (cơm mẻ)",
+      "options": [
+        {"name": "Sữa chua không đường", "ratio": "1:1", "note": "Cho vị chua nhẹ và hơi béo; thường dùng khi nấu cá, bún riêu."},
+        {"name": "Giấm bỗng", "ratio": "1:1", "note": "Chua thơm gần mẻ; nêm dần."},
+        {"name": "Nước cốt chanh hoặc me", "ratio": "nêm dần", "note": "Chỉ lấy vị chua, không có mùi lên men của mẻ."}
+      ],
+      "keywords": ["me", "com me", "me chua", "chua", "bun rieu", "ca"]
+    },
+    {
+      "id": "sub-mam-tom",
+      "type": "substitute",
+      "ingredient": "Mắm tôm",
+      "options": [
+        {"name": "Mắm ruốc hoặc mắm tép", "ratio": "1:1, nêm dần", "note": "Cùng nhóm mắm tôm, tép nên vị gần giống."},
+        {"name": "Nước mắm + chút tôm khô giã nhuyễn", "ratio": "nêm dần", "note": "Không thể giống hoàn toàn mùi mắm tôm nhưng đỡ nồng và dễ ăn."}
+      ],
+      "keywords": ["mam tom", "mam", "bun dau", "mam ruoc"]
+    },
+    {
+      "id": "sub-duong-phen",
+      "type": "substitute",
+      "ingredient": "Đường phèn",
+      "options": [
+        {"name": "Đường cát trắng", "ratio": "1:1", "note": "Ngọt gắt hơn đường phèn một chút; hợp món chè, nước dùng, món hầm."},
+        {"name": "Đường thốt nốt", "ratio": "1:1", "note": "Ngọt dịu, có mùi thơm nhẹ."}
+      ],
+      "keywords": ["duong phen", "duong", "ngot", "che"]
+    },
+    {
+      "id": "sub-bot-bap",
+      "type": "substitute",
+      "ingredient": "Bột bắp",
+      "options": [
+        {"name": "Bột năng", "ratio": "1:1", "note": "Làm sánh nước sốt, hơi trong và dai hơn."},
+        {"name": "Bột khoai tây", "ratio": "1:1", "note": "Làm sánh nhanh, cho từng chút."},
+        {"name": "Bột gạo", "ratio": "1:1,5 (nhiều hơn một chút)", "note": "Sánh kém hơn, nước sốt hơi đục."}
+      ],
+      "keywords": ["bot bap", "bot nang", "bot khoai", "sanh", "lam sanh"]
+    },
+    {
+      "id": "sub-bot-nang",
+      "type": "substitute",
+      "ingredient": "Bột năng",
+      "options": [
+        {"name": "Bột bắp", "ratio": "1:1", "note": "Làm sánh được, sốt đục hơn bột năng."},
+        {"name": "Bột khoai tây", "ratio": "1:1", "note": "Sánh tốt, hoà với nước lạnh rồi mới đổ vào."}
+      ],
+      "keywords": ["bot nang", "bot bap", "lam sanh", "che"]
+    },
+    {
+      "id": "sub-sua-tuoi",
+      "type": "substitute",
+      "ingredient": "Sữa tươi",
+      "options": [
+        {"name": "Sữa đậu nành không đường", "ratio": "1:1", "note": "Hợp món nấu, bánh; vị đậu nhẹ."},
+        {"name": "Nước cốt dừa pha loãng", "ratio": "1 phần nước cốt dừa pha 2 phần nước", "note": "Béo, thơm mùi dừa; hợp món chè, bánh flan."}
+      ],
+      "keywords": ["sua tuoi", "sua", "banh flan", "flan", "che"]
+    },
+    {
+      "id": "sub-bo",
+      "type": "substitute",
+      "ingredient": "Bơ (butter)",
+      "options": [
+        {"name": "Dầu ăn", "ratio": "khoảng 3/4 lượng bơ", "note": "Dùng được khi xào, chiên, làm bánh mềm; không có mùi thơm bơ."},
+        {"name": "Margarine", "ratio": "1:1", "note": "Thay trực tiếp, vị nhẹ hơn bơ."}
+      ],
+      "keywords": ["bo", "butter", "dau an", "chien", "xao"]
+    },
+    {
+      "id": "sub-gung",
+      "type": "substitute",
+      "ingredient": "Gừng",
+      "options": [
+        {"name": "Gừng bột", "ratio": "1 thìa canh gừng tươi băm khoảng 1/4 thìa cà phê gừng bột", "note": "Gừng bột nồng hơn, cho ít rồi nếm."}
+      ],
+      "keywords": ["gung", "khu tanh", "gung bot"]
+    },
+    {
+      "id": "sub-toi",
+      "type": "substitute",
+      "ingredient": "Tỏi",
+      "options": [
+        {"name": "Tỏi bột", "ratio": "1 tép tỏi khoảng 1/8 thìa cà phê tỏi bột", "note": "Dùng khi ướp hoặc nêm; không thơm như tỏi phi."},
+        {"name": "Hành tím băm", "ratio": "1 tép tỏi thay 1 củ hành tím nhỏ", "note": "Vị khác nhưng vẫn thơm khi phi dầu."}
+      ],
+      "keywords": ["toi", "toi bot", "phi thom", "hanh tim"]
+    },
+    {
+      "id": "sub-hanh-tim",
+      "type": "substitute",
+      "ingredient": "Hành tím",
+      "options": [
+        {"name": "Hành tây", "ratio": "1 củ hành tím nhỏ thay 1/4 củ hành tây", "note": "Vị ngọt, nhẹ mùi hơn hành tím."},
+        {"name": "Tỏi băm", "ratio": "ít hơn hành tím, 1 đến 2 tép", "note": "Dùng khi phi thơm; thơm hơn hành tím và dễ khét hơn."}
+      ],
+      "keywords": ["hanh tim", "hanh tay", "phi thom", "hanh"]
+    },
+    {
+      "id": "sub-hanh-la",
+      "type": "substitute",
+      "ingredient": "Hành lá",
+      "options": [
+        {"name": "Lá hẹ", "ratio": "1:1", "note": "Thơm nhẹ, hợp canh, trứng, cháo."},
+        {"name": "Hành tây xanh hoặc hành tây thái mỏng", "ratio": "ít hơn một chút", "note": "Ngâm nước lạnh 10 phút để bớt cay."}
+      ],
+      "keywords": ["hanh la", "he", "hanh", "ngo"]
+    },
+    {
+      "id": "sub-ngo-ri",
+      "type": "substitute",
+      "ingredient": "Ngò rí (rau mùi)",
+      "options": [
+        {"name": "Hành lá", "ratio": "1:1", "note": "Thơm hơn là hăng; hợp món canh, cháo."},
+        {"name": "Ngò gai", "ratio": "ít hơn ngò rí", "note": "Vị mạnh hơn, nêm vừa phải."}
+      ],
+      "keywords": ["ngo ri", "rau mui", "ngo", "rau thom", "mui"]
+    },
+    {
+      "id": "sub-la-chanh",
+      "type": "substitute",
+      "ingredient": "Lá chanh",
+      "options": [
+        {"name": "Vỏ chanh bào mỏng", "ratio": "1 muỗng cà phê vỏ bào thay 2 đến 3 lá", "note": "Chỉ bào lớp vỏ xanh, tránh phần trắng bị đắng."},
+        {"name": "Sả đập dập", "ratio": "1 cây thay 3 lá", "note": "Thơm khác nhưng hợp món gà luộc, hấp."}
+      ],
+      "keywords": ["la chanh", "chanh", "ga luoc", "thom", "hap"]
+    },
+    {
+      "id": "sub-nuoc-tuong",
+      "type": "substitute",
+      "ingredient": "Nước tương (xì dầu)",
+      "options": [
+        {"name": "Nước mắm", "ratio": "1 thìa nước tương thay 2/3 thìa nước mắm", "note": "Nước mắm mặn và tanh hơn, màu nhạt hơn; không phù hợp món ăn chay."},
+        {"name": "Muối + chút nước màu", "ratio": "nêm dần", "note": "Giữ độ mặn và màu, thiếu hương nước tương."}
+      ],
+      "keywords": ["nuoc tuong", "xi dau", "tuong", "nem"]
+    },
+    {
+      "id": "sub-nuoc-mam",
+      "type": "substitute",
+      "ingredient": "Nước mắm",
+      "options": [
+        {"name": "Nước tương + chút muối", "ratio": "1:1", "note": "Dùng cho món chay hoặc khi người nhà không ăn cá; vị khác nước mắm."},
+        {"name": "Muối + nước dùng", "ratio": "nêm dần", "note": "Giữ độ mặn, thiếu mùi đặc trưng của nước mắm."}
+      ],
+      "keywords": ["nuoc mam", "mam", "chay", "man", "nem"]
+    },
+    {
+      "id": "sub-chanh",
+      "type": "substitute",
+      "ingredient": "Chanh",
+      "options": [
+        {"name": "Quất (tắc)", "ratio": "2 quả quất thay 1 quả chanh", "note": "Chua thơm, hợp nước chấm và món nướng."},
+        {"name": "Giấm", "ratio": "khoảng 1/2 lượng chanh", "note": "Chua gắt hơn, không có mùi thơm của chanh."}
+      ],
+      "keywords": ["chanh", "tac", "quat", "chua", "nuoc cot chanh"]
+    },
+    {
+      "id": "sub-ca-chua",
+      "type": "substitute",
+      "ingredient": "Cà chua",
+      "options": [
+        {"name": "Cà chua bi", "ratio": "khoảng 10 đến 12 quả bi thay 1 quả cà chua lớn", "note": "Ngọt hơn, hợp canh và xào."},
+        {"name": "Cà chua đóng hộp hoặc sốt cà chua", "ratio": "2 đến 3 thìa canh cho mỗi quả", "note": "Đã có vị chua ngọt, bớt đường và muối."}
+      ],
+      "keywords": ["ca chua", "canh chua", "chua", "xao"]
+    },
+    {
+      "id": "sub-thit-ba-chi",
+      "type": "substitute",
+      "ingredient": "Thịt ba chỉ",
+      "options": [
+        {"name": "Sườn non", "ratio": "1:1", "note": "Hợp món kho, rim; có xương nên ngọt nước."},
+        {"name": "Thịt nạc vai", "ratio": "1:1", "note": "Ít mỡ hơn nên dễ khô; cho thêm nước và chút dầu khi kho."}
+      ],
+      "keywords": ["thit ba chi", "ba chi", "thit heo", "kho", "suon"]
+    },
+    {
+      "id": "sub-trung-vit",
+      "type": "substitute",
+      "ingredient": "Trứng vịt",
+      "options": [
+        {"name": "Trứng gà", "ratio": "1:1 (trứng vịt to và béo hơn một chút)", "note": "Dùng được cho món kho, chiên, hấp, luôn nấu chín kỹ."}
+      ],
+      "keywords": ["trung vit", "trung ga", "trung", "kho", "chien"]
+    },
+    {
+      "id": "sub-ot",
+      "type": "substitute",
+      "ingredient": "Ớt",
+      "options": [
+        {"name": "Ớt bột", "ratio": "bắt đầu 1/4 thìa cà phê cho 1 trái ớt vừa", "note": "Cho từng chút và nếm vì ớt bột có thể cay hơn dự kiến."},
+        {"name": "Tương ớt", "ratio": "1 thìa cà phê thay 1 trái ớt vừa", "note": "Có vị ngọt chua nhẹ; bớt đường khi nêm."}
+      ],
+      "keywords": ["ot", "cay", "ot tuoi", "ot bot", "tuong ot"]
+    },
+    {
+      "id": "sub-nghe",
+      "type": "substitute",
+      "ingredient": "Nghệ",
+      "options": [
+        {"name": "Bột nghệ", "ratio": "1 thìa canh nghệ tươi băm khoảng 1 thìa cà phê bột nghệ", "note": "Dùng để tạo màu và khử tanh khi ướp hoặc chiên cá."}
+      ],
+      "keywords": ["nghe", "bot nghe", "khu tanh", "mau"]
+    },
+    {
+      "id": "sub-ruou-nau-an",
+      "type": "substitute",
+      "ingredient": "Rượu trắng",
+      "options": [
+        {"name": "Nước gừng + chút nước cốt chanh", "ratio": "thay đều lượng", "note": "Không cồn nên an toàn hơn khi nấu cho trẻ nhỏ và bà bầu."},
+        {"name": "Giấm loãng", "ratio": "1 phần giấm : 2 phần nước", "note": "Dùng rửa hoặc ướp cá, thịt rồi xả lại."}
+      ],
+      "keywords": ["ruou", "ruou trang", "khu tanh", "gung", "tre nho", "ba bau"]
+    },
+    {
+      "id": "sub-nuoc-cot-dua",
+      "type": "substitute",
+      "ingredient": "Nước cốt dừa",
+      "options": [
+        {"name": "Sữa tươi không đường + chút dầu ăn", "ratio": "1:1, thêm 1 thìa cà phê dầu cho mỗi 100 ml", "note": "Béo nhẹ, không thơm dừa; hợp món canh, cà ri."},
+        {"name": "Nước cốt dừa đóng hộp pha loãng", "ratio": "1 phần nước cốt dừa : 1 đến 2 phần nước", "note": "Pha theo độ béo mong muốn."}
+      ],
+      "keywords": ["nuoc cot dua", "cot dua", "dua", "beo", "ca ri", "che"]
+    },
+    {
+      "id": "sub-bot-chien-xu",
+      "type": "substitute",
+      "ingredient": "Bột chiên xù",
+      "options": [
+        {"name": "Bánh mì khô giã nhỏ", "ratio": "1:1", "note": "Phơi hoặc nướng bánh mì cho khô rồi giã nhuyễn; chiên vàng giòn."},
+        {"name": "Bột bắp hoặc bột chiên giòn", "ratio": "lăn mỏng", "note": "Vỏ giòn nhưng không xốp như bột chiên xù."}
+      ],
+      "keywords": ["bot chien xu", "chien xu", "banh mi", "gion", "chien"]
+    },
+    {
+      "id": "sub-mat-ong",
+      "type": "substitute",
+      "ingredient": "Mật ong",
+      "options": [
+        {"name": "Đường cát hoặc đường nâu", "ratio": "1:1 (hơi ngọt gắt hơn)", "note": "Món nấu cho trẻ dưới 1 tuổi không dùng mật ong, hãy dùng đường hoặc bỏ hẳn."},
+        {"name": "Siro hoặc mật mía", "ratio": "1:1", "note": "Vị đậm hơn, hợp món kho, ướp nướng."}
+      ],
+      "keywords": ["mat ong", "ngot", "duong", "tre nho", "tre duoi 1 tuoi"]
+    },
+    {
+      "id": "sub-cu-cai",
+      "type": "substitute",
+      "ingredient": "Củ cải trắng",
+      "options": [
+        {"name": "Su hào", "ratio": "1:1", "note": "Hợp canh hầm xương; giòn và ngọt thanh."},
+        {"name": "Cà rốt", "ratio": "1:1", "note": "Ngọt hơn, đổi màu canh."}
+      ],
+      "keywords": ["cu cai", "su hao", "ca rot", "canh xuong", "ham"]
+    },
+    {
+      "id": "sub-rau-muong",
+      "type": "substitute",
+      "ingredient": "Rau muống",
+      "options": [
+        {"name": "Rau lang", "ratio": "1:1", "note": "Xào tỏi hoặc luộc đều hợp; nấu chín vừa."},
+        {"name": "Cải ngọt hoặc cải xanh", "ratio": "1:1", "note": "Xào lửa lớn hoặc luộc."}
+      ],
+      "keywords": ["rau muong", "rau lang", "cai ngot", "xao rau", "luoc rau"]
+    },
+    {
+      "id": "sub-bi-do",
+      "type": "substitute",
+      "ingredient": "Bí đỏ",
+      "options": [
+        {"name": "Khoai lang vàng", "ratio": "1:1", "note": "Ngọt bùi, nấu mềm lâu hơn bí đỏ một chút."},
+        {"name": "Cà rốt", "ratio": "1:1", "note": "Hợp canh xương hầm, màu cam đẹp."}
+      ],
+      "keywords": ["bi do", "khoai lang", "ca rot", "canh xuong", "ham"]
+    }
+  ]
+}

@@ -1,0 +1,2929 @@
+{
+ "seedVersion": 2,
+ "recipes": [
+  {
+   "id": "builtin-thit-kho-trung",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Thịt kho trứng",
+   "description": "Món cơm nhà đậm đà, thịt mềm, nước kho sánh màu cánh gián.",
+   "category": "man",
+   "region": "nam",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 15,
+   "cookTimeMinutes": 55,
+   "ingredients": [
+    {
+     "name": "Thịt ba chỉ",
+     "quantity": 500,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt vai hoặc thịt nạc dăm"
+    },
+    {
+     "name": "Trứng vịt",
+     "quantity": 4,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": "Trứng gà"
+    },
+    {
+     "name": "Nước dừa tươi",
+     "quantity": 400,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": "Nước lọc thêm 1 thìa canh đường"
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 3,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 2,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": "Hành khô"
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 3,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Ớt sừng",
+     "quantity": 1,
+     "unit": "quả",
+     "isOptional": true,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Luộc trứng",
+     "instruction": "Cho trứng vào nồi nước lạnh, đun sôi rồi luộc thêm 10 phút. Ngâm trứng trong nước lạnh rồi bóc vỏ.",
+     "tip": "Ngâm nước lạnh ngay giúp trứng dễ bóc, không bị sần.",
+     "durationSeconds": 600
+    },
+    {
+     "order": 2,
+     "title": "Ướp thịt",
+     "instruction": "Thịt ba chỉ cắt miếng vuông khoảng 3 cm. Ướp với 2 thìa canh nước mắm, 1 thìa canh đường, hành tím và tỏi băm, chút tiêu.",
+     "tip": null,
+     "durationSeconds": 900
+    },
+    {
+     "order": 3,
+     "title": "Thắng nước màu",
+     "instruction": "Cho 1 thìa canh đường vào nồi, đun lửa nhỏ đến khi chuyển màu cánh gián. Cho thịt vào xào săn khoảng 5 phút.",
+     "tip": "Thắng đường lửa nhỏ và canh kỹ, để cháy đen sẽ bị đắng.",
+     "durationSeconds": 300
+    },
+    {
+     "order": 4,
+     "title": "Kho thịt",
+     "instruction": "Đổ nước dừa ngập thịt, đun sôi, vớt bọt. Hạ lửa nhỏ, đậy hé nắp kho 30 phút.",
+     "tip": null,
+     "durationSeconds": 1800
+    },
+    {
+     "order": 5,
+     "title": "Cho trứng và hoàn thiện",
+     "instruction": "Cho trứng vào, nêm lại với 1 thìa canh nước mắm, kho thêm 15 phút đến khi nước kho sánh. Rắc tiêu, thêm ớt rồi tắt bếp.",
+     "tip": "Rạch nhẹ vài đường trên trứng để trứng thấm màu và vị.",
+     "durationSeconds": 900
+    }
+   ]
+  },
+  {
+   "id": "builtin-ca-kho-to",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Cá kho tộ",
+   "description": "Cá kho đậm vị trong tộ đất, ăn với cơm trắng rất hao cơm.",
+   "category": "man",
+   "region": "nam",
+   "difficulty": "medium",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 15,
+   "cookTimeMinutes": 40,
+   "ingredients": [
+    {
+     "name": "Cá lóc cắt khúc",
+     "quantity": 600,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Cá basa hoặc cá trê"
+    },
+    {
+     "name": "Thịt ba chỉ",
+     "quantity": 100,
+     "unit": "g",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 3,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 2,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 3,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Gừng",
+     "quantity": 20,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Sả đập dập"
+    },
+    {
+     "name": "Nước dừa tươi",
+     "quantity": 200,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": "Nước lọc"
+    },
+    {
+     "name": "Ớt",
+     "quantity": 2,
+     "unit": "quả",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Ướp cá",
+     "instruction": "Cá rửa sạch với nước muối loãng, để ráo. Ướp với 2 thìa canh nước mắm, hành tỏi băm, gừng thái sợi, chút tiêu.",
+     "tip": "Rửa cá bằng nước muối loãng và gừng giúp khử mùi tanh.",
+     "durationSeconds": 900
+    },
+    {
+     "order": 2,
+     "title": "Thắng nước màu",
+     "instruction": "Cho 2 thìa canh đường vào tộ hoặc nồi đất, thắng lửa nhỏ đến màu cánh gián.",
+     "tip": null,
+     "durationSeconds": 240
+    },
+    {
+     "order": 3,
+     "title": "Xếp cá",
+     "instruction": "Xếp thịt ba chỉ (nếu dùng) và cá vào, đổ nước dừa cùng phần nước ướp, nước ngập khoảng 2/3 cá.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 4,
+     "title": "Kho cá",
+     "instruction": "Đun sôi rồi hạ lửa nhỏ, kho liu riu 30 phút đến khi nước sánh lại.",
+     "tip": "Hạn chế lật cá vì dễ nát; thỉnh thoảng múc nước kho rưới lên mặt cá.",
+     "durationSeconds": 1800
+    },
+    {
+     "order": 5,
+     "title": "Hoàn thiện",
+     "instruction": "Nêm lại với 1 thìa canh nước mắm cho vừa ăn, thêm ớt và tiêu xay, tắt bếp.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-ga-kho-gung",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Gà kho gừng",
+   "description": "Gà thấm vị gừng cay ấm, thích hợp ngày se lạnh.",
+   "category": "man",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 30,
+   "ingredients": [
+    {
+     "name": "Đùi gà chặt miếng",
+     "quantity": 600,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Cánh gà"
+    },
+    {
+     "name": "Gừng",
+     "quantity": 40,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 1.5,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 2,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 3,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 150,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế và ướp",
+     "instruction": "Gà rửa sạch với muối và gừng, để ráo. Gừng thái sợi nhỏ. Ướp gà với 1 thìa canh nước mắm, hành tỏi băm, 1/2 thìa canh đường.",
+     "tip": null,
+     "durationSeconds": 600
+    },
+    {
+     "order": 2,
+     "title": "Phi thơm",
+     "instruction": "Thắng 1 thìa canh đường thành nước màu, cho gừng sợi vào đảo thơm.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Xào săn gà",
+     "instruction": "Cho gà vào xào lửa lớn 5 phút cho săn và lên màu.",
+     "tip": "Xào săn trước khi thêm nước giúp thịt gà chắc, không bị nhão.",
+     "durationSeconds": 300
+    },
+    {
+     "order": 4,
+     "title": "Kho gà",
+     "instruction": "Đổ nước lọc, thêm 1 thìa canh nước mắm, hạ lửa nhỏ kho 20 phút đến khi nước sệt. Rắc tiêu, hành lá cắt khúc rồi tắt bếp.",
+     "tip": null,
+     "durationSeconds": 1200
+    }
+   ]
+  },
+  {
+   "id": "builtin-suon-rim",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Sườn rim mặn ngọt",
+   "description": "Sườn non rim bóng, vị mặn ngọt hài hòa.",
+   "category": "man",
+   "region": "nam",
+   "difficulty": "medium",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 20,
+   "cookTimeMinutes": 30,
+   "ingredients": [
+    {
+     "name": "Sườn non chặt miếng",
+     "quantity": 500,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Ba chỉ rút xương cắt miếng"
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 2,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 3,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 150,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Mè rang",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": true,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chần sườn",
+     "instruction": "Chần sườn trong nước sôi 3 phút để loại bọt bẩn, vớt ra rửa sạch, để ráo.",
+     "tip": null,
+     "durationSeconds": 180
+    },
+    {
+     "order": 2,
+     "title": "Ướp sườn",
+     "instruction": "Ướp sườn với 2 thìa canh nước mắm, 1 thìa canh đường, hành tỏi băm. Để thấm khoảng 15 phút.",
+     "tip": null,
+     "durationSeconds": 900
+    },
+    {
+     "order": 3,
+     "title": "Thắng đường",
+     "instruction": "Cho 1 thìa canh đường vào chảo, đun lửa nhỏ đến vàng cánh gián. Cho sườn vào xào săn.",
+     "tip": null,
+     "durationSeconds": 240
+    },
+    {
+     "order": 4,
+     "title": "Rim sườn",
+     "instruction": "Đổ nước lọc, hạ lửa nhỏ, rim 20 phút, đảo nhẹ đến khi nước cạn sệt bám đều miếng sườn.",
+     "tip": "Cuối cùng tăng lửa lớn 1 phút để sườn bóng đẹp.",
+     "durationSeconds": 1200
+    },
+    {
+     "order": 5,
+     "title": "Hoàn thiện",
+     "instruction": "Rắc mè rang, tắt bếp và dọn ra đĩa.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-dau-hu-sot-ca",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "an_chay_duoc",
+    "cho_be"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Đậu hũ sốt cà chua",
+   "description": "Món chay đơn giản, ăn cơm ngon, giá rẻ.",
+   "category": "man",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 20,
+   "ingredients": [
+    {
+     "name": "Đậu hũ trắng",
+     "quantity": 4,
+     "unit": "miếng",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Cà chua",
+     "quantity": 3,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 1,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Nước tương nếu nấu chay"
+    },
+    {
+     "name": "Đường",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 100,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chiên đậu",
+     "instruction": "Đậu hũ thấm khô, cắt miếng vừa ăn. Chiên vàng các mặt với dầu nóng.",
+     "tip": "Thấm thật khô và rắc chút muối lên đậu để khi chiên không bị bắn dầu, vỏ giòn.",
+     "durationSeconds": 480
+    },
+    {
+     "order": 2,
+     "title": "Làm sốt cà chua",
+     "instruction": "Phi thơm hành tím, cho cà chua cắt múi cau vào xào mềm, nêm nước mắm, đường.",
+     "tip": null,
+     "durationSeconds": 240
+    },
+    {
+     "order": 3,
+     "title": "Om đậu",
+     "instruction": "Cho đậu vào, thêm nước lọc, đun nhỏ lửa 5 phút cho đậu thấm sốt.",
+     "tip": null,
+     "durationSeconds": 300
+    },
+    {
+     "order": 4,
+     "title": "Hoàn thiện",
+     "instruction": "Nêm lại vừa ăn, rắc hành lá cắt nhỏ rồi tắt bếp.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-trung-duc-thit",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Trứng đúc thịt",
+   "description": "Trứng chiên dày xốp, thơm mùi thịt và hành lá.",
+   "category": "man",
+   "region": "bac",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 15,
+   "ingredients": [
+    {
+     "name": "Trứng gà",
+     "quantity": 4,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Thịt heo xay",
+     "quantity": 150,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt gà xay"
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Trộn hỗn hợp",
+     "instruction": "Đập trứng vào tô, thêm thịt xay, hành lá cắt nhỏ, nước mắm và tiêu. Đánh đều.",
+     "tip": "Thêm 1 thìa canh nước lọc khi đánh trứng giúp món mềm xốp hơn.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Chiên mặt dưới",
+     "instruction": "Đun nóng dầu trên chảo chống dính, đổ hỗn hợp vào, đậy nắp, chiên lửa nhỏ 6 phút.",
+     "tip": null,
+     "durationSeconds": 360
+    },
+    {
+     "order": 3,
+     "title": "Lật và chiên mặt trên",
+     "instruction": "Lật mặt, chiên tiếp 5 phút đến khi chín vàng đều và thịt chín hẳn.",
+     "tip": null,
+     "durationSeconds": 300
+    },
+    {
+     "order": 4,
+     "title": "Hoàn thiện",
+     "instruction": "Cắt miếng, bày ra đĩa. Ăn nóng với cơm và dưa chuột.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-rau-muong-xao-toi",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "an_chay_duoc",
+    "nhanh"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Rau muống xào tỏi",
+   "description": "Rau xanh giòn, thơm tỏi, nấu chưa tới 10 phút.",
+   "category": "xao",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 5,
+   "ingredients": [
+    {
+     "name": "Rau muống",
+     "quantity": 400,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Rau lang hoặc cải ngọt"
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 4,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế",
+     "instruction": "Nhặt rau muống, rửa sạch, để ráo, cắt khúc dài khoảng 6 cm. Tỏi đập dập băm nhỏ.",
+     "tip": "Để rau thật ráo nước, rau ướt khi xào sẽ ra nước và mất độ giòn.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Phi tỏi",
+     "instruction": "Đun nóng dầu ăn ở lửa lớn, cho tỏi vào phi thơm (không để cháy).",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Xào rau",
+     "instruction": "Cho rau vào, xào lửa lớn, đảo đều tay khoảng 2 phút.",
+     "tip": "Xào lửa lớn, không đậy nắp để rau giữ màu xanh.",
+     "durationSeconds": 120
+    },
+    {
+     "order": 4,
+     "title": "Nêm và tắt bếp",
+     "instruction": "Nêm nước mắm, chút muối, đảo đều rồi tắt bếp, dọn ra đĩa ngay.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-bo-xao-hanh-tay",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Thịt bò xào hành tây",
+   "description": "Bò mềm, hành tây ngọt, đậm đà ăn cơm.",
+   "category": "xao",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 15,
+   "cookTimeMinutes": 8,
+   "ingredients": [
+    {
+     "name": "Thịt bò thăn",
+     "quantity": 300,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt heo thăn"
+    },
+    {
+     "name": "Hành tây",
+     "quantity": 1,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 3,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu hào",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước tương",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Bột bắp",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Ướp bò",
+     "instruction": "Thái bò mỏng ngược thớ. Ướp với dầu hào, nước tương, đường, bột bắp, tiêu và 1/2 tỏi băm.",
+     "tip": "Thái ngược thớ và ướp thêm bột bắp giúp thịt bò mềm, không dai.",
+     "durationSeconds": 600
+    },
+    {
+     "order": 2,
+     "title": "Sơ chế hành",
+     "instruction": "Hành tây bóc vỏ, cắt múi cau. Tỏi còn lại băm nhỏ.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Xào bò",
+     "instruction": "Đun nóng dầu thật nóng, phi tỏi, cho bò vào xào lửa lớn 1–2 phút đến khi vừa chín tái, múc ra đĩa.",
+     "tip": "Không xào quá nhiều thịt một lần để thịt không ra nước.",
+     "durationSeconds": 120
+    },
+    {
+     "order": 4,
+     "title": "Xào hành tây",
+     "instruction": "Cho hành tây vào xào 2 phút, đổ bò lại, đảo đều 30 giây, nêm lại rồi tắt bếp.",
+     "tip": null,
+     "durationSeconds": 120
+    }
+   ]
+  },
+  {
+   "id": "builtin-muop-xao-trung",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "nhanh"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Mướp xào trứng",
+   "description": "Mướp ngọt nước kết hợp trứng béo, món nhanh mùa hè.",
+   "category": "xao",
+   "region": "nam",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 8,
+   "ingredients": [
+    {
+     "name": "Mướp hương",
+     "quantity": 2,
+     "unit": "trái",
+     "isOptional": false,
+     "substituteHint": "Bầu hoặc bí ngòi"
+    },
+    {
+     "name": "Trứng gà",
+     "quantity": 2,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 2,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 1.5,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 1,
+     "unit": "cây",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế",
+     "instruction": "Mướp gọt vỏ, rửa sạch, cắt lát xéo dày khoảng 0,5 cm. Trứng đánh tan với chút muối.",
+     "tip": "Chọn mướp non, gọt bỏ phần vỏ già để món không bị xơ.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Xào mướp",
+     "instruction": "Phi tỏi thơm với dầu nóng, cho mướp vào xào lửa lớn khoảng 3 phút đến khi mềm.",
+     "tip": null,
+     "durationSeconds": 180
+    },
+    {
+     "order": 3,
+     "title": "Cho trứng",
+     "instruction": "Đẩy mướp sang một bên, đổ trứng vào, để đông nhẹ rồi đảo đều với mướp.",
+     "tip": null,
+     "durationSeconds": 60
+    },
+    {
+     "order": 4,
+     "title": "Nêm và tắt bếp",
+     "instruction": "Nêm nước mắm cho vừa ăn, rắc hành lá, tắt bếp. Ăn ngay khi còn nóng.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-dau-que-xao-thit-bam",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Đậu que xào thịt bằm",
+   "description": "Đậu que giòn, thịt bằm đậm đà, món cơm nhà quen thuộc.",
+   "category": "xao",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 10,
+   "ingredients": [
+    {
+     "name": "Đậu que",
+     "quantity": 300,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Đậu cô ve"
+    },
+    {
+     "name": "Thịt heo xay",
+     "quantity": 150,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt gà xay"
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 3,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế",
+     "instruction": "Đậu que tước xơ, cắt khúc 4 cm, rửa sạch. Tỏi băm nhỏ.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Chần đậu",
+     "instruction": "Chần đậu que trong nước sôi có chút muối 2 phút, vớt ra ngâm nước lạnh.",
+     "tip": "Ngâm nước lạnh giúp đậu giữ màu xanh và độ giòn.",
+     "durationSeconds": 120
+    },
+    {
+     "order": 3,
+     "title": "Xào thịt",
+     "instruction": "Phi thơm tỏi, cho thịt xay vào xào tơi, nêm nước mắm, đường, tiêu.",
+     "tip": null,
+     "durationSeconds": 180
+    },
+    {
+     "order": 4,
+     "title": "Xào đậu",
+     "instruction": "Cho đậu vào, xào lửa lớn 3 phút đến khi đậu chín tới, nêm lại rồi tắt bếp.",
+     "tip": null,
+     "durationSeconds": 180
+    }
+   ]
+  },
+  {
+   "id": "builtin-trung-xao-ca-chua",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "nhanh"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Trứng xào cà chua",
+   "description": "Món nhanh gọn, chua ngọt, hợp cả người lớn và trẻ nhỏ.",
+   "category": "xao",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 7,
+   "ingredients": [
+    {
+     "name": "Trứng gà",
+     "quantity": 4,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Cà chua",
+     "quantity": 3,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": "Cà chua bi"
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chuẩn bị",
+     "instruction": "Cà chua cắt múi cau. Trứng đánh tan với chút muối. Hành lá cắt nhỏ, tách phần trắng.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Chiên trứng",
+     "instruction": "Đun nóng 1 thìa canh dầu, đổ trứng vào đảo nhanh đến khi vừa đông, xúc ra đĩa.",
+     "tip": "Lấy trứng ra khi còn hơi ướt, khi trộn lại sẽ vừa chín mềm.",
+     "durationSeconds": 60
+    },
+    {
+     "order": 3,
+     "title": "Xào cà chua",
+     "instruction": "Cho thêm dầu, phi phần trắng hành, xào cà chua với đường, nước mắm đến khi mềm ra nước.",
+     "tip": null,
+     "durationSeconds": 180
+    },
+    {
+     "order": 4,
+     "title": "Trộn trứng",
+     "instruction": "Cho trứng trở lại, đảo nhẹ 30 giây, rắc hành lá rồi tắt bếp.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-canh-chua-ca",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Canh chua cá",
+   "description": "Canh chua kiểu miền Nam, vị chua thanh, thơm rau thơm.",
+   "category": "canh",
+   "region": "nam",
+   "difficulty": "medium",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 15,
+   "cookTimeMinutes": 20,
+   "ingredients": [
+    {
+     "name": "Cá lóc phi lê",
+     "quantity": 400,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Cá basa"
+    },
+    {
+     "name": "Cà chua",
+     "quantity": 2,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dứa (thơm)",
+     "quantity": 150,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Bỏ qua nếu không có"
+    },
+    {
+     "name": "Đậu bắp",
+     "quantity": 4,
+     "unit": "trái",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Bạc hà (dọc mùng)",
+     "quantity": 100,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Giá đỗ",
+     "quantity": 100,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước me",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Nước cốt chanh"
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 2,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 1200,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Ngò om, ngò gai",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": true,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Ướp cá",
+     "instruction": "Cá cắt miếng vừa ăn, ướp 1 thìa canh nước mắm và chút tiêu.",
+     "tip": null,
+     "durationSeconds": 600
+    },
+    {
+     "order": 2,
+     "title": "Sơ chế rau",
+     "instruction": "Cà chua cắt múi, dứa cắt lát mỏng, đậu bắp thái xéo, bạc hà cắt khúc. Phi thơm tỏi.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Nấu nước dùng chua",
+     "instruction": "Đun sôi nước, cho nước me, tỏi phi, dứa và cà chua vào nấu 5 phút.",
+     "tip": null,
+     "durationSeconds": 300
+    },
+    {
+     "order": 4,
+     "title": "Cho cá và rau",
+     "instruction": "Cho cá vào nấu 8 phút, sau đó thêm đậu bắp, bạc hà. Nêm nước mắm, đường cho vừa miệng.",
+     "tip": "Cho cá khi nước đang sôi nhẹ và không khuấy mạnh để cá không bị nát.",
+     "durationSeconds": 480
+    },
+    {
+     "order": 5,
+     "title": "Hoàn thiện",
+     "instruction": "Cho giá đỗ và rau thơm vào, đun sôi lại rồi tắt bếp.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-canh-bi-xanh-tom",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "nhanh"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Canh bí xanh nấu tôm",
+   "description": "Canh thanh mát, ngọt tự nhiên từ tôm và bí.",
+   "category": "canh",
+   "region": "nam",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 10,
+   "ingredients": [
+    {
+     "name": "Bí xanh",
+     "quantity": 400,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Bầu"
+    },
+    {
+     "name": "Tôm thẻ",
+     "quantity": 150,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt heo xay"
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 1,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 800,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành ngò",
+     "quantity": 1,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế",
+     "instruction": "Bí gọt vỏ, bỏ ruột, cắt miếng vừa ăn. Tôm bóc vỏ, bỏ chỉ lưng, ướp chút tiêu và hành tím băm.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Xào tôm",
+     "instruction": "Phi thơm hành, cho tôm vào xào săn, đổ nước lọc vào đun sôi.",
+     "tip": null,
+     "durationSeconds": 120
+    },
+    {
+     "order": 3,
+     "title": "Nấu bí",
+     "instruction": "Cho bí vào nấu lửa vừa 6 phút đến khi bí trong và mềm.",
+     "tip": "Đừng nấu quá lâu, bí sẽ nhũn và mất vị ngọt.",
+     "durationSeconds": 360
+    },
+    {
+     "order": 4,
+     "title": "Nêm và dọn",
+     "instruction": "Nêm nước mắm, muối cho vừa ăn, rắc hành ngò, tắt bếp.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-canh-rau-ngot-thit-bam",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "nhanh"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Canh rau ngót thịt bằm",
+   "description": "Canh dân dã, thanh nhiệt, nấu nhanh.",
+   "category": "canh",
+   "region": "bac",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 10,
+   "ingredients": [
+    {
+     "name": "Rau ngót",
+     "quantity": 200,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Rau mồng tơi"
+    },
+    {
+     "name": "Thịt heo xay",
+     "quantity": 150,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt gà xay"
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 1,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 800,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế",
+     "instruction": "Rau ngót tuốt lá, rửa sạch, vò nhẹ cho dập. Hành tím băm nhỏ.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Xào thịt",
+     "instruction": "Phi thơm hành, cho thịt xay vào xào tơi, nêm nước mắm.",
+     "tip": null,
+     "durationSeconds": 120
+    },
+    {
+     "order": 3,
+     "title": "Nấu canh",
+     "instruction": "Đổ nước lọc vào, đun sôi, hớt bọt rồi nấu thêm 3 phút.",
+     "tip": null,
+     "durationSeconds": 180
+    },
+    {
+     "order": 4,
+     "title": "Cho rau",
+     "instruction": "Cho rau ngót vào, đun sôi lại 2 phút, nêm lại rồi tắt bếp.",
+     "tip": "Nấu không đậy nắp để rau giữ màu xanh và không bị thâm.",
+     "durationSeconds": 120
+    }
+   ]
+  },
+  {
+   "id": "builtin-canh-ca-chua-trung",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "nhanh"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Canh cà chua trứng",
+   "description": "Canh nhanh gọn, chua nhẹ, trứng vân mịn.",
+   "category": "canh",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 10,
+   "ingredients": [
+    {
+     "name": "Cà chua",
+     "quantity": 3,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": "Cà chua bi"
+    },
+    {
+     "name": "Trứng gà",
+     "quantity": 2,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Đường",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 700,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chuẩn bị",
+     "instruction": "Cà chua cắt múi cau. Trứng đánh tan. Hành lá cắt nhỏ.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Xào cà chua",
+     "instruction": "Phi thơm phần trắng hành với dầu, cho cà chua vào xào mềm 2 phút.",
+     "tip": null,
+     "durationSeconds": 120
+    },
+    {
+     "order": 3,
+     "title": "Nấu canh",
+     "instruction": "Đổ nước vào, đun sôi, nêm nước mắm, đường. Nấu 4 phút.",
+     "tip": null,
+     "durationSeconds": 240
+    },
+    {
+     "order": 4,
+     "title": "Cho trứng",
+     "instruction": "Hạ lửa nhỏ, rót trứng từ từ thành dòng mảnh, đợi trứng đông mới khuấy nhẹ. Rắc hành lá rồi tắt bếp.",
+     "tip": "Rót trứng khi nước sôi nhẹ, đợi 10 giây rồi mới khuấy để trứng thành vân đẹp.",
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-canh-kho-qua-nhoi-thit",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Canh khổ qua nhồi thịt",
+   "description": "Món canh ngày Tết miền Nam, thanh mát, hạ nhiệt.",
+   "category": "canh",
+   "region": "nam",
+   "difficulty": "hard",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 30,
+   "cookTimeMinutes": 30,
+   "ingredients": [
+    {
+     "name": "Khổ qua (mướp đắng)",
+     "quantity": 3,
+     "unit": "trái",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Thịt heo xay",
+     "quantity": 200,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt gà xay"
+    },
+    {
+     "name": "Mộc nhĩ khô",
+     "quantity": 5,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Miến",
+     "quantity": 20,
+     "unit": "g",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 2,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1.5,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 1000,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Ngâm nguyên liệu",
+     "instruction": "Ngâm mộc nhĩ và miến trong nước ấm cho nở, cắt nhỏ.",
+     "tip": null,
+     "durationSeconds": 600
+    },
+    {
+     "order": 2,
+     "title": "Trộn nhân",
+     "instruction": "Trộn thịt xay với mộc nhĩ, miến, hành tím băm, 1/2 thìa canh nước mắm, tiêu.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Sơ chế khổ qua",
+     "instruction": "Cắt khổ qua thành khoanh dày 4 cm, dùng thìa khoét bỏ ruột. Chần qua nước sôi có muối 1 phút.",
+     "tip": "Chần qua nước muối giúp khổ qua bớt đắng và giữ màu xanh.",
+     "durationSeconds": 60
+    },
+    {
+     "order": 4,
+     "title": "Nhồi thịt",
+     "instruction": "Nhồi nhân vào từng khoanh khổ qua, nén chặt.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 5,
+     "title": "Nấu canh",
+     "instruction": "Đun sôi nước lọc, xếp khổ qua vào, hạ lửa nhỏ, nấu 25 phút đến khi mềm. Nêm 1 thìa canh nước mắm, rắc hành lá.",
+     "tip": null,
+     "durationSeconds": 1500
+    }
+   ]
+  },
+  {
+   "id": "builtin-banh-mi-op-la",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "nhanh",
+    "cho_be"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Bánh mì ốp la",
+   "description": "Bữa sáng nhanh gọn, no lâu.",
+   "category": "sang",
+   "region": "nam",
+   "difficulty": "easy",
+   "mealTypes": [
+    "breakfast"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 8,
+   "ingredients": [
+    {
+     "name": "Bánh mì",
+     "quantity": 4,
+     "unit": "ổ",
+     "isOptional": false,
+     "substituteHint": "Bánh mì sandwich"
+    },
+    {
+     "name": "Trứng gà",
+     "quantity": 4,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Pate",
+     "quantity": 40,
+     "unit": "g",
+     "isOptional": true,
+     "substituteHint": "Bơ hoặc mayonnaise"
+    },
+    {
+     "name": "Dưa leo",
+     "quantity": 1,
+     "unit": "trái",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước tương",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chuẩn bị",
+     "instruction": "Dưa leo cắt lát mỏng. Hâm nóng bánh mì trong lò hoặc trên chảo 1 phút.",
+     "tip": null,
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Chiên trứng",
+     "instruction": "Đun nóng dầu, đập từng quả trứng vào chảo, chiên lửa nhỏ khoảng 3 phút đến khi lòng trắng đông, lòng đỏ còn mềm.",
+     "tip": "Muốn lòng đỏ chín kỹ, đậy nắp chảo thêm 1 phút.",
+     "durationSeconds": 180
+    },
+    {
+     "order": 3,
+     "title": "Hoàn thiện",
+     "instruction": "Phết pate vào bánh mì, xếp dưa leo và trứng, rưới nước tương, rắc tiêu và dùng ngay.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-chao-thit-bam",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "nguoi_gia"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Cháo thịt bằm",
+   "description": "Cháo nóng sánh mịn, dễ ăn cho cả nhà vào buổi sáng.",
+   "category": "sang",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "breakfast",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 40,
+   "ingredients": [
+    {
+     "name": "Gạo tẻ",
+     "quantity": 150,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Thịt heo xay",
+     "quantity": 150,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt gà xay"
+    },
+    {
+     "name": "Gừng",
+     "quantity": 15,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành phi",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 1500,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm",
+     "quantity": 1.5,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Ướp thịt",
+     "instruction": "Ướp thịt xay với 1/2 thìa canh nước mắm, gừng băm, chút tiêu.",
+     "tip": null,
+     "durationSeconds": 600
+    },
+    {
+     "order": 2,
+     "title": "Nấu cháo",
+     "instruction": "Gạo vo sạch, để ráo. Đun sôi nước lọc, cho gạo vào, hạ lửa nhỏ, nấu 30 phút, khuấy đều thỉnh thoảng.",
+     "tip": "Rang gạo qua trên chảo khô 2 phút trước khi nấu giúp cháo nhanh nở và thơm.",
+     "durationSeconds": 1800
+    },
+    {
+     "order": 3,
+     "title": "Cho thịt",
+     "instruction": "Cho thịt vào cháo, dùng đũa khuấy cho tơi, nấu thêm 5 phút đến khi thịt chín.",
+     "tip": null,
+     "durationSeconds": 300
+    },
+    {
+     "order": 4,
+     "title": "Nêm và dọn",
+     "instruction": "Nêm 1 thìa canh nước mắm cho vừa ăn. Múc ra bát, rắc hành lá, hành phi, tiêu.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-com-chien-trung",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "nhanh",
+    "cho_be"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Cơm chiên trứng",
+   "description": "Tận dụng cơm nguội thành bữa nhanh, hạt cơm tơi vàng.",
+   "category": "khac",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 10,
+   "ingredients": [
+    {
+     "name": "Cơm nguội",
+     "quantity": 600,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Trứng gà",
+     "quantity": 3,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 3,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 2,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước tương",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Nước mắm"
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chuẩn bị",
+     "instruction": "Dùng tay bóp tơi cơm nguội. Trứng đánh tan, hành lá cắt nhỏ, tỏi băm.",
+     "tip": "Cơm nguội qua đêm ráo hơi nên chiên hạt sẽ tơi, không bị nhão.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Chiên trứng",
+     "instruction": "Phi thơm tỏi với dầu, cho trứng vào đảo tơi khi vừa đông.",
+     "tip": null,
+     "durationSeconds": 60
+    },
+    {
+     "order": 3,
+     "title": "Chiên cơm",
+     "instruction": "Cho cơm vào, đảo đều lửa lớn 4 phút cho hạt cơm khô và săn.",
+     "tip": null,
+     "durationSeconds": 240
+    },
+    {
+     "order": 4,
+     "title": "Nêm và hoàn thiện",
+     "instruction": "Nêm nước tương, muối, tiêu, rắc hành lá, đảo 30 giây rồi tắt bếp.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-com-trang",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "an_chay_duoc",
+    "nguoi_gia"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Cơm trắng nồi cơm điện",
+   "description": "Cơm tẻ chín đều, hạt tơi dẻo, nấu bằng nồi cơm điện với tỉ lệ gạo và nước dễ nhớ.",
+   "category": "khac",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "breakfast",
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 20,
+   "cookTimeMinutes": 35,
+   "ingredients": [
+    {
+     "name": "Gạo tẻ thường",
+     "quantity": 300,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Gạo thơm hoặc gạo ST25 (giảm nước một chút)"
+    },
+    {
+     "name": "Nước sạch",
+     "quantity": 360,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": "Gạo mới giảm còn khoảng 300 ml; gạo cũ tăng lên khoảng 390 ml"
+    },
+    {
+     "name": "Lá dứa",
+     "quantity": 1,
+     "unit": "lá",
+     "isOptional": true,
+     "substituteHint": "Bỏ qua cũng được"
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Đong gạo và vo",
+     "instruction": "Đong 300 g gạo (khoảng 2 chén ăn cơm đầy) cho vào thố. Đổ nước ngập gạo, dùng tay xoa nhẹ rồi đổ nước đi. Vo 2–3 lần đến khi nước gần trong.",
+     "tip": "Vo nhẹ tay, không chà mạnh để hạt gạo không gãy, cơm nấu xong không bị nát.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Cho nước đúng tỉ lệ",
+     "instruction": "Cho 360 ml nước sạch vào thố gạo (tỉ lệ gạo : nước khoảng 1 : 1,2). Gạo mới ít hút nước thì giảm bớt; gạo cũ khô thì tăng thêm một chút. Cho lá dứa buộc nút vào nếu thích.",
+     "tip": "Dùng cốc đong thay vì ước chừng bằng đốt ngón tay để lần nào nấu cũng cho kết quả giống nhau.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Ngâm gạo",
+     "instruction": "Để gạo ngâm trong nước 15 phút cho hạt gạo nở đều, cơm sẽ chín đều và mềm dẻo.",
+     "tip": null,
+     "durationSeconds": 900
+    },
+    {
+     "order": 4,
+     "title": "Nấu cơm",
+     "instruction": "Lau khô đáy thố, đặt vào nồi, đậy nắp và bấm nút Cook. Chờ đến khi nút chuyển sang chế độ giữ ấm.",
+     "tip": "Không mở nắp khi cơm đang nấu vì hơi nước thoát ra làm cơm chín không đều.",
+     "durationSeconds": 1500
+    },
+    {
+     "order": 5,
+     "title": "Ủ và xới cơm",
+     "instruction": "Khi nút nhảy, để cơm ủ thêm 10 phút trong nồi. Sau đó mở nắp, dùng muỗng hoặc đũa cả xới tơi từ thành thố vào giữa để hơi nước thoát bớt.",
+     "tip": "Cơm ăn không hết nên để nguội nhanh và cất tủ lạnh trong vòng 1–2 giờ, hâm thật nóng trước khi ăn lại; không để cơm nguội ở nhiệt độ phòng nhiều giờ.",
+     "durationSeconds": 600
+    }
+   ]
+  },
+  {
+   "id": "builtin-rau-luoc",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "nhanh",
+    "an_chay_duoc",
+    "cho_be"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Rau muống luộc",
+   "description": "Rau luộc xanh giòn, ăn kèm nước mắm tỏi ớt. Cách luộc này dùng được cho rau cải, rau lang, bông cải.",
+   "category": "khac",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 8,
+   "cookTimeMinutes": 7,
+   "ingredients": [
+    {
+     "name": "Rau muống",
+     "quantity": 400,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Rau cải ngọt, cải xanh, rau lang hoặc bông cải xanh"
+    },
+    {
+     "name": "Nước",
+     "quantity": 2,
+     "unit": "lít",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": true,
+     "substituteHint": "Bỏ qua cũng được"
+    },
+    {
+     "name": "Nước mắm chấm",
+     "quantity": 4,
+     "unit": "thìa canh",
+     "isOptional": true,
+     "substituteHint": "Xem món Nước mắm chua ngọt"
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Nhặt và rửa rau",
+     "instruction": "Nhặt bỏ lá già, ngắt rau thành đoạn dài khoảng 10 cm. Ngâm trong nước 5 phút rồi rửa lại dưới vòi nước chảy cho sạch đất, để ráo.",
+     "tip": "Rau muống có nhiều đất ở gốc, hãy rửa ít nhất 2–3 lần nước.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Đun nước sôi",
+     "instruction": "Cho 2 lít nước, 1 thìa cà phê muối và dầu ăn vào nồi, đun sôi mạnh. Nước phải thật nhiều và sôi bùng rồi mới cho rau.",
+     "tip": "Nước nhiều giúp nhiệt độ không tụt khi cho rau vào nên rau chín nhanh và giữ màu xanh.",
+     "durationSeconds": 300
+    },
+    {
+     "order": 3,
+     "title": "Luộc rau",
+     "instruction": "Cho rau vào, dùng đũa nhấn rau ngập nước. Luộc không đậy nắp 1–2 phút, khi thân rau chuyển màu xanh đậm và mềm vừa thì vớt ngay.",
+     "tip": "Không đậy nắp để rau không bị ngả vàng. Luộc quá lâu rau sẽ nhũn và mất giòn.",
+     "durationSeconds": 120
+    },
+    {
+     "order": 4,
+     "title": "Vớt và dọn",
+     "instruction": "Vớt rau ra rổ, để ráo nước rồi xếp ra đĩa. Giữ lại nước luộc, thêm chút muối để uống hoặc ăn kèm cơm. Ăn nóng với nước mắm chấm.",
+     "tip": "Muốn rau xanh và giòn hơn, nhúng nhanh rau vào tô nước lạnh rồi vớt ra ngay.",
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-trung-luoc",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "nhanh"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Trứng luộc lòng đào và chín",
+   "description": "Luộc cùng lúc trứng lòng đào (vớt sớm) và trứng chín hẳn, bóc vỏ gọn không sần. Trứng lòng đào chỉ dành cho người lớn khoẻ mạnh.",
+   "category": "sang",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "breakfast"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 14,
+   "ingredients": [
+    {
+     "name": "Trứng gà",
+     "quantity": 4,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": "Trứng vịt hoặc trứng cút (giảm thời gian)"
+    },
+    {
+     "name": "Muối",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": "Giấm trắng 1 thìa canh"
+    },
+    {
+     "name": "Nước",
+     "quantity": 1.5,
+     "unit": "lít",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước lạnh và đá",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chuẩn bị trứng",
+     "instruction": "Chọn trứng còn vỏ nguyên, sạch, không nứt. Rửa vỏ trứng dưới vòi nước, để ngoài 10 phút cho bớt lạnh để trứng ít bị nứt khi cho vào nước sôi.",
+     "tip": "Trứng lòng đào chỉ nên dùng trứng thật tươi, sạch. KHÔNG cho bà bầu, trẻ nhỏ, người già yếu hoặc người suy giảm miễn dịch ăn trứng lòng đào; những người này chỉ ăn trứng chín hẳn.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Đun nước và hạ trứng",
+     "instruction": "Đun sôi 1,5 lít nước cùng 1 thìa cà phê muối, giảm lửa còn sủi lăn tăn. Dùng muỗng hạ nhẹ từng quả trứng vào nồi, nước phải ngập mặt trứng.",
+     "tip": "Nước sủi nhẹ chứ không sôi bùng, trứng sẽ không va vào nhau nứt vỏ.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Vớt trứng lòng đào",
+     "instruction": "Luộc 7 phút rồi vớt 2 quả trứng ra, cho ngay vào tô nước lạnh có đá. 2 quả còn lại để tiếp tục luộc.",
+     "tip": "Hẹn giờ chính xác: chênh 1 phút là lòng đào đã thành lòng đặc.",
+     "durationSeconds": 420
+    },
+    {
+     "order": 4,
+     "title": "Luộc tiếp trứng chín hẳn",
+     "instruction": "Luộc thêm 4 phút (tổng 11 phút) cho 2 quả còn lại để lòng đỏ chín hoàn toàn, vớt ra ngâm nước lạnh.",
+     "tip": "Trứng chín hẳn: lòng đỏ khô, màu vàng nhạt, không còn phần lỏng.",
+     "durationSeconds": 240
+    },
+    {
+     "order": 5,
+     "title": "Ngâm lạnh và bóc vỏ",
+     "instruction": "Ngâm trứng trong nước lạnh 3 phút. Gõ nhẹ cho nứt vỏ rồi lăn trên mặt bàn, bóc từ đầu có túi khí. Trứng lòng đào ăn ngay với chút muối tiêu hoặc nước tương.",
+     "tip": "Ngâm nước lạnh làm trứng co lại khỏi vỏ nên dễ bóc, mặt trứng không bị sần.",
+     "durationSeconds": 180
+    }
+   ]
+  },
+  {
+   "id": "builtin-nuoc-mam-cham",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "nhanh",
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Nước mắm chua ngọt",
+   "description": "Nước chấm cân bằng mặn, ngọt, chua, cay theo tỉ lệ dễ nhớ, dùng chấm thịt luộc, gà luộc, chả giò, bún.",
+   "category": "khac",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 5,
+   "cookTimeMinutes": 0,
+   "ingredients": [
+    {
+     "name": "Nước mắm ngon",
+     "quantity": 3,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Nước tương pha loãng (không còn là nước mắm chấm truyền thống)"
+    },
+    {
+     "name": "Đường",
+     "quantity": 3,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Đường phèn nghiền hoặc mật mía"
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 6,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước cốt chanh",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Giấm táo hoặc giấm gạo 1 thìa canh"
+    },
+    {
+     "name": "Tỏi",
+     "quantity": 2,
+     "unit": "tép",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Ớt",
+     "quantity": 1,
+     "unit": "quả",
+     "isOptional": true,
+     "substituteHint": "Bột ớt hoặc tương ớt"
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Hoà đường",
+     "instruction": "Cho 3 thìa canh đường và 6 thìa canh nước lọc (nước ấm hoặc nước nguội) vào bát, khuấy cho đường tan hoàn toàn.",
+     "tip": "Nền chấm là tỉ lệ nước mắm : đường : nước = 1 : 1 : 2. Giữ tỉ lệ này rồi mới chỉnh chua cay.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Thêm nước mắm và chanh",
+     "instruction": "Cho 3 thìa canh nước mắm vào khuấy đều. Nêm nếm rồi vắt thêm 2 thìa canh nước cốt chanh, khuấy và nếm lại.",
+     "tip": "Cho chanh sau cùng và vắt bỏ hạt; để chanh lâu trong nước nóng sẽ bị đắng.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 3,
+     "title": "Tỏi ớt và để ngấm",
+     "instruction": "Băm nhỏ tỏi và ớt, cho vào bát. Để khoảng 5 phút cho tỏi ớt nổi lên và tỏa vị rồi nêm lại lần cuối.",
+     "tip": "Nước chấm cho trẻ nhỏ thì bỏ ớt và pha loãng hơn một chút.",
+     "durationSeconds": 300
+    }
+   ]
+  },
+  {
+   "id": "builtin-thit-luoc",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com",
+    "cho_be"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Thịt ba chỉ luộc",
+   "description": "Thịt ba chỉ luộc chín kỹ, mềm, lát mỏng, không hôi, ăn kèm rau sống và nước mắm chua ngọt.",
+   "category": "man",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 10,
+   "cookTimeMinutes": 50,
+   "ingredients": [
+    {
+     "name": "Thịt ba chỉ",
+     "quantity": 500,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Thịt nạc vai hoặc thịt chân giò"
+    },
+    {
+     "name": "Gừng",
+     "quantity": 3,
+     "unit": "lát",
+     "isOptional": false,
+     "substituteHint": "Sả đập dập 1 cây"
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 2,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": "Hành khô hoặc hành tây ½ củ"
+    },
+    {
+     "name": "Muối",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối hạt (chà thịt)",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Muối thường"
+    },
+    {
+     "name": "Rau sống và bún ăn kèm",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": true,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm chua ngọt",
+     "quantity": 4,
+     "unit": "thìa canh",
+     "isOptional": true,
+     "substituteHint": "Mắm tôm chanh đường"
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Làm sạch thịt",
+     "instruction": "Cạo sạch lông, rửa thịt. Chà muối hạt khắp miếng thịt khoảng 2 phút rồi rửa lại với nước sạch, để ráo.",
+     "tip": "Chà muối giúp thịt bớt mùi hôi và sạch nhớt bên ngoài.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Cho thịt vào nồi nước lạnh",
+     "instruction": "Cho thịt vào nồi, đổ nước lạnh ngập thịt, thêm gừng đập dập, hành tím và 1 thìa cà phê muối. Đun lửa lớn đến khi sôi, vớt bọt bẩn.",
+     "tip": "Bắt đầu từ nước lạnh để miếng thịt chín từ ngoài vào trong đều, không bị se mặt ngoài.",
+     "durationSeconds": 600
+    },
+    {
+     "order": 3,
+     "title": "Luộc lửa nhỏ",
+     "instruction": "Hạ lửa nhỏ, đậy hé nắp, luộc 25 phút. Nước chỉ sủi lăn tăn, không để sôi mạnh vì thịt sẽ dai.",
+     "tip": null,
+     "durationSeconds": 1500
+    },
+    {
+     "order": 4,
+     "title": "Kiểm tra chín",
+     "instruction": "Dùng đũa hoặc tăm xiên vào chỗ dày nhất: nước chảy ra phải trong, thịt không còn hồng và đũa xuyên dễ dàng. Nếu chưa chín thì luộc thêm 5 phút rồi kiểm tra lại.",
+     "tip": "Thịt heo phải chín kỹ, không ăn thịt còn hồng ở giữa.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 5,
+     "title": "Ngâm và thái lát",
+     "instruction": "Vớt thịt ra, ngâm vào tô nước sạch 5 phút cho thịt săn lại. Để ráo, thái lát mỏng khoảng 3 mm theo chiều ngang thớ thịt. Xếp ra đĩa ăn nóng với rau sống và nước mắm chấm.",
+     "tip": "Thái lúc thịt còn ấm (không quá nóng) để lát không bị nát. Giữ nước luộc để nấu canh.",
+     "durationSeconds": 300
+    }
+   ]
+  },
+  {
+   "id": "builtin-ca-chien",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Cá chiên giòn",
+   "description": "Cá chiên vàng giòn bên ngoài, thịt trắng chín mềm bên trong, không tanh, không dính chảo.",
+   "category": "man",
+   "region": "chung",
+   "difficulty": "medium",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 25,
+   "cookTimeMinutes": 15,
+   "ingredients": [
+    {
+     "name": "Cá diêu hồng làm sạch",
+     "quantity": 600,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Cá rô phi, cá chim hoặc cá thu cắt khúc"
+    },
+    {
+     "name": "Muối",
+     "quantity": 1,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Gừng",
+     "quantity": 3,
+     "unit": "lát",
+     "isOptional": false,
+     "substituteHint": "Rượu trắng 1 thìa canh hoặc nước cốt chanh để khử tanh"
+    },
+    {
+     "name": "Bột nghệ",
+     "quantity": 0.5,
+     "unit": "thìa cà phê",
+     "isOptional": true,
+     "substituteHint": "Bỏ qua cũng được"
+    },
+    {
+     "name": "Bột bắp",
+     "quantity": 3,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Bột mì hoặc bột chiên giòn"
+    },
+    {
+     "name": "Dầu ăn",
+     "quantity": 300,
+     "unit": "ml",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Nước mắm chua ngọt",
+     "quantity": 4,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Nước mắm gừng"
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế cá",
+     "instruction": "Cá cạo vảy, bỏ mang và ruột, rửa sạch. Chà muối và gừng giã nhỏ lên mình cá, trong bụng cá rồi rửa lại. Khứa 3–4 đường chéo mỗi bên.",
+     "tip": "Khứa sâu đến sát xương để cá chín đều và thấm gia vị, nhưng không cắt đứt.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Ướp cá",
+     "instruction": "Ướp cá với muối, bột nghệ, chút tiêu trong 15 phút.",
+     "tip": null,
+     "durationSeconds": 900
+    },
+    {
+     "order": 3,
+     "title": "Thấm khô và lăn bột",
+     "instruction": "Dùng khăn giấy thấm thật khô mặt cá, lăn qua bột bắp thành lớp mỏng, rũ bớt bột thừa.",
+     "tip": "Cá còn ướt sẽ làm dầu bắn mạnh và lớp vỏ không giòn. Lau khô thật kỹ.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 4,
+     "title": "Chiên mặt thứ nhất",
+     "instruction": "Đun nóng dầu trong chảo (nhúng đầu đũa gỗ thấy bọt nổi quanh đũa là đủ nóng). Thả cá vào chảo từ từ, đặt mép cá xuống trước, hướng ra xa người để dầu không bắn vào tay. Chiên lửa vừa 5 phút, không lật sớm.",
+     "tip": "Cá chạm dầu thì để yên cho lớp vỏ định hình rồi mới lật, nếu không cá dễ dính chảo và nát. Chuẩn bị sẵn vung để đậy khi dầu bắn.",
+     "durationSeconds": 300
+    },
+    {
+     "order": 5,
+     "title": "Lật và chiên chín",
+     "instruction": "Lật cá chiên mặt còn lại 4–5 phút. Hạ lửa nhỏ chiên thêm 2 phút cho chín tới tận xương. Cá chín khi thịt trắng đục, tách ra dễ dàng ở chỗ dày nhất.",
+     "tip": "An toàn: không đổ nước vào dầu nóng, không rời bếp khi đang chiên, để trẻ nhỏ tránh xa.",
+     "durationSeconds": 540
+    },
+    {
+     "order": 6,
+     "title": "Vớt và dọn",
+     "instruction": "Vớt cá ra giấy thấm dầu 1 phút. Ăn nóng với nước mắm chua ngọt hoặc nước mắm gừng.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-ga-luoc",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "dua_com",
+    "nguoi_gia"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Gà luộc",
+   "description": "Gà luộc da vàng, thịt chín mềm ngọt, nước trong, chấm muối tiêu chanh. Phải chín kỹ đến xương.",
+   "category": "man",
+   "region": "bac",
+   "difficulty": "medium",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 20,
+   "cookTimeMinutes": 40,
+   "ingredients": [
+    {
+     "name": "Gà ta (khoảng 1,2 kg)",
+     "quantity": 1,
+     "unit": "con",
+     "isOptional": false,
+     "substituteHint": "Gà công nghiệp (giảm thời gian luộc khoảng 5 phút)"
+    },
+    {
+     "name": "Gừng",
+     "quantity": 50,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Sả đập dập 2 cây"
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 3,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối hạt (chà gà)",
+     "quantity": 2,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": "Muối thường"
+    },
+    {
+     "name": "Muối (nước luộc)",
+     "quantity": 1,
+     "unit": "thìa canh",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Lá chanh",
+     "quantity": 5,
+     "unit": "lá",
+     "isOptional": true,
+     "substituteHint": "Bỏ qua cũng được"
+    },
+    {
+     "name": "Chanh",
+     "quantity": 1,
+     "unit": "quả",
+     "isOptional": false,
+     "substituteHint": "Quất"
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Ớt",
+     "quantity": 1,
+     "unit": "quả",
+     "isOptional": true,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Sơ chế gà",
+     "instruction": "Nhặt sạch lông còn sót, rửa gà. Chà muối hạt cùng một nhúm gừng giã nhỏ khắp mình gà, trong bụng và cổ rồi rửa lại thật sạch.",
+     "tip": "Chà muối gừng khử mùi và làm da gà sạch nhớt.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 2,
+     "title": "Cho gà vào nồi",
+     "instruction": "Cho gà vào nồi, đổ nước lạnh ngập gà. Thêm gừng đập dập, hành tím, lá chanh và 1 thìa canh muối. Đun lửa lớn đến sôi rồi vớt bọt.",
+     "tip": "Bắt đầu từ nước lạnh để gà chín đều từ ngoài vào trong; nước phải ngập gà trong suốt quá trình luộc.",
+     "durationSeconds": 900
+    },
+    {
+     "order": 3,
+     "title": "Luộc lửa nhỏ",
+     "instruction": "Hạ lửa nhỏ để nước chỉ sủi lăn tăn, đậy vung luộc 20 phút. Tắt bếp, để gà ủ trong nồi 15 phút nữa.",
+     "tip": "Luộc lửa nhỏ giúp da không nứt, thịt không bị dai. Gà to hơn 1,5 kg thì luộc thêm 5–10 phút.",
+     "durationSeconds": 2100
+    },
+    {
+     "order": 4,
+     "title": "Kiểm tra chín",
+     "instruction": "Chọc đũa vào chỗ dày nhất của đùi: nước chảy ra phải trong, thịt không còn hồng và xương không còn máu. Nếu chưa chín, bật bếp luộc thêm 5–10 phút rồi kiểm tra lại.",
+     "tip": "Thịt gà phải chín kỹ hoàn toàn mới được ăn.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 5,
+     "title": "Vớt, để nguội và chặt",
+     "instruction": "Vớt gà ra đĩa, để ráo và nguội bớt. Có thể nhúng nhanh gà vào nước lạnh 1 phút cho da săn và vàng đẹp. Chặt miếng vừa ăn, xếp ra đĩa, rắc lá chanh thái sợi.",
+     "tip": "Nước luộc gà đừng bỏ, dùng nấu canh hoặc nấu cháo.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 6,
+     "title": "Pha nước chấm",
+     "instruction": "Trộn 1 thìa cà phê muối, tiêu xay, nước cốt 1 quả chanh và ớt thái nhỏ thành muối tiêu chanh để chấm.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  },
+  {
+   "id": "builtin-canh-xuong-bi-do",
+   "schemaVersion": 1,
+   "source": "builtin",
+   "tags": [
+    "cho_be",
+    "nguoi_gia"
+   ],
+   "baseServings": 4,
+   "createdAtMs": 0,
+   "title": "Canh xương hầm bí đỏ",
+   "description": "Canh xương ngọt nước tự nhiên, bí đỏ mềm bùi, thanh nhẹ, hợp bữa cơm gia đình có trẻ nhỏ và người lớn tuổi.",
+   "category": "canh",
+   "region": "chung",
+   "difficulty": "easy",
+   "mealTypes": [
+    "lunch",
+    "dinner"
+   ],
+   "prepTimeMinutes": 15,
+   "cookTimeMinutes": 75,
+   "ingredients": [
+    {
+     "name": "Xương ống heo",
+     "quantity": 500,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Xương sườn non hoặc xương gà"
+    },
+    {
+     "name": "Bí đỏ",
+     "quantity": 400,
+     "unit": "g",
+     "isOptional": false,
+     "substituteHint": "Bí ngô hoặc su su"
+    },
+    {
+     "name": "Hành tím",
+     "quantity": 1,
+     "unit": "củ",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Gừng",
+     "quantity": 2,
+     "unit": "lát",
+     "isOptional": true,
+     "substituteHint": "Bỏ qua cũng được"
+    },
+    {
+     "name": "Nước lọc",
+     "quantity": 1.5,
+     "unit": "lít",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Muối",
+     "quantity": 1.5,
+     "unit": "thìa cà phê",
+     "isOptional": false,
+     "substituteHint": "Nước mắm 1 thìa canh"
+    },
+    {
+     "name": "Hành lá",
+     "quantity": 2,
+     "unit": "cây",
+     "isOptional": false,
+     "substituteHint": null
+    },
+    {
+     "name": "Tiêu xay",
+     "quantity": null,
+     "unit": "vừa đủ",
+     "isOptional": true,
+     "substituteHint": null
+    }
+   ],
+   "steps": [
+    {
+     "order": 1,
+     "title": "Chần xương",
+     "instruction": "Cho xương vào nồi nước lạnh, đun sôi 3–4 phút cho bọt và máu nổi lên. Đổ nước đi, rửa xương sạch dưới vòi nước.",
+     "tip": "Chần xương bằng nước lạnh rồi đun sôi sẽ ra bọt nhiều hơn, canh sau này trong và không có mùi hôi.",
+     "durationSeconds": 240
+    },
+    {
+     "order": 2,
+     "title": "Hầm xương",
+     "instruction": "Cho xương vào nồi, đổ 1,5 lít nước lạnh, thêm hành tím đập dập và gừng. Đun sôi, vớt bọt, hạ lửa nhỏ hầm 45 phút.",
+     "tip": "Dùng nồi áp suất thì hầm 20 phút sau khi nồi lên áp. Hầm lửa nhỏ sẽ cho nước ngọt và trong.",
+     "durationSeconds": 2700
+    },
+    {
+     "order": 3,
+     "title": "Cắt bí đỏ",
+     "instruction": "Trong lúc hầm, gọt vỏ, bỏ hạt bí đỏ rồi cắt miếng vuông khoảng 3 cm. Hành lá cắt nhỏ.",
+     "tip": "Cắt bí đều nhau để chín cùng lúc.",
+     "durationSeconds": 0
+    },
+    {
+     "order": 4,
+     "title": "Nấu bí",
+     "instruction": "Cho bí vào nồi xương, nấu thêm 12–15 phút đến khi bí mềm, dùng đũa xiên dễ dàng nhưng chưa nát.",
+     "tip": "Không cho bí sớm quá, bí sẽ nhừ làm đục nước canh.",
+     "durationSeconds": 780
+    },
+    {
+     "order": 5,
+     "title": "Nêm và hoàn thiện",
+     "instruction": "Nêm muối cho vừa ăn, rắc hành lá và tiêu xay. Tắt bếp, múc canh ra tô ăn nóng.",
+     "tip": null,
+     "durationSeconds": 0
+    }
+   ]
+  }
+ ]
+}
