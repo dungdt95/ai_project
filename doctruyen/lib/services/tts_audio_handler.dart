@@ -120,6 +120,8 @@ class StoryAudioHandler extends BaseAudioHandler {
     FlutterTts? tts,
     DateTime Function()? clock,
     this._onKeepAwake,
+    this._ensureChapter,
+    this._onChapterLoaded,
   }) : _tts = tts ?? FlutterTts(),
        _clock = clock ?? DateTime.now;
 
@@ -130,6 +132,12 @@ class StoryAudioHandler extends BaseAudioHandler {
 
   /// Giữ CPU thức khi đang đọc (tắt màn hình giữa hai câu không bị ngủ).
   final void Function(bool keepAwake)? _onKeepAwake;
+
+  /// Tải chương on-demand (nếu chương Drive chưa tải nội dung về máy).
+  final Future<Chapter?> Function(int chapterId)? _ensureChapter;
+
+  /// Gọi sau khi nạp xong một chương để prefetch chương tiếp theo.
+  final void Function(int bookId, int chapterNumber)? _onChapterLoaded;
   bool _awake = false;
 
   void _setKeepAwake(bool v) {
@@ -314,8 +322,18 @@ class StoryAudioHandler extends BaseAudioHandler {
   }
 
   Future<bool> _loadChapter(int chapterId, int paragraph, Book? book) async {
-    final chapter = await _library.getChapter(chapterId);
+    var chapter = await _library.getChapter(chapterId);
     if (chapter == null) return false;
+    if (!chapter.info.downloaded && _ensureChapter != null) {
+      try {
+        chapter = await _ensureChapter(chapterId);
+      } catch (e) {
+        debugPrint('TTS tải chương $chapterId lỗi: $e');
+        return false;
+      }
+      if (chapter == null) return false;
+    }
+    _onChapterLoaded?.call(chapter.info.bookId, chapter.info.number);
     _paragraphs = MarkdownLite.parseChapter(chapter.title, chapter.content);
     _units = _buildUnits(_paragraphs);
     _unitIdx = _units.indexWhere((u) => u.paragraph >= paragraph);

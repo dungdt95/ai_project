@@ -1,4 +1,4 @@
-/// Lược đồ cơ sở dữ liệu, phiên bản 2 (v2 thêm các cột Google Drive).
+/// Lược đồ cơ sở dữ liệu, phiên bản 4 (v4 thêm ngữ cảnh AI viết truyện).
 ///
 /// DDL thuần SQL như bên chiahoadon: dễ đối chiếu, không cần build_runner.
 class Schema {
@@ -33,6 +33,8 @@ CREATE TABLE books (
   last_fraction REAL NOT NULL DEFAULT 0,
   drive_folder_id TEXT NOT NULL DEFAULT '',
   drive_synced_at INTEGER,
+  ai_context TEXT NOT NULL DEFAULT '',
+  ai_style TEXT NOT NULL DEFAULT '',
   UNIQUE (title, volume)
 )''';
 
@@ -57,6 +59,8 @@ CREATE TABLE chapters (
   drive_file_id TEXT NOT NULL DEFAULT '',
   content_hash TEXT NOT NULL DEFAULT '',
   drive_modified TEXT NOT NULL DEFAULT '',
+  downloaded INTEGER NOT NULL DEFAULT 1,
+  drive_is_doc INTEGER NOT NULL DEFAULT 0,
   UNIQUE (book_id, number)
 )''';
 

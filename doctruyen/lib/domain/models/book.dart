@@ -1,5 +1,5 @@
 /// Nguồn nhập của một truyện.
-enum SourceType { zip, txt, epub, drive }
+enum SourceType { zip, txt, epub, drive, ai }
 
 class Book {
   const Book({
@@ -14,32 +14,41 @@ class Book {
     required this.lastParagraph,
     required this.progress,
     required this.chapterCount,
+    int? downloadedCount,
     this.driveFolderId = '',
     this.driveSyncedAt,
-  });
+    this.aiContext = '',
+    this.aiStyle = '',
+  }) : downloadedCount = downloadedCount ?? chapterCount;
 
-  factory Book.fromMap(Map<String, Object?> m) => Book(
-    id: m['id']! as int,
-    title: m['title']! as String,
-    volume: (m['volume'] as String?) ?? '',
-    author: (m['author'] as String?) ?? '',
-    sourceType: SourceType.values.firstWhere(
-      (e) => e.name == m['source_type'],
-      orElse: () => SourceType.txt,
-    ),
-    createdAt: DateTime.fromMillisecondsSinceEpoch(m['created_at']! as int),
-    lastReadAt: m['last_read_at'] == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(m['last_read_at']! as int),
-    lastChapterId: m['last_chapter_id'] as int?,
-    lastParagraph: (m['last_paragraph'] as int?) ?? 0,
-    progress: ((m['progress'] as num?) ?? 0).toDouble().clamp(0.0, 1.0),
-    chapterCount: (m['chapter_count'] as int?) ?? 0,
-    driveFolderId: (m['drive_folder_id'] as String?) ?? '',
-    driveSyncedAt: m['drive_synced_at'] == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(m['drive_synced_at']! as int),
-  );
+  factory Book.fromMap(Map<String, Object?> m) {
+    final chapterCount = (m['chapter_count'] as int?) ?? 0;
+    return Book(
+      id: m['id']! as int,
+      title: m['title']! as String,
+      volume: (m['volume'] as String?) ?? '',
+      author: (m['author'] as String?) ?? '',
+      sourceType: SourceType.values.firstWhere(
+        (e) => e.name == m['source_type'],
+        orElse: () => SourceType.txt,
+      ),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(m['created_at']! as int),
+      lastReadAt: m['last_read_at'] == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(m['last_read_at']! as int),
+      lastChapterId: m['last_chapter_id'] as int?,
+      lastParagraph: (m['last_paragraph'] as int?) ?? 0,
+      progress: ((m['progress'] as num?) ?? 0).toDouble().clamp(0.0, 1.0),
+      chapterCount: chapterCount,
+      downloadedCount: (m['downloaded_count'] as int?) ?? chapterCount,
+      driveFolderId: (m['drive_folder_id'] as String?) ?? '',
+      driveSyncedAt: m['drive_synced_at'] == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(m['drive_synced_at']! as int),
+      aiContext: (m['ai_context'] as String?) ?? '',
+      aiStyle: (m['ai_style'] as String?) ?? '',
+    );
+  }
 
   final int id;
   final String title;
@@ -55,11 +64,23 @@ class Book {
   final double progress;
   final int chapterCount;
 
+  /// Số chương đã tải nội dung về máy (có thể nhỏ hơn [chapterCount] với truyện Drive).
+  final int downloadedCount;
+
   /// Id thư mục Google Drive nếu truyện nhập từ Drive, ngược lại rỗng.
   final String driveFolderId;
   final DateTime? driveSyncedAt;
 
+  /// Hồ sơ truyện (dàn ý, nhân vật, tóm tắt tích lũy) dùng cho AI viết tiếp.
+  final String aiContext;
+
+  /// Thể loại / phong cách văn phong cho AI.
+  final String aiStyle;
+
   bool get isDrive => driveFolderId.isNotEmpty;
+  bool get isAi => sourceType == SourceType.ai;
+  bool get isFullyDownloaded =>
+      chapterCount > 0 && downloadedCount >= chapterCount;
 
   String get displayTitle => volume.isEmpty ? title : '$title — $volume';
 }
@@ -83,6 +104,9 @@ class ChapterInfo {
     required this.title,
     required this.finished,
     required this.wordCount,
+    this.downloaded = true,
+    this.driveFileId = '',
+    this.driveIsDoc = false,
   });
 
   factory ChapterInfo.fromMap(Map<String, Object?> m) => ChapterInfo(
@@ -92,6 +116,9 @@ class ChapterInfo {
     title: m['title']! as String,
     finished: (m['finished'] as int? ?? 0) == 1,
     wordCount: (m['word_count'] as int?) ?? 0,
+    downloaded: (m['downloaded'] as int? ?? 1) == 1,
+    driveFileId: (m['drive_file_id'] as String?) ?? '',
+    driveIsDoc: (m['drive_is_doc'] as int? ?? 0) == 1,
   );
 
   final int id;
@@ -100,6 +127,11 @@ class ChapterInfo {
   final String title;
   final bool finished;
   final int wordCount;
+
+  /// `true` nếu nội dung chương đã được lưu trong DB cục bộ.
+  final bool downloaded;
+  final String driveFileId;
+  final bool driveIsDoc;
 }
 
 class Chapter {

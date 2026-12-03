@@ -174,4 +174,89 @@ void main() {
       throwsA(isA<DriveCancelledException>()),
     );
   });
+
+  test('syncCatalog lần đầu chỉ lấy danh sách truyện, không tải chương', () async {
+    final r = await svc.syncCatalog('ROOT');
+    expect(r.newBooks, ['Từ sơn trại đến bất hủ tiên triều', 'Truyện B']);
+    expect(drive.fetches, 0);
+    final books = await dao.listDriveBooks();
+    expect(books, hasLength(2));
+    expect(books.every((b) => b.chapterCount == 0), isTrue);
+    expect(books.every((b) => b.downloadedCount == 0), isTrue);
+  });
+
+  test('syncBookIndex + tải on-demand + prefetch + cập nhật mục lục', () async {
+    await svc.syncCatalog('ROOT');
+    final a = (await dao.listDriveBooks()).firstWhere(
+      (b) => b.driveFolderId == 'A',
+    );
+    final idx = await svc.syncBookIndex(a);
+    expect(idx.addedStubs, 3);
+    expect(drive.fetches, 0);
+
+    final chapters = await dao.listChapters(a.id);
+    expect(chapters, hasLength(3));
+    expect(chapters.every((c) => !c.downloaded), isTrue);
+
+    // Mở chương 1 -> chỉ tải chương 1.
+    final ch1 = (await svc.ensureChapterDownloaded(chapters.first))!;
+    expect(ch1.info.downloaded, isTrue);
+    expect(ch1.content, contains('Nội dung 1'));
+    expect(drive.fetches, 1);
+
+    // Mở lại chương 1 -> không gọi mạng nữa.
+    await svc.ensureChapterDownloaded(ch1.info);
+    expect(drive.fetches, 1);
+
+    // Prefetch 1 chương tiếp theo -> chỉ tải chương 2.
+    await svc.prefetchAround(a.id, 1, count: 1);
+    expect(drive.fetches, 2);
+    final afterPrefetch = (await dao.getBook(a.id))!;
+    expect(afterPrefetch.chapterCount, 3);
+    expect(afterPrefetch.downloadedCount, 2);
+
+    // Thêm chương 4 trên Drive -> syncCatalog chỉ thêm stub vào truyện đã mở (A), không tải nội dung.
+    drive.addChapter('A', 4);
+    final cat2 = await svc.syncCatalog('ROOT');
+    expect(cat2.addedChapters, 1);
+    expect(drive.fetches, 2);
+    final afterCat2 = (await dao.getBook(a.id))!;
+    expect(afterCat2.chapterCount, 4);
+    expect(afterCat2.downloadedCount, 2);
+  });
+
+  test('downloadOffline lưu từng chương và giữ tiến độ khi hủy', () async {
+    drive.addBook('BIG', 'Truyện dài', chapters: 6);
+    await svc.syncCatalog('ROOT');
+    final big = (await dao.listDriveBooks()).firstWhere(
+      (b) => b.driveFolderId == 'BIG',
+    );
+    final singleWorkerSvc = DriveSyncService(
+      drive,
+      dao,
+      clock: () => now,
+      concurrency: 1,
+    );
+    final cancel = CancelToken();
+    await expectLater(
+      singleWorkerSvc.downloadOffline(
+        big,
+        cancel: cancel,
+        onProgress: (d, t) {
+          if (d >= 2) cancel.cancel();
+        },
+      ),
+      throwsA(isA<DriveCancelledException>()),
+    );
+    final partial = (await dao.getBook(big.id))!;
+    expect(partial.chapterCount, 6);
+    expect(partial.downloadedCount, 2);
+
+    // Tải tiếp phần còn lại -> chỉ tải 4 chương chưa tải.
+    drive.fetches = 0;
+    final done = await singleWorkerSvc.downloadOffline(partial);
+    expect(done.downloaded, 4);
+    expect(drive.fetches, 4);
+    expect((await dao.getBook(big.id))!.isFullyDownloaded, isTrue);
+  });
 }

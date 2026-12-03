@@ -58,12 +58,39 @@ class _TocSheet extends ConsumerStatefulWidget {
 }
 
 class _TocSheetState extends ConsumerState<_TocSheet> {
+  static const double _kChapterExtent = 52;
+
   List<Bookmark>? _bookmarks;
+  final GlobalKey _currentArcTileKey = GlobalKey();
+  bool _scrolledToCurrent = false;
 
   @override
   void initState() {
     super.initState();
     _loadBookmarks();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrent());
+  }
+
+  void _scrollToCurrent() {
+    if (_scrolledToCurrent || !mounted) return;
+    _scrolledToCurrent = true;
+    if (widget.arcs.isEmpty) {
+      final idx = widget.chapters.indexWhere(
+        (c) => c.id == widget.currentChapterId,
+      );
+      if (idx <= 0 || !widget.scrollController.hasClients) return;
+      final max = widget.scrollController.position.maxScrollExtent;
+      final target = (idx * _kChapterExtent - _kChapterExtent * 2).clamp(
+        0.0,
+        max,
+      );
+      widget.scrollController.jumpTo(target);
+    } else {
+      final ctx = _currentArcTileKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx, alignment: 0.25);
+      }
+    }
   }
 
   Future<void> _loadBookmarks() async {
@@ -73,19 +100,41 @@ class _TocSheetState extends ConsumerState<_TocSheet> {
     if (mounted) setState(() => _bookmarks = list);
   }
 
-  Widget _chapterTile(ChapterInfo c) {
+  Widget _chapterTile(ChapterInfo c, {bool attachArcKey = false}) {
     final current = c.id == widget.currentChapterId;
+    final scheme = Theme.of(context).colorScheme;
+    final Widget? trailing;
+    if (c.finished) {
+      trailing = const Icon(Icons.check_circle, size: 18);
+    } else if (!c.downloaded) {
+      trailing = Icon(
+        Icons.cloud_download_outlined,
+        size: 18,
+        color: scheme.outline,
+      );
+    } else {
+      trailing = null;
+    }
     return ListTile(
+      key: (attachArcKey && current) ? _currentArcTileKey : null,
       dense: true,
       selected: current,
-      title: Text(c.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: c.finished ? const Icon(Icons.check_circle, size: 18) : null,
+      selectedTileColor: scheme.primaryContainer.withValues(alpha: 0.45),
+      leading: current
+          ? Icon(Icons.play_arrow_rounded, size: 18, color: scheme.primary)
+          : null,
+      title: Text(
+        c.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: current ? const TextStyle(fontWeight: FontWeight.w600) : null,
+      ),
+      trailing: trailing,
       onTap: () => Navigator.pop(context, JumpTarget(c.id, 0)),
     );
   }
 
   List<Widget> _tocChildren() {
-    if (widget.arcs.isEmpty) return widget.chapters.map(_chapterTile).toList();
     final used = <int>{};
     final out = <Widget>[];
     for (final arc in widget.arcs) {
@@ -99,7 +148,9 @@ class _TocSheetState extends ConsumerState<_TocSheet> {
           initiallyExpanded: inArc.any((c) => c.id == widget.currentChapterId),
           title: Text(arc.name),
           subtitle: Text('${inArc.length} chương'),
-          children: inArc.map(_chapterTile).toList(),
+          children: inArc
+              .map((c) => _chapterTile(c, attachArcKey: true))
+              .toList(),
         ),
       );
     }
@@ -107,8 +158,11 @@ class _TocSheetState extends ConsumerState<_TocSheet> {
     if (rest.isNotEmpty) {
       out.add(
         ExpansionTile(
+          initiallyExpanded: rest.any((c) => c.id == widget.currentChapterId),
           title: const Text('Khác'),
-          children: rest.map(_chapterTile).toList(),
+          children: rest
+              .map((c) => _chapterTile(c, attachArcKey: true))
+              .toList(),
         ),
       );
     }
@@ -130,10 +184,18 @@ class _TocSheetState extends ConsumerState<_TocSheet> {
           Expanded(
             child: TabBarView(
               children: [
-                ListView(
-                  controller: widget.scrollController,
-                  children: _tocChildren(),
-                ),
+                if (widget.arcs.isEmpty)
+                  ListView.builder(
+                    controller: widget.scrollController,
+                    itemExtent: _kChapterExtent,
+                    itemCount: widget.chapters.length,
+                    itemBuilder: (_, i) => _chapterTile(widget.chapters[i]),
+                  )
+                else
+                  ListView(
+                    controller: widget.scrollController,
+                    children: _tocChildren(),
+                  ),
                 _bookmarkList(),
               ],
             ),

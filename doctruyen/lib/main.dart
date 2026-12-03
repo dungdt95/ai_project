@@ -13,7 +13,10 @@ import 'data/data_providers.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/library_repository.dart';
 import 'data/repositories/stats_repository.dart';
+import 'features/drive/drive_provider.dart';
 import 'services/activity_tracker.dart';
+import 'services/drive_sync_service.dart';
+import 'services/http_drive_source.dart';
 import 'services/system_channel.dart';
 import 'services/tts_audio_handler.dart';
 
@@ -29,7 +32,9 @@ Future<void> main() async {
   final prefs = opened[1] as SharedPreferences;
   final systemChannel = SystemChannel();
 
-  final library = LibraryRepository(BookDao(database), BookmarkDao(database));
+  final bookDao = BookDao(database);
+  final library = LibraryRepository(bookDao, BookmarkDao(database));
+  final driveSync = DriveSyncService(HttpDriveSource(), bookDao);
   final tracker = ActivityTracker(StatsRepository(StatsDao(database)))..start();
 
   // Tạo handler ngay (nhẹ) nhưng CHƯA đăng ký với audio_service: bind dịch vụ
@@ -38,6 +43,10 @@ Future<void> main() async {
     library: library,
     activity: tracker.accumulator,
     onKeepAwake: (on) => unawaited(systemChannel.setKeepAwake(on)),
+    ensureChapter: (chapterId) => driveSync.ensureChapterById(chapterId),
+    onChapterLoaded: (bookId, chapterNumber) => unawaited(
+      driveSync.prefetchAround(bookId, chapterNumber, count: 3),
+    ),
   );
   handler.configure(
     speed: prefs.getDouble('ttsSpeed'),
@@ -55,6 +64,7 @@ Future<void> main() async {
         ttsHandlerProvider.overrideWithValue(handler),
         activityTrackerProvider.overrideWithValue(tracker),
         systemChannelProvider.overrideWithValue(systemChannel),
+        driveSyncServiceProvider.overrideWithValue(driveSync),
       ],
       child: const DocTruyenApp(),
     ),

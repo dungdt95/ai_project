@@ -8,12 +8,14 @@ class StoredChapterRef {
     required this.number,
     required this.modified,
     this.hash = '',
+    this.downloaded = true,
   });
 
   final String fileId;
   final int number;
   final String modified;
   final String hash;
+  final bool downloaded;
 }
 
 /// Kết quả so sánh danh sách Drive với dữ liệu cục bộ.
@@ -24,13 +26,17 @@ class DrivePlan {
     required this.changed,
     required this.ambiguous,
     required this.unchanged,
+    this.undownloaded = const [],
   });
 
   /// id tệp -> số chương (đã gán cho mọi mục văn bản).
   final Map<String, int> numbers;
 
-  /// Tệp mới (chưa có chương tương ứng).
+  /// Tệp mới (chưa có chương tương ứng trong mục lục).
   final List<DriveEntry> added;
+
+  /// Chương đã có trong mục lục nhưng chưa tải nội dung về máy.
+  final List<DriveEntry> undownloaded;
 
   /// Nhãn "sửa lần cuối" đã đổi chắc chắn -> cần tải lại để so băm.
   final List<DriveEntry> changed;
@@ -46,9 +52,13 @@ class DrivePlan {
   /// Có gì đáng báo "có cập nhật" khi kiểm tra nền (không tải gì).
   bool get hasUpdates => added.isNotEmpty || changed.isNotEmpty;
 
-  /// Tệp phải tải khi đồng bộ.
-  List<DriveEntry> toFetch({required bool includeAmbiguous}) => [
+  /// Tệp phải tải khi đồng bộ đầy đủ.
+  List<DriveEntry> toFetch({
+    required bool includeAmbiguous,
+    bool includeUndownloaded = true,
+  }) => [
     ...added,
+    if (includeUndownloaded) ...undownloaded,
     ...changed,
     if (includeAmbiguous) ...ambiguous,
   ];
@@ -86,6 +96,7 @@ class DrivePlan {
     );
 
     final added = <DriveEntry>[];
+    final undownloaded = <DriveEntry>[];
     final changed = <DriveEntry>[];
     final ambiguous = <DriveEntry>[];
     final unchanged = <DriveEntry>[];
@@ -95,6 +106,10 @@ class DrivePlan {
       final s = byId[e.id];
       if (s == null) {
         added.add(e);
+        continue;
+      }
+      if (!s.downloaded) {
+        undownloaded.add(e);
         continue;
       }
       switch (compareModified(s.modified, e.modified)) {
@@ -109,6 +124,7 @@ class DrivePlan {
     return DrivePlan(
       numbers: numbers,
       added: added,
+      undownloaded: undownloaded,
       changed: changed,
       ambiguous: ambiguous,
       unchanged: unchanged,
