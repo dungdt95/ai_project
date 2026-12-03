@@ -22,6 +22,7 @@ class ItemEditorSheet extends ConsumerStatefulWidget {
     required this.participants,
     super.key,
     this.item,
+    this.initialUserIds,
   });
 
   /// Những người tham gia hóa đơn — chỉ họ mới được chọn cho món.
@@ -30,16 +31,24 @@ class ItemEditorSheet extends ConsumerStatefulWidget {
   /// `null` nghĩa là thêm món mới.
   final BillItem? item;
 
+  /// Chọn sẵn một nhóm người cụ thể khi thêm món mới (ví dụ bấm từ thẻ của
+  /// một người hoặc chip "Chưa có món"). `null` thì mặc định chọn cả nhóm.
+  final Set<String>? initialUserIds;
+
   static Future<BillItem?> show(
     BuildContext context, {
     required List<Member> participants,
     BillItem? item,
+    Set<String>? initialUserIds,
   }) => showModalBottomSheet<BillItem>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) =>
-        ItemEditorSheet(participants: participants, item: item),
+    builder: (context) => ItemEditorSheet(
+      participants: participants,
+      item: item,
+      initialUserIds: initialUserIds,
+    ),
   );
 
   @override
@@ -81,6 +90,10 @@ class _ItemEditorSheetState extends ConsumerState<ItemEditorSheet> {
       _weights = {
         for (final user in item.participants) user.memberId: user.weightNum,
       };
+    } else if (widget.initialUserIds != null) {
+      final allowed = {for (final member in widget.participants) member.id};
+      _users = widget.initialUserIds!.intersection(allowed);
+      _weights = {};
     } else {
       // Mặc định chọn sẵn tất cả người tham gia hóa đơn — phần lớn món là món
       // cả nhóm cùng ăn, nên cách này giảm được nhiều lần chạm (SPEC FR-4.2).
@@ -190,6 +203,13 @@ class _ItemEditorSheetState extends ConsumerState<ItemEditorSheet> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _users = {};
+                    _weights.clear();
+                  }),
+                  child: const Text('Bỏ chọn'),
                 ),
                 TextButton(
                   onPressed: () => setState(

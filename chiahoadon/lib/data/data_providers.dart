@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/models/enums.dart';
 import '../domain/models/expense_category.dart';
 import '../domain/models/member.dart';
 import 'dao/bill_dao.dart';
@@ -119,4 +120,9 @@ final categoriesProvider = FutureProvider<List<ExpenseCategory>>((ref) async {
 /// Đơn vị làm tròn mặc định cho hóa đơn mới (SPEC FR-5.7).
 final defaultRoundingUnitProvider = FutureProvider<int>((ref) async {
   return ref.watch(settingsDaoProvider).roundingUnit();
+});
+
+/// Cách làm tròn mặc định cho hóa đơn mới (SPEC FR-5.8).
+final defaultRoundingModeProvider = FutureProvider<RoundingMode>((ref) async {
+  return ref.watch(settingsDaoProvider).roundingMode();
 });

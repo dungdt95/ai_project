@@ -1,6 +1,7 @@
 import 'package:chiahoadon/data/dao/bill_dao.dart';
 import 'package:chiahoadon/data/dao/member_dao.dart';
 import 'package:chiahoadon/data/dao/payment_dao.dart';
+import 'package:chiahoadon/data/dao/stats_dao.dart';
 import 'package:chiahoadon/data/database/app_database.dart';
 import 'package:chiahoadon/domain/models/enums.dart';
 import 'package:chiahoadon/domain/models/member.dart';
@@ -230,6 +231,99 @@ void main() {
         expect((await part(b1, an))['settled_at'], isNotNull);
         expect((await part(b2, an))['paid_amount'], 0);
         expect((await part(b2, an))['settled_at'], isNull);
+      },
+    );
+  });
+
+  group('Đồng bộ đã trả trên hóa đơn sang số dư quyết toán', () {
+    Future<Map<String, int>> balanceMap() async {
+      final list = await StatsDao(database).balances();
+      return {for (final b in list) b.memberId: b.balance};
+    }
+
+    test('đánh dấu đã trả trên hóa đơn làm giảm nợ ngay & hoàn tác được', () async {
+      final b1 = await addBill('Ăn trưa');
+      var map = await balanceMap();
+      expect(map[dung.id], 200000);
+      expect(map[an.id], -100000);
+      expect(map[binh.id], -100000);
+
+      // Đánh dấu An đã trả trực tiếp trên hóa đơn.
+      await billDao.updateParticipantPayment(
+        billId: b1,
+        memberId: an.id,
+        paidAmount: 100000,
+        isSettled: true,
+      );
+      map = await balanceMap();
+      expect(map[dung.id], 100000);
+      expect(map[an.id], 0);
+      expect(map[binh.id], -100000);
+      expect(map.values.fold<int>(0, (a, b) => a + b), 0);
+
+      // Hoàn tác về chưa trả -> nợ quay lại như cũ.
+      await billDao.updateParticipantPayment(
+        billId: b1,
+        memberId: an.id,
+        paidAmount: 0,
+        isSettled: false,
+      );
+      map = await balanceMap();
+      expect(map[dung.id], 200000);
+      expect(map[an.id], -100000);
+    });
+
+    test(
+      'trả một phần trên hóa đơn rồi quyết toán phần còn lại không bị tính trùng',
+      () async {
+        final b1 = await addBill('Ăn trưa');
+
+        // An trả tay 40.000 trên hóa đơn -> còn nợ 60.000.
+        await billDao.updateParticipantPayment(
+          billId: b1,
+          memberId: an.id,
+          paidAmount: 40000,
+          isSettled: false,
+        );
+        var map = await balanceMap();
+        expect(map[an.id], -60000);
+        expect(map[dung.id], 160000);
+
+        // Quyết toán đúng 60.000 còn lại -> về 0 và đánh dấu xong hóa đơn.
+        final payment = DbTestHelper.payment(from: an, to: dung, amount: 60000);
+        final marked = await paymentDao.insertAndSync(payment);
+        expect(marked, 1);
+
+        map = await balanceMap();
+        expect(map[an.id], 0);
+        expect(map[dung.id], 100000);
+        expect(map.values.fold<int>(0, (a, b) => a + b), 0);
+
+        // Xóa giao dịch 60.000 -> quay lại nợ 60.000 và giữ 40.000 trả tay.
+        await paymentDao.deleteAndRevert(payment.id);
+        map = await balanceMap();
+        expect(map[an.id], -60000);
+        expect((await part(b1, an))['paid_amount'], 40000);
+      },
+    );
+
+    test(
+      'settleAll sau khi một người đã quyết toán qua payments không bị tính trùng',
+      () async {
+        final b1 = await addBill('Ăn trưa');
+
+        // An đã trả qua màn Quyết toán.
+        await paymentDao.insertAndSync(
+          DbTestHelper.payment(from: an, to: dung, amount: 100000),
+        );
+        // Sau đó bấm "Tất cả đã trả" trên hóa đơn (chỉ còn Bình chưa trả).
+        await billDao.settleAll(b1);
+
+        final map = await balanceMap();
+        expect(map[dung.id], 0);
+        expect(map[an.id], 0);
+        expect(map[binh.id], 0);
+        expect(map.values.fold<int>(0, (a, b) => a + b), 0);
       },
     );
   });

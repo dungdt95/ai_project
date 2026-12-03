@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,7 @@ import '../../core/utils/result.dart';
 import '../../data/data_providers.dart';
 import '../../domain/models/enums.dart';
 import '../../services/backup_service.dart';
+import '../../services/image_service.dart';
 import '../bills/bills_provider.dart';
 import '../members/members_provider.dart';
 
@@ -88,7 +91,9 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
 
   Future<void> setRoundingMode(RoundingMode mode) async {
     await ref.read(settingsDaoProvider).setRoundingMode(mode);
-    ref.invalidateSelf();
+    ref
+      ..invalidate(defaultRoundingModeProvider)
+      ..invalidateSelf();
   }
 
   Future<void> markBackedUp() async {
@@ -139,7 +144,11 @@ class BackupNotifier extends Notifier<void> {
 
   Future<Result<void>> resetAll() async {
     final result = await ref.read(backupServiceProvider).resetAll();
-    if (result.isOk) _reloadEverything();
+    if (result.isOk) {
+      // Dọn luôn ảnh hóa đơn cũ để không bỏ lại tệp mồ côi trên máy.
+      unawaited(ImageService.deleteAll());
+      _reloadEverything();
+    }
     return result;
   }
 
@@ -152,7 +161,8 @@ class BackupNotifier extends Notifier<void> {
       ..invalidate(categoriesProvider)
       ..invalidate(billListProvider)
       ..invalidate(settingsProvider)
-      ..invalidate(defaultRoundingUnitProvider);
+      ..invalidate(defaultRoundingUnitProvider)
+      ..invalidate(defaultRoundingModeProvider);
   }
 }
 

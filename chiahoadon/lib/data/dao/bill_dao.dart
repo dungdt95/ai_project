@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/db_constants.dart';
@@ -170,10 +171,13 @@ class BillDao {
     );
   }
 
+  static const Uuid _uuid = Uuid();
+
   /// Cập nhật số tiền một người đã trả lại cho người ứng (SPEC FR-6.1).
   ///
-  /// Cập nhật luôn `bills.status` trong cùng giao dịch, để danh sách hóa đơn
-  /// không phải tính lại trạng thái từ các bảng con mỗi lần vẽ.
+  /// Đồng thời đồng bộ bản ghi trong `payments` gắn với `bill_id` để màn
+  /// Quyết toán và Trang chủ cập nhật số nợ ngay lập tức mà không có hai nguồn
+  /// sự thật lệch nhau.
   Future<void> updateParticipantPayment({
     required String billId,
     required String memberId,
@@ -183,6 +187,17 @@ class BillDao {
     final now = DateTime.now().millisecondsSinceEpoch;
 
     await _database.transaction((txn) async {
+      final existingRows = await txn.query(
+        Tables.billParticipants,
+        columns: ['settled_by_payment_id'],
+        where: 'bill_id = ? AND member_id = ?',
+        whereArgs: [billId, memberId],
+        limit: 1,
+      );
+      final prevSettledByPaymentId = existingRows.isEmpty
+          ? null
+          : existingRows.first['settled_by_payment_id'] as String?;
+
       await txn.update(
         Tables.billParticipants,
         {
@@ -190,28 +205,93 @@ class BillDao {
           'settled_at': isSettled ? now : null,
           // Người dùng tự sửa thì không còn là dấu vết của quyết toán nữa.
           'settled_by_payment_id': null,
+          'settle_prev_paid': 0,
         },
         where: 'bill_id = ? AND member_id = ?',
         whereArgs: [billId, memberId],
       );
+
+      // Xóa bản ghi payments gắn trực tiếp với dòng hóa đơn này (nếu có) rồi
+      // ghi lại theo số tiền mới — tránh tính trùng nếu dòng trước đó đã được
+      // quyết toán bằng một giao dịch gộp.
+      await txn.delete(
+        Tables.payments,
+        where: 'bill_id = ? AND from_member_id = ?',
+        whereArgs: [billId, memberId],
+      );
+      if (paidAmount > 0 && prevSettledByPaymentId == null) {
+        final payerId = await _payerOf(txn, billId);
+        if (payerId != null && payerId != memberId) {
+          await txn.insert(Tables.payments, {
+            'id': _uuid.v4(),
+            'bill_id': billId,
+            'from_member_id': memberId,
+            'to_member_id': payerId,
+            'amount': paidAmount,
+            'paid_at': now,
+            'method': PaymentMethod.transfer.dbValue,
+            'note': 'Đã trả trên hóa đơn',
+            'created_at': now,
+          });
+        }
+      }
+
       await refreshStatus(txn, billId, now);
     });
   }
 
   /// Đánh dấu mọi người đã trả xong (SPEC FR-6.3).
+  ///
+  /// Chỉ cập nhật những dòng chưa trả đủ (`paid_amount < share_amount`) và
+  /// ghi bản ghi `payments` tương ứng cho người không phải người ứng tiền, giữ
+  /// nguyên dấu của người đã quyết toán qua `payments` để không tính trùng.
   Future<void> settleAll(String billId) async {
     final now = DateTime.now().millisecondsSinceEpoch;
 
     await _database.transaction((txn) async {
+      final payerId = await _payerOf(txn, billId);
+      final unpaidRows = await txn.query(
+        Tables.billParticipants,
+        columns: ['member_id', 'share_amount'],
+        where: 'bill_id = ? AND paid_amount < share_amount',
+        whereArgs: [billId],
+      );
+
       await txn.rawUpdate(
         '''
         UPDATE ${Tables.billParticipants}
         SET paid_amount = share_amount, settled_at = ?,
-            settled_by_payment_id = NULL
-        WHERE bill_id = ?
+            settled_by_payment_id = NULL, settle_prev_paid = 0
+        WHERE bill_id = ? AND paid_amount < share_amount
         ''',
         [now, billId],
       );
+
+      if (payerId != null) {
+        for (final row in unpaidRows) {
+          final memberId = row['member_id']! as String;
+          final shareAmount = row['share_amount']! as int;
+          if (memberId == payerId || shareAmount <= 0) continue;
+
+          await txn.delete(
+            Tables.payments,
+            where: 'bill_id = ? AND from_member_id = ?',
+            whereArgs: [billId, memberId],
+          );
+          await txn.insert(Tables.payments, {
+            'id': _uuid.v4(),
+            'bill_id': billId,
+            'from_member_id': memberId,
+            'to_member_id': payerId,
+            'amount': shareAmount,
+            'paid_at': now,
+            'method': PaymentMethod.transfer.dbValue,
+            'note': 'Đã trả trên hóa đơn',
+            'created_at': now,
+          });
+        }
+      }
+
       await txn.update(
         Tables.bills,
         {'status': BillStatus.settled.dbValue, 'updated_at': now},
@@ -219,6 +299,17 @@ class BillDao {
         whereArgs: [billId],
       );
     });
+  }
+
+  static Future<String?> _payerOf(Transaction txn, String billId) async {
+    final rows = await txn.query(
+      Tables.billPayers,
+      columns: ['member_id'],
+      where: 'bill_id = ?',
+      whereArgs: [billId],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['member_id'] as String?;
   }
 
   Future<void> updateStatus(String billId, BillStatus status) async {

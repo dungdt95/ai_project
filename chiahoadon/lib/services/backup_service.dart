@@ -6,6 +6,7 @@ import '../core/constants/app_constants.dart';
 import '../core/constants/db_constants.dart';
 import '../core/utils/result.dart';
 import '../data/database/app_database.dart';
+import '../data/database/migrations.dart';
 
 /// Sao lưu và phục hồi toàn bộ dữ liệu (SPEC FR-8.4, FR-8.5).
 ///
@@ -152,6 +153,12 @@ class BackupService {
               conflictAlgorithm: ConflictAlgorithm.replace,
             );
           }
+        }
+
+        // Phục hồi bản sao lưu cũ (<= v4): khớp lại phần đã trả trên hóa đơn
+        // chưa được ghi sang `payments`.
+        if ((info.valueOrNull?.schemaVersion ?? 1) < 5) {
+          await Migrations.reconcileBillPayments(txn);
         }
       });
 

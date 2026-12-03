@@ -52,6 +52,7 @@ class _ItemPresetPickerState extends ConsumerState<ItemPresetPicker> {
   @override
   Widget build(BuildContext context) {
     final presets = ref.watch(itemPresetsProvider);
+    final ranked = ref.watch(rankedItemPresetsProvider);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.9,
@@ -77,7 +78,6 @@ class _ItemPresetPickerState extends ConsumerState<ItemPresetPicker> {
             ),
             child: TextField(
               controller: _searchController,
-              autofocus: true,
               onChanged: (value) => setState(() => _query = value),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
@@ -92,7 +92,7 @@ class _ItemPresetPickerState extends ConsumerState<ItemPresetPicker> {
               ),
               AsyncError(:final error) => ErrorView.fromError(error),
               AsyncData(:final value) => _Results(
-                presets: _filter(value),
+                presets: _filter(ranked.isEmpty ? value : ranked),
                 hasAny: value.isNotEmpty,
                 query: _query,
                 scrollController: scrollController,

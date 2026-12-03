@@ -213,9 +213,10 @@ class _Content extends ConsumerWidget {
                 title: const Text('Sao lưu ra tệp'),
                 subtitle: Text(
                   settings.lastBackupAt == null
-                      ? 'Chưa sao lưu lần nào'
+                      ? 'Chưa sao lưu lần nào (chỉ lưu số liệu, không kèm ảnh)'
                       : 'Lần gần nhất: '
-                            '${DateFormatter.withTime(settings.lastBackupAt!)}',
+                            '${DateFormatter.withTime(settings.lastBackupAt!)}'
+                            ' · không kèm ảnh',
                 ),
                 onTap: () => _export(context, ref),
               ),

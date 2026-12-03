@@ -125,7 +125,8 @@ void main() {
 
       expect(await MemberDao(database).getAll(), hasLength(4));
       expect(await GroupDao(database).getAll(), hasLength(1));
-      expect(await PaymentDao(database).getAll(), hasLength(1));
+      // 1 giao dịch từ màn Quyết toán + 1 giao dịch tự sinh khi đánh dấu An đã trả.
+      expect(await PaymentDao(database).getAll(), hasLength(2));
     });
 
     test('quan hệ con được giữ nguyên: người tham gia, món, đã trả', () async {
@@ -202,7 +203,7 @@ void main() {
       expect(info.billCount, 2);
       expect(info.memberCount, 4);
       expect(info.groupCount, 1);
-      expect(info.paymentCount, 1);
+      expect(info.paymentCount, 2);
       expect(info.exportedAt, isNotNull);
       expect(info.summary, '2 hóa đơn · 4 thành viên · 1 nhóm');
       expect(info.isEmpty, isFalse);
