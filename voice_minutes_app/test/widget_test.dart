@@ -197,6 +197,7 @@ class _FakeLiveWebsocketService implements GeminiLiveWebsocketService {
     required JapanesePoliteness politeness,
     required bool includeReading,
     List<String> glossary = const [],
+    List<String> models = const [],
     Duration connectTimeout = const Duration(seconds: 5),
   }) async {}
 

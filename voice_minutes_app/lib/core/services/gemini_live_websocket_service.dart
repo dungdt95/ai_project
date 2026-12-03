@@ -121,19 +121,20 @@ class GeminiLiveWebsocketService {
         : ' Thuật ngữ / tên riêng cần giữ chính xác: ${glossary.join(', ')}.';
 
     final instruction = '''
-Bạn là bộ phiên dịch phụ đề trực tiếp siêu nhanh cho Việt - Nhật - Anh.
+Bạn là phiên dịch viên phụ đề trực tiếp siêu nhanh cho Việt - Nhật - Anh.
 $pairRule
 $styleRule
 $readingRule$glossaryRule
-Với mỗi lượt nói nghe được từ audio, chỉ trả lời ngắn gọn bằng JSON (không giải thích thêm):
-{"detectedLang":"vi|ja|en","targetLang":"vi|ja|en","originalText":"...","reading":"...","translatedText":"..."}
+Với mỗi câu nói nghe được từ audio, hãy dịch trực tiếp ngắn gọn, tự nhiên và sát nghĩa sang ngôn ngữ đích (không giải thích thừa, không chào hỏi thêm).
 ''';
 
     return {
       'setup': {
         'model': 'models/$modelName',
         'generationConfig': {
-          'responseModalities': ['TEXT'],
+          // Model Native Audio của Gemini Live API bắt buộc dùng AUDIO;
+          // chữ gốc và bản dịch được nhận qua inputAudioTranscription & outputAudioTranscription.
+          'responseModalities': ['AUDIO'],
         },
         'inputAudioTranscription': <String, dynamic>{},
         'outputAudioTranscription': <String, dynamic>{},
@@ -209,15 +210,17 @@ Với mỗi lượt nói nghe được từ audio, chỉ trả lời ngắn gọ
     final modelTurn = sc['modelTurn'];
     if (modelTurn is Map && modelTurn['parts'] is List) {
       for (final part in modelTurn['parts'] as List) {
-        if (part is Map && part['text'] != null) {
+        if (part is Map &&
+            part['text'] != null &&
+            !JsonUtils.parseBool(part['thought'])) {
           modelTextBuf.write(part['text'].toString());
         }
       }
     }
 
-    final turnComplete =
-        JsonUtils.parseBool(sc['turnComplete']) ||
-        JsonUtils.parseBool(sc['generationComplete']);
+    // Chỉ kết thúc lượt trên `turnComplete` (không reset sớm trên `generationComplete`,
+    // vì các chunk `outputTranscription` cuối như dấu chấm `.` có thể đến sau `generationComplete`).
+    final turnComplete = JsonUtils.parseBool(sc['turnComplete']);
 
     return LiveWebSocketServerFrame(
       inputTranscription: inputTx,
@@ -233,6 +236,7 @@ Với mỗi lượt nói nghe được từ audio, chỉ trả lời ngắn gọ
     required JapanesePoliteness politeness,
     required bool includeReading,
     List<String> glossary = const [],
+    List<String> models = AppConfig.geminiLiveFallbackModels,
     Duration connectTimeout = AppConfig.liveWebSocketConnectTimeout,
   }) async {
     if (apiKey.trim().isEmpty) {
@@ -241,6 +245,41 @@ Với mỗi lượt nói nghe được từ audio, chỉ trả lời ngắn gọ
       );
     }
 
+    final candidateModels =
+        models.isEmpty ? const [AppConfig.geminiLiveModel] : models;
+    GeminiApiException? lastError;
+
+    for (final modelName in candidateModels) {
+      try {
+        await _connectSingleModel(
+          apiKey: apiKey,
+          modelName: modelName,
+          languagePair: languagePair,
+          politeness: politeness,
+          includeReading: includeReading,
+          glossary: glossary,
+          connectTimeout: connectTimeout,
+        );
+        return;
+      } on GeminiApiException catch (e) {
+        lastError = e;
+        debugPrint('Live WebSocket thất bại với model $modelName: $e');
+      }
+    }
+
+    throw lastError ??
+        const GeminiApiException('Không kết nối được Gemini Live WebSocket.');
+  }
+
+  Future<void> _connectSingleModel({
+    required String apiKey,
+    required String modelName,
+    required LanguagePair languagePair,
+    required JapanesePoliteness politeness,
+    required bool includeReading,
+    required List<String> glossary,
+    required Duration connectTimeout,
+  }) async {
     await disconnect();
 
     final uri = Uri.parse(
@@ -271,10 +310,15 @@ Với mỗi lượt nói nghe được từ audio, chỉ trả lời ngắn gọ
           }
         },
         onDone: () {
+          final code = channel.closeCode;
+          final reason = channel.closeReason;
+          final detail = (code != null || (reason != null && reason.isNotEmpty))
+              ? ' (code: $code${reason != null && reason.isNotEmpty ? ', $reason' : ''})'
+              : '';
           if (_setupCompleter != null && !_setupCompleter!.isCompleted) {
             _setupCompleter!.completeError(
-              const GeminiApiException(
-                'Phiên Live WebSocket đã đóng trước khi sẵn sàng.',
+              GeminiApiException(
+                'Phiên Live WebSocket đã đóng trước khi sẵn sàng$detail.',
               ),
             );
           }
@@ -290,6 +334,7 @@ Với mỗi lượt nói nghe được từ audio, chỉ trả lời ngắn gọ
         politeness: politeness,
         includeReading: includeReading,
         glossary: glossary,
+        modelName: modelName,
       );
       channel.sink.add(jsonEncode(setupMsg));
 
@@ -410,17 +455,31 @@ Với mỗi lượt nói nghe được từ audio, chỉ trả lời ngắn gọ
     }
 
     final translated = outputTx.isNotEmpty ? outputTx : rawModelText;
-    if (inputTx.isEmpty && translated.isEmpty) {
+    if (_isMeaninglessText(inputTx) && _isMeaninglessText(translated)) {
       return null;
     }
 
+    final cleanOriginal = _isMeaninglessText(inputTx) ? '' : inputTx;
+    final cleanTranslated = _isMeaninglessText(translated) ? '' : translated;
+
     return LiveWebSocketTurnUpdate(
-      detectedLang: _guessLanguageCode(inputTx),
+      detectedLang: _guessLanguageCode(
+        cleanOriginal.isNotEmpty ? cleanOriginal : cleanTranslated,
+      ),
       targetLang: 'vi',
-      originalText: inputTx.isNotEmpty ? inputTx : '...',
-      translatedText: translated.isNotEmpty ? translated : inputTx,
+      originalText: cleanOriginal.isNotEmpty ? cleanOriginal : '...',
+      translatedText: cleanTranslated.isNotEmpty
+          ? cleanTranslated
+          : cleanOriginal,
       turnComplete: turnComplete,
     );
+  }
+
+  static bool _isMeaninglessText(String text) {
+    final stripped = text
+        .replaceAll(RegExp(r'[\s\.\,\!\?\。\、\・\…\-\_\:\;\(\)\[\]\"' "'" r']+'), '')
+        .trim();
+    return stripped.isEmpty;
   }
 
   static String _guessLanguageCode(String text) {

@@ -125,11 +125,11 @@ void main() {
 
       expect(
         setup['setup']['model'],
-        'models/gemini-2.5-flash-native-audio-preview',
+        'models/gemini-2.5-flash-native-audio-latest',
       );
       expect(
         setup['setup']['generationConfig']['responseModalities'],
-        ['TEXT'],
+        ['AUDIO'],
       );
       final sysText =
           setup['setup']['systemInstruction']['parts'][0]['text'] as String;
