@@ -1,0 +1,8 @@
+# File nhị phân lớn sinh bởi tool
+docs/video_outputs/
+docs/packs/
+*.kvpack
+
+# Python
+__pycache__/
+*.pyc
