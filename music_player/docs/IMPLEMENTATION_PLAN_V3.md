@@ -189,3 +189,38 @@ Sau mỗi lượt: Opus review diff, sửa lỗi, chạy lại analyze/test/buil
 ### 9.4 UI – `lyrics_view.dart`
 - Xem trước sửa chính tả: dòng "Đối chiếu LRC: bổ sung N từ, M câu" (hoặc "không có bản LRC để đối chiếu"); trong danh sách thay đổi tô xanh lá các từ/câu được bổ sung; mục "Câu trong LRC không tìm thấy (K)" nếu có.
 - Tạo lời mới: SnackBar thêm "bổ sung N từ, M câu từ LRC".
+
+---
+
+## T10 – AI nghe lại để xác nhận chỗ nghi vấn (bổ sung 2026-12-05, làm sau T9)
+
+**Lý do:** code (T9) căn đúng từ thiếu trong câu đã khớp, nhưng **không biết** (a) câu LRC nghi thiếu có thật sự được hát không và hát lúc nào, (b) từ được bổ sung là AI nghe sót hay ca sĩ cố ý bỏ. Chỉ âm thanh trả lời được → nghe lại **đúng đoạn ngắn** quanh chỗ nghi vấn.
+
+### 10.1 Native cắt đoạn theo mốc – `AudioChunkerNative.kt` + `audio_chunker.dart`
+- Method mới `cutRange(srcPath, startMs, endMs, outPath)` (cùng channel hiện có): MediaExtractor `seekTo(startUs, SEEK_TO_PREVIOUS_SYNC)` → ghi sample đến `endUs` bằng MediaMuxer MPEG_4; trả `{path, actualStartMs, durationMs}` (`actualStartMs` = thời điểm sample đầu tiên thật sự ghi, để quy đổi mốc chính xác). Chạy nền. Chỉ hỗ trợ AAC/mp4a như `splitToChunks`; định dạng khác → trả null.
+- Dart: `AudioChunker.cutRange(...)` → `AudioClip?`; file tạm trong thư mục tạm riêng, luôn dọn sau khi dùng.
+
+### 10.2 Chọn chỗ nghi vấn (thuần Dart, unit test) – `lib/features/lyrics/domain/lyrics_verify_plan.dart`
+- Từ `ReferenceCheckResult` (T9) + danh sách câu có mốc:
+  - **Loại A – câu LRC nghi thiếu:** cửa sổ = [mốc câu lời i − 1s, mốc câu lời i+1 + 1s] (câu cuối: + 8s, giới hạn độ dài bài).
+  - **Loại B – câu có từ được bổ sung:** cửa sổ = [mốc câu − 1s, mốc câu kế + 0.5s].
+- Cửa sổ tối đa 30s (dài hơn → cắt quanh phần giữa, ghi chú); gộp các cửa sổ chồng nhau thành một lượt nghe (một clip có thể chứa nhiều câu hỏi).
+- Giới hạn **tối đa 6 lượt nghe** mỗi lần chạy (ưu tiên loại A, rồi B theo số từ bổ sung giảm dần); phần dư chỉ báo.
+- Lời không có mốc thời gian → không tạo kế hoạch nghe (chỉ báo như T9).
+
+### 10.3 Gọi AI nghe – `ai_lyrics_service.dart` `verifyWithAudio(...)`
+- Mỗi lượt: cắt clip (10.1) → `generateRawWithAudio` với prompt liệt kê câu hỏi:
+  - A: "Câu sau có được hát trong đoạn này không: «...»? Nếu có, giây bắt đầu (tính từ đầu đoạn) và chép đúng từng từ ca sĩ hát."
+  - B: "Câu này ca sĩ hát là phiên bản 1 «...» (có từ bổ sung) hay phiên bản 2 «...» (không có), hay khác? Chép đúng từng từ."
+  - Trả JSON `{"answers":[{"q":0,"sung":true,"start":"05.2","text":"..."}]}`; nhắc nguyên tắc: chép đúng giọng hát, LRC chỉ để chính tả.
+- Không cắt được clip (MP3, lỗi native) → **dự phòng**: gộp tất cả câu hỏi vào **một** lượt gửi cả file, mỗi câu hỏi kèm khoảng thời gian tuyệt đối "từ mm:ss đến mm:ss".
+- Áp dụng kết quả:
+  - A, `sung = true`: chèn câu với mốc = đầu clip thật (`actualStartMs`) + `start`, kẹp giữa mốc câu trước/sau (cách ≥ 0.3s); text qua `guardProofreadLine` với câu LRC (giữ đại từ AI nghe) rồi lint. `sung = false` → không chèn, đánh dấu "đã xác nhận không hát".
+  - B: chọn phiên bản theo AI (1 → giữ từ bổ sung; 2 → bỏ từ bổ sung; khác → dùng text AI nghe qua guard với câu hiện tại).
+  - Câu trả lời thiếu/không hợp lệ/lỗi mạng ở một lượt → giữ nguyên kết quả T9 cho các câu hỏi đó, không làm hỏng cả bài.
+- Hàm áp dụng kết quả là thuần Dart (`applyVerification(...)` trong `lyrics_verify_plan.dart`), unit test kỹ (kẹp mốc, sung=false, phiên bản 1/2/khác, câu trả lời rác).
+
+### 10.4 Gắn vào luồng & UI
+- Thứ tự cuối cùng: ... → `finalReview` (T8) → `referenceCheck` (T9) → **`verifyWithAudio` (T10)** → lint lại. Chỉ chạy khi có LRC + lời có mốc + có chỗ nghi vấn. `onStage`: "AI đang nghe lại đoạn x/y để xác nhận...".
+- Cài đặt AI: thêm công tắc "Nghe lại để xác nhận chỗ nghi vấn" (mặc định bật, lưu trong `AiSettings`, có trong backup như các field khác – đọc tuỳ chọn).
+- Xem trước: dòng "Nghe lại xác nhận: chèn N câu, giữ M từ bổ sung, bỏ K từ"; câu chèn tô xanh kèm biểu tượng tai nghe; mục "Chưa xác nhận được (P)".
