@@ -5,9 +5,17 @@ import 'package:on_audio_query/on_audio_query.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import '../../../core/database/hive_boxes.dart';
+import '../../../core/util/concurrency.dart';
 import '../../../core/storage/app_dirs.dart';
 import '../domain/file_id.dart';
+import '../domain/scan_logic.dart';
 import '../domain/song.dart';
+
+class ScanResult {
+  const ScanResult({required this.added, required this.missing});
+  final List<Song> added;
+  final List<Song> missing;
+}
 
 class LocalMusicRepo {
   final _query = OnAudioQuery();
@@ -20,12 +28,15 @@ class LocalMusicRepo {
 
   // ── Scan via Android MediaStore (real ID3 metadata) ───────────────────────
 
-  Future<List<Song>> scanStorage() async {
+  /// Quét MediaStore: trả bài mới ([ScanResult.added], đã ghi Hive) và bài trong
+  /// thư viện mà file không còn ([ScanResult.missing], chưa động tới).
+  Future<ScanResult> scanStorage({void Function(int done, int total)? onProgress}) async {
     final granted = await requestPermission();
-    if (!granted) return [];
+    if (!granted) return const ScanResult(added: [], missing: []);
 
-    final existing = HiveBoxes.songs.values.map((s) => s.id).toSet();
-    final added = <Song>[];
+    final library = HiveBoxes.songs.values.toList();
+    final knownIds = library.map((s) => s.id).toSet();
+    final knownPaths = library.map((s) => normalizeSongPath(s.filePath)).toSet();
 
     final songModels = await _query.querySongs(
       sortType: SongSortType.TITLE,
@@ -34,14 +45,34 @@ class LocalMusicRepo {
       ignoreCase: true,
     );
 
+    // Skip very short clips (< 30s) — ringtones, notif sounds etc.
+    final candidates = <SongModel>[];
     for (final model in songModels) {
-      if (existing.contains(model.id.toString())) continue;
-      // Skip very short clips (< 30s) — ringtones, notif sounds etc.
       if ((model.duration ?? 0) < 30000) continue;
-      if (!File(model.data).existsSync()) continue;
+      if (isAlreadyInLibrary(
+        id: model.id.toString(),
+        path: model.data,
+        knownIds: knownIds,
+        knownPaths: knownPaths,
+      )) {
+        continue;
+      }
+      candidates.add(model);
+    }
 
+    final exists = await mapWithConcurrency(
+        candidates, 8, (m) => File(m.data).exists());
+    final toAdd = [
+      for (var i = 0; i < candidates.length; i++)
+        if (exists[i]) candidates[i],
+    ];
+
+    var done = 0;
+    onProgress?.call(0, toAdd.length);
+    final added = (await mapWithConcurrency<SongModel, Song>(toAdd, 4, (model) async {
       final artPath = await _saveArtwork(model.id);
-      final song = Song(
+      onProgress?.call(++done, toAdd.length);
+      return Song(
         id: model.id.toString(),
         title: model.title,
         artist: model.artist ?? 'Unknown',
@@ -51,10 +82,29 @@ class LocalMusicRepo {
         artworkPath: artPath,
         addedAt: DateTime.now(),
       );
-      await HiveBoxes.songs.put(song.id, song);
-      added.add(song);
-    }
-    return added;
+    }));
+    await HiveBoxes.songs.putAll({for (final s in added) s.id: s});
+
+    return ScanResult(added: added, missing: await findMissingSongs(library));
+  }
+
+  /// Bài trong thư viện mà file không còn trên máy (kiểm tra song song, giới hạn).
+  /// Chỉ liệt kê, không xoá gì.
+  Future<List<Song>> findMissingSongs([List<Song>? songs]) async {
+    final library = songs ?? HiveBoxes.songs.values.toList();
+    final exists = await mapWithConcurrency(library, 8, (s) async {
+      try {
+        return await File(s.filePath).exists();
+      } catch (_) {
+        // Không xác định được thì coi như còn, tránh đề nghị gỡ nhầm.
+        return true;
+      }
+    });
+    final present = <String>{
+      for (var i = 0; i < library.length; i++)
+        if (exists[i]) normalizeSongPath(library[i].filePath),
+    };
+    return selectMissingSongs(library, present);
   }
 
   // ── Pick individual files ─────────────────────────────────────────────────

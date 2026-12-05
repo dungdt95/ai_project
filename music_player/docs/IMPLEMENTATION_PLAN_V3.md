@@ -1,0 +1,97 @@
+# Kế hoạch Triển khai `music_player` – v3 (an toàn dữ liệu + tiện ích nghe)
+
+> Lập ngày 2026-12-05, sau khi GĐ1–GĐ4 (plan v2) và AI/Lyrics/Backup đã merge `main`.
+> Quy tắc: `DEV_RULES.md`. Nghiệm thu: `CHECKLIST.md` (mục "v3").
+> Nhánh: `feature/music-player-v3` (làm trực tiếp trong `D:\workspace\ai_project`, không dùng worktree).
+
+## Phạm vi đã chốt
+| Đợt | Nội dung | Task |
+| :--- | :--- | :--- |
+| 0 | Phần làm được bằng code của "ổn định trước phát hành" | T0 |
+| 1 | An toàn dữ liệu nhạc | T1, T2, T3 |
+| 2 | Tiện ích nghe (Nhóm A) | T4, T5, T6 |
+
+**Ngoài phạm vi v3** (để đợt sau): Equalizer/crossfade/loudnorm, widget màn hình chính, radio AI, LRCLIB, lời trên màn hình khoá, nâng cấp `hive_ce`/Riverpod `Notifier`, foreground service cho việc tải, lưu API key bằng secure storage.
+
+## Quyết định thiết kế
+| Vấn đề | Quyết định | Lý do |
+| :--- | :--- | :--- |
+| API key | Gửi qua header `x-goog-api-key`; vẫn lưu trong box `settings` | Key không còn lộ trong URL/log; secure storage làm phức tạp backup → để sau |
+| Ký release | Đọc `android/key.properties` nếu có, **không có thì dùng debug key** | Không tạo keystore thay chủ dự án; build vẫn chạy được |
+| Chuyển nhạc ra ngoài | MediaStore `Music/MusicPlayer/` (Android 10+). Android 9 trở xuống: báo "Cần Android 10 trở lên" | Không cần quyền ghi; số máy < Android 10 rất ít |
+| Sau khi chuyển ra ngoài | **Di chuyển** (copy → cập nhật `Song.filePath` → xoá bản trong thư mục app), giữ nguyên `Song.id` | Không tốn gấp đôi dung lượng; playlist/lyrics/resume (khoá theo id) không bị ảnh hưởng |
+| Trùng khi quét | Quét MediaStore bỏ qua bản ghi có `data` (đường dẫn) trùng `filePath` của bài đã có | Bài đã chuyển ra Music không bị nhập lại lần 2 |
+| Bài mất file | Không tự xoá; hiện danh sách và hỏi trước khi gỡ khỏi thư viện | Thẻ nhớ có thể tạm tháo |
+| Đếm lượt nghe | Tính 1 lượt khi bài đã phát ≥ 30s **hoặc** ≥ 50% độ dài (lấy mốc nhỏ hơn), tối đa 1 lần mỗi lần bài trở thành bài hiện tại | Tránh đếm khi lướt qua bài |
+| Playlist tự động | "Yêu thích", "Nghe gần đây" (50 bài), "Nghe nhiều nhất" (50 bài, `playCount > 0`): **tính động**, không lưu Hive, không sửa/xoá được | Không có dữ liệu trùng phải đồng bộ |
+
+---
+
+## T0 – Ổn định trước phát hành (Đợt 0)
+- `lib/core/ai/gemini_client.dart`: mọi request (generateContent, upload, poll file, xoá file, list models) bỏ `queryParameters: {'key': ...}`, gửi header `x-goog-api-key`. Gợi ý: một hàm `Options _auth(String key, [Map<String,String>? extra])`. Header upload resumable giữ nguyên. Không log key.
+  - Lưu ý URL upload trả về trong header `x-goog-upload-url` có thể đã kèm key → giữ nguyên URL đó, chỉ thêm header.
+- `android/app/build.gradle`: `signingConfigs.release` đọc `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); `buildTypes.release.signingConfig` = release nếu file tồn tại, ngược lại debug. Thêm `android/key.properties`, `*.jks`, `*.keystore` vào `music_player/android/.gitignore`.
+- `README.md`: viết lại tiếng Việt – tính năng, yêu cầu (Android 7+, arm), cách build debug/release (lệnh split-per-abi ở DEV_RULES §5), cách tạo keystore + `key.properties` (mẫu, không chứa mật khẩu thật), cách lấy Gemini API key.
+- `pubspec.yaml`: `version: 1.1.0+2`.
+
+## T1 – Quét nhạc nhanh & dọn bài mất file (R2 + R3)
+- Thêm `lib/core/util/concurrency.dart`: `Future<List<R>> mapWithConcurrency<T, R>(Iterable<T> items, int limit, Future<R> Function(T) fn)` giữ thứ tự kết quả. Unit test (thứ tự, không vượt `limit` việc chạy đồng thời, lỗi một phần tử không làm mất kết quả khác → hàm `fn` tự bắt lỗi, test bằng `fn` trả null).
+- `local_music_repo.dart` → `scanStorage({void Function(int done, int total)? onProgress})` trả `ScanResult { List<Song> added; List<Song> missing; }`:
+  - Lọc ứng viên bằng `File.exists()` bất đồng bộ (không `existsSync`).
+  - Bỏ qua bản ghi đã có theo `id` **hoặc** theo `filePath` (đã chuẩn hoá) của bài trong thư viện.
+  - Trích ảnh bìa qua `mapWithConcurrency(..., 4, ...)`; ghi Hive một lần bằng `putAll`.
+  - `missing` = bài trong thư viện mà file không còn tồn tại (kiểm tra bất đồng bộ, song song có giới hạn). Logic chọn `missing` từ (danh sách bài, tập đường dẫn tồn tại) tách thành hàm thuần có unit test.
+- `library_screen.dart`: khi quét hiện tiến trình "Đang quét x/y" (thay spinner trơn). Sau khi quét: SnackBar số bài thêm; nếu `missing` không rỗng → hộp thoại liệt kê (tối đa ~10 tên + "và N bài khác") với nút "Gỡ khỏi thư viện" / "Để sau". Gỡ = dùng đúng luồng xoá bài hiện có với `deleteFile: false` (gỡ khỏi playlist, hàng đợi, Hive).
+- Màn Cài đặt: thêm mục "Dọn bài mất file" chạy cùng kiểm tra `missing` (không cần quét MediaStore).
+
+## T2 – Chuyển nhạc ra thư mục Music (R1)
+- Kotlin: `MediaExportChannel.kt` (đăng ký trong `MainActivity` như `YoutubeDlChannel`), MethodChannel `music_player/media_export`:
+  - `exportAudio(srcPath, displayName, mimeType)` → chạy nền; API ≥ 29: `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI` (VOLUME_EXTERNAL_PRIMARY), `RELATIVE_PATH = "Music/MusicPlayer"`, `IS_PENDING` 1 → copy stream → `IS_PENDING` 0; trả đường dẫn tuyệt đối (truy vấn cột `DATA` của Uri vừa tạo). Lỗi → xoá bản ghi dở, `PlatformException` code cố định (`UNSUPPORTED`, `SOURCE_MISSING`, `WRITE_FAILED`).
+  - API < 29 → `UNSUPPORTED`.
+  - Tên trùng: MediaStore tự thêm hậu tố; chấp nhận.
+- Dart: `lib/features/library/data/media_export_service.dart` gọi channel, map lỗi sang tiếng Việt. Hàm `exportSong(Song)`: chỉ áp dụng cho bài **nằm trong thư mục app** (`isAppOwnedFile`); thành công → cập nhật `filePath` (Hive + `libraryProvider`), cập nhật hàng đợi đang phát nếu bài có trong đó (MediaItem.id = filePath – xem ghi chú), rồi xoá file cũ trong thư mục app.
+  - **Ghi chú hàng đợi:** nếu bài đang là bài hiện tại và đang phát → **không** cho chuyển (SnackBar "Hãy dừng/đổi bài trước khi chuyển"). Bài nằm trong hàng đợi nhưng không phát → thay MediaItem/nguồn tương ứng hoặc đơn giản gỡ rồi chèn lại đúng vị trí bằng API handler hiện có. Agent chọn cách an toàn hơn và ghi lại.
+  - Tên file hiển thị: `"<artist> - <title>.<ext>"` đã lọc ký tự cấm `\/:*?"<>|`.
+- UI:
+  - `song_tile.dart` menu: "Lưu ra thư mục Music" (chỉ hiện với bài trong thư mục app).
+  - Cài đặt → mục Sao lưu: dòng cảnh báo "Nhạc tải về nằm trong thư mục riêng của app và sẽ bị xoá khi gỡ app" + nút "Chuyển tất cả ra thư mục Music" (tuần tự, có tiến trình, bỏ qua bài đang phát, báo kết quả x thành công / y lỗi).
+- Backup/khôi phục: không đổi định dạng; đảm bảo bài có `filePath` ngoài thư mục app vẫn được xử lý đúng như bài MediaStore hiện nay (agent kiểm tra `backup_service.dart` và ghi lại kết luận).
+
+## T3 – Nhớ hàng đợi tải (R4)
+- Box `settings`, key hằng `download_queue` (thêm vào `HiveBoxes`): danh sách map `{videoId, title, author, thumbnailUrl, durationSeconds}` của các task **đang chờ hoặc đang tải**. Ghi lại mỗi khi tập này thay đổi (thêm, xong, lỗi, huỷ).
+- Serialize/deserialize tách thành hàm thuần trong `domain/` có unit test (dữ liệu hỏng → bỏ qua phần tử hỏng, không crash).
+- `DownloadNotifier`: hàng đợi hiện giữ `Video` → đổi để chạy được chỉ với `videoId` (lấy `Video` bằng `YoutubeRepo.getVideo(id)` ngay trước khi tải nếu chưa có). Không phá luồng tải tay hiện có.
+- Khởi động app (sau frame đầu, như `restore` của player): nếu có hàng đợi lưu → **không tự tải**; hiện ở tab YouTube banner/SnackBar "Còn N bài chưa tải xong từ lần trước" với nút "Tải tiếp" / "Bỏ". Bài đã có trong thư viện bị loại trước khi hỏi.
+
+## T4 – Yêu thích & thống kê nghe (A1)
+- `Song`: `@HiveField(8, defaultValue: false) bool isFavorite`, `@HiveField(9, defaultValue: 0) int playCount`, `@HiveField(10) DateTime? lastPlayedAt`. Chạy build_runner, commit `song.g.dart`. **Đọc được dữ liệu cũ** (thêm test đọc/ghi adapter nếu khả thi, hoặc ít nhất kiểm tra file .g.dart sinh `fields[8] as bool? ?? false`).
+- `lib/core/audio/play_count_tracker.dart`: lớp thuần nhận sự kiện (bài hiện tại đổi, vị trí phát, độ dài) → gọi callback `onCounted(songId)` theo quy tắc ở bảng quyết định. Unit test đầy đủ (lướt qua < 30s không đếm, bài 40s đếm ở 20s, đếm 1 lần, repeat-one phát lại → đếm lại khi vị trí quay về đầu… agent quyết định và ghi lại cách phát hiện phát lại).
+- `PlayerNotifier` gắn tracker; `LibraryNotifier` thêm `toggleFavorite(id)`, `recordPlay(id)` (tăng `playCount`, đặt `lastPlayedAt`, `save()`). Ghi Hive không quá dày (một lần mỗi lượt đếm là đủ). Không đếm khi nghe thử YouTube.
+- UI: nút tim ở `NowPlayingScreen` (cạnh tiêu đề) và mục "Yêu thích/Bỏ yêu thích" trong menu `SongTile`; icon tim nhỏ trên `SongTile` khi đã yêu thích.
+- Tab Playlist: 3 mục tự động ở đầu danh sách (icon khác playlist thường), mở ra màn danh sách dạng chỉ đọc, phát được cả danh sách. Hàm chọn bài cho 3 mục là hàm thuần có unit test.
+- Backup: `BackupSongRecord` thêm `isFavorite`, `playCount`, `lastPlayedAtMs` (tuỳ chọn khi đọc – bản sao lưu cũ vẫn khôi phục được). Cập nhật `backup_manifest_test.dart`.
+- Gợi ý (không bắt buộc): truyền danh sách bài yêu thích/nghe nhiều vào prompt `ai_playlist_service` nếu dễ; nếu làm thì ghi rõ.
+
+## T5 – Tìm kiếm bỏ dấu & duyệt Nghệ sĩ/Album (A2 + A3)
+- `lib/core/util/vi_normalize.dart`: `String foldVietnamese(String)` – về chữ thường, bỏ dấu tiếng Việt (gồm `đ → d`), gộp khoảng trắng. Unit test (`"Sơn Tùng M-TP"` khớp `"son tung"`, `"ĐEN"` khớp `"den"`, chuỗi rỗng).
+- Tìm kiếm thư viện: khớp trên `title`, `artist`, `album` đã fold. Không fold lại toàn bộ thư viện ở mỗi lần gõ phím → cache chuỗi đã fold (ví dụ `Map<String id, String>` tính lại khi `libraryProvider` đổi).
+- Thư viện có 4 tab: **Bài hát | Nghệ sĩ | Album | Playlist**. Hàm thuần `groupByArtist/groupByAlbum` (bỏ qua hoa/thường + dấu khi gom, hiển thị tên gốc phổ biến nhất; "Unknown"/"Unknown Album" xếp cuối) có unit test.
+  - Mỗi dòng: tên, số bài, ảnh bìa của bài đầu tiên có ảnh.
+  - Bấm → màn danh sách bài của nhóm (tái dùng `SongTile`), nút "Phát tất cả" và "Phát ngẫu nhiên".
+  - Ô tìm kiếm hiện cho tab Bài hát/Nghệ sĩ/Album và lọc theo tab đang mở.
+
+## T6 – Tốc độ phát, tua ±10s, nút trên thông báo (A4 + A5)
+- `MusicAudioHandler`: override `setSpeed` (0.5–2.0), `fastForward`/`rewind` 10s (đặt `AudioServiceConfig.fastForwardInterval/rewindInterval` = 10s trong `main.dart`).
+- `NowPlayingScreen`: nút tua lùi/tới 10s quanh nút phát; nút tốc độ (hiện "1.0x") mở bottom sheet chọn 0.5/0.75/1.0/1.25/1.5/2.0. Tốc độ lưu trong box `settings` (key hằng) và áp lại khi mở app.
+- Thông báo / màn hình khoá: thêm `MediaControl.custom` cho **Yêu thích** (tim rỗng/đầy theo bài hiện tại) và **Shuffle**. Cần vector drawable trong `android/app/src/main/res/drawable/` (`ic_favorite`, `ic_favorite_border`, `ic_shuffle`, `ic_shuffle_on` hoặc tương tự). `androidCompactActionIndices` giữ 3 nút prev/play/next.
+  - Handler không gọi Hive: phát sự kiện qua stream (`customEventStream` hoặc `customAction` → stream riêng); `PlayerNotifier` nghe và gọi `LibraryNotifier.toggleFavorite`; trạng thái tim đẩy ngược về handler (ví dụ `handler.setFavoriteState(bool)`) để vẽ lại control.
+
+## Thứ tự & giao việc
+| Lượt agent | Task | Ghi chú |
+| :--- | :--- | :--- |
+| 1 | T0 + T1 | |
+| 2 | T2 + T3 | T2 có Kotlin → bắt buộc build APK debug |
+| 3 | T4 | Đụng Hive model + backup |
+| 4 | T5 + T6 | T6 dùng `toggleFavorite` của T4 |
+
+Sau mỗi lượt: Opus review diff, sửa lỗi, chạy lại analyze/test/build, commit trên nhánh `feature/music-player-v3` (chưa push).

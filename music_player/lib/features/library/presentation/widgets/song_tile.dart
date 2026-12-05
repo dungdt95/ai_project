@@ -2,7 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
+import '../../data/media_export_service.dart';
 import '../../domain/song.dart';
+import '../export_songs.dart';
 import 'edit_song_dialog.dart';
 
 class SongTile extends ConsumerWidget {
@@ -11,19 +13,22 @@ class SongTile extends ConsumerWidget {
     required this.song,
     required this.isPlaying,
     required this.onTap,
-    required this.onRemove,
+    this.onRemove,
     this.removeLabel = 'Xoá khỏi thư viện',
   });
 
   final Song song;
   final bool isPlaying;
   final VoidCallback onTap;
-  final VoidCallback onRemove;
+  /// null: không hiện mục xoá (danh sách tự động chỉ đọc).
+  final VoidCallback? onRemove;
   final String removeLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playlists = ref.watch(playlistProvider);
+    final exportable =
+        isSongExportable(song, ref.watch(appMusicDirPathProvider).valueOrNull);
 
     return ListTile(
       leading: _Artwork(path: song.artworkPath, isPlaying: isPlaying),
@@ -45,6 +50,11 @@ class SongTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (song.isFavorite)
+            const Padding(
+              padding: EdgeInsets.only(right: 6),
+              child: Icon(Icons.favorite, color: Color(0xFF1DB954), size: 14),
+            ),
           Text(song.durationLabel,
               style: const TextStyle(color: Colors.white38, fontSize: 12)),
           PopupMenuButton<String>(
@@ -69,8 +79,20 @@ class SongTile extends ConsumerWidget {
                 if (updated != null) {
                   ref.read(playerProvider.notifier).refreshSongInfo(updated);
                 }
+              } else if (v == 'export') {
+                // Lấy container trước khi await: tile có thể bị dựng lại khi thư viện đổi.
+                final container = ProviderScope.containerOf(context, listen: false);
+                final r = await exportSongToMusic(container, MediaExportService(), song);
+                final msg = exportOutcomeMessage(r);
+                if (msg != null && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(msg)));
+                }
+              } else if (v == 'favorite') {
+                await ref.read(libraryProvider.notifier).toggleFavorite(song.id);
               } else if (v == 'remove') {
-                onRemove();
+                onRemove?.call();
               } else if (v.startsWith('pl:')) {
                 final playlistId = v.substring(3);
                 await ref.read(playlistProvider.notifier).addSong(playlistId, song.id);
@@ -101,6 +123,16 @@ class SongTile extends ConsumerWidget {
                   Text('Thêm vào hàng đợi', style: TextStyle(color: Colors.white)),
                 ]),
               ),
+              PopupMenuItem(
+                value: 'favorite',
+                child: Row(children: [
+                  Icon(song.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: Colors.white70, size: 18),
+                  const SizedBox(width: 8),
+                  Text(song.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích',
+                      style: const TextStyle(color: Colors.white)),
+                ]),
+              ),
               const PopupMenuItem(
                 value: 'edit',
                 child: Row(children: [
@@ -109,6 +141,15 @@ class SongTile extends ConsumerWidget {
                   Text('Sửa thông tin', style: TextStyle(color: Colors.white)),
                 ]),
               ),
+              if (exportable)
+                const PopupMenuItem(
+                  value: 'export',
+                  child: Row(children: [
+                    Icon(Icons.drive_file_move_outline, color: Colors.white70, size: 18),
+                    SizedBox(width: 8),
+                    Text('Lưu ra thư mục Music', style: TextStyle(color: Colors.white)),
+                  ]),
+                ),
               const PopupMenuDivider(),
               // Add to playlist submenu
               if (playlists.isNotEmpty) ...[
@@ -124,14 +165,15 @@ class SongTile extends ConsumerWidget {
                 )),
                 const PopupMenuDivider(),
               ],
-              PopupMenuItem(
-                value: 'remove',
-                child: Row(children: [
-                  const Icon(Icons.delete_outline, color: Colors.redAccent, size: 18),
-                  const SizedBox(width: 8),
-                  Text(removeLabel, style: const TextStyle(color: Colors.white)),
-                ]),
-              ),
+              if (onRemove != null)
+                PopupMenuItem(
+                  value: 'remove',
+                  child: Row(children: [
+                    const Icon(Icons.delete_outline, color: Colors.redAccent, size: 18),
+                    const SizedBox(width: 8),
+                    Text(removeLabel, style: const TextStyle(color: Colors.white)),
+                  ]),
+                ),
             ],
           ),
         ],

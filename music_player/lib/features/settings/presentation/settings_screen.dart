@@ -9,7 +9,12 @@ import '../../../core/database/hive_boxes.dart';
 import '../../backup/data/backup_service.dart';
 import '../../backup/domain/backup_manifest.dart';
 import '../../library/data/ai_metadata_service.dart';
+import '../../../core/storage/app_dirs.dart';
+import '../../library/data/local_music_repo.dart';
+import '../../library/data/media_export_service.dart';
 import '../../library/domain/song.dart';
+import '../../library/presentation/export_songs.dart';
+import '../../library/presentation/missing_songs.dart';
 import '../../lyrics/presentation/lyrics_provider.dart';
 import '../../youtube/data/youtube_repo.dart';
 import '../../youtube/presentation/download_notifier.dart';
@@ -38,6 +43,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _busyLabel = '';
   List<BackupSongRecord> _missingYoutube = const [];
   bool _redownloading = false;
+  bool _checkingMissing = false;
+  bool _exportingAll = false;
+  int _exportDone = 0;
+  int _exportTotal = 0;
 
   @override
   void initState() {
@@ -247,6 +256,99 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _cleanMissingSongs() async {
+    if (_checkingMissing) return;
+    setState(() => _checkingMissing = true);
+    final repo = LocalMusicRepo();
+    try {
+      final missing = await repo.findMissingSongs();
+      if (!mounted) return;
+      if (missing.isEmpty) {
+        _snack('Mọi bài trong thư viện đều còn file.');
+        return;
+      }
+      final removed = await confirmAndRemoveMissing(context, ref, repo, missing);
+      if (removed > 0) {
+        _snack('Đã gỡ $removed bài mất file khỏi thư viện.');
+        await _refreshStats();
+      }
+    } catch (e) {
+      debugPrint('Lỗi kiểm tra bài mất file: $e');
+      _snack('Không kiểm tra được bài mất file, vui lòng thử lại.');
+    } finally {
+      if (mounted) setState(() => _checkingMissing = false);
+    }
+  }
+
+  Future<void> _exportAllToMusic() async {
+    if (_exportingAll) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final dirPath = (await AppDirs.musicDir()).path;
+    final songs = container
+        .read(libraryProvider)
+        .where((s) => isSongExportable(s, dirPath))
+        .toList();
+    if (!mounted) return;
+    if (songs.isEmpty) {
+      _snack('Không có bài nào cần chuyển ra thư mục Music.');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF282828),
+        title: Text('Chuyển ${songs.length} bài ra thư mục Music?'),
+        content: const Text(
+          'File nhạc được chuyển (không nhân đôi) sang Music/MusicPlayer để không mất '
+          'khi gỡ app. Bài đang phát sẽ được bỏ qua. Thao tác có thể mất vài phút.',
+          style: TextStyle(color: Colors.white70, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Huỷ', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Chuyển',
+                style: TextStyle(color: Color(0xFF1DB954), fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() {
+      _exportingAll = true;
+      _exportDone = 0;
+      _exportTotal = songs.length;
+    });
+    final service = MediaExportService();
+    var success = 0, failed = 0, skipped = 0;
+    String? stopReason;
+    for (final song in songs) {
+      // Từng bài có thể lỗi riêng; chỉ dừng cả lô khi máy không hỗ trợ.
+      final r = await exportSongToMusic(container, service, song);
+      switch (r.outcome) {
+        case ExportOutcome.done:
+          success++;
+        case ExportOutcome.playing:
+          skipped++;
+        case ExportOutcome.unsupported:
+          stopReason = r.message;
+        case ExportOutcome.failed || ExportOutcome.notApplicable:
+          failed++;
+      }
+      if (stopReason != null) break;
+      if (mounted) setState(() => _exportDone++);
+    }
+    if (mounted) setState(() => _exportingAll = false);
+    await _refreshStats();
+    _snack(stopReason ??
+        'Đã chuyển $success bài, $failed lỗi'
+            '${skipped > 0 ? ', bỏ qua $skipped bài đang phát' : ''}.');
+  }
+
   Future<void> _redownloadMissingYoutube() async {
     if (_missingYoutube.isEmpty || _redownloading) return;
     setState(() => _redownloading = true);
@@ -353,7 +455,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ai.model,
                           }.toList();
                           return DropdownButtonFormField<String>(
-                            value: ai.model,
+                            // initialValue chỉ áp dụng lần đầu → đổi key để cập nhật khi model đổi.
+                            key: ValueKey(ai.model),
+                            initialValue: ai.model,
                             isExpanded: true,
                             dropdownColor: const Color(0xFF282828),
                             style: const TextStyle(
@@ -440,7 +544,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const Divider(color: Colors.white12, height: 24),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: const Color(0xFF1DB954),
+                    activeThumbColor: const Color(0xFF1DB954),
                     title: const Text('Tự chuẩn hoá tên bài khi tải YouTube',
                         style: TextStyle(color: Colors.white, fontSize: 14)),
                     subtitle: const Text(
@@ -459,6 +563,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       icon: const Icon(Icons.cleaning_services_outlined,
                           size: 18, color: Color(0xFF1DB954)),
                       label: const Text('Dọn tên hàng loạt bằng AI'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.white24),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // ── THƯ VIỆN: DỌN BÀI MẤT FILE ─────────────────────────────────────
+          const _SectionHeader(
+            icon: Icons.library_music_outlined,
+            title: 'Thư viện',
+          ),
+          Card(
+            color: const Color(0xFF1D1D1D),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Tìm các bài có trong thư viện nhưng file đã bị xoá hoặc không còn trên máy. '
+                    'Bạn được hỏi trước khi gỡ.',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _checkingMissing ? null : _cleanMissingSongs,
+                      icon: _checkingMissing
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Color(0xFF1DB954)),
+                            )
+                          : const Icon(Icons.delete_sweep_outlined,
+                              size: 18, color: Color(0xFF1DB954)),
+                      label: const Text('Dọn bài mất file'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Colors.white24),
@@ -501,6 +652,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             color: Colors.white70, fontSize: 12.5, height: 1.5),
                       ),
                     ),
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Nhạc tải về nằm trong thư mục riêng của app và sẽ bị xoá khi gỡ app. '
+                          'Chuyển ra thư mục Music để giữ lại (cần Android 10 trở lên).',
+                          style: TextStyle(color: Colors.amber, fontSize: 12.5),
+                        ),
+                        const SizedBox(height: 8),
+                        if (_exportingAll) ...[
+                          LinearProgressIndicator(
+                            value: _exportTotal == 0 ? null : _exportDone / _exportTotal,
+                            backgroundColor: Colors.white12,
+                            valueColor: const AlwaysStoppedAnimation(Color(0xFF1DB954)),
+                          ),
+                          const SizedBox(height: 6),
+                          Text('Đang chuyển $_exportDone/$_exportTotal...',
+                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                        ] else
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: _busy ? null : _exportAllToMusic,
+                              icon: const Icon(Icons.drive_file_move_outline, size: 18),
+                              label: const Text('Chuyển tất cả ra thư mục Music'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.amber,
+                                foregroundColor: Colors.black,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Các icon của nút thông báo được audio_service tra theo tên lúc chạy nên shrinker không thấy. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_favorite,@drawable/ic_favorite_border,@drawable/ic_shuffle,@drawable/ic_shuffle_on" />
