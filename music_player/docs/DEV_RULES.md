@@ -1,9 +1,10 @@
 # Quy tắc phát triển – `music_player`
 
-Áp dụng cho mọi người/agent làm việc trên nhánh `feature/music-player-upgrade`. Đọc kèm `IMPLEMENTATION_PLAN.md` (việc cần làm) và `CHECKLIST.md` (tiêu chí nghiệm thu).
+Áp dụng cho mọi người/agent làm việc trên `music_player`. Đợt hiện tại: nhánh `feature/music-player-v3`, đọc kèm `IMPLEMENTATION_PLAN_V3.md` (việc cần làm) và `CHECKLIST.md` mục v3 (tiêu chí nghiệm thu). `IMPLEMENTATION_PLAN.md` (v2) chỉ còn để tham khảo lịch sử.
 
 ## 1. Môi trường & phạm vi
-- Thư mục làm việc: `D:\workspace\ai_project_music_wt\music_player` (git worktree). **Không** sửa `D:\workspace\ai_project` (nhánh khác đang dùng).
+- Thư mục làm việc: `D:\workspace\ai_project\music_player` (nhánh `feature/music-player-v3`). Không đổi nhánh, không `git stash`/`reset`/`clean`/`checkout` file.
+- Các file `voice_minutes_app/**` đang sửa dở là của project khác: **không chạm, không khôi phục**.
 - Chỉ sửa file trong `music_player/`. Không chạm project khác trong repo.
 - Chỉ làm đúng task được giao. Thấy lỗi ngoài phạm vi → ghi vào báo cáo, không tự sửa.
 - **Không commit, không push** – người review sẽ commit sau khi duyệt.
@@ -47,5 +48,13 @@
 4. Không để lại `print`/code chết/TODO không ghi chú. Dùng `debugPrint` cho log.
 5. Comment giải thích *vì sao* ở chỗ không hiển nhiên; không comment kể lại code.
 
-## 8. Báo cáo khi xong task
+## 8. Bổ sung cho v3
+- **Tương thích dữ liệu cũ là bắt buộc**: người dùng đã có thư viện, playlist, lyrics, bản sao lưu. Field Hive mới phải đọc được bản ghi cũ; định dạng backup mới phải khôi phục được bản sao lưu cũ (field mới là tuỳ chọn khi đọc).
+- Logic thuần (không plugin) đặt ở `domain/` hoặc `lib/core/util/`, có unit test; UI/repo chỉ gọi lại.
+- Kotlin mới: theo mẫu `YoutubeDlChannel.kt` (chạy nền, trả kết quả về main thread, `PlatformException` code cố định). Không thêm quyền Android mới nếu plan không nói.
+- Không thêm package mới vào `pubspec.yaml` nếu plan không yêu cầu; cần thiết thì ghi lý do trong báo cáo.
+- API key không bao giờ được xuất hiện trong URL, log, thông báo lỗi.
+- Thao tác hàng loạt (quét, chuyển file, tải) phải có tiến trình và không chặn UI; lỗi một phần tử không dừng cả lô.
+
+## 9. Báo cáo khi xong task
 Trả về: danh sách file đã đổi + tóm tắt mỗi file; các mục checklist đã đạt / chưa đạt (kèm lý do); kết quả 3 lệnh ở mục 7 (dán phần cuối output); việc cần kiểm thử tay trên máy thật; quyết định đã tự đưa ra khi plan không nói rõ.

@@ -71,3 +71,73 @@
 - [ ] Tắt hẳn app, mở lại → tab YouTube vẫn đánh dấu, player khôi phục bài + vị trí
 - [ ] Cập nhật lõi yt-dlp thành công
 - [ ] Cuộn danh sách 500+ bài khi đang phát không giật
+
+---
+
+# v3 – An toàn dữ liệu & tiện ích nghe (`IMPLEMENTATION_PLAN_V3.md`)
+
+## Chung (mọi lượt)
+- [ ] `flutter analyze`: 0 error, 0 warning
+- [ ] `flutter test`: pass, có test cho mọi logic thuần mới
+- [ ] `flutter build apk --debug`: thành công
+- [ ] Không sửa file ngoài `music_player/`, không commit
+- [ ] Dữ liệu cũ (Hive, bản sao lưu cũ) vẫn đọc được
+
+## T0 – Ổn định trước phát hành
+- [ ] Không còn `queryParameters: {'key'` trong `gemini_client.dart`; mọi request dùng header `x-goog-api-key`
+- [ ] Release ký bằng `key.properties` nếu có, không có thì debug; `key.properties`/`*.jks`/`*.keystore` bị gitignore
+- [ ] README tiếng Việt: tính năng, build, keystore mẫu, Gemini key
+- [ ] `version: 1.1.0+2`
+
+## T1 – Quét & dọn bài mất file
+- [ ] `mapWithConcurrency` có unit test (thứ tự, giới hạn song song)
+- [ ] Quét không dùng `existsSync`, ghi Hive bằng `putAll`, có tiến trình x/y
+- [ ] Không nhập lại bài trùng `id` hoặc trùng `filePath`
+- [ ] Hàm chọn bài mất file có unit test; hộp thoại hỏi trước khi gỡ
+- [ ] Gỡ bài mất file: khỏi playlist, hàng đợi, Hive; **không xoá file nào**
+- [ ] Cài đặt có "Dọn bài mất file"
+
+## T2 – Chuyển nhạc ra thư mục Music
+- [ ] `MediaExportChannel.kt` chạy nền, `IS_PENDING`, dọn bản ghi dở khi lỗi, code lỗi cố định
+- [ ] Android < 10 báo rõ không hỗ trợ
+- [ ] Chỉ hiện/cho phép với bài trong thư mục app; bài đang phát bị chặn có thông báo
+- [ ] Thành công: `filePath` mới trong Hive + state, file cũ bị xoá, `id`/playlist/lyrics giữ nguyên
+- [ ] "Chuyển tất cả" có tiến trình, báo x thành công / y lỗi
+- [ ] Cảnh báo "bị xoá khi gỡ app" trong Cài đặt
+- [ ] Bài đã chuyển không bị nhập lại khi quét MediaStore
+
+## T3 – Nhớ hàng đợi tải
+- [ ] Serialize/deserialize có unit test, dữ liệu hỏng không crash
+- [ ] Hàng đợi lưu lại khi thêm/xong/lỗi/huỷ
+- [ ] Mở app: không tự tải, hỏi "Tải tiếp"/"Bỏ"; bài đã có trong thư viện bị loại
+- [ ] Tải tay và tải playlist vẫn chạy như cũ
+
+## T4 – Yêu thích & thống kê
+- [ ] Field Hive 8/9/10 có default, `song.g.dart` đọc được bản ghi cũ
+- [ ] `PlayCountTracker` có unit test theo quy tắc 30s/50%
+- [ ] Không đếm khi nghe thử YouTube
+- [ ] Nút tim ở NowPlaying + menu SongTile + icon trên SongTile
+- [ ] 3 playlist tự động (hàm chọn có unit test), chỉ đọc, phát được
+- [ ] Backup ghi/đọc field mới; bản sao lưu cũ vẫn khôi phục (test)
+
+## T5 – Tìm kiếm & Nghệ sĩ/Album
+- [ ] `foldVietnamese` có unit test (gồm `đ`)
+- [ ] Tìm theo title/artist/album, có cache chuỗi đã fold
+- [ ] 4 tab; hàm gom nhóm có unit test; Unknown xếp cuối
+- [ ] Màn nhóm: Phát tất cả / Phát ngẫu nhiên
+
+## T6 – Tốc độ, tua, thông báo
+- [ ] Tốc độ 0.5–2.0, lưu và áp lại khi mở app
+- [ ] Nút ±10s trên NowPlaying; fast-forward/rewind 10s trên thông báo
+- [ ] Nút Yêu thích + Shuffle trên thông báo, trạng thái đúng theo bài hiện tại
+- [ ] Handler không gọi Hive trực tiếp
+
+## Kiểm thử máy thật v3 (chủ dự án)
+- [ ] Quét thư viện lớn: có tiến trình, không đơ
+- [ ] Xoá 1 file bằng trình quản lý file → quét lại → được hỏi gỡ
+- [ ] Chuyển 1 bài ra Music → mở app nghe nhạc khác thấy bài trong Music/MusicPlayer; gỡ app MusicPlayer → bài vẫn còn
+- [ ] Tải playlist, tắt hẳn app giữa chừng → mở lại được hỏi "Tải tiếp"
+- [ ] Nghe 1 bài > 30s → xuất hiện trong "Nghe gần đây"
+- [ ] Bấm tim trên màn hình khoá → NowPlaying đổi theo
+- [ ] Tốc độ 1.5x giữ sau khi mở lại app
+- [ ] Build release với `key.properties` thật cài đè được lên bản cũ (lưu ý: đổi từ debug key sang key thật sẽ **không** cài đè được – cần gỡ bản cũ, nhớ sao lưu trước)
