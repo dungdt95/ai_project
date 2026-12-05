@@ -191,14 +191,18 @@ void main() {
     expect(find.text('Ảnh bổ sung'), findsOneWidget);
   });
 
-  testWidgets('nút Nhận dạng / Phân tích hiện "Sẽ có ở bản sau"', (
-    tester,
-  ) async {
-    await pump(tester);
-    await tester.tap(find.text('Phân tích'));
-    await tester.pump();
-    expect(find.text('Sẽ có ở bản sau'), findsOneWidget);
-  });
+  testWidgets(
+    'chưa có ảnh: Nhận dạng / Phân tích nhắc thêm ảnh, không gọi AI',
+    (tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Phân tích'));
+      await tester.pump();
+      expect(find.textContaining('ít nhất một ảnh'), findsOneWidget);
+      await tester.tap(find.text('Nhận dạng'));
+      await tester.pump();
+      expect(find.textContaining('ít nhất một ảnh'), findsOneWidget);
+    },
+  );
 
   testWidgets('lượt kiểm tra không tồn tại → lỗi có Thử lại', (tester) async {
     checkId = 'khong_co';

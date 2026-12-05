@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../data/item_repository.dart';
 import '../shared/photo_image.dart';
+import '../shared/status_tone.dart';
 
 /// Tên hiển thị: tên hồ sơ, hoặc "Bản nháp – (tên danh mục)" khi chưa đặt tên.
 String itemDisplayTitle(ItemSummary s, String? categoryName) {
@@ -107,16 +108,7 @@ class ItemCard extends StatelessWidget {
                         Icon(Icons.star, size: 16, color: scheme.primary),
                     ],
                   ),
-                  Text(
-                    item.statusLabel == null
-                        ? date
-                        : '${item.statusLabel} · $date',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
+                  _StatusLine(label: item.statusLabel, date: date),
                 ],
               ),
             ),
@@ -147,6 +139,101 @@ class _Badge extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(text, style: TextStyle(fontSize: 11, color: onColor)),
+    );
+  }
+}
+
+/// Dòng nhãn trạng thái (biểu tượng + chữ + màu) kèm ngày kiểm tra gần nhất.
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.label, required this.date});
+
+  final String? label;
+  final String date;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = this.label;
+    if (label == null) {
+      return Text(
+        date,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+    final style = toneStyle(context, toneForStatusLabel(label));
+    return Row(
+      children: [
+        Icon(style.icon, size: 14, color: style.foreground),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            '$label · $date',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: style.foreground),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Thẻ cho dòng hồ sơ bị hỏng dữ liệu: chỉ cho phép xoá (sau khi xác nhận).
+class BrokenItemCard extends StatelessWidget {
+  const BrokenItemCard({
+    super.key,
+    required this.message,
+    required this.onDelete,
+  });
+
+  final String message;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      color: scheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline, color: scheme.onErrorContainer),
+            const SizedBox(height: 8),
+            Text(
+              'Hồ sơ bị lỗi dữ liệu',
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: scheme.onErrorContainer,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Expanded(
+              child: Text(
+                message,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onErrorContainer,
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onDelete,
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Xoá'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

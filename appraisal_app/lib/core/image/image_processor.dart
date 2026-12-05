@@ -5,6 +5,7 @@ import 'package:image/image.dart' as img;
 
 import '../../models/image_quality.dart';
 import 'image_quality.dart';
+import 'image_resize.dart';
 
 /// Ảnh đã xử lý để lưu trữ: JPEG ≤ 2048px, không EXIF.
 class ProcessedPhoto {
@@ -40,7 +41,13 @@ class ImageLimits {
 }
 
 img.Image _decode(Uint8List bytes) {
-  final decoded = img.decodeImage(bytes);
+  img.Image? decoded;
+  try {
+    decoded = img.decodeImage(bytes);
+  } on Object {
+    // Bộ giải mã ném ImageException/RangeError… với file hỏng: gộp về một lỗi.
+    decoded = null;
+  }
   if (decoded == null) {
     throw const ImageProcessingException(
       'Không đọc được ảnh. Hãy thử chọn ảnh khác.',
@@ -51,15 +58,15 @@ img.Image _decode(Uint8List bytes) {
 
 /// Thu nhỏ nếu cạnh dài > [maxSide] và bỏ toàn bộ EXIF (ảnh đã được chỉnh hướng).
 img.Image _shrinkAndStrip(img.Image image, int maxSide) {
-  final longSide = image.width > image.height ? image.width : image.height;
-  final out = longSide > maxSide
-      ? img.copyResize(
+  final size = fitWithin(image.width, image.height, maxSide);
+  final out = size.width == image.width && size.height == image.height
+      ? image
+      : img.copyResize(
           image,
-          width: image.width >= image.height ? maxSide : null,
-          height: image.height > image.width ? maxSide : null,
+          width: size.width,
+          height: size.height,
           interpolation: img.Interpolation.average,
-        )
-      : image;
+        );
   // encodeJpg ghi EXIF nếu có; thay bằng EXIF rỗng để không lộ GPS.
   out.exif = img.ExifData();
   return out;

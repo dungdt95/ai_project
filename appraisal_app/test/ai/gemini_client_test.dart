@@ -44,7 +44,7 @@ void main() {
     test('timeout kết nối 20s, nhận 90s', () {
       final dio = GeminiClient.createDio();
       expect(dio.options.connectTimeout, const Duration(seconds: 20));
-      expect(dio.options.receiveTimeout, const Duration(seconds: 90));
+      expect(dio.options.receiveTimeout, const Duration(seconds: 180));
     });
 
     test('ảnh gửi dạng inline_data base64', () async {

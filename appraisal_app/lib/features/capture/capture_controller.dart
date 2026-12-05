@@ -1,18 +1,24 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/ai/gemini_client.dart';
 import '../../core/image/image_picker_service.dart';
 import '../../core/image/image_processor.dart';
+import '../../data/analysis_service.dart';
 import '../../data/item_repository.dart';
 import '../../data/providers.dart';
+import '../../models/ai_validators.dart';
 import '../../models/category.dart';
 import '../../models/check.dart';
 import '../../models/check_photo.dart';
+import '../../models/identify_result.dart';
 import '../../models/item.dart';
 import '../../models/json_reader.dart';
+import '../home/home_providers.dart';
 
 /// Trạng thái màn Chụp & ngữ cảnh của một lượt kiểm tra.
 class CaptureState {
@@ -23,6 +29,7 @@ class CaptureState {
     required this.photos,
     required this.answers,
     this.busy = const {},
+    this.identify,
   });
 
   final Item item;
@@ -34,6 +41,22 @@ class CaptureState {
   /// Khoá ô đang xử lý ảnh (slotId, hoặc [CaptureController.extraKey]).
   final Set<String> busy;
 
+  /// Kết quả nhận dạng (bước 1) đã lưu của lượt kiểm tra này, nếu có.
+  final IdentifyResult? identify;
+
+  /// Ô tuỳ chọn tạm từ `suggestedShots` của AI (PLAN §4.3). Id theo vị trí để
+  /// ảnh chụp vào ô vẫn gắn đúng ô khi mở lại.
+  List<PhotoSlot> get suggestedSlots => [
+    for (final (i, shot) in (identify?.suggestedShots ?? const []).indexed)
+      if (category.slotById(shot.slotId ?? '') == null)
+        PhotoSlot(
+          id: suggestedSlotId(i),
+          title: shot.title,
+          tip: shot.reason,
+          required: false,
+        ),
+  ];
+
   CheckPhoto? photoForSlot(String slotId) {
     for (final p in photos) {
       if (p.slotId == slotId) return p;
@@ -41,10 +64,16 @@ class CaptureState {
     return null;
   }
 
-  List<CheckPhoto> get extraPhotos => [
-    for (final p in photos)
-      if (p.slotId == null || category.slotById(p.slotId!) == null) p,
-  ];
+  List<CheckPhoto> get extraPhotos {
+    final known = {
+      for (final s in category.slots) s.id,
+      for (final s in suggestedSlots) s.id,
+    };
+    return [
+      for (final p in photos)
+        if (!known.contains(p.slotId)) p,
+    ];
+  }
 
   /// Số ô bắt buộc chưa có ảnh.
   int get missingRequired =>
@@ -56,6 +85,7 @@ class CaptureState {
     List<CheckPhoto>? photos,
     Map<String, Object?>? answers,
     Set<String>? busy,
+    IdentifyResult? identify,
   }) => CaptureState(
     item: item,
     check: check,
@@ -63,6 +93,7 @@ class CaptureState {
     photos: photos ?? this.photos,
     answers: answers ?? this.answers,
     busy: busy ?? this.busy,
+    identify: identify ?? this.identify,
   );
 }
 
@@ -71,6 +102,9 @@ class CaptureController extends AsyncNotifier<CaptureState> {
 
   /// Khoá "busy" dùng chung cho các ảnh thêm ngoài ô định sẵn.
   static const String extraKey = '_extra';
+
+  /// Khoá "busy" khi đang nhận dạng (bước 1).
+  static const String identifyKey = '_identify';
 
   final String checkId;
   Timer? _saveTimer;
@@ -85,6 +119,8 @@ class CaptureController extends AsyncNotifier<CaptureState> {
     final repo = _repo;
     // Mọi ref.watch phải đứng trước await đầu tiên.
     final catalogFuture = ref.watch(categoryCatalogProvider.future);
+    final lostSource = _lostSource(ref.read(imagePickerServiceProvider));
+    final processor = ref.read(imageProcessorProvider);
     ref.onDispose(() {
       _saveTimer?.cancel();
       // Ghi nốt thay đổi chưa kịp lưu khi rời màn.
@@ -111,13 +147,60 @@ class CaptureController extends AsyncNotifier<CaptureState> {
       );
     }
     _latestAnswers = check.contextAnswers;
+    await _recoverLostPhoto(category, lostSource, processor);
     return CaptureState(
       item: item,
       check: check,
       category: category,
       photos: await repo.photosOfCheck(checkId),
       answers: check.contextAnswers,
+      identify: _storedIdentify(check, item),
     );
+  }
+
+  static LostPhotoSource? _lostSource(ImagePickerService picker) =>
+      picker is LostPhotoSource ? picker as LostPhotoSource : null;
+
+  IdentifyResult? _storedIdentify(Check check, Item item) {
+    final json = check.identifyJson;
+    if (json == null) return null;
+    try {
+      return parseIdentify(json, fallbackCategoryId: item.categoryId);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Android có thể huỷ activity khi mở camera; lấy lại ảnh vừa chụp (PLAN §3.5 / M1 lỗi 6).
+  Future<void> _recoverLostPhoto(
+    Category category,
+    LostPhotoSource? source,
+    ImageProcessor processor,
+  ) async {
+    if (source == null) return;
+    try {
+      final lost = await source.retrieveLost(checkId: checkId);
+      if (lost == null || !ref.mounted) return;
+      final processed = await processor.processPickedPhoto(lost.bytes);
+      var slotId = lost.slotId;
+      if (slotId != null) {
+        final existing = await _repo.photosOfCheck(checkId);
+        final known =
+            category.slotById(slotId) != null || slotId.startsWith('sug_');
+        // Ô đã có ảnh hoặc không còn tồn tại: giữ ảnh như "ảnh khác".
+        if (!known || existing.any((p) => p.slotId == slotId)) slotId = null;
+      }
+      await _repo.addPhoto(
+        checkId: checkId,
+        slotId: slotId,
+        jpegBytes: processed.bytes,
+        width: processed.width,
+        height: processed.height,
+        quality: processed.quality,
+      );
+    } on Object catch (e) {
+      debugPrint('Không khôi phục được ảnh bị mất: $e');
+    }
   }
 
   /// Chụp/chọn ảnh vào [slotId] (null = ảnh thêm). Trả về thông báo lỗi tiếng Việt
@@ -133,8 +216,11 @@ class CaptureController extends AsyncNotifier<CaptureState> {
     if (current.busy.contains(key)) return null;
     final picker = ref.read(imagePickerServiceProvider);
     final processor = ref.read(imageProcessorProvider);
+    final lostSource = _lostSource(picker);
     try {
+      await lostSource?.rememberPending(checkId: checkId, slotId: slotId);
       final raw = await picker.pick(source);
+      await lostSource?.clearPending();
       if (raw == null || !ref.mounted) return null;
       _setBusy(key, true);
       final processed = await processor.processPickedPhoto(raw);
@@ -147,7 +233,6 @@ class CaptureController extends AsyncNotifier<CaptureState> {
         quality: processed.quality,
       );
       if (replacePhotoId != null) await _repo.removePhoto(replacePhotoId);
-      if (ref.mounted) await _reloadPhotos();
       return null;
     } on ImageProcessingException catch (e) {
       return e.message;
@@ -158,6 +243,8 @@ class CaptureController extends AsyncNotifier<CaptureState> {
       debugPrint('Lỗi lưu ảnh: $e');
       return 'Không lưu được ảnh. Hãy thử lại.';
     } finally {
+      // Luôn đồng bộ lại danh sách ảnh với DB, kể cả khi một bước phụ lỗi.
+      await _reloadPhotos();
       if (ref.mounted) _setBusy(key, false);
     }
   }
@@ -165,12 +252,48 @@ class CaptureController extends AsyncNotifier<CaptureState> {
   Future<String?> removePhoto(String photoId) async {
     try {
       await _repo.removePhoto(photoId);
-      if (ref.mounted) await _reloadPhotos();
       return null;
     } on Object catch (e) {
       debugPrint('Lỗi xoá ảnh: $e');
       return 'Không xoá được ảnh. Hãy thử lại.';
+    } finally {
+      await _reloadPhotos();
     }
+  }
+
+  /// Ghi nốt câu trả lời đang chờ lưu để AI đọc đúng dữ liệu mới nhất từ DB.
+  Future<void> flushDraft() async {
+    _saveTimer?.cancel();
+    if (_dirty) _flushNow();
+    await _saveChain;
+  }
+
+  /// Bước 1 — nhận dạng. Ném [AiException] (tiếng Việt) khi lỗi/chưa có key.
+  Future<IdentifyOutcome> identify({CancelToken? cancelToken}) async {
+    await flushDraft();
+    _setBusy(identifyKey, true);
+    try {
+      final outcome = await ref
+          .read(analysisServiceProvider)
+          .identify(checkId, cancelToken: cancelToken);
+      final result = outcome.result;
+      final current = state.value;
+      if (result != null && current != null && ref.mounted) {
+        state = AsyncData(current.copyWith(identify: result));
+      }
+      return outcome;
+    } finally {
+      if (ref.mounted) _setBusy(identifyKey, false);
+    }
+  }
+
+  /// Đổi danh mục của hồ sơ theo nhận dạng của AI, rồi tải lại màn.
+  Future<void> changeCategory(String categoryId) async {
+    final current = state.value;
+    if (current == null) return;
+    await _repo.changeCategory(current.item.id, categoryId);
+    ref.invalidate(itemListProvider);
+    if (ref.mounted) ref.invalidateSelf();
   }
 
   /// Cập nhật một câu trả lời (null/rỗng = bỏ trả lời) và tự lưu nháp.
@@ -220,10 +343,15 @@ class CaptureController extends AsyncNotifier<CaptureState> {
   }
 
   Future<void> _reloadPhotos() async {
-    final photos = await _repo.photosOfCheck(checkId);
-    final current = state.value;
-    if (current != null && ref.mounted) {
-      state = AsyncData(current.copyWith(photos: photos));
+    if (!ref.mounted) return;
+    try {
+      final photos = await _repo.photosOfCheck(checkId);
+      final current = state.value;
+      if (current != null && ref.mounted) {
+        state = AsyncData(current.copyWith(photos: photos));
+      }
+    } on Object catch (e) {
+      debugPrint('Lỗi tải lại ảnh: $e');
     }
   }
 }

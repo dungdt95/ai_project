@@ -6,10 +6,14 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../core/ai/ai_settings.dart';
+import '../core/ai/gemini_client.dart';
+import '../core/ai/secure_key_store.dart';
 import '../core/image/image_picker_service.dart';
 import '../core/image/image_processor.dart';
 import '../core/utils/clock.dart';
 import '../models/category.dart';
+import 'analysis_service.dart';
 import 'category_repository.dart';
 import 'item_repository.dart';
 import 'onboarding_repository.dart';
@@ -54,9 +58,15 @@ final categoryCatalogProvider = FutureProvider<CategoryCatalog>(
   retry: noAutoRetry,
 );
 
-final imagePickerServiceProvider = Provider<ImagePickerService>(
-  (ref) => PluginImagePickerService(),
-);
+final imagePickerServiceProvider = Provider<ImagePickerService>((ref) {
+  SharedPreferences? prefs;
+  try {
+    prefs = ref.read(sharedPreferencesProvider);
+  } on Object {
+    prefs = null; // chưa có kho cài đặt (ví dụ trong test): bỏ qua việc ghi nhớ lượt chụp
+  }
+  return PluginImagePickerService(null, prefs);
+});
 
 final imageProcessorProvider = Provider<ImageProcessor>(
   (ref) => const ImageProcessor(),
@@ -86,4 +96,47 @@ final onboardingAcceptedProvider =
 final photoFileProvider = FutureProvider.family<File, (String, String)>(
   (ref, key) => ref.watch(photoStoreProvider).fileFor(key.$1, key.$2),
   retry: noAutoRetry,
+);
+
+final secureKeyStoreProvider = Provider<SecureKeyStore>(
+  (ref) => FlutterSecureKeyStore(),
+);
+
+final geminiClientProvider = Provider<GeminiClient>(
+  (ref) => GeminiClient(GeminiClient.createDio()),
+);
+
+/// Cài đặt model AI (không nhạy cảm, lưu SharedPreferences). Đọc lỗi → mặc định.
+class AiSettingsNotifier extends Notifier<AiSettings> {
+  @override
+  AiSettings build() {
+    try {
+      return AiSettingsStore(ref.read(sharedPreferencesProvider)).load();
+    } on Object {
+      return const AiSettings();
+    }
+  }
+
+  Future<void> setModel(String model) async {
+    final next = state.copyWith(model: model);
+    await AiSettingsStore(ref.read(sharedPreferencesProvider)).save(next);
+    state = next;
+  }
+}
+
+final aiSettingsProvider = NotifierProvider<AiSettingsNotifier, AiSettings>(
+  AiSettingsNotifier.new,
+);
+
+final analysisServiceProvider = Provider<AnalysisService>(
+  (ref) => AnalysisService(
+    items: ref.watch(itemRepositoryProvider),
+    photos: ref.watch(photoStoreProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    client: ref.watch(geminiClientProvider),
+    keys: ref.watch(secureKeyStoreProvider),
+    onboarding: ref.watch(onboardingRepositoryProvider),
+    processor: ref.watch(imageProcessorProvider),
+    settings: () => ref.read(aiSettingsProvider),
+  ),
 );

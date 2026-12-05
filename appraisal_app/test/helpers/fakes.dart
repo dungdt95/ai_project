@@ -102,5 +102,5 @@ class FakeAdapter implements HttpClientAdapter {
 
 GeminiClient fakeGeminiClient(FakeAdapter adapter) {
   final dio = GeminiClient.createDio()..httpClientAdapter = adapter;
-  return GeminiClient(dio);
+  return GeminiClient(dio, delay: (_) async {});
 }

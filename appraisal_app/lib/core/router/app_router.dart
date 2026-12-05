@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/providers.dart';
+import '../../features/analysis/run_screen.dart';
 import '../../features/capture/capture_screen.dart';
 import '../../features/capture/category_picker_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/item/item_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/settings/settings_screen.dart';
 import 'app_shell.dart';
 import 'placeholder_screen.dart';
 
@@ -52,11 +55,7 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.settings,
-                builder: (context, state) => const PlaceholderScreen(
-                  title: 'Cài đặt',
-                  message: 'Cài đặt API key và model sẽ có ở bước sau.',
-                  showAppBar: false,
-                ),
+                builder: (context, state) => const SettingsScreen(),
               ),
             ],
           ),
@@ -77,17 +76,13 @@ GoRouter buildRouter({
       ),
       GoRoute(
         path: '/check/:checkId/run',
-        builder: (context, state) => const PlaceholderScreen(
-          title: 'Đang phân tích',
-          message: 'Tiến trình nhận dạng và phân tích.',
-        ),
+        builder: (context, state) =>
+            RunScreen(checkId: state.pathParameters['checkId'] ?? ''),
       ),
       GoRoute(
         path: '/item/:itemId',
-        builder: (context, state) => const PlaceholderScreen(
-          title: 'Hồ sơ chi tiết',
-          message: 'Kết quả và dòng thời gian kiểm tra.',
-        ),
+        builder: (context, state) =>
+            ItemScreen(itemId: state.pathParameters['itemId'] ?? ''),
         routes: [
           GoRoute(
             path: 'chat',

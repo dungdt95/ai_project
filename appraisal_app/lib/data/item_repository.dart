@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
@@ -8,17 +8,48 @@ import '../core/utils/clock.dart';
 import '../core/utils/vi_normalize.dart';
 import '../models/check.dart';
 import '../models/check_photo.dart';
+import '../models/identify_result.dart';
 import '../models/image_quality.dart';
 import '../models/item.dart';
+import '../models/json_reader.dart';
 import 'photo_store.dart';
 
 /// Hồ sơ kèm lượt kiểm tra mới nhất và ảnh đại diện, dùng cho danh sách.
 class ItemSummary {
-  const ItemSummary({required this.item, this.latestCheck, this.coverPhoto});
+  const ItemSummary({
+    required this.item,
+    this.latestCheck,
+    this.coverPhoto,
+    this.errorMessage,
+  });
+
+  /// Dòng DB không đọc được: chỉ còn id + thông báo để người dùng xoá.
+  factory ItemSummary.broken({
+    required String itemId,
+    required String message,
+  }) => ItemSummary(
+    item: Item(
+      id: itemId,
+      title: '',
+      categoryId: '',
+      notes: '',
+      tags: const [],
+      isFavorite: false,
+      searchText: '',
+      createdAt: 0,
+      updatedAt: 0,
+    ),
+    errorMessage: message,
+  );
 
   final Item item;
   final Check? latestCheck;
   final CheckPhoto? coverPhoto;
+
+  /// Khác null = hồ sơ bị lỗi dữ liệu (xem [ItemSummary.broken]).
+  final String? errorMessage;
+
+  bool get isBroken => errorMessage != null;
 }
 
 /// Bộ lọc danh sách hồ sơ. Có `==`/`hashCode` để dùng làm khoá provider.
@@ -144,18 +175,39 @@ class ItemRepository {
     String notes = '',
     List<String> tags = const [],
   }) async {
+    final extra = await _identifyTerms(_db, itemId);
     await _db.update(
       'items',
       {
         'title': title.trim(),
         'notes': notes,
         'tags': jsonEncode(tags),
-        'search_text': foldVietnamese([title, ...tags].join(' ')),
+        'search_text': foldVietnamese([title, extra, ...tags].join(' ')),
         'updated_at': _clock.nowMs(),
       },
       where: 'id = ?',
       whereArgs: [itemId],
     );
+  }
+
+  /// Tên/khoa học/giống/hãng của lần nhận dạng mới nhất, để giữ trong `search_text`.
+  Future<String> _identifyTerms(DatabaseExecutor db, String itemId) async {
+    final rows = await db.query(
+      'checks',
+      columns: ['identify_json'],
+      where: 'item_id = ? AND identify_json IS NOT NULL',
+      whereArgs: [itemId],
+      orderBy: 'created_at DESC, rowid DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return '';
+    final raw = rows.first['identify_json'];
+    if (raw is! String) return '';
+    try {
+      return identifySearchTerms(jsonDecode(raw));
+    } on FormatException {
+      return '';
+    }
   }
 
   Future<void> setFavorite(String itemId, bool value) async {
@@ -216,12 +268,12 @@ class ItemRepository {
         return photo;
       });
     } on Object {
-      await _photos.deletePhoto(check.itemId, fileName);
+      await _tryDeleteFile(() => _photos.deletePhoto(check.itemId, fileName));
       rethrow;
     }
   }
 
-  /// Xoá ảnh: DB trước, file sau.
+  /// Xoá ảnh: DB trước, file sau. Lỗi xoá file là lỗi phụ (file mồ côi), không ném ra.
   Future<void> removePhoto(String photoId) async {
     final rows = await _db.rawQuery(
       'SELECT p.file_name AS file_name, c.item_id AS item_id, p.check_id AS check_id '
@@ -238,7 +290,7 @@ class ItemRepository {
       if (checkId is String) await _touchItemOfCheck(txn, checkId, now);
     });
     if (fileName is String && itemId is String) {
-      await _photos.deletePhoto(itemId, fileName);
+      await _tryDeleteFile(() => _photos.deletePhoto(itemId, fileName));
     }
   }
 
@@ -277,32 +329,142 @@ class ItemRepository {
     );
     final result = <ItemSummary>[];
     for (final row in rows) {
-      final item = Item.fromRow(row);
-      final checkRows = await _db.query(
-        'checks',
-        where: 'item_id = ?',
-        whereArgs: [item.id],
-        orderBy: 'created_at DESC, rowid DESC',
-        limit: 1,
-      );
-      final photoRows = await _db.rawQuery(
-        'SELECT p.* FROM check_photos p JOIN checks c ON c.id = p.check_id '
-        'WHERE c.item_id = ? ORDER BY c.created_at DESC, p.sort_order ASC LIMIT 1',
-        [item.id],
-      );
-      result.add(
-        ItemSummary(
-          item: item,
-          latestCheck: checkRows.isEmpty
-              ? null
-              : Check.fromRow(checkRows.first),
-          coverPhoto: photoRows.isEmpty
-              ? null
-              : CheckPhoto.fromRow(photoRows.first),
-        ),
-      );
+      try {
+        result.add(await _summaryOf(row));
+      } on DataFormatException catch (e) {
+        // Một dòng hỏng không được làm mất cả danh sách.
+        debugPrint('Hồ sơ lỗi dữ liệu: ${e.message}');
+        result.add(
+          ItemSummary.broken(
+            itemId: '${row['id']}',
+            message: 'Dữ liệu hồ sơ này bị hỏng và không đọc được.',
+          ),
+        );
+      }
     }
     return result;
+  }
+
+  Future<ItemSummary> _summaryOf(Map<String, Object?> row) async {
+    final item = Item.fromRow(row);
+    final checkRows = await _db.query(
+      'checks',
+      where: 'item_id = ?',
+      whereArgs: [item.id],
+      orderBy: 'created_at DESC, rowid DESC',
+      limit: 1,
+    );
+    final photoRows = await _db.rawQuery(
+      'SELECT p.* FROM check_photos p JOIN checks c ON c.id = p.check_id '
+      'WHERE c.item_id = ? ORDER BY c.created_at DESC, p.sort_order ASC LIMIT 1',
+      [item.id],
+    );
+    return ItemSummary(
+      item: item,
+      latestCheck: checkRows.isEmpty ? null : Check.fromRow(checkRows.first),
+      coverPhoto: photoRows.isEmpty
+          ? null
+          : CheckPhoto.fromRow(photoRows.first),
+    );
+  }
+
+  /// Đổi trạng thái lượt kiểm tra (analyzing/failed/draft…).
+  Future<void> setCheckState(String checkId, CheckState state) async {
+    await _db.update(
+      'checks',
+      {'state': state.name, 'updated_at': _clock.nowMs()},
+      where: 'id = ?',
+      whereArgs: [checkId],
+    );
+  }
+
+  /// Lưu kết quả nhận dạng (bước 1); trạng thái lượt kiểm tra không đổi.
+  Future<void> saveIdentify(
+    String checkId, {
+    required Map<String, Object?> identifyJson,
+    required String model,
+    required String promptVersion,
+  }) async {
+    await _db.update(
+      'checks',
+      {
+        'identify_json': jsonEncode(identifyJson),
+        'model': model,
+        'prompt_version': promptVersion,
+        'updated_at': _clock.nowMs(),
+      },
+      where: 'id = ?',
+      whereArgs: [checkId],
+    );
+  }
+
+  /// Lưu kết quả phân tích đã qua policy và cập nhật tóm tắt của hồ sơ, trong một transaction.
+  /// Tên hồ sơ chỉ được gán bằng [identifiedName] khi người dùng chưa tự đặt tên.
+  Future<void> saveAnalysis({
+    required String checkId,
+    required Map<String, Object?> identifyJson,
+    required Map<String, Object?> resultJson,
+    required List<String> policyNotes,
+    required String model,
+    required String promptVersion,
+    String? identifiedName,
+    String? statusLabel,
+    String searchTerms = '',
+  }) async {
+    final now = _clock.nowMs();
+    await _db.transaction((txn) async {
+      final n = await txn.update(
+        'checks',
+        {
+          'state': CheckState.done.name,
+          'identify_json': jsonEncode(identifyJson),
+          'result_json': jsonEncode(resultJson),
+          'policy_notes': jsonEncode(policyNotes),
+          'model': model,
+          'prompt_version': promptVersion,
+          'updated_at': now,
+        },
+        where: 'id = ?',
+        whereArgs: [checkId],
+      );
+      if (n == 0) {
+        throw StateError('Không tìm thấy lượt kiểm tra để lưu kết quả.');
+      }
+      final rows = await txn.rawQuery(
+        'SELECT i.* FROM items i JOIN checks c ON c.item_id = i.id WHERE c.id = ?',
+        [checkId],
+      );
+      if (rows.isEmpty) return;
+      final item = Item.fromRow(rows.first);
+      final name = identifiedName?.trim() ?? '';
+      final title = item.title.trim().isEmpty && name.isNotEmpty
+          ? name
+          : item.title;
+      await txn.update(
+        'items',
+        {
+          'title': title,
+          'status_label': statusLabel,
+          'latest_check_id': checkId,
+          'search_text': foldVietnamese(
+            [title, searchTerms, ...item.tags].join(' '),
+          ),
+          'updated_at': now,
+        },
+        where: 'id = ?',
+        whereArgs: [item.id],
+      );
+    });
+  }
+
+  /// Đổi danh mục của hồ sơ (sau khi AI nhận ra danh mục khác và người dùng đồng ý).
+  Future<void> changeCategory(String itemId, String categoryId) async {
+    await _db.update(
+      'items',
+      {'category_id': categoryId, 'updated_at': _clock.nowMs()},
+      where: 'id = ?',
+      whereArgs: [itemId],
+    );
   }
 
   /// Xoá hồ sơ: transaction DB (cascade check/ảnh/chat) rồi mới xoá thư mục ảnh.
@@ -310,7 +472,18 @@ class ItemRepository {
     await _db.transaction((txn) async {
       await txn.delete('items', where: 'id = ?', whereArgs: [itemId]);
     });
-    await _photos.deleteItemDir(itemId);
+    await _tryDeleteFile(() => _photos.deleteItemDir(itemId));
+  }
+
+  /// DB đã commit nên thất bại ở bước xoá file chỉ để lại file mồ côi, không làm hỏng thao tác.
+  Future<void> _tryDeleteFile(Future<void> Function() delete) async {
+    try {
+      await delete();
+    } on PhotoStoreException {
+      rethrow; // đường dẫn ngoài thư mục ảnh là dấu hiệu dữ liệu bị xáo trộn, không nuốt
+    } on Object catch (e) {
+      debugPrint('Không xoá được file ảnh (bỏ qua): $e');
+    }
   }
 
   Future<void> _touchItemOfCheck(

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/fakes.dart';
 import 'helpers/test_data.dart';
 import 'helpers/widget_fakes.dart';
 
@@ -15,6 +16,7 @@ List<Override> overrides(
   FakeOnboardingRepository? onboarding,
 }) => [
   itemRepositoryProvider.overrideWithValue(repo),
+  secureKeyStoreProvider.overrideWithValue(MemoryKeyStore()),
   categoryCatalogProvider.overrideWith((ref) async => fakeCatalog()),
   onboardingRepositoryProvider.overrideWithValue(
     onboarding ?? FakeOnboardingRepository(accepted: onboarded),
@@ -40,7 +42,7 @@ void main() {
 
     await tester.tap(find.text('Cài đặt'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('API key'), findsOneWidget);
+    expect(find.textContaining('API key'), findsWidgets);
 
     await tester.tap(find.text('Kiểm tra mới'));
     await tester.pumpAndSettle();

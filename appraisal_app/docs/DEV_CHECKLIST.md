@@ -35,15 +35,15 @@
 - [x] Xoá hồ sơ xoá cả thư mục ảnh; có xác nhận
 
 ### M2 — AI
-- [ ] `schema_builder`: chỉ chứa module đang bật — có test cho 4 danh mục + clothing bật/tắt authenticity
-- [ ] Validator: enum lạ → giá trị an toàn; thiếu summary/module bắt buộc → lỗi; photoIndex ngoài phạm vi → null — có test
-- [ ] `ResultPolicy` — có test từng luật §4.6: thiếu ảnh (1 / ≥2 ô), fail→suspicious, not_visible>50%, issue high→unhealthy, critical→urgent, triệu chứng khó thở/chảy máu→urgent, lọc cụm từ cấm (ăn được, liều…), possiblyDangerous→warning
-- [ ] Retry JSON hỏng đúng 1 lần; Huỷ hoạt động; lỗi giữ nguyên ảnh + câu trả lời
-- [ ] Giới hạn ảnh (≤3 / ≤8, ≤1600px); nhãn "Ảnh i: <ô>" gửi kèm
-- [ ] Đổi danh mục sau bước 1 có hỏi; ô đề xuất thêm vào màn chụp
-- [ ] `isAnalyzable=false` hiện lý do, không lưu kết quả
-- [ ] Banner khẩn cấp / nguy hiểm ở đầu kết quả; miễn trừ trách nhiệm đúng theo danh mục
-- [ ] Không key → dẫn sang Cài đặt; key sai / hết hạn mức / mất mạng → thông báo đúng
+- [x] `schema_builder`: chỉ chứa module đang bật — có test cho 4 danh mục + clothing bật/tắt authenticity
+- [x] Validator: enum lạ → giá trị an toàn; thiếu summary/module bắt buộc → lỗi; photoIndex ngoài phạm vi → null — có test
+- [x] `ResultPolicy` — có test từng luật §4.6: thiếu ảnh (1 / ≥2 ô), fail→suspicious, not_visible>50%, issue high→unhealthy, critical→urgent, triệu chứng khó thở/chảy máu→urgent, lọc cụm từ cấm (ăn được, liều…), possiblyDangerous→warning
+- [x] Retry JSON hỏng đúng 1 lần; Huỷ hoạt động; lỗi giữ nguyên ảnh + câu trả lời
+- [x] Giới hạn ảnh (≤3 / ≤8, ≤1600px); nhãn "Ảnh i: <ô>" gửi kèm
+- [x] Đổi danh mục sau bước 1 có hỏi; ô đề xuất thêm vào màn chụp
+- [x] `isAnalyzable=false` hiện lý do, không lưu kết quả
+- [x] Banner khẩn cấp / nguy hiểm ở đầu kết quả; miễn trừ trách nhiệm đúng theo danh mục
+- [x] Không key → dẫn sang Cài đặt; key sai / hết hạn mức / mất mạng → thông báo đúng
 
 ### M3 — Theo dõi & P1
 - [ ] Kiểm tra lại: câu trả lời lần trước làm mặc định; bỏ qua bước 1 nếu cùng danh mục

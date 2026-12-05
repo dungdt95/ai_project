@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import '../../models/image_quality.dart';
+import 'image_resize.dart';
 
 /// Ngưỡng cảnh báo chất lượng ảnh (PLAN §3.4), hiệu chỉnh bằng ảnh sinh trong test.
 class QualityThresholds {
@@ -29,19 +30,19 @@ class QualityThresholds {
 /// Đo chất lượng ảnh đã giải mã (đồng bộ, thuần Dart).
 ImageQuality assessDecodedImage(img.Image image) {
   final shortSide = image.width < image.height ? image.width : image.height;
-  final longSide = image.width > image.height ? image.width : image.height;
-  final small = longSide > QualityThresholds.analysisSize
-      ? img.copyResize(
+  final size = fitWithin(
+    image.width,
+    image.height,
+    QualityThresholds.analysisSize,
+  );
+  final small = size.width == image.width && size.height == image.height
+      ? image
+      : img.copyResize(
           image,
-          width: image.width >= image.height
-              ? QualityThresholds.analysisSize
-              : null,
-          height: image.height > image.width
-              ? QualityThresholds.analysisSize
-              : null,
+          width: size.width,
+          height: size.height,
           interpolation: img.Interpolation.average,
-        )
-      : image;
+        );
 
   final w = small.width;
   final h = small.height;
@@ -108,7 +109,13 @@ Future<ImageQuality> assessImageQuality(Uint8List bytes) =>
 
 /// Bản đồng bộ để chạy bên trong isolate hoặc trong test.
 ImageQuality assessImageBytesSync(Uint8List bytes) {
-  final decoded = img.decodeImage(bytes);
+  img.Image? decoded;
+  try {
+    decoded = img.decodeImage(bytes);
+  } on Object {
+    // Bộ giải mã ném ImageException/RangeError… với file hỏng.
+    decoded = null;
+  }
   if (decoded == null) {
     throw const FormatException('Không đọc được ảnh để kiểm tra chất lượng.');
   }

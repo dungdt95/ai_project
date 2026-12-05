@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_router.dart';
 import '../../data/providers.dart';
+import '../shared/app_notes.dart';
 
 /// Màn giới thiệu 1 trang: app làm gì, giới hạn của kết quả, ảnh gửi lên Gemini.
 class OnboardingScreen extends ConsumerWidget {
@@ -49,23 +50,8 @@ class OnboardingScreen extends ConsumerWidget {
                       style: theme.textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 24),
-                    const _Point(
-                      icon: Icons.info_outline,
-                      text:
-                          'Kết quả chỉ để tham khảo, không thay thế bác sĩ thú y, '
-                          'chuyên gia hay thẩm định viên.',
-                    ),
-                    const _Point(
-                      icon: Icons.cloud_upload_outlined,
-                      text:
-                          'Khi bạn bấm phân tích, ảnh và câu trả lời được gửi tới '
-                          'Google Gemini bằng API key của bạn. Ảnh gửi đi đã bỏ '
-                          'thông tin vị trí.',
-                    ),
-                    const _Point(
-                      icon: Icons.lock_outline,
-                      text: 'Hồ sơ và ảnh lưu trên máy bạn. Xem và xoá chúng bất cứ lúc nào.',
-                    ),
+                    for (final n in appNotes)
+                      _Point(icon: n.icon, text: n.text),
                   ],
                 ),
               ),

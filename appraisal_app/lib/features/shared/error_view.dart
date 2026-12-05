@@ -14,16 +14,24 @@ String friendlyError(
 
 /// Trạng thái lỗi có nút "Thử lại".
 class ErrorView extends StatelessWidget {
-  const ErrorView({super.key, required this.message, this.onRetry});
+  const ErrorView({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.extra = const [],
+  });
 
   final String message;
   final VoidCallback? onRetry;
+
+  /// Thêm nút/ghi chú dưới nút Thử lại.
+  final List<Widget> extra;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -39,6 +47,7 @@ class ErrorView extends StatelessWidget {
                 label: const Text('Thử lại'),
               ),
             ],
+            for (final w in extra) ...[const SizedBox(height: 12), w],
           ],
         ),
       ),

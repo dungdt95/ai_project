@@ -104,8 +104,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     if (ok != true || !mounted) return;
     await _guard(() async {
-      await ref.read(itemRepositoryProvider).deleteItem(s.item.id);
-      ref.invalidate(itemListProvider);
+      try {
+        await ref.read(itemRepositoryProvider).deleteItem(s.item.id);
+      } finally {
+        // DB có thể đã xoá dù bước sau lỗi: luôn tải lại để không hiện hồ sơ ma.
+        ref.invalidate(itemListProvider);
+      }
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('Đã xoá hồ sơ.')));
@@ -222,6 +226,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   itemCount: list.length,
                   itemBuilder: (context, i) {
                     final s = list[i];
+                    if (s.isBroken) {
+                      return BrokenItemCard(
+                        key: Key('item_${s.item.id}'),
+                        message: s.errorMessage ?? '',
+                        onDelete: () =>
+                            _confirmDelete(s, 'Hồ sơ bị lỗi dữ liệu'),
+                      );
+                    }
                     final cat = catalog?.byId(s.item.categoryId);
                     final title = itemDisplayTitle(s, cat?.name);
                     return ItemCard(

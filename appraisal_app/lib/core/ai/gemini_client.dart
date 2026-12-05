@@ -18,6 +18,11 @@ class AiException implements Exception {
   String toString() => message;
 }
 
+/// Người dùng bấm Huỷ khi đang chờ AI.
+class AiCancelledException extends AiException {
+  const AiCancelledException() : super('Đã huỷ.');
+}
+
 /// Không có API key: UI dùng loại này để hiện hướng dẫn nhập key.
 class MissingApiKeyException extends AiException {
   const MissingApiKeyException()
@@ -44,6 +49,7 @@ AiException friendlyAiError(Object error) {
     return const AiException('AI phản hồi quá chậm. Hãy thử lại sau.');
   }
   if (error is DioException) {
+    if (CancelToken.isCancel(error)) return const AiCancelledException();
     final code = error.response?.statusCode;
     if (code == 400 || code == 401 || code == 403) {
       return AiException(
@@ -99,19 +105,27 @@ class AiImage {
 /// REST client Gemini qua Dio. API key gửi bằng header `x-goog-api-key`,
 /// KHÔNG đặt trong URL/query và không bao giờ được log.
 class GeminiClient {
-  GeminiClient(this._dio);
+  /// [retryDelay] là khoảng chờ trước lần thử lại duy nhất khi gặp 503;
+  /// [delay] cho phép test thay bằng bản không chờ thật.
+  GeminiClient(
+    this._dio, {
+    this.retryDelay = const Duration(seconds: 3),
+    Future<void> Function(Duration)? delay,
+  }) : _delay = delay ?? Future<void>.delayed;
 
   static const String baseUrl = 'https://generativelanguage.googleapis.com';
   static const String keyHeader = 'x-goog-api-key';
   static final RegExp _modelPattern = RegExp(r'^[A-Za-z0-9._-]+$');
 
   final Dio _dio;
+  final Duration retryDelay;
+  final Future<void> Function(Duration) _delay;
 
   static Dio createDio() => Dio(
     BaseOptions(
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 20),
-      receiveTimeout: const Duration(seconds: 90),
+      receiveTimeout: const Duration(seconds: 180),
       sendTimeout: const Duration(seconds: 90),
     ),
   );
@@ -126,6 +140,7 @@ class GeminiClient {
     String? systemInstruction,
     List<AiImage> images = const [],
     double temperature = 0.2,
+    CancelToken? cancelToken,
   }) async {
     final body = _body(
       prompt: prompt,
@@ -140,7 +155,7 @@ class GeminiClient {
     const attempts = 2; // lần đầu + đúng 1 lần thử lại
     for (var i = 0; i < attempts; i++) {
       try {
-        final text = await _generate(apiKey, model, body);
+        final text = await _generate(apiKey, model, body, cancelToken);
         return parse(decodeAiJson(text));
       } on FormatException {
         // thử lại
@@ -241,29 +256,41 @@ class GeminiClient {
   Future<String> _generate(
     String apiKey,
     String model,
-    Map<String, Object?> body,
-  ) async {
+    Map<String, Object?> body, [
+    CancelToken? cancelToken,
+  ]) async {
     _requireKey(apiKey);
     final id = model.trim();
     if (!_modelPattern.hasMatch(id)) {
       throw const AiException('Tên model AI không hợp lệ. Hãy chọn lại model.');
     }
-    try {
-      final res = await _dio.post<Object?>(
-        '/v1beta/models/$id:generateContent',
-        data: body,
-        options: Options(
-          headers: {keyHeader: apiKey.trim()},
-          contentType: Headers.jsonContentType,
-        ),
-      );
-      return _extractText(res.data);
-    } on DioException catch (e) {
-      throw friendlyAiError(e);
-    } on SocketException catch (e) {
-      throw friendlyAiError(e);
-    } on TimeoutException catch (e) {
-      throw friendlyAiError(e);
+    // 503 (máy chủ bận) thử lại đúng 1 lần; độc lập với retry JSON hỏng ở generateStructured.
+    for (var attempt = 0; ; attempt++) {
+      try {
+        final res = await _dio.post<Object?>(
+          '/v1beta/models/$id:generateContent',
+          data: body,
+          cancelToken: cancelToken,
+          options: Options(
+            headers: {keyHeader: apiKey.trim()},
+            contentType: Headers.jsonContentType,
+          ),
+        );
+        return _extractText(res.data);
+      } on DioException catch (e) {
+        if (attempt == 0 && e.response?.statusCode == 503) {
+          await _delay(retryDelay);
+          if (cancelToken?.isCancelled ?? false) {
+            throw const AiCancelledException();
+          }
+          continue;
+        }
+        throw friendlyAiError(e);
+      } on SocketException catch (e) {
+        throw friendlyAiError(e);
+      } on TimeoutException catch (e) {
+        throw friendlyAiError(e);
+      }
     }
   }
 

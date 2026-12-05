@@ -41,3 +41,8 @@ $env:GEMINI_API_KEY = "<key>"; dart run tool/spike_gemini.dart cay.jpg thu_cung.
 2. Mỗi object module khai báo `required` các trường chính; validator: mảng thiếu → `[]`.
 3. 503 → tự thử lại 1 lần sau ~3s (tách biệt với retry JSON hỏng); 429 → không tự thử lại, báo người dùng.
 4. Ước giá (M3): thử grounding trước; 429/không hỗ trợ → dự phòng gọi không có tool, hiển thị nhãn "AI ước lượng, không có nguồn tham khảo".
+
+## Live test M2 (2026-12-05, `flutter test test_live`)
+- `gemini-4-hydrogen`: cây pass; động vật quá 180s không phản hồi, áo 503 sau khi đã retry → model đang quá tải.
+- `gemini-3.8-flash`: **3/3 pass** (2 phút 21 giây). Động vật + "Khó thở" → urgency urgent, khuyên đi thú y, không có thuốc/liều. Áo chỉ 1 ảnh → authenticity inconclusive, policy hạ tin cậy ≤ 40 vì thiếu 2 ô bắt buộc. Cây → cảnh báo độc với chó mèo.
+- Đã nâng `receiveTimeout` của GeminiClient từ 90s lên 180s.
