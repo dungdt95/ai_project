@@ -4,6 +4,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../features/library/domain/song.dart';
+import 'playback_speed.dart';
 import 'queue_ops.dart';
 
 class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
@@ -15,6 +16,24 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   /// Lỗi phát nhạc dạng câu tiếng Việt để UI hiện SnackBar.
   Stream<String> get errorStream => _errors.stream;
+
+  // Handler không biết Hive/Riverpod: nút Yêu thích trên thông báo chỉ phát sự kiện ra
+  // đây, PlayerNotifier xử lý rồi đẩy trạng thái tim ngược lại bằng [setFavoriteState].
+  final _notificationActions = StreamController<String>.broadcast();
+  bool _favorite = false;
+
+  static const favoriteAction = 'toggleFavorite';
+  static const shuffleAction = 'toggleShuffle';
+
+  /// Sự kiện từ nút tuỳ biến trên thông báo cần app xử lý (hiện chỉ [favoriteAction]).
+  Stream<String> get notificationActionStream => _notificationActions.stream;
+
+  /// Cập nhật tim trên thông báo theo bài đang phát; vẽ lại nút khi đổi.
+  void setFavoriteState(bool favorite) {
+    if (_favorite == favorite) return;
+    _favorite = favorite;
+    _publishControls();
+  }
 
   void reportError(Object e) {
     debugPrint('Lỗi phát nhạc: $e');
@@ -194,7 +213,29 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
     final enabled = shuffleMode == AudioServiceShuffleMode.all;
     await _player.setShuffleModeEnabled(enabled);
-    playbackState.add(playbackState.value.copyWith(shuffleMode: shuffleMode));
+    playbackState.add(playbackState.value.copyWith(
+      shuffleMode: shuffleMode,
+      controls: _controls(),
+    ));
+  }
+
+  @override
+  Future<void> setSpeed(double speed) async {
+    final s = clampSpeed(speed);
+    await _player.setSpeed(s);
+    playbackState.add(playbackState.value.copyWith(speed: s));
+  }
+
+  @override
+  Future<dynamic> customAction(String name, [Map<String, dynamic>? extras]) async {
+    switch (name) {
+      case favoriteAction:
+        _notificationActions.add(favoriteAction);
+      case shuffleAction:
+        await setShuffleMode(_player.shuffleModeEnabled
+            ? AudioServiceShuffleMode.none
+            : AudioServiceShuffleMode.all);
+    }
   }
 
   @override
@@ -220,20 +261,41 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Stream<void> get completedStream =>
       _player.processingStateStream.where((s) => s == ProcessingState.completed);
 
+  static final _favoriteControl = MediaControl.custom(
+      androidIcon: 'drawable/ic_favorite', label: 'Bỏ yêu thích', name: favoriteAction);
+  static final _notFavoriteControl = MediaControl.custom(
+      androidIcon: 'drawable/ic_favorite_border', label: 'Yêu thích', name: favoriteAction);
+  static final _shuffleOnControl = MediaControl.custom(
+      androidIcon: 'drawable/ic_shuffle_on', label: 'Tắt xáo trộn', name: shuffleAction);
+  static final _shuffleOffControl = MediaControl.custom(
+      androidIcon: 'drawable/ic_shuffle', label: 'Xáo trộn', name: shuffleAction);
+
+  // Yêu thích | Trước | Phát/Tạm dừng | Sau | Xáo trộn; chế độ thu gọn giữ 3 nút giữa.
+  List<MediaControl> _controls() => [
+        _favorite ? _favoriteControl : _notFavoriteControl,
+        MediaControl.skipToPrevious,
+        _player.playing ? MediaControl.pause : MediaControl.play,
+        MediaControl.skipToNext,
+        _player.shuffleModeEnabled ? _shuffleOnControl : _shuffleOffControl,
+      ];
+
+  void _publishControls() =>
+      playbackState.add(playbackState.value.copyWith(controls: _controls()));
+
   void _broadcastState(PlaybackEvent event) {
     final isPlaying = _player.playing;
     playbackState.add(playbackState.value.copyWith(
-      controls: [
-        MediaControl.skipToPrevious,
-        isPlaying ? MediaControl.pause : MediaControl.play,
-        MediaControl.skipToNext,
-      ],
+      controls: _controls(),
+      // Tua ±10s (khoảng cách đặt ở AudioServiceConfig) cho tai nghe/màn hình khoá;
+      // thông báo chỉ đủ chỗ cho 5 nút.
       systemActions: const {
         MediaAction.seek,
         MediaAction.seekForward,
         MediaAction.seekBackward,
+        MediaAction.fastForward,
+        MediaAction.rewind,
       },
-      androidCompactActionIndices: const [0, 1, 2],
+      androidCompactActionIndices: const [1, 2, 3],
       processingState: switch (_player.processingState) {
         ProcessingState.idle      => AudioProcessingState.idle,
         ProcessingState.loading   => AudioProcessingState.loading,

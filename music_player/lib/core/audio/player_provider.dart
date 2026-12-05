@@ -8,6 +8,7 @@ import '../../features/library/domain/playlist.dart';
 import '../../features/library/domain/song.dart';
 import '../../core/database/hive_boxes.dart';
 import 'audio_handler.dart';
+import 'playback_speed.dart';
 import 'play_count_tracker.dart';
 import 'playback_resume.dart';
 import 'queue_ops.dart';
@@ -223,6 +224,7 @@ class PlayerState {
     this.duration = Duration.zero,
     this.shuffle = false,
     this.repeatMode = AudioServiceRepeatMode.none,
+    this.speed = 1.0,
   });
 
   final Song? currentSong;
@@ -232,6 +234,7 @@ class PlayerState {
   final Duration duration;
   final bool shuffle;
   final AudioServiceRepeatMode repeatMode;
+  final double speed;
 
   PlayerState copyWith({
     Song? currentSong,
@@ -241,6 +244,7 @@ class PlayerState {
     Duration? duration,
     bool? shuffle,
     AudioServiceRepeatMode? repeatMode,
+    double? speed,
     bool clearCurrentSong = false,
   }) => PlayerState(
     currentSong: clearCurrentSong ? null : (currentSong ?? this.currentSong),
@@ -250,6 +254,7 @@ class PlayerState {
     duration: duration ?? this.duration,
     shuffle: shuffle ?? this.shuffle,
     repeatMode: repeatMode ?? this.repeatMode,
+    speed: speed ?? this.speed,
   );
 }
 
@@ -281,6 +286,10 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     this.onPlayCounted,
     this.loadSnapshot,
     this.saveSnapshot,
+    this.loadSpeed,
+    this.saveSpeed,
+    this.isFavorite,
+    this.onToggleFavorite,
     this.fileExists = _fileExists,
   }) : super(const PlayerState()) {
     _tracker = PlayCountTracker(onCounted: (id) => onPlayCounted?.call(id));
@@ -290,6 +299,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       _handler.durationStream.listen(_onDuration),
       // Chỉ đưa vào tracker, không đụng state: vị trí đổi nhiều lần/giây.
       _handler.positionStream.listen(_tracker.onPosition),
+      _handler.notificationActionStream.listen(_onNotificationAction),
     ]);
     // Lưu vị trí định kỳ khi đang phát; không ghi theo từng tick.
     _saveTimer = Timer.periodic(const Duration(seconds: 10), (_) {
@@ -305,6 +315,12 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   final void Function(String songId)? onPlayCounted;
   final PlaybackSnapshot? Function()? loadSnapshot;
   final void Function(PlaybackSnapshot snapshot)? saveSnapshot;
+  final double? Function()? loadSpeed;
+  final void Function(double speed)? saveSpeed;
+  /// Tra trạng thái yêu thích của bài (từ thư viện) để vẽ nút tim trên thông báo.
+  final bool Function(String songId)? isFavorite;
+  /// Đảo yêu thích của bài; gọi khi người dùng bấm tim trên thông báo.
+  final void Function(String songId)? onToggleFavorite;
   final Future<bool> Function(String path) fileExists;
   final _subs = <StreamSubscription<dynamic>>[];
   late final PlayCountTracker _tracker;
@@ -344,12 +360,26 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       isPlaying: s.playing,
       shuffle: shuffle,
       repeatMode: s.repeatMode,
+      speed: s.speed,
     );
     if ((wasPlaying && !s.playing) || modeChanged) _persist();
   }
 
   // Dùng currentIndex của just_audio (chỉ số trong danh sách gốc, đúng cả khi shuffle)
   // thay vì suy từ mediaItem để không lệch lúc vừa setQueue.
+  void _onNotificationAction(String action) {
+    if (action != MusicAudioHandler.favoriteAction) return;
+    final id = state.currentSong?.id;
+    if (id != null) onToggleFavorite?.call(id);
+  }
+
+  /// Đẩy trạng thái tim của bài hiện tại sang handler (nút trên thông báo). Gọi khi đổi
+  /// bài và khi thư viện đổi (yêu thích bật/tắt từ bất kỳ đâu).
+  void syncFavorite() {
+    final id = state.currentSong?.id;
+    _handler.setFavoriteState(id != null && (isFavorite?.call(id) ?? false));
+  }
+
   void _onIndex(int? idx) {
     // Đang thay nguồn của một bài trong hàng đợi: chỉ số trung gian không đáng tin.
     if (_relocating) return;
@@ -358,6 +388,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     final song = state.queue[idx];
     state = state.copyWith(currentIndex: idx, currentSong: song);
     _tracker.onSongChanged(song.id, duration: Duration(milliseconds: song.durationMs));
+    syncFavorite();
     if (changed) _persist(position: Duration.zero);
   }
 
@@ -394,6 +425,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     // await ở đây sẽ treo người gọi (UI không mở được NowPlaying). Lỗi khi phát
     // được handler bắt và đẩy qua errorStream.
     unawaited(_handler.play());
+    syncFavorite();
     _persist(position: Duration.zero);
     return PlayResult(skipped: r.skipped);
   }
@@ -402,6 +434,9 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   /// khi thư viện đã nạp.
   Future<void> restore(List<Song> library) async {
     try {
+      // Áp lại tốc độ đã lưu trước, kể cả khi chưa có snapshot hàng đợi.
+      final savedSpeed = loadSpeed?.call();
+      if (savedSpeed != null) await _handler.setSpeed(clampSpeed(savedSpeed));
       final snap = loadSnapshot?.call();
       // Người dùng đã bấm phát trước khi restore xong thì giữ nguyên.
       if (snap == null || state.queue.isNotEmpty) return;
@@ -422,6 +457,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       await _handler.setRepeatMode(AudioServiceRepeatMode.values.firstWhere(
           (m) => m.name == snap.repeat,
           orElse: () => AudioServiceRepeatMode.none));
+      syncFavorite();
     } catch (e) {
       debugPrint('Không khôi phục được lần phát trước: $e');
     } finally {
@@ -560,6 +596,22 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   Future<void> seek(Duration pos) => _handler.seek(pos);
   Future<void> skipToIndex(int index) => _handler.skipToQueueItem(index);
 
+  /// Đổi tốc độ phát (0.5–2.0) và lưu lại để áp khi mở app lần sau.
+  Future<void> setSpeed(double speed) async {
+    final s = clampSpeed(speed);
+    await _handler.setSpeed(s);
+    saveSpeed?.call(s);
+  }
+
+  /// Tua tương đối [offset] (âm = lùi), giới hạn trong [0, độ dài bài].
+  Future<void> seekBy(Duration offset) {
+    var target = _handler.position + offset;
+    if (target < Duration.zero) target = Duration.zero;
+    final dur = _handler.duration;
+    if (dur != null && target > dur) target = dur;
+    return _handler.seek(target);
+  }
+
   Future<void> toggleShuffle() =>
       _handler.setShuffleMode(state.shuffle
           ? AudioServiceShuffleMode.none
@@ -576,7 +628,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
 }
 
 final playerProvider = StateNotifierProvider<PlayerNotifier, PlayerState>((ref) {
-  return PlayerNotifier(
+  final notifier = PlayerNotifier(
     ref.read(audioHandlerProvider),
     onDurationResolved: (song, dur) => ref
         .read(libraryProvider.notifier)
@@ -584,7 +636,16 @@ final playerProvider = StateNotifierProvider<PlayerNotifier, PlayerState>((ref) 
     onPlayCounted: (id) => ref.read(libraryProvider.notifier).recordPlay(id),
     loadSnapshot: () => PlaybackSnapshot.fromMap(HiveBoxes.settings.get(HiveBoxes.keyPlayback)),
     saveSnapshot: (snap) => HiveBoxes.settings.put(HiveBoxes.keyPlayback, snap.toMap()),
+    loadSpeed: () => (HiveBoxes.settings.get(HiveBoxes.keyPlaybackSpeed) as num?)?.toDouble(),
+    saveSpeed: (v) => HiveBoxes.settings.put(HiveBoxes.keyPlaybackSpeed, v),
+    isFavorite: (id) => ref
+        .read(libraryProvider)
+        .any((s) => s.id == id && s.isFavorite),
+    onToggleFavorite: (id) => ref.read(libraryProvider.notifier).toggleFavorite(id),
   );
+  // Yêu thích đổi từ bất kỳ đâu (NowPlaying, menu, thông báo) thì cập nhật tim trên thông báo.
+  ref.listen(libraryProvider, (_, __) => notifier.syncFavorite());
+  return notifier;
 });
 
 /// Vị trí phát tách riêng: đổi nhiều lần/giây nên chỉ widget cần mới watch.

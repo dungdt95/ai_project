@@ -3,6 +3,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:palette_generator/palette_generator.dart';
+import '../../../core/audio/playback_speed.dart';
 import '../../../core/audio/player_provider.dart';
 import '../../lyrics/presentation/lyrics_view.dart';
 import 'sleep_timer_button.dart';
@@ -385,6 +386,38 @@ class _Controls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final n = ref.read(playerProvider.notifier);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _mainRow(n),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            IconButton(
+              tooltip: 'Lùi 10 giây',
+              icon: const Icon(Icons.replay_10, color: Colors.white70, size: 30),
+              onPressed: () => n.seekBy(const Duration(seconds: -10)),
+            ),
+            TextButton(
+              onPressed: () => _showSpeedSheet(context, ref),
+              child: Text(speedLabel(state.speed),
+                  style: TextStyle(
+                      color: state.speed == 1.0 ? Colors.white70 : const Color(0xFF1DB954),
+                      fontWeight: FontWeight.bold)),
+            ),
+            IconButton(
+              tooltip: 'Tiến 10 giây',
+              icon: const Icon(Icons.forward_10, color: Colors.white70, size: 30),
+              onPressed: () => n.seekBy(const Duration(seconds: 10)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _mainRow(PlayerNotifier n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -425,6 +458,44 @@ class _Controls extends ConsumerWidget {
       ],
     );
   }
+}
+
+void _showSpeedSheet(BuildContext context, WidgetRef ref) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFF282828),
+    builder: (ctx) => Consumer(
+      builder: (ctx, ref, _) {
+        final current = ref.watch(playerProvider.select((s) => s.speed));
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('Tốc độ phát',
+                    style: TextStyle(
+                        color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              ),
+              for (final v in playbackSpeeds)
+                ListTile(
+                  title: Text(v == 1.0 ? '1.0x (bình thường)' : speedLabel(v),
+                      style: TextStyle(
+                          color: v == current ? const Color(0xFF1DB954) : Colors.white)),
+                  trailing: v == current
+                      ? const Icon(Icons.check, color: Color(0xFF1DB954))
+                      : null,
+                  onTap: () {
+                    ref.read(playerProvider.notifier).setSpeed(v);
+                    Navigator.of(ctx).pop();
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }
 
 class _ArtPlaceholder extends StatelessWidget {

@@ -1,13 +1,16 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audio/player_provider.dart';
 import '../../../core/storage/app_dirs.dart';
 import '../data/local_music_repo.dart';
 import '../domain/song.dart';
+import '../domain/song_groups.dart';
 import '../../player/presentation/now_playing_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import 'missing_songs.dart';
 import 'playlist/playlist_screen.dart';
+import 'song_group_screen.dart';
 import 'widgets/play_feedback.dart';
 import 'widgets/song_tile.dart';
 
@@ -27,11 +30,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   String _search = '';
   final _searchCtrl = TextEditingController();
   late TabController _tabCtrl;
+  // Cache chuỗi đã fold theo id để gõ phím không fold lại cả thư viện; xoá khi thư viện đổi.
+  final _foldCache = <String, String>{};
+  List<Song>? _foldCacheFor;
+  // Nhóm Nghệ sĩ/Album chỉ tính lại khi thư viện đổi (không theo phím gõ/đổi bài).
+  List<SongGroup> _artistGroups = const [];
+  List<SongGroup> _albumGroups = const [];
 
   @override
   void initState() {
     super.initState();
-    _tabCtrl = TabController(length: 2, vsync: this);
+    _tabCtrl = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -120,14 +129,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   Widget build(BuildContext context) {
     final allSongs = ref.watch(libraryProvider);
     final sortMode = ref.read(libraryProvider.notifier).sortMode;
-    final q = _search.toLowerCase();
-    final songs = q.isEmpty
-        ? allSongs
-        : allSongs
-            .where((s) =>
-                s.title.toLowerCase().contains(q) ||
-                s.artist.toLowerCase().contains(q))
-            .toList();
+    if (!identical(_foldCacheFor, allSongs)) {
+      _foldCache.clear();
+      _foldCacheFor = allSongs;
+      _artistGroups = groupByArtist(allSongs);
+      _albumGroups = groupByAlbum(allSongs);
+    }
+    final songs = filterSongs(allSongs, _search, _foldCache);
+    final artists = filterGroups(_artistGroups, _search);
+    final albums = filterGroups(_albumGroups, _search);
     // Chỉ rebuild khi đổi bài/trạng thái phát, không theo vị trí.
     final playingId =
         ref.watch(playerProvider.select((s) => s.isPlaying ? s.currentSong?.id : null));
@@ -140,7 +150,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           indicatorColor: const Color(0xFF1DB954),
           labelColor: const Color(0xFF1DB954),
           unselectedLabelColor: Colors.white54,
-          tabs: const [Tab(text: 'Bài hát'), Tab(text: 'Playlist')],
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: const [
+            Tab(text: 'Bài hát'),
+            Tab(text: 'Nghệ sĩ'),
+            Tab(text: 'Album'),
+            Tab(text: 'Playlist'),
+          ],
         ),
         actions: [
           // Sort menu
@@ -184,10 +201,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       body: Column(
         children: [
           if (_scanProgress != null) _ScanProgressBar(progress: _scanProgress!),
-          // Search bar (only on songs tab)
+          // Ô tìm kiếm cho tab Bài hát/Nghệ sĩ/Album (không có ở Playlist)
           AnimatedBuilder(
             animation: _tabCtrl,
-            builder: (_, __) => _tabCtrl.index == 0
+            builder: (_, __) => _tabCtrl.index < 3
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                     child: TextField(
@@ -195,7 +212,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                       onChanged: (v) => setState(() => _search = v),
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        hintText: 'Tìm bài hát, nghệ sĩ...',
+                        hintText: switch (_tabCtrl.index) {
+                          1 => 'Tìm nghệ sĩ...',
+                          2 => 'Tìm album...',
+                          _ => 'Tìm bài hát, nghệ sĩ, album...',
+                        },
                         hintStyle: const TextStyle(color: Colors.white38),
                         prefixIcon: const Icon(Icons.search, color: Colors.white38),
                         suffixIcon: _search.isNotEmpty
@@ -236,6 +257,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                         ),
                       ),
 
+                // ── Artists tab ────────────────────────────────────────────
+                _GroupList(
+                    groups: artists,
+                    byArtist: true,
+                    icon: Icons.person,
+                    empty: _search.isEmpty ? 'Chưa có nghệ sĩ nào' : 'Không tìm thấy nghệ sĩ'),
+
+                // ── Albums tab ─────────────────────────────────────────────
+                _GroupList(
+                    groups: albums,
+                    byArtist: false,
+                    icon: Icons.album,
+                    empty: _search.isEmpty ? 'Chưa có album nào' : 'Không tìm thấy album'),
+
                 // ── Playlist tab ───────────────────────────────────────────
                 const SingleChildScrollView(child: PlaylistScreen()),
               ],
@@ -256,6 +291,59 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           Text(label, style: const TextStyle(color: Colors.white)),
         ]),
       );
+}
+
+class _GroupList extends StatelessWidget {
+  const _GroupList({
+    required this.groups,
+    required this.byArtist,
+    required this.icon,
+    required this.empty,
+  });
+  final List<SongGroup> groups;
+  final bool byArtist;
+  final IconData icon;
+  final String empty;
+
+  @override
+  Widget build(BuildContext context) {
+    if (groups.isEmpty) {
+      return Center(child: Text(empty, style: const TextStyle(color: Colors.white38)));
+    }
+    return ListView.builder(
+      itemCount: groups.length,
+      itemBuilder: (ctx, i) {
+        final g = groups[i];
+        return ListTile(
+          leading: ClipRRect(
+            borderRadius: BorderRadius.circular(byArtist ? 24 : 6),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: g.artworkPath == null
+                  ? Container(
+                      color: const Color(0xFF282828),
+                      child: Icon(icon, color: Colors.white38))
+                  : Image.file(File(g.artworkPath!),
+                      fit: BoxFit.cover,
+                      cacheWidth: 120,
+                      errorBuilder: (_, __, ___) => Container(
+                          color: const Color(0xFF282828),
+                          child: Icon(icon, color: Colors.white38))),
+            ),
+          ),
+          title: Text(g.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white)),
+          subtitle: Text('${g.songs.length} bài',
+              style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          onTap: () => Navigator.of(ctx).push(MaterialPageRoute(
+              builder: (_) => SongGroupScreen(group: g, byArtist: byArtist))),
+        );
+      },
+    );
+  }
 }
 
 class _ScanProgressBar extends StatelessWidget {
