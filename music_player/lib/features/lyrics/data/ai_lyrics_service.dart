@@ -5,6 +5,7 @@ import '../../../core/ai/gemini_client.dart';
 import '../../library/domain/song.dart';
 import '../domain/lrc_parser.dart';
 import '../domain/lyrics_data.dart';
+import '../domain/lyrics_proofread_guard.dart';
 import 'audio_chunker.dart';
 import 'lyrics_repo.dart';
 
@@ -141,12 +142,21 @@ String _fmtMmSs(int ms) {
   return '$m:$s';
 }
 
-String _fmtMmSsDec(int ms) {
-  final safe = ms < 0 ? 0 : ms;
-  final m = (safe ~/ 60000).toString().padLeft(2, '0');
-  final s = ((safe % 60000) ~/ 1000).toString().padLeft(2, '0');
-  final d = ((safe % 1000) ~/ 100).toString();
-  return '$m:$s.$d';
+/// Kết quả sửa chính tả (chưa lưu) kèm thống kê để xem trước.
+class ProofreadResult {
+  const ProofreadResult({
+    required this.entry,
+    required this.changedLines,
+    required this.protectedWords,
+    required this.revertedLines,
+    required this.changes,
+  });
+
+  final LyricsEntry entry;
+  final int changedLines;
+  final int protectedWords;
+  final int revertedLines;
+  final List<(String before, String after)> changes;
 }
 
 /// Dùng Gemini Audio nghe trực tiếp file nhạc để tạo `.lrc` Karaoke.
@@ -182,10 +192,11 @@ class AiLyricsService {
     }
   }
 
-  /// Sửa lỗi chính tả tiếng Việt cho lời Karaoke hiện tại bằng cách đối chiếu với
-  /// [referenceLyrics] (bản LRC người dùng đã chọn từ LRCLIB),
-  /// GIỮ NGUYÊN 100% mốc thời gian `[mm:ss.xx]` đã căn.
-  Future<LyricsEntry> proofreadLyricsWithLrcLib({
+  /// Sửa chính tả lời hiện tại (bản AI nghe) bằng [referenceLyrics] (LRCLIB).
+  /// Bản nghe là nguồn sự thật về nội dung; bản LRCLIB chỉ là từ điển chính tả.
+  /// AI chỉ trả chữ theo chỉ số dòng; mốc thời gian/số dòng do code giữ và có lưới an toàn
+  /// đại từ (xem [mergeProofread]). Không lưu gì: trả kết quả để UI cho xem trước.
+  Future<ProofreadResult> proofreadLyricsWithLrcLib({
     required AiSettings settings,
     required Song song,
     required LyricsEntry currentEntry,
@@ -205,51 +216,45 @@ class AiLyricsService {
       throw const AiException('Chưa có câu hát nào để sửa chính tả.');
     }
 
-    onStage?.call('AI đang ghép chữ chuẩn từ bản LRC vào mốc thời gian...');
-    final currentPayload = parsed.lines
-        .map((l) => l.time != null
-            ? '{"time":"${_fmtMmSsDec(l.time!.inMilliseconds)}","text":${jsonEncode(l.text)}}'
-            : '{"text":${jsonEncode(l.text)}}')
-        .join(',\n');
+    onStage?.call('AI đang sửa chính tả theo bản LRC...');
+    final payload = jsonEncode([
+      for (var i = 0; i < parsed.lines.length; i++)
+        {'i': i, 'text': parsed.lines[i].text},
+    ]);
 
     final prompt = StringBuffer()
       ..writeln('Bạn có 2 bản lời của bài hát "${song.title}" (${song.artist}):')
-      ..writeln('- BẢN CHỮ CHUẨN (từ LRCLIB): chứa câu chữ và chính tả chính xác 100%.')
-      ..writeln('- BẢN MỐC THỜI GIAN (do AI nghe nhạc tạo): chứa đúng thứ tự hát và mốc "time", nhưng một số từ bị nghe nhầm/sai chính tả.')
+      ..writeln('- BẢN NGHE (do AI nghe file nhạc): là NỘI DUNG THẬT, ca sĩ hát từ nào thì giữ từ đó. Có thể sai dấu/nghe nhầm âm gần.')
+      ..writeln('- BẢN LRC (từ LRCLIB): chỉ dùng làm TỪ ĐIỂN CHÍNH TẢ (dấu, cách viết). Bài có thể được ca sĩ khác hát lại nên không phải chỗ nào cũng giống.')
       ..writeln()
-      ..writeln('QUY TẮC BẮT BUỘC:')
-      ..writeln('1. GIỮ NGUYÊN 100% số lượng dòng, thứ tự và mốc "time" của BẢN MỐC THỜI GIAN.')
-      ..writeln('2. Với MỖI dòng ở BẢN MỐC THỜI GIAN, tìm câu phát âm tương ứng trong BẢN CHỮ CHUẨN và COPY NGUYÊN VĂN câu chữ từ BẢN CHỮ CHUẨN thay thế vào (tuyệt đối ưu tiên chữ của BẢN CHỮ CHUẨN, kể cả khi bị nghe nhầm sang từ đồng âm khác).');
+      ..writeln('NHIỆM VỤ: sửa chính tả từng dòng của BẢN NGHE.')
+      ..writeln('CHỈ thay chữ khi: sai dấu/thiếu dấu (vd "toi yeu em" -> "tôi yêu em"), nghe nhầm âm gần (vd "dzậy" -> "vậy", "chời" -> "trời"), viết sai chính tả.')
+      ..writeln('PHẢI GIỮ NGUYÊN theo BẢN NGHE khi từ phát âm khác rõ so với BẢN LRC, đặc biệt:')
+      ..writeln('- Đại từ xưng hô (anh/em/tôi/ta/mình/người/cô/chàng/nàng/...): vd BẢN NGHE "anh yêu em" mà BẢN LRC là "em yêu anh" thì GIỮ "anh yêu em" (ca sĩ khác giới hát lại).')
+      ..writeln('- Từ đệm thêm/bớt ("ơi", "à", "này"...), từ lặp, câu ad-lib/rap không có trong BẢN LRC.')
+      ..writeln('KHÔNG thêm câu từ BẢN LRC mà BẢN NGHE không có; KHÔNG gộp/tách/đổi thứ tự dòng; mỗi dòng trả về đúng chỉ số "i" của nó.');
 
     if (refPlain.isNotEmpty) {
       prompt
         ..writeln()
-        ..writeln('=== BẢN CHỮ CHUẨN (LRCLIB) ===')
+        ..writeln('=== BẢN LRC (CHỈ ĐỂ THAM KHẢO CHÍNH TẢ) ===')
         ..writeln(refPlain.join('\n'));
     }
 
     prompt
       ..writeln()
-      ..writeln('=== BẢN MỐC THỜI GIAN CẦN SỬA CHỮ ===')
-      ..writeln('[$currentPayload]')
+      ..writeln('=== BẢN NGHE CẦN SỬA CHÍNH TẢ ===')
+      ..writeln(payload)
       ..writeln()
-      ..writeln('Trả về JSON đúng dạng: {"lines": [{"time": "00:14.5", "text": "..."}]}');
+      ..writeln('Trả về JSON đúng dạng: {"lines": [{"i": 0, "text": "..."}]}');
 
     final decoded = await _client.generateJson(
       settings: settings,
       prompt: prompt.toString(),
       systemInstruction:
-          'Bạn là chuyên gia ghép chữ chuẩn từ bản lời gốc vào mốc thời gian Karaoke. Giữ nguyên mốc thời gian, copy nguyên văn chữ chuẩn từ LRCLIB, trả về JSON hợp lệ.',
+          'Bạn là biên tập viên sửa chính tả lời bài hát tiếng Việt. Nội dung theo giọng hát thực tế, chỉ sửa dấu và chữ nghe nhầm; không đổi đại từ xưng hô hay thêm bớt từ. Trả về JSON hợp lệ.',
       temperature: 0.1,
     );
-
-    if (parsed.hasTimestamps) {
-      final fixed = parseAiKaraokeJson(decoded, maxDurationMs: maxDur);
-      if (fixed.isEmpty) {
-        throw const AiException('AI không trả về lời đã sửa hợp lệ.');
-      }
-      return currentEntry.copyWith(raw: formatLrc(fixed));
-    }
 
     final rawList = decoded is Map && decoded['lines'] is List
         ? decoded['lines'] as List
@@ -257,17 +262,30 @@ class AiLyricsService {
     if (rawList == null) {
       throw const AiException('AI không trả về danh sách câu hợp lệ.');
     }
-    final fixedPlain = rawList
-        .whereType<Map>()
-        .map((m) => m['text'])
-        .whereType<String>()
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList();
-    if (fixedPlain.isEmpty) {
+    final fixedByIndex = <int, String>{};
+    for (final item in rawList) {
+      if (item is! Map) continue;
+      final rawI = item['i'];
+      final idx = rawI is num ? rawI.toInt() : int.tryParse('$rawI');
+      final text = item['text'];
+      if (idx == null || text is! String) continue;
+      fixedByIndex.putIfAbsent(idx, () => text);
+    }
+    if (fixedByIndex.isEmpty) {
       throw const AiException('AI không trả về lời đã sửa hợp lệ.');
     }
-    return currentEntry.copyWith(raw: fixedPlain.join('\n'));
+
+    final merge = mergeProofread(parsed.lines, fixedByIndex);
+    final raw = parsed.hasTimestamps
+        ? formatLrc(merge.lines)
+        : merge.lines.map((l) => l.text).join('\n');
+    return ProofreadResult(
+      entry: currentEntry.copyWith(raw: raw),
+      changedLines: merge.changedLines,
+      protectedWords: merge.protectedWords,
+      revertedLines: merge.revertedLines,
+      changes: merge.changes,
+    );
   }
 
   Future<LyricsEntry> generateKaraokeLyrics({
@@ -332,7 +350,7 @@ class AiLyricsService {
     if (plainRef.isNotEmpty) {
       prompt
         ..writeln()
-        ..writeln('Lời tham khảo (chỉ dùng để viết đúng chính tả; thứ tự, số lần lặp và mốc "time" PHẢI bám sát 100% file âm thanh):')
+        ..writeln('Lời tham khảo (CHỈ để viết đúng chính tả; nội dung, thứ tự, số lần lặp và mốc "time" PHẢI theo đúng giọng hát trong file âm thanh. Nếu ca sĩ hát khác bản tham khảo — đại từ anh/em, từ đệm "ơi/à/này", câu thêm/bớt — thì chép theo giọng hát, KHÔNG sửa theo bản tham khảo):')
         ..writeln(plainRef.join('\n'));
     }
 
@@ -400,7 +418,7 @@ class AiLyricsService {
         if (plainRef.isNotEmpty) {
           prompt
             ..writeln()
-            ..writeln('Lời tham khảo cả bài (chỉ dùng để viết đúng chính tả câu nghe được trong đoạn này):')
+            ..writeln('Lời tham khảo cả bài (CHỈ để viết đúng chính tả câu nghe được trong đoạn này; nếu ca sĩ hát khác — đại từ anh/em, từ đệm "ơi/à/này", câu thêm/bớt — thì chép theo giọng hát, KHÔNG sửa theo bản tham khảo):')
             ..writeln(plainRef.join('\n'));
         }
 

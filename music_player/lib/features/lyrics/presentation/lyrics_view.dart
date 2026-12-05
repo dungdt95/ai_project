@@ -170,7 +170,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         ref.read(geminiClientProvider),
         lyricsRepo: ref.read(lyricsRepoProvider),
       );
-      final fixed = await service.proofreadLyricsWithLrcLib(
+      final result = await service.proofreadLyricsWithLrcLib(
         settings: settings,
         song: widget.song,
         currentEntry: currentEntry,
@@ -180,12 +180,29 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
           if (mounted) setState(() => _aiStage = stage);
         },
       );
-      await ref.read(lyricsProvider.notifier).save(widget.song.id, fixed);
+      if (!mounted) return;
+      if (result.changedLines == 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Lời đã khớp bản chuẩn, không cần sửa')),
+        );
+        return;
+      }
+      final apply = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xFF1E1E1E),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        ),
+        builder: (_) => _ProofreadPreviewSheet(result: result),
+      );
+      if (apply != true || !mounted) return;
+      await ref.read(lyricsProvider.notifier).save(widget.song.id, result.entry);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-                'Đã ghép chữ chuẩn từ "${chosen.trackName}" (giữ nguyên mốc thời gian)!'),
+            content: Text('Đã áp dụng ${result.changedLines} câu sửa chính tả.'),
           ),
         );
       }
@@ -921,4 +938,102 @@ class _Badge extends StatelessWidget {
             style: TextStyle(
                 color: color, fontSize: 10, fontWeight: FontWeight.w600)),
       );
+}
+
+/// Xem trước các câu sẽ đổi khi sửa chính tả; trả `true` khi người dùng bấm "Áp dụng".
+class _ProofreadPreviewSheet extends StatelessWidget {
+  const _ProofreadPreviewSheet({required this.result});
+
+  final ProofreadResult result;
+
+  static const _maxShown = 50;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = result.changes.take(_maxShown).toList();
+    final extra = result.changes.length - shown.length;
+    final notes = <String>[
+      'Sửa ${result.changedLines} câu',
+      if (result.protectedWords > 0)
+        'giữ ${result.protectedWords} chỗ theo giọng hát',
+      if (result.revertedLines > 0)
+        '${result.revertedLines} câu AI lệch nên giữ nguyên',
+    ];
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(
+                'Xem thay đổi',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(notes.join(' · '),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            ),
+            const SizedBox(height: 8),
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: shown.length + (extra > 0 ? 1 : 0),
+                separatorBuilder: (context, index) => const Divider(height: 12),
+                itemBuilder: (_, i) {
+                  if (i >= shown.length) {
+                    return Text('... và $extra câu khác',
+                        style: const TextStyle(color: Colors.white54));
+                  }
+                  final (before, after) = shown[i];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(before,
+                          style: const TextStyle(
+                              color: Colors.white54,
+                              decoration: TextDecoration.lineThrough)),
+                      const SizedBox(height: 2),
+                      Text(after,
+                          style: const TextStyle(color: Color(0xFF1DB954))),
+                    ],
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Huỷ'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF1DB954),
+                          foregroundColor: Colors.black),
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Áp dụng'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
