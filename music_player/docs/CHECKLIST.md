@@ -169,11 +169,11 @@
 - [ ] Máy thật: bài từng mất từ láy/thiếu từ → đủ từ sau khi sửa
 
 ## T10 – AI nghe lại để xác nhận
-- [ ] `cutRange` native chạy nền, trả `actualStartMs`; không phải AAC → null; file tạm luôn dọn
-- [ ] Kế hoạch nghe (gộp cửa sổ, ≤ 30s, ≤ 6 lượt, ưu tiên A) có unit test
-- [ ] `applyVerification` có unit test (kẹp mốc, sung=false, phiên bản 1/2/khác, trả lời rác)
-- [ ] Dự phòng một lượt cả file khi không cắt được clip
-- [ ] Lỗi một lượt không làm hỏng cả bài; API key không lộ
-- [ ] Công tắc trong Cài đặt AI (mặc định bật, backup đọc tuỳ chọn)
-- [ ] Xem trước hiển thị kết quả nghe lại
+- [x] `cutRange` native chạy nền, trả `actualStartMs`; không phải AAC → null; file tạm luôn dọn
+- [x] Kế hoạch nghe (gộp cửa sổ, ≤ 30s, ≤ 6 lượt, ưu tiên A) có unit test
+- [x] `applyVerification` có unit test (kẹp mốc, sung=false, phiên bản 1/2/khác, trả lời rác)
+- [x] Dự phòng một lượt cả file khi không cắt được clip
+- [x] Lỗi một lượt không làm hỏng cả bài; API key không lộ
+- [x] Công tắc trong Cài đặt AI (mặc định bật, backup đọc tuỳ chọn)
+- [x] Xem trước hiển thị kết quả nghe lại
 - [ ] Máy thật: bài bản cover bỏ 1 đoạn so với LRC → không bị chèn câu không hát; bài thiếu câu thật → được chèn đúng mốc

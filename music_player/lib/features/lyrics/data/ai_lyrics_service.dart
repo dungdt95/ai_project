@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import '../../../core/ai/ai_settings.dart';
 import '../../../core/ai/gemini_client.dart';
@@ -9,6 +10,7 @@ import '../domain/lyrics_data.dart';
 import '../domain/lyrics_lint.dart';
 import '../domain/lyrics_proofread_guard.dart';
 import '../domain/lyrics_reference_check.dart';
+import '../domain/lyrics_verify_plan.dart';
 import 'audio_chunker.dart';
 import 'lyrics_repo.dart';
 
@@ -145,6 +147,71 @@ String _fmtMmSs(int ms) {
   return '$m:$s';
 }
 
+/// Cắt đoạn [startMs, endMs) của [filePath] vào [outDir]; null nếu không cắt được.
+typedef ClipCutter = Future<AudioClip?> Function(
+  String filePath,
+  int startMs,
+  int endMs,
+  Directory outDir,
+);
+
+Future<AudioClip?> _defaultClipCutter(
+  String filePath,
+  int startMs,
+  int endMs,
+  Directory outDir,
+) =>
+    AudioChunker.cutRange(filePath,
+        startMs: startMs, endMs: endMs, outDir: outDir);
+
+const _verifySystemInstruction =
+    'Bạn là người nghe và chép lời bài hát tiếng Việt chính xác. Chỉ trả lời theo những gì thực sự nghe thấy; bản LRC chỉ để viết đúng chính tả, không phải bằng chứng ca sĩ đã hát. Trả về JSON hợp lệ.';
+
+/// Prompt cho một lượt nghe lại. [clipDurationMs] != null: câu trả lời tính từ đầu đoạn
+/// clip; null (dự phòng cả file): mỗi câu hỏi kèm khoảng thời gian tuyệt đối trong bài.
+String buildVerifyPrompt({
+  required Song song,
+  required List<VerifyQuestion> questions,
+  int? clipDurationMs,
+}) {
+  final absolute = clipDurationMs == null;
+  final b = StringBuffer();
+  if (clipDurationMs == null) {
+    b.writeln('Nghe file âm thanh bài hát "${song.title}" (${song.artist}). Với mỗi câu hỏi, CHỈ nghe trong khoảng thời gian được nêu. Mọi mốc thời gian bạn trả lời tính từ ĐẦU BÀI HÁT (dạng "mm:ss.d", ví dụ "01:23.5").');
+  } else {
+    b.writeln('Đây là đoạn âm thanh dài ${_fmtMmSs(clipDurationMs)} cắt từ bài hát "${song.title}" (${song.artist}). Mọi mốc thời gian bạn trả lời tính TỪ ĐẦU ĐOẠN NÀY ("00:00.0" là đầu đoạn), dạng "ss.d" hoặc "mm:ss.d" (ví dụ "05.2").');
+  }
+  b
+    ..writeln('Nghe kỹ rồi trả lời từng câu hỏi dưới đây.')
+    ..writeln('NGUYÊN TẮC: chép ĐÚNG TỪNG TỪ ca sĩ hát, kể cả khi khác bản LRC (đại từ anh/em, từ đệm "ơi/à/này", câu thêm/bớt); bản LRC chỉ dùng để viết đúng chính tả. KHÔNG đoán, KHÔNG thêm từ không nghe thấy. Không nghe thấy câu đó thì trả lời là không hát.')
+    ..writeln()
+    ..writeln('CÂU HỎI:');
+  for (var i = 0; i < questions.length; i++) {
+    final q = questions[i];
+    final where = absolute
+        ? 'Trong khoảng từ ${_fmtMmSs(q.startMs)} đến ${_fmtMmSs(q.endMs)} của bài: '
+        : '';
+    if (q.kind == VerifyKind.missingLine) {
+      final ctx = [
+        if (q.prevText != null) 'sau câu «${q.prevText}»',
+        if (q.nextText != null) 'trước câu «${q.nextText}»',
+      ].join(', ');
+      b.writeln(
+          '$i. (loại A) $where' 'Câu sau có được hát không: «${q.text}»?${ctx.isEmpty ? '' : ' Nếu có thì nằm $ctx.'} Nếu có, cho biết giây ca sĩ BẮT ĐẦU hát câu đó và chép đúng từng từ ca sĩ hát.');
+    } else {
+      b.writeln(
+          '$i. (loại B) $where' 'Ca sĩ hát câu này theo phiên bản 1 «${q.text}», phiên bản 2 «${q.altText ?? ''}», hay khác? Chép đúng từng từ ca sĩ hát.');
+    }
+  }
+  b
+    ..writeln()
+    ..writeln('Trả về JSON đúng dạng (mỗi câu hỏi một mục, "q" là số thứ tự câu hỏi):')
+    ..writeln('{"answers": [{"q": 0, "sung": true, "start": "05.2", "text": "..."}, {"q": 1, "version": 1, "text": "..."}]}')
+    ..writeln('- Loại A: "sung" = true/false; nếu true thì có "start" và "text".')
+    ..writeln('- Loại B: "version" = 1, 2, hoặc 0 (khác); luôn kèm "text" là câu ca sĩ hát.');
+  return b.toString();
+}
+
 /// Kết quả sửa chính tả (chưa lưu) kèm thống kê để xem trước.
 class ProofreadResult {
   const ProofreadResult({
@@ -157,6 +224,7 @@ class ProofreadResult {
     this.remaining = const [],
     this.reviewFailed = false,
     this.reference,
+    this.verify,
   });
 
   final LyricsEntry entry;
@@ -178,6 +246,9 @@ class ProofreadResult {
 
   /// Kết quả đối chiếu LRC lần cuối; `null` khi không có bản LRC để đối chiếu.
   final ReferenceCheckResult? reference;
+
+  /// Kết quả nghe lại xác nhận (T10); `null` khi không chạy.
+  final VerifyOutcome? verify;
 }
 
 /// Kết quả tạo lời Karaoke kèm thống kê bước rà soát lần cuối.
@@ -188,6 +259,7 @@ class KaraokeResult {
     this.remaining = const [],
     this.reviewFailed = false,
     this.reference,
+    this.verify,
   });
 
   final LyricsEntry entry;
@@ -197,6 +269,9 @@ class KaraokeResult {
 
   /// Kết quả đối chiếu LRC lần cuối; `null` khi không có bản LRC để đối chiếu.
   final ReferenceCheckResult? reference;
+
+  /// Kết quả nghe lại xác nhận (T10); `null` khi không chạy.
+  final VerifyOutcome? verify;
 }
 
 /// Kết quả bước rà soát lần cuối ([AiLyricsService.finalReview]).
@@ -261,11 +336,26 @@ class _Generated {
 /// - Chế độ **Chính xác (Cắt khúc 60s)**: cắt file nhạc thành từng đoạn 60s bằng Android MediaMuxer
 ///   để model nhẹ (`flash-lite`) khớp đều từ đầu đến cuối bài và không bỏ sót lời.
 class AiLyricsService {
-  AiLyricsService(this._client, {LyricsRepo? lyricsRepo})
-      : _lyricsRepo = lyricsRepo ?? LyricsRepo();
+  /// [clipCutter]/[tempDirFactory]/[listenDelay] chỉ để thay thế khi test (cắt clip là native).
+  AiLyricsService(
+    this._client, {
+    LyricsRepo? lyricsRepo,
+    ClipCutter? clipCutter,
+    Future<Directory> Function()? tempDirFactory,
+    Duration listenDelay = const Duration(seconds: 2),
+  })  : _lyricsRepo = lyricsRepo ?? LyricsRepo(),
+        _clipCutter = clipCutter ?? _defaultClipCutter,
+        _tempDirFactory =
+            tempDirFactory ?? (() => AudioChunker.createTempDir('ai_verify')),
+        _listenDelay = listenDelay;
 
   final GeminiClient _client;
   final LyricsRepo _lyricsRepo;
+  final ClipCutter _clipCutter;
+  final Future<Directory> Function() _tempDirFactory;
+
+  /// Giãn cách giữa các lượt nghe để tránh chạm giới hạn RPM của free tier.
+  final Duration _listenDelay;
 
   /// Tự động lấy lời chuẩn chính tả từ LRCLIB (nếu chưa có lời tham khảo).
   /// Lỗi mạng hoặc không tìm thấy thì trả null, không làm gián đoạn quá trình tạo Karaoke.
@@ -368,12 +458,24 @@ class AiLyricsService {
     );
 
     final checked = _referenceCheckStep(review.lines, refPlain, onStage);
-    final finalLines = checked.lines;
+    final verified = await _verifyStep(
+      settings: settings,
+      song: song,
+      lines: checked.lines,
+      reference: checked.reference,
+      durationMs: maxDur,
+      onStage: onStage,
+    );
+    final finalLines = verified.lines;
+    final insertedIdx = verified.verify?.insertedIndexes ?? const <int>{};
 
-    // Thay đổi tính so với bản gốc ban đầu (gồm rà soát và đối chiếu LRC); số dòng không đổi.
+    // Thay đổi tính so với bản gốc ban đầu (gồm rà soát, đối chiếu LRC, nghe lại). Các câu
+    // chèn khi nghe lại không có bản gốc nên bỏ qua khi căn theo chỉ số; chúng tính riêng.
     final changes = <(String, String)>[];
-    for (var i = 0; i < parsed.lines.length; i++) {
-      final before = parsed.lines[i].text;
+    var orig = 0;
+    for (var i = 0; i < finalLines.length; i++) {
+      if (insertedIdx.contains(i)) continue;
+      final before = parsed.lines[orig++].text;
       final after = finalLines[i].text;
       if (before.trim() != after.trim()) changes.add((before, after));
     }
@@ -382,7 +484,7 @@ class AiLyricsService {
         : finalLines.map((l) => l.text).join('\n');
     return ProofreadResult(
       entry: currentEntry.copyWith(raw: raw),
-      changedLines: changes.length,
+      changedLines: changes.length + insertedIdx.length,
       protectedWords: merge.protectedWords + review.protectedWords,
       revertedLines: merge.revertedLines + review.revertedLines,
       changes: changes,
@@ -392,7 +494,141 @@ class AiLyricsService {
           : lintLines(finalLines, allowedRepeats: repeatedPairsIn(refPlain)),
       reviewFailed: review.failed,
       reference: checked.reference,
+      verify: verified.verify,
     );
+  }
+
+  /// Bước nghe lại (T10): chỉ chạy khi có kết quả đối chiếu LRC, bật trong cài đặt và có
+  /// chỗ nghi vấn. Không bao giờ ném lỗi: không chạy được thì trả nguyên [lines].
+  Future<({List<LyricLine> lines, VerifyOutcome? verify})> _verifyStep({
+    required AiSettings settings,
+    required Song song,
+    required List<LyricLine> lines,
+    required ReferenceCheckResult? reference,
+    required int durationMs,
+    void Function(String stage)? onStage,
+  }) async {
+    if (reference == null) return (lines: lines, verify: null);
+    final v = await verifyWithAudio(
+      settings: settings,
+      song: song,
+      lines: lines,
+      reference: reference,
+      durationMs: durationMs,
+      onStage: onStage,
+    );
+    return v == null ? (lines: lines, verify: null) : (lines: v.lines, verify: v);
+  }
+
+  /// AI nghe lại đúng đoạn ngắn quanh các chỗ nghi vấn của bước đối chiếu LRC ([reference])
+  /// để xác nhận câu LRC nghi thiếu có thật sự được hát không (và hát lúc nào), và từ bổ
+  /// sung có đúng là ca sĩ hát không. Trả null khi không chạy (tắt trong cài đặt, không có
+  /// chỗ nghi vấn, lời không có mốc) hoặc gặp lỗi bất ngờ.
+  ///
+  /// Mỗi cửa sổ được cắt thành clip riêng (native). Cửa sổ nào không cắt được (MP3, lỗi
+  /// native) được gom vào MỘT lượt dự phòng gửi cả file, câu hỏi kèm khoảng thời gian tuyệt
+  /// đối. Lỗi một lượt chỉ làm các câu hỏi của lượt đó thành "chưa xác nhận". Thư mục clip
+  /// tạm luôn được dọn.
+  Future<VerifyOutcome?> verifyWithAudio({
+    required AiSettings settings,
+    required Song song,
+    required List<LyricLine> lines,
+    required ReferenceCheckResult reference,
+    int? durationMs,
+    void Function(String stage)? onStage,
+  }) async {
+    if (!settings.verifyWithAudio) return null;
+    Directory? dir;
+    try {
+      final plan = buildVerifyPlan(lines, reference, durationMs: durationMs);
+      if (plan.isEmpty) return null;
+
+      dir = await _tempDirFactory();
+      final clips = <AudioClip?>[];
+      final fallbackQs = <VerifyQuestion>[];
+      for (final w in plan.windows) {
+        AudioClip? clip;
+        try {
+          clip = await _clipCutter(song.filePath, w.startMs, w.endMs, dir);
+        } catch (_) {
+          clip = null;
+        }
+        clips.add(clip);
+        if (clip == null) fallbackQs.addAll(w.questions);
+      }
+
+      final totalListens =
+          clips.where((c) => c != null).length + (fallbackQs.isEmpty ? 0 : 1);
+      final answers = <VerifyAnswer>[];
+      var done = 0, failed = 0;
+
+      Future<void> listen({
+        required String filePath,
+        required String prompt,
+        required List<VerifyQuestion> questions,
+        required int clipStartMs,
+      }) async {
+        if (done > 0 && _listenDelay > Duration.zero) {
+          await Future<void>.delayed(_listenDelay);
+        }
+        done++;
+        final n = done;
+        onStage?.call('AI đang nghe lại đoạn $n/$totalListens để xác nhận...');
+        try {
+          final rawText = await _client.generateRawWithAudio(
+            settings: settings,
+            filePath: filePath,
+            prompt: prompt,
+            systemInstruction: _verifySystemInstruction,
+            onStage: (sub) => onStage?.call('Nghe lại $n/$totalListens: $sub'),
+          );
+          answers.addAll(parseVerifyAnswers(
+            decodeAiJson(rawText),
+            questions,
+            clipStartMs: clipStartMs,
+          ));
+        } catch (e) {
+          // Chỉ ghi loại lỗi: thông điệp lỗi mạng có thể chứa URL.
+          failed++;
+          debugPrint('Nghe lại đoạn $n lỗi: ${e.runtimeType}');
+        }
+      }
+
+      for (var i = 0; i < plan.windows.length; i++) {
+        final clip = clips[i];
+        if (clip == null) continue;
+        final w = plan.windows[i];
+        await listen(
+          filePath: clip.path,
+          prompt: buildVerifyPrompt(
+            song: song,
+            questions: w.questions,
+            clipDurationMs: clip.durationMs,
+          ),
+          questions: w.questions,
+          clipStartMs: clip.actualStartMs,
+        );
+      }
+      if (fallbackQs.isNotEmpty) {
+        await listen(
+          filePath: song.filePath,
+          prompt: buildVerifyPrompt(song: song, questions: fallbackQs),
+          questions: fallbackQs,
+          clipStartMs: 0,
+        );
+      }
+
+      return applyVerification(lines, plan.allQuestions, answers).withListenStats(
+        listens: done,
+        failedListens: failed,
+        usedFallback: fallbackQs.isNotEmpty,
+      );
+    } catch (e) {
+      debugPrint('Nghe lại xác nhận lỗi: ${e.runtimeType}');
+      return null;
+    } finally {
+      if (dir != null) await AudioChunker.cleanupDir(dir);
+    }
   }
 
   /// Bước cuối: đối chiếu từng câu với bản LRC để bổ sung từ thiếu. Không có LRC thì bỏ qua.
@@ -530,9 +766,17 @@ class AiLyricsService {
       onStage: onStage,
     );
     final checked = _referenceCheckStep(review.lines, refPlain, onStage);
+    final verified = await _verifyStep(
+      settings: settings,
+      song: song,
+      lines: checked.lines,
+      reference: checked.reference,
+      durationMs: maxDur,
+      onStage: onStage,
+    );
     return KaraokeResult(
       entry: LyricsEntry(
-        raw: formatLrc(checked.lines),
+        raw: formatLrc(verified.lines),
         offsetMs: 0,
         useSynced: true,
         source: generated.source,
@@ -540,9 +784,10 @@ class AiLyricsService {
       reviewFixed: review.fixedLines,
       remaining: checked.reference == null
           ? review.remaining
-          : lintLines(checked.lines, allowedRepeats: repeatedPairsIn(refPlain)),
+          : lintLines(verified.lines, allowedRepeats: repeatedPairsIn(refPlain)),
       reviewFailed: review.failed,
       reference: checked.reference,
+      verify: verified.verify,
     );
   }
 

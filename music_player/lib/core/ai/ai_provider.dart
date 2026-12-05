@@ -24,6 +24,9 @@ class AiSettingsNotifier extends StateNotifier<AiSettings> {
   Future<void> setAutoCleanOnDownload(bool value) =>
       update(state.copyWith(autoCleanOnDownload: value));
 
+  Future<void> setVerifyWithAudio(bool value) =>
+      update(state.copyWith(verifyWithAudio: value));
+
   /// Nạp lại từ Hive (dùng sau khi phục hồi bản sao lưu).
   void reloadFromHive() {
     state = AiSettings.fromMap(HiveBoxes.settings.get(_keyAiSettings));

@@ -335,6 +335,7 @@ class BackupService {
         apiKey: restoredAi.hasApiKey ? restoredAi.apiKey : cur.apiKey,
         model: restoredAi.model,
         autoCleanOnDownload: restoredAi.autoCleanOnDownload,
+        verifyWithAudio: restoredAi.verifyWithAudio,
       );
       await HiveBoxes.settings.put('ai_settings', merged.toMap());
     }

@@ -13,6 +13,7 @@ import '../domain/lrc_parser.dart';
 import '../domain/lyrics_data.dart';
 import '../domain/lyrics_lint.dart';
 import '../domain/lyrics_reference_check.dart';
+import '../domain/lyrics_verify_plan.dart';
 import 'lyrics_editor_screen.dart';
 import 'lyrics_provider.dart';
 import 'tap_sync_screen.dart';
@@ -124,13 +125,16 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
                 ? ' Đã rà soát, còn ${generated.remaining.length} chỗ cần kiểm tra.'
                 : '';
         final ref = generated.reference;
+        final verify = generated.verify;
         final refNote = ref == null
             ? ''
             : [
                 if (ref.addedWordCount > 0)
                   ' Đối chiếu LRC: bổ sung ${ref.addedWordCount} từ.',
-                if (ref.missing.isNotEmpty)
+                // Đã nghe lại thì chỉ còn báo chỗ chưa xác nhận được.
+                if (verify == null && ref.missing.isNotEmpty)
                   ' ${ref.missing.length} câu LRC có thể bị thiếu.',
+                if (verify != null) ..._verifyNotes(verify),
               ].join();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('$base$note$refNote')),
@@ -199,8 +203,13 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
       );
       if (!mounted) return;
       // Câu LRC nghi thiếu/không tìm thấy cũng phải được xem, kể cả khi không sửa chữ nào.
-      final refIssues = (result.reference?.missing.length ?? 0) +
-          (result.reference?.unmatchedRefLines.length ?? 0);
+      final verify = result.verify;
+      final refIssues = (result.reference?.missing
+                  .where((m) => !(verify?.coveredRefIndexes.contains(m.refIndex) ?? false))
+                  .length ??
+              0) +
+          (result.reference?.unmatchedRefLines.length ?? 0) +
+          (verify?.unresolved.length ?? 0);
       if (result.changedLines == 0 &&
           result.remaining.isEmpty &&
           !result.reviewFailed &&
@@ -963,6 +972,13 @@ class _Badge extends StatelessWidget {
       );
 }
 
+List<String> _verifyNotes(VerifyOutcome v) => [
+      if (v.insertedCount > 0) ' Nghe lại: chèn ${v.insertedCount} câu.',
+      if (v.removedWords > 0) ' Bỏ ${v.removedWords} từ bổ sung sai.',
+      if (v.unresolved.isNotEmpty)
+        ' ${v.unresolved.length} chỗ chưa xác nhận được.',
+    ];
+
 /// Xem trước các câu sẽ đổi khi sửa chính tả; trả `true` khi người dùng bấm "Áp dụng".
 class _ProofreadPreviewSheet extends StatelessWidget {
   const _ProofreadPreviewSheet({required this.result});
@@ -989,20 +1005,43 @@ class _ProofreadPreviewSheet extends StatelessWidget {
     final refNote = ref == null
         ? 'Đối chiếu LRC: không có bản LRC để đối chiếu'
         : 'Đối chiếu LRC: bổ sung ${ref.addedWordCount} từ';
+    final verify = result.verify;
+    final verifyNote = verify == null
+        ? null
+        : 'Nghe lại xác nhận: chèn ${verify.insertedCount} câu, '
+            'giữ ${verify.keptWords} từ bổ sung, bỏ ${verify.removedWords} từ'
+            '${verify.failedListens > 0 ? ' (${verify.failedListens} lượt nghe lỗi)' : ''}';
     final canApply = result.changedLines > 0;
     final addedByAfter = <String, ReferenceAddition>{
       if (ref != null)
         for (final a in ref.additions) a.after: a,
     };
-    // Các mục cuối danh sách: cần kiểm tra lại, câu LRC nghi thiếu, câu LRC không tìm thấy.
+    // Câu LRC nghi thiếu đã đưa ra nghe được báo riêng (đã chèn / không hát / chưa xác nhận).
+    final missing = ref == null
+        ? const <MissingRefLine>[]
+        : [
+            for (final m in ref.missing)
+              if (!(verify?.coveredRefIndexes.contains(m.refIndex) ?? false)) m,
+          ];
+    // Các mục cuối danh sách: câu chèn, cần kiểm tra lại, chưa xác nhận, câu LRC nghi thiếu,
+    // câu LRC không tìm thấy.
     final tail = <Widget>[
+      if (verify != null && verify.insertedCount > 0)
+        _InsertedLines(
+          lines: [for (final i in verify.insertedIndexes.toList()..sort()) verify.lines[i]],
+        ),
       if (result.remaining.isNotEmpty)
         _RemainingIssues(remaining: result.remaining),
-      if (ref != null && ref.missing.isNotEmpty)
+      if (verify != null && verify.unresolved.isNotEmpty)
         _ReferenceList(
-          title: 'Câu trong LRC có thể bị thiếu (${ref.missing.length})',
+          title: 'Chưa xác nhận được (${verify.unresolved.length})',
+          items: [for (final q in verify.unresolved) q.label],
+        ),
+      if (missing.isNotEmpty)
+        _ReferenceList(
+          title: 'Câu trong LRC có thể bị thiếu (${missing.length})',
           items: [
-            for (final m in ref.missing)
+            for (final m in missing)
               m.from != null && m.to != null
                   ? '${m.text}  (giữa ${_fmtTime(m.from!)} và ${_fmtTime(m.to!)})'
                   : m.text,
@@ -1049,6 +1088,13 @@ class _ProofreadPreviewSheet extends StatelessWidget {
               child: Text(refNote,
                   style: const TextStyle(color: Colors.white70, fontSize: 13)),
             ),
+            if (verifyNote != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+                child: Text(verifyNote,
+                    style:
+                        const TextStyle(color: Colors.white70, fontSize: 13)),
+              ),
             const SizedBox(height: 8),
             Flexible(
               child: ListView.separated(
@@ -1147,6 +1193,45 @@ class _AddedHighlight extends StatelessWidget {
           ),
       ],
     ));
+  }
+}
+
+/// Câu được chèn nhờ AI nghe lại xác nhận (xanh lá, biểu tượng tai nghe).
+class _InsertedLines extends StatelessWidget {
+  const _InsertedLines({required this.lines});
+
+  final List<LyricLine> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    const green = Color(0xFF1DB954);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Câu chèn từ nghe lại (${lines.length})',
+            style: const TextStyle(color: green, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        for (final l in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2, right: 6),
+                  child: Icon(Icons.headphones, size: 14, color: green),
+                ),
+                Expanded(
+                  child: Text(
+                    l.time == null ? l.text : '[${_fmtTime(l.time!)}] ${l.text}',
+                    style: const TextStyle(color: green),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }
 

@@ -555,6 +555,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         .read(aiSettingsProvider.notifier)
                         .setAutoCleanOnDownload(v),
                   ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: const Color(0xFF1DB954),
+                    title: const Text('Nghe lại để xác nhận chỗ nghi vấn',
+                        style: TextStyle(color: Colors.white, fontSize: 14)),
+                    subtitle: const Text(
+                        'Sau khi tạo/sửa lời, AI nghe lại vài đoạn ngắn để xác nhận câu thiếu hoặc từ bổ sung (tốn thêm lượt API)',
+                        style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    value: ai.verifyWithAudio,
+                    onChanged: (v) => ref
+                        .read(aiSettingsProvider.notifier)
+                        .setVerifyWithAudio(v),
+                  ),
                   const SizedBox(height: 4),
                   SizedBox(
                     width: double.infinity,
