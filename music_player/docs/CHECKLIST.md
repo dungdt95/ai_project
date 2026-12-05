@@ -151,10 +151,10 @@
 - [ ] Máy thật: bài nam hát lại bài nữ (anh↔em) → sửa chính tả không đổi đại từ
 
 ## T8 – Rà soát lần cuối
-- [ ] `isValidVietnameseSyllable` có unit test (hợp lệ: "nghiêng", "khuya", "người", "quyến"; không hợp lệ: "ngiêng", "khôg", "kà", "tớc" thanh sai…)
-- [ ] `lintLine` có unit test: bắt "anh anh yêu em", không bắt "mãi mãi", "la la la", tiếng Anh thường gặp
-- [ ] `dedupeAdjacentLines` có unit test (trùng <4s bị bỏ, điệp khúc cách xa giữ)
-- [ ] `_finalReview`: không gọi AI khi sạch; chỉ gửi dòng lỗi + ngữ cảnh; ghép qua guard; lỗi AI không làm hỏng kết quả
-- [ ] Áp dụng cho sửa chính tả + tạo lời (full, chunked)
-- [ ] Xem trước hiển thị số chỗ rà soát sửa thêm và danh sách cần kiểm tra lại
+- [x] `isValidVietnameseSyllable` có unit test (hợp lệ: "nghiêng", "khuya", "người", "quyến"; không hợp lệ: "ngiêng", "khôg", "kà", "tớc" thanh sai…)
+- [x] `lintLine` có unit test: bắt "anh anh yêu em", không bắt "mãi mãi", "la la la", tiếng Anh thường gặp
+- [x] `dedupeAdjacentLines` có unit test (trùng <4s bị bỏ, điệp khúc cách xa giữ)
+- [x] `_finalReview`: không gọi AI khi sạch; chỉ gửi dòng lỗi + ngữ cảnh; ghép qua guard; lỗi AI không làm hỏng kết quả
+- [x] Áp dụng cho sửa chính tả + tạo lời (full, chunked)
+- [x] Xem trước hiển thị số chỗ rà soát sửa thêm và danh sách cần kiểm tra lại
 - [ ] Máy thật: bài từng bị lặp từ → sau sửa không còn lặp

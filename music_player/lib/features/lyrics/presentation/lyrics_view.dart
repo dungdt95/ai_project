@@ -11,6 +11,7 @@ import '../data/ai_lyrics_service.dart';
 import '../data/lyrics_repo.dart';
 import '../domain/lrc_parser.dart';
 import '../domain/lyrics_data.dart';
+import '../domain/lyrics_lint.dart';
 import 'lyrics_editor_screen.dart';
 import 'lyrics_provider.dart';
 import 'tap_sync_screen.dart';
@@ -99,7 +100,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     });
     try {
       final service = AiLyricsService(ref.read(geminiClientProvider));
-      final entry = await service.generateKaraokeLyrics(
+      final generated = await service.generateKaraokeLyrics(
         settings: settings,
         song: widget.song,
         referenceLyrics: referenceLyrics,
@@ -109,14 +110,20 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
           if (mounted) setState(() => _aiStage = stage);
         },
       );
-      await ref.read(lyricsProvider.notifier).save(widget.song.id, entry);
+      await ref
+          .read(lyricsProvider.notifier)
+          .save(widget.song.id, generated.entry);
       if (mounted) {
+        final base = chunked
+            ? 'AI đã tạo xong lời Karaoke (chế độ cắt khúc 60s)!'
+            : 'AI đã tạo xong lời Karaoke!';
+        final note = generated.reviewFailed
+            ? ' Chưa rà soát lần cuối được.'
+            : generated.remaining.isNotEmpty
+                ? ' Đã rà soát, còn ${generated.remaining.length} chỗ cần kiểm tra.'
+                : '';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(chunked
-                ? 'AI đã tạo xong lời Karaoke (chế độ cắt khúc 60s)!'
-                : 'AI đã tạo xong lời Karaoke!'),
-          ),
+          SnackBar(content: Text('$base$note')),
         );
       }
     } catch (e) {
@@ -181,7 +188,9 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         },
       );
       if (!mounted) return;
-      if (result.changedLines == 0) {
+      if (result.changedLines == 0 &&
+          result.remaining.isEmpty &&
+          !result.reviewFailed) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
               content: Text('Lời đã khớp bản chuẩn, không cần sửa')),
@@ -959,6 +968,10 @@ class _ProofreadPreviewSheet extends StatelessWidget {
       if (result.revertedLines > 0)
         '${result.revertedLines} câu AI lệch nên giữ nguyên',
     ];
+    final reviewNote = result.reviewFailed
+        ? 'Rà soát lần cuối: chưa thực hiện được'
+        : 'Rà soát lần cuối: sửa thêm ${result.reviewFixed} chỗ';
+    final canApply = result.changedLines > 0;
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -980,14 +993,28 @@ class _ProofreadPreviewSheet extends StatelessWidget {
               child: Text(notes.join(' · '),
                   style: const TextStyle(color: Colors.white70, fontSize: 13)),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+              child: Text(reviewNote,
+                  style: TextStyle(
+                      color: result.reviewFailed
+                          ? Colors.orangeAccent
+                          : Colors.white70,
+                      fontSize: 13)),
+            ),
             const SizedBox(height: 8),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: shown.length + (extra > 0 ? 1 : 0),
+                itemCount: shown.length +
+                    (extra > 0 ? 1 : 0) +
+                    (result.remaining.isEmpty ? 0 : 1),
                 separatorBuilder: (context, index) => const Divider(height: 12),
                 itemBuilder: (_, i) {
+                  if (i == shown.length + (extra > 0 ? 1 : 0)) {
+                    return _RemainingIssues(remaining: result.remaining);
+                  }
                   if (i >= shown.length) {
                     return Text('... và $extra câu khác',
                         style: const TextStyle(color: Colors.white54));
@@ -1015,19 +1042,21 @@ class _ProofreadPreviewSheet extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Huỷ'),
+                      child: Text(canApply ? 'Huỷ' : 'Đóng'),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF1DB954),
-                          foregroundColor: Colors.black),
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Áp dụng'),
+                  if (canApply) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF1DB954),
+                            foregroundColor: Colors.black),
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text('Áp dụng'),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -1035,5 +1064,58 @@ class _ProofreadPreviewSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Mục "Cần kiểm tra lại": câu còn nghi vấn sau rà soát, từ nghi vấn tô cam.
+class _RemainingIssues extends StatelessWidget {
+  const _RemainingIssues({required this.remaining});
+
+  final List<LineIssues> remaining;
+
+  static const _maxShown = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = remaining.take(_maxShown).toList();
+    final extra = remaining.length - shown.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Cần kiểm tra lại (${remaining.length})',
+            style: const TextStyle(
+                color: Colors.orangeAccent, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        for (final item in shown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text.rich(_highlight(item)),
+          ),
+        if (extra > 0)
+          Text('... và $extra câu khác',
+              style: const TextStyle(color: Colors.white54)),
+      ],
+    );
+  }
+
+  TextSpan _highlight(LineIssues item) {
+    final flagged = {for (final i in item.issues) i.wordIndex};
+    // Cùng cách đánh số từ như lintLine: token toàn dấu câu không được đếm.
+    final words = item.text.trim().split(RegExp(r'\s+'));
+    final hasWord = RegExp(r'[\p{L}\p{N}]', unicode: true);
+    final spans = <InlineSpan>[];
+    var idx = 0;
+    for (var i = 0; i < words.length; i++) {
+      final hit = hasWord.hasMatch(words[i]) && flagged.contains(idx++);
+      spans.add(TextSpan(
+        text: i == 0 ? words[i] : ' ${words[i]}',
+        style: hit
+            ? const TextStyle(
+                color: Colors.orangeAccent, fontWeight: FontWeight.w700)
+            : null,
+      ));
+    }
+    return TextSpan(
+        style: const TextStyle(color: Colors.white70), children: spans);
   }
 }

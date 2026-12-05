@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import '../../../core/ai/ai_settings.dart';
 import '../../../core/ai/gemini_client.dart';
 import '../../library/domain/song.dart';
 import '../domain/lrc_parser.dart';
 import '../domain/lyrics_data.dart';
+import '../domain/lyrics_lint.dart';
 import '../domain/lyrics_proofread_guard.dart';
 import 'audio_chunker.dart';
 import 'lyrics_repo.dart';
@@ -150,13 +152,99 @@ class ProofreadResult {
     required this.protectedWords,
     required this.revertedLines,
     required this.changes,
+    this.reviewFixed = 0,
+    this.remaining = const [],
+    this.reviewFailed = false,
   });
 
   final LyricsEntry entry;
   final int changedLines;
   final int protectedWords;
   final int revertedLines;
+
+  /// Thay đổi so với bản gốc ban đầu (gồm cả chỗ bước rà soát cuối sửa thêm).
   final List<(String before, String after)> changes;
+
+  /// Số câu bước rà soát lần cuối sửa thêm.
+  final int reviewFixed;
+
+  /// Các câu vẫn còn nghi vấn sau rà soát (trên bản sẽ lưu).
+  final List<LineIssues> remaining;
+
+  /// `true` nếu bước rà soát gặp lỗi AI/mạng nên không chạy được.
+  final bool reviewFailed;
+}
+
+/// Kết quả tạo lời Karaoke kèm thống kê bước rà soát lần cuối.
+class KaraokeResult {
+  const KaraokeResult({
+    required this.entry,
+    this.reviewFixed = 0,
+    this.remaining = const [],
+    this.reviewFailed = false,
+  });
+
+  final LyricsEntry entry;
+  final int reviewFixed;
+  final List<LineIssues> remaining;
+  final bool reviewFailed;
+}
+
+/// Kết quả bước rà soát lần cuối ([AiLyricsService.finalReview]).
+class FinalReviewResult {
+  const FinalReviewResult({
+    required this.lines,
+    this.fixedLines = 0,
+    this.protectedWords = 0,
+    this.revertedLines = 0,
+    this.remaining = const [],
+    this.failed = false,
+  });
+
+  final List<LyricLine> lines;
+  final int fixedLines;
+  final int protectedWords;
+  final int revertedLines;
+  final List<LineIssues> remaining;
+  final bool failed;
+}
+
+/// Đọc `{"lines":[{"i":0,"text":"..."}]}` thành bản đồ chỉ số -> chữ.
+Map<int, String> parseFixedByIndex(dynamic decoded) {
+  final rawList = decoded is Map && decoded['lines'] is List
+      ? decoded['lines'] as List
+      : (decoded is List ? decoded : null);
+  if (rawList == null) {
+    throw const AiException('AI không trả về danh sách câu hợp lệ.');
+  }
+  final fixedByIndex = <int, String>{};
+  for (final item in rawList) {
+    if (item is! Map) continue;
+    final rawI = item['i'];
+    final idx = rawI is num ? rawI.toInt() : int.tryParse('$rawI');
+    final text = item['text'];
+    if (idx == null || text is! String) continue;
+    fixedByIndex.putIfAbsent(idx, () => text);
+  }
+  return fixedByIndex;
+}
+
+/// Mô tả vấn đề từng dòng để đưa vào prompt rà soát.
+List<String> describeIssues(List<LyricIssue> issues) => [
+      for (final it in issues)
+        it.kind == LyricIssueKind.repeatedWord
+            ? 'từ "${it.word}" (từ thứ ${it.wordIndex + 1}) lặp liền kề với từ đứng trước'
+            : 'từ "${it.word}" (từ thứ ${it.wordIndex + 1}) nghi sai chính tả',
+    ];
+
+/// Các câu vừa sinh (chưa dedupe/rà soát/format) kèm nhãn nguồn.
+class _Generated {
+  const _Generated(this.lines, this.source, {this.boundaries = const []});
+  final List<LyricLine> lines;
+  final String source;
+
+  /// Mốc cắt đoạn (chế độ cắt khúc); rỗng với chế độ cả bài.
+  final List<Duration> boundaries;
 }
 
 /// Dùng Gemini Audio nghe trực tiếp file nhạc để tạo `.lrc` Karaoke.
@@ -256,39 +344,114 @@ class AiLyricsService {
       temperature: 0.1,
     );
 
-    final rawList = decoded is Map && decoded['lines'] is List
-        ? decoded['lines'] as List
-        : (decoded is List ? decoded : null);
-    if (rawList == null) {
-      throw const AiException('AI không trả về danh sách câu hợp lệ.');
-    }
-    final fixedByIndex = <int, String>{};
-    for (final item in rawList) {
-      if (item is! Map) continue;
-      final rawI = item['i'];
-      final idx = rawI is num ? rawI.toInt() : int.tryParse('$rawI');
-      final text = item['text'];
-      if (idx == null || text is! String) continue;
-      fixedByIndex.putIfAbsent(idx, () => text);
-    }
+    final fixedByIndex = parseFixedByIndex(decoded);
     if (fixedByIndex.isEmpty) {
       throw const AiException('AI không trả về lời đã sửa hợp lệ.');
     }
 
     final merge = mergeProofread(parsed.lines, fixedByIndex);
+    final review = await finalReview(
+      settings: settings,
+      song: song,
+      lines: merge.lines,
+      referencePlain: refPlain,
+      onStage: onStage,
+    );
+
+    // Thay đổi tính so với bản gốc ban đầu (gồm cả phần rà soát sửa thêm).
+    final changes = <(String, String)>[];
+    for (var i = 0; i < parsed.lines.length; i++) {
+      final before = parsed.lines[i].text;
+      final after = review.lines[i].text;
+      if (before.trim() != after.trim()) changes.add((before, after));
+    }
     final raw = parsed.hasTimestamps
-        ? formatLrc(merge.lines)
-        : merge.lines.map((l) => l.text).join('\n');
+        ? formatLrc(review.lines)
+        : review.lines.map((l) => l.text).join('\n');
     return ProofreadResult(
       entry: currentEntry.copyWith(raw: raw),
-      changedLines: merge.changedLines,
-      protectedWords: merge.protectedWords,
-      revertedLines: merge.revertedLines,
-      changes: merge.changes,
+      changedLines: changes.length,
+      protectedWords: merge.protectedWords + review.protectedWords,
+      revertedLines: merge.revertedLines + review.revertedLines,
+      changes: changes,
+      reviewFixed: review.fixedLines,
+      remaining: review.remaining,
+      reviewFailed: review.failed,
     );
   }
 
-  Future<LyricsEntry> generateKaraokeLyrics({
+  /// Rà soát lần cuối: lint máy móc (từ lặp, âm tiết lạ); chỉ khi có vấn đề mới gọi
+  /// AI 1 lượt (text, không audio) với các dòng lỗi + 1 dòng ngữ cảnh mỗi bên.
+  /// Kết quả ghép lại qua [mergeProofread] với [lines] làm bản "nghe" nên lưới an toàn
+  /// đại từ/revert vẫn áp dụng. Lỗi AI/mạng không làm hỏng kết quả: trả nguyên [lines].
+  Future<FinalReviewResult> finalReview({
+    required AiSettings settings,
+    required Song song,
+    required List<LyricLine> lines,
+    List<String> referencePlain = const [],
+    void Function(String stage)? onStage,
+  }) async {
+    final flagged = lintLines(lines);
+    if (flagged.isEmpty) return FinalReviewResult(lines: lines);
+
+    onStage?.call('Đang rà soát lần cuối...');
+    final payload = jsonEncode([
+      for (final f in flagged)
+        {
+          'i': f.lineIndex,
+          if (f.lineIndex > 0) 'prev': lines[f.lineIndex - 1].text,
+          'text': f.text,
+          if (f.lineIndex < lines.length - 1) 'next': lines[f.lineIndex + 1].text,
+          'issues': describeIssues(f.issues),
+        },
+    ]);
+
+    final prompt = StringBuffer()
+      ..writeln('Lời bài hát "${song.title}" (${song.artist}) đã được chép từ giọng hát. Máy kiểm tra phát hiện một số dòng nghi lỗi (từ lặp liền kề hoặc từ sai chính tả).')
+      ..writeln('NHIỆM VỤ: chỉ sửa ĐÚNG chỗ được nêu trong "issues" của từng dòng; các dòng "prev"/"next" chỉ là ngữ cảnh, không trả lại.')
+      ..writeln('- Từ lặp: bỏ từ thừa nếu là do nghe vấp (vd "anh anh yêu em" -> "anh yêu em"); GIỮ NGUYÊN nếu là điệp từ có chủ ý (láy, nhấn mạnh, từ đệm).')
+      ..writeln('- Từ nghi sai chính tả: sửa thành từ tiếng Việt đúng gần âm nhất theo ngữ cảnh; nếu không chắc thì giữ nguyên dòng.')
+      ..writeln('KHÔNG đổi đại từ xưng hô (anh/em/tôi/...) hay bất kỳ từ nào khác ngoài chỗ được nêu; KHÔNG thêm/gộp/tách câu; mỗi dòng trả đúng chỉ số "i". Dòng không cần sửa thì có thể bỏ qua.');
+    if (referencePlain.isNotEmpty) {
+      prompt
+        ..writeln()
+        ..writeln('=== BẢN LRC (CHỈ ĐỂ THAM KHẢO CHÍNH TẢ, ca sĩ có thể hát khác) ===')
+        ..writeln(referencePlain.join('\n'));
+    }
+    prompt
+      ..writeln()
+      ..writeln('=== CÁC DÒNG NGHI LỖI ===')
+      ..writeln(payload)
+      ..writeln()
+      ..writeln('Trả về JSON đúng dạng: {"lines": [{"i": 0, "text": "..."}]}');
+
+    try {
+      final decoded = await _client.generateJson(
+        settings: settings,
+        prompt: prompt.toString(),
+        systemInstruction:
+            'Bạn là biên tập viên rà soát lời bài hát tiếng Việt. Chỉ sửa đúng chỗ được nêu (bỏ từ lặp do nghe vấp, sửa chính tả); không đổi đại từ hay từ khác. Trả về JSON hợp lệ.',
+        temperature: 0.1,
+      );
+      // Chỉ nhận các chỉ số thực sự được gửi đi.
+      final allowed = {for (final f in flagged) f.lineIndex};
+      final fixed = parseFixedByIndex(decoded)
+        ..removeWhere((i, _) => !allowed.contains(i));
+      final merge = mergeProofread(lines, fixed);
+      return FinalReviewResult(
+        lines: merge.lines,
+        fixedLines: merge.changedLines,
+        protectedWords: merge.protectedWords,
+        revertedLines: merge.revertedLines,
+        remaining: lintLines(merge.lines),
+      );
+    } catch (e) {
+      debugPrint('Rà soát lần cuối lỗi: ${e.runtimeType}');
+      return FinalReviewResult(lines: lines, remaining: flagged, failed: true);
+    }
+  }
+
+  Future<KaraokeResult> generateKaraokeLyrics({
     required AiSettings settings,
     required Song song,
     String? referenceLyrics,
@@ -306,26 +469,50 @@ class AiLyricsService {
       effectiveRef = await _fetchLrcLibReference(song, maxDur, onStage: onStage);
     }
 
-    if (chunkedMode) {
-      return _generateChunked(
-        settings: settings,
-        song: song,
-        referenceLyrics: effectiveRef,
-        totalDurationMs: maxDur,
-        onStage: onStage,
-      );
-    }
+    final generated = chunkedMode
+        ? await _generateChunked(
+            settings: settings,
+            song: song,
+            referenceLyrics: effectiveRef,
+            totalDurationMs: maxDur,
+            onStage: onStage,
+          )
+        : await _generateFullSong(
+            settings: settings,
+            song: song,
+            referenceLyrics: effectiveRef,
+            totalDurationMs: maxDur,
+            onStage: onStage,
+          );
 
-    return _generateFullSong(
+    // Câu vắt qua mốc cắt đoạn có thể xuất hiện ở cả hai đoạn -> bỏ trùng quanh mốc cắt
+    // trước khi rà soát. Chế độ cả bài không có mốc cắt nên không đụng câu điệp.
+    final deduped = generated.boundaries.isEmpty
+        ? generated.lines
+        : dedupeAdjacentLines(generated.lines, boundaries: generated.boundaries);
+    final review = await finalReview(
       settings: settings,
       song: song,
-      referenceLyrics: effectiveRef,
-      totalDurationMs: maxDur,
+      lines: deduped,
+      referencePlain: effectiveRef == null
+          ? const <String>[]
+          : extractPlainLines(effectiveRef),
       onStage: onStage,
+    );
+    return KaraokeResult(
+      entry: LyricsEntry(
+        raw: formatLrc(review.lines),
+        offsetMs: 0,
+        useSynced: true,
+        source: generated.source,
+      ),
+      reviewFixed: review.fixedLines,
+      remaining: review.remaining,
+      reviewFailed: review.failed,
     );
   }
 
-  Future<LyricsEntry> _generateFullSong({
+  Future<_Generated> _generateFullSong({
     required AiSettings settings,
     required Song song,
     String? referenceLyrics,
@@ -367,15 +554,10 @@ class AiLyricsService {
     if (lines.isEmpty) {
       throw const AiException('AI không nhận diện được câu hát nào trong file nhạc.');
     }
-    return LyricsEntry(
-      raw: formatLrc(lines),
-      offsetMs: 0,
-      useSynced: true,
-      source: 'ai_gemini',
-    );
+    return _Generated(lines, 'ai_gemini');
   }
 
-  Future<LyricsEntry> _generateChunked({
+  Future<_Generated> _generateChunked({
     required AiSettings settings,
     required Song song,
     String? referenceLyrics,
@@ -453,11 +635,12 @@ class AiLyricsService {
       throw const AiException('AI không nhận diện được câu hát nào trong file nhạc.');
     }
 
-    return LyricsEntry(
-      raw: formatLrc(allLines),
-      offsetMs: 0,
-      useSynced: true,
-      source: 'ai_gemini_chunked',
+    return _Generated(
+      allLines,
+      'ai_gemini_chunked',
+      boundaries: [
+        for (final c in split.chunks.skip(1)) Duration(milliseconds: c.offsetMs),
+      ],
     );
   }
 }
