@@ -130,3 +130,33 @@ Sau mỗi lượt: Opus review diff, sửa lỗi, chạy lại analyze/test/buil
 
 ### Ngoài phạm vi
 - Gửi lại audio ở bước sửa chính tả (tốn thêm lượt API) – để sau nếu guard + prompt chưa đủ.
+
+---
+
+## T8 – Bước tự rà soát lần cuối cho lời bài hát (bổ sung 2026-12-05)
+
+**Vấn đề:** sau khi tạo lời / sửa chính tả vẫn còn **lặp từ** (vd "anh anh yêu em", "yêu yêu") và **sai chính tả**. Nguồn lặp có thể: AI nghe vấp, ghép đoạn ở chế độ cắt khúc 60s (câu nằm vắt qua mốc cắt xuất hiện ở cả 2 đoạn), AI sửa chính tả chèn thêm từ.
+
+### 8.1 Kiểm tra máy móc (thuần Dart, unit test) – `lib/features/lyrics/domain/lyrics_lint.dart`
+- `isValidVietnameseSyllable(String word) → bool`: tách phụ âm đầu (b c ch d đ g gh gi h k kh l m n ng ngh nh p ph qu r s t th tr v x, hoặc rỗng) + vần (bỏ dấu thanh) thuộc tập vần hợp lệ của tiếng Việt + kiểm tra thanh với vần tắc (vần kết thúc p/t/c/ch chỉ đi với sắc/nặng). Không phân biệt hoa thường. Chính tả ghép: `k/gh/ngh` chỉ trước i/e/ê; `c/g/ng` không đứng trước i/e/ê (trừ `gi`).
+- `lintLine(String text) → List<LyricIssue>` với `LyricIssue { kind: repeatedWord | invalidSyllable, wordIndex, word }`:
+  - `repeatedWord`: hai từ liền nhau giống hệt (sau `foldVietnamese`). **Không** đánh dấu khi là láy/điệp hợp lệ phổ biến: danh sách cho phép (mãi, dần, xa, hoài, từng, nhẹ, chầm, la, na, oh, ah, yeah, hey, baby…; agent bổ sung hợp lý) hoặc khi cụm lặp ≥ 3 lần (la la la).
+  - `invalidSyllable`: từ có ký tự tiếng Việt đặc thù (dấu/ă/â/ê/ô/ơ/ư/đ) mà không hợp lệ; hoặc từ ASCII thuần không hợp lệ **và** không phải từ tiếng Anh thường gặp → để tránh báo nhầm tiếng Anh, chỉ báo ASCII khi chuỗi trông như tiếng Việt viết thiếu dấu bị hỏng (agent quyết định tiêu chí, ghi lại; ưu tiên ít báo nhầm).
+- `dedupeAdjacentLines(List<LyricLine>) → List<LyricLine>`: bỏ dòng liền kề có chữ giống nhau (sau fold) **và** mốc thời gian cách nhau < 4s (trùng do ghép đoạn). Dòng điệp khúc lặp hợp lệ thường cách nhau xa hơn → giữ.
+
+### 8.2 Rà soát AI lần cuối – trong `ai_lyrics_service.dart`
+- Hàm `_finalReview({settings, song, lines, heardLines?, referencePlain?, onStage})`:
+  1. Chạy `lintLine` cho mọi dòng. Không có vấn đề → bỏ qua gọi AI.
+  2. Có vấn đề → 1 lượt `generateJson` (text, không audio), gửi **chỉ các dòng có vấn đề** kèm 1 dòng trước/sau làm ngữ cảnh, nêu rõ vấn đề từng dòng (từ lặp ở vị trí nào, từ nghi sai chính tả nào), kèm bản LRC tham khảo nếu có. Yêu cầu: chỉ sửa đúng chỗ được nêu; bỏ từ lặp do nghe vấp nhưng giữ điệp từ có chủ ý; sửa chính tả; KHÔNG đổi đại từ/từ khác; trả `{"lines":[{"i":..,"text":..}]}`.
+  3. Ghép lại bằng `mergeProofread` với **bản gốc trước rà soát** làm "heard" → guard đại từ + revert câu lệch vẫn áp dụng.
+  4. Lint lại; số vấn đề còn lại trả ra ngoài (`remainingIssues`).
+  - Lỗi mạng/AI ở bước rà soát → không làm hỏng kết quả, dùng bản trước rà soát và ghi nhận "chưa rà soát được".
+- Áp dụng:
+  - `proofreadLyricsWithLrcLib`: sau merge → `_finalReview`. `ProofreadResult` thêm `reviewFixed` (số chỗ bước rà soát sửa) và `remaining` (danh sách vấn đề còn lại theo dòng).
+  - `generateKaraokeLyrics` (cả full và chunked): `dedupeAdjacentLines` → `_finalReview` (heard = bản vừa tạo). Chunked: dedupe trước khi format.
+  - `onStage`: "Đang rà soát lần cuối..."
+
+### 8.3 UI
+- Màn xem trước sửa chính tả: thêm dòng "Rà soát lần cuối: sửa thêm N chỗ"; nếu còn vấn đề → mục "Cần kiểm tra lại (M)" liệt kê câu + từ nghi vấn (tô màu cam). Danh sách thay đổi vẫn tính so với bản gốc ban đầu.
+- Sau khi tạo lời mới: SnackBar kèm "đã rà soát, còn M chỗ cần kiểm tra" nếu M > 0.
+- Màn hiển thị lời (`lyrics_view.dart`): không cần tô lỗi (ngoài phạm vi).
