@@ -70,6 +70,25 @@ class MainActivity : AudioServiceFragmentActivity() {
                             }
                         }
                     }
+                } else if (call.method == "cutAudioRange") {
+                    val filePath = call.argument<String>("filePath")
+                    val outPath = call.argument<String>("outPath")
+                    val startMs = call.argument<Number>("startMs")?.toLong()
+                    val endMs = call.argument<Number>("endMs")?.toLong()
+                    if (filePath == null || outPath == null || startMs == null || endMs == null) {
+                        result.error("INVALID_ARGS", "Thiếu filePath/outPath/startMs/endMs", null)
+                        return@setMethodCallHandler
+                    }
+                    thread {
+                        try {
+                            val clip = AudioChunkerNative.cutRange(filePath, startMs, endMs, outPath)
+                            runOnUiThread { result.success(clip) }
+                        } catch (e: Throwable) {
+                            runOnUiThread {
+                                result.error("CUT_FAILED", e.message ?: "Lỗi cắt đoạn", null)
+                            }
+                        }
+                    }
                 } else {
                     result.notImplemented()
                 }

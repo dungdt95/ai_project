@@ -95,3 +95,132 @@
 | 4 | T5 + T6 | T6 dùng `toggleFavorite` của T4 |
 
 Sau mỗi lượt: Opus review diff, sửa lỗi, chạy lại analyze/test/build, commit trên nhánh `feature/music-player-v3` (chưa push).
+
+---
+
+## T7 – Sửa chính tả lời bài hát theo LRC nhưng khớp giọng hát thực tế (bổ sung 2026-12-05)
+
+**Vấn đề:** `proofreadLyricsWithLrcLib` (`lib/features/lyrics/data/ai_lyrics_service.dart`) bắt AI "COPY NGUYÊN VĂN" từ LRCLIB → chỗ ca sĩ hát khác bản chuẩn (đổi `anh`↔`em` khi ca sĩ khác giới hát lại, thêm/bớt "ơi", đổi vài từ) bị ghi đè sai. Ngoài ra mốc thời gian được đọc lại từ JSON AI trả về (AI có thể làm lệch/thêm/bớt dòng) và kết quả lưu đè ngay không cho xem trước.
+
+**Nguyên tắc mới:** bản AI nghe từ file nhạc = **nguồn sự thật về NỘI DUNG** (từ nào được hát); bản LRC = **từ điển chính tả** (dấu, cách viết, từ bị nghe nhầm âm gần).
+
+### 7.1 Ghép theo chỉ số, mốc thời gian do code giữ
+- Gửi AI danh sách `{"i": <chỉ số>, "text": "..."}` (không gửi/không nhận `time`). AI trả `{"lines":[{"i":0,"text":"..."}]}`.
+- Hàm thuần `mergeProofread(original: List<LyricLine>, fixedByIndex: Map<int,String>) → List<LyricLine>`: giữ nguyên thời gian + số dòng + thứ tự của bản gốc; chỉ số thiếu/rỗng/không hợp lệ → giữ câu gốc. Áp dụng cho cả lời có mốc và lời thường.
+
+### 7.2 Prompt mới (sửa chính tả)
+- Bản nghe là nội dung thật; bản LRC chỉ để sửa chính tả. Thay chữ khi: sai dấu/thiếu dấu, nghe nhầm âm gần (vd "dzậy"→"vậy", "chời"→"trời"), viết sai.
+- **Giữ nguyên theo bản nghe** khi: từ phát âm khác rõ so với bản chuẩn — đặc biệt đại từ xưng hô (`anh/em/tôi/ta/mình/người/cô/chàng/nàng/...`; bài có thể do ca sĩ khác giới hát), từ đệm thêm/bớt ("ơi", "à", "này"), từ lặp, câu ad-lib/rap không có trong bản chuẩn.
+- Không thêm câu từ bản chuẩn mà bản nghe không có; không gộp/tách dòng.
+- Nêu ví dụ cụ thể trong prompt (anh↔em).
+
+### 7.3 Lưới an toàn bằng code (thuần Dart, có unit test) – `lib/features/lyrics/domain/lyrics_proofread_guard.dart`
+- `guardProofreadLine(heard, fixed) → ({String text, bool reverted, int restoredWords})`:
+  - Tách từ, so sánh trên chuỗi đã bỏ dấu (`foldVietnamese` ở `lib/core/util/vi_normalize.dart`), căn từ bằng LCS.
+  - Cặp từ bị thay mà **cả hai đều là đại từ xưng hô** (tập hằng số) và khác nhau sau khi bỏ dấu → khôi phục từ của bản nghe (giữ vị trí, giữ chữ hoa đầu câu nếu có).
+  - Nếu độ khớp (số từ khớp sau bỏ dấu / max(số từ hai câu)) < 0.5 → coi AI lấy nhầm câu, trả lại nguyên câu nghe (`reverted = true`).
+- `mergeProofread` gọi guard cho từng dòng; service trả về kèm thống kê `ProofreadResult { LyricsEntry entry; int changedLines; int protectedWords; int revertedLines; List<(String before, String after)> changes }`.
+
+### 7.4 Xem trước trước khi lưu
+- `lyrics_view.dart` `_proofreadWithAi`: không lưu ngay. Hiện bottom sheet/dialog "Xem thay đổi": số câu sửa, số chỗ giữ theo giọng hát, danh sách câu đổi (trước → sau, tối đa ~50, cuộn được). Nút "Áp dụng" (lưu) / "Huỷ". Không có thay đổi → SnackBar "Lời đã khớp bản chuẩn, không cần sửa".
+
+### 7.5 Prompt tạo lời (`_generateFullSong`, `_generateChunked`)
+- Sửa đoạn "Lời tham khảo" theo cùng nguyên tắc: chép theo đúng giọng hát; chỉ dùng tham khảo để viết đúng chính tả; nếu ca sĩ hát khác (đại từ anh/em, từ đệm, câu thêm) thì chép theo giọng hát.
+- Áp dụng guard đại từ (7.3) không cần cho bước tạo lời (không có bản "nghe" riêng) – chỉ đổi prompt.
+
+### Ngoài phạm vi
+- Gửi lại audio ở bước sửa chính tả (tốn thêm lượt API) – để sau nếu guard + prompt chưa đủ.
+
+---
+
+## T8 – Bước tự rà soát lần cuối cho lời bài hát (bổ sung 2026-12-05)
+
+**Vấn đề:** sau khi tạo lời / sửa chính tả vẫn còn **lặp từ** (vd "anh anh yêu em", "yêu yêu") và **sai chính tả**. Nguồn lặp có thể: AI nghe vấp, ghép đoạn ở chế độ cắt khúc 60s (câu nằm vắt qua mốc cắt xuất hiện ở cả 2 đoạn), AI sửa chính tả chèn thêm từ.
+
+### 8.1 Kiểm tra máy móc (thuần Dart, unit test) – `lib/features/lyrics/domain/lyrics_lint.dart`
+- `isValidVietnameseSyllable(String word) → bool`: tách phụ âm đầu (b c ch d đ g gh gi h k kh l m n ng ngh nh p ph qu r s t th tr v x, hoặc rỗng) + vần (bỏ dấu thanh) thuộc tập vần hợp lệ của tiếng Việt + kiểm tra thanh với vần tắc (vần kết thúc p/t/c/ch chỉ đi với sắc/nặng). Không phân biệt hoa thường. Chính tả ghép: `k/gh/ngh` chỉ trước i/e/ê; `c/g/ng` không đứng trước i/e/ê (trừ `gi`).
+- `lintLine(String text) → List<LyricIssue>` với `LyricIssue { kind: repeatedWord | invalidSyllable, wordIndex, word }`:
+  - `repeatedWord`: hai từ liền nhau giống hệt (sau `foldVietnamese`). **Không** đánh dấu khi là láy/điệp hợp lệ phổ biến: danh sách cho phép (mãi, dần, xa, hoài, từng, nhẹ, chầm, la, na, oh, ah, yeah, hey, baby…; agent bổ sung hợp lý) hoặc khi cụm lặp ≥ 3 lần (la la la).
+  - `invalidSyllable`: từ có ký tự tiếng Việt đặc thù (dấu/ă/â/ê/ô/ơ/ư/đ) mà không hợp lệ; hoặc từ ASCII thuần không hợp lệ **và** không phải từ tiếng Anh thường gặp → để tránh báo nhầm tiếng Anh, chỉ báo ASCII khi chuỗi trông như tiếng Việt viết thiếu dấu bị hỏng (agent quyết định tiêu chí, ghi lại; ưu tiên ít báo nhầm).
+- `dedupeAdjacentLines(List<LyricLine>) → List<LyricLine>`: bỏ dòng liền kề có chữ giống nhau (sau fold) **và** mốc thời gian cách nhau < 4s (trùng do ghép đoạn). Dòng điệp khúc lặp hợp lệ thường cách nhau xa hơn → giữ.
+
+### 8.2 Rà soát AI lần cuối – trong `ai_lyrics_service.dart`
+- Hàm `_finalReview({settings, song, lines, heardLines?, referencePlain?, onStage})`:
+  1. Chạy `lintLine` cho mọi dòng. Không có vấn đề → bỏ qua gọi AI.
+  2. Có vấn đề → 1 lượt `generateJson` (text, không audio), gửi **chỉ các dòng có vấn đề** kèm 1 dòng trước/sau làm ngữ cảnh, nêu rõ vấn đề từng dòng (từ lặp ở vị trí nào, từ nghi sai chính tả nào), kèm bản LRC tham khảo nếu có. Yêu cầu: chỉ sửa đúng chỗ được nêu; bỏ từ lặp do nghe vấp nhưng giữ điệp từ có chủ ý; sửa chính tả; KHÔNG đổi đại từ/từ khác; trả `{"lines":[{"i":..,"text":..}]}`.
+  3. Ghép lại bằng `mergeProofread` với **bản gốc trước rà soát** làm "heard" → guard đại từ + revert câu lệch vẫn áp dụng.
+  4. Lint lại; số vấn đề còn lại trả ra ngoài (`remainingIssues`).
+  - Lỗi mạng/AI ở bước rà soát → không làm hỏng kết quả, dùng bản trước rà soát và ghi nhận "chưa rà soát được".
+- Áp dụng:
+  - `proofreadLyricsWithLrcLib`: sau merge → `_finalReview`. `ProofreadResult` thêm `reviewFixed` (số chỗ bước rà soát sửa) và `remaining` (danh sách vấn đề còn lại theo dòng).
+  - `generateKaraokeLyrics` (cả full và chunked): `dedupeAdjacentLines` → `_finalReview` (heard = bản vừa tạo). Chunked: dedupe trước khi format.
+  - `onStage`: "Đang rà soát lần cuối..."
+
+### 8.3 UI
+- Màn xem trước sửa chính tả: thêm dòng "Rà soát lần cuối: sửa thêm N chỗ"; nếu còn vấn đề → mục "Cần kiểm tra lại (M)" liệt kê câu + từ nghi vấn (tô màu cam). Danh sách thay đổi vẫn tính so với bản gốc ban đầu.
+- Sau khi tạo lời mới: SnackBar kèm "đã rà soát, còn M chỗ cần kiểm tra" nếu M > 0.
+- Màn hiển thị lời (`lyrics_view.dart`): không cần tô lỗi (ngoài phạm vi).
+
+---
+
+## T9 – Đối chiếu LRC lần cuối: không thiếu từ, không cắt từ láy (bổ sung 2026-12-05)
+
+**Vấn đề:** sau T7/T8 vẫn còn **thiếu từ** (AI nghe sót) và **từ láy/điệp bị cắt mất 1 từ** ("mãi mãi" → "mãi") — có thể do AI nghe sót, hoặc bước rà soát T8 coi là "lặp do nghe vấp" rồi xoá.
+
+**Nguyên tắc:** bản LRC là chuẩn về **đủ từ**; bản nghe là chuẩn về **từ nào được hát khi hai bên khác nhau**. Phân biệt:
+- **Thiếu (deletion):** LRC có từ, bản lời KHÔNG có gì ở vị trí đó → **bổ sung** từ LRC.
+- **Khác (substitution):** cả hai đều có từ nhưng khác nhau → **giữ bản lời** (ca sĩ hát khác: anh/em…), như T7.
+
+### 9.1 Ngăn cắt từ láy ngay từ T8
+- `lintLine(text, {Set<String> allowedRepeats})`: từ lặp liền kề mà chính bản LRC cũng có cặp lặp đó (so sau `foldVietnamese`) → không báo. `finalReview` truyền tập này lấy từ bản LRC.
+- Prompt rà soát T8: thêm "giữ nguyên từ láy/điệp từ có trong bản LRC".
+
+### 9.2 Đối chiếu từng câu (thuần Dart, unit test) – `lib/features/lyrics/domain/lyrics_reference_check.dart`
+- `matchReferenceLines(List<LyricLine> lines, List<String> refLines) → List<int?>`: mỗi câu lời → chỉ số câu LRC khớp nhất (độ khớp từ sau bỏ dấu ≥ 0.6), ưu tiên câu LRC ngay sau câu khớp trước đó (giữ thứ tự), cho phép lặp lại câu LRC (điệp khúc hát nhiều lần). Không khớp → null.
+- `fillMissingWords(String line, String refLine) → ({String text, List<String> added})`: căn từ bằng LCS (bỏ dấu, có thể tái dùng ý tưởng ở `lyrics_proofread_guard.dart`). Với mỗi khoảng chưa khớp: phía lời **rỗng** và phía LRC có 1–3 từ → chèn từ LRC (giữ chính tả LRC) đúng vị trí; khoảng có từ ở cả hai phía → giữ nguyên lời. Không chèn nếu độ khớp câu < 0.6. Giữ dấu câu/viết hoa hợp lý.
+- `findMissingLines(...)`: câu LRC nằm giữa hai câu LRC đã khớp liên tiếp (lời i ↔ LRC a, lời i+1 ↔ LRC b, a < k < b) mà không câu lời nào khớp → câu thiếu; chèn với mốc thời gian chia đều giữa lời i và lời i+1 (chỉ khi khoảng cách ≥ 1.5s × số câu chèn; không đủ thì chỉ báo). Lời không có mốc → chèn vào đúng vị trí, không cần mốc.
+- `referenceCheck(lines, refPlain) → ReferenceCheckResult { lines, addedWords (danh sách theo dòng), insertedLines, unmatchedRefLines (câu LRC vẫn không tìm thấy, chỉ báo) }`.
+
+### 9.3 Gắn vào luồng – `ai_lyrics_service.dart`
+- Bước cuối cùng, sau `finalReview`, **chỉ khi có bản LRC**: `referenceCheck`. Sau đó lint lại để cập nhật `remaining`.
+- Áp dụng cho `proofreadLyricsWithLrcLib` và `generateKaraokeLyrics` (full + chunked). `onStage`: "Đang đối chiếu với bản LRC lần cuối...".
+- Không có LRC → bỏ qua, kết quả ghi `referenceChecked = false`.
+
+### 9.4 UI – `lyrics_view.dart`
+- Xem trước sửa chính tả: dòng "Đối chiếu LRC: bổ sung N từ, M câu" (hoặc "không có bản LRC để đối chiếu"); trong danh sách thay đổi tô xanh lá các từ/câu được bổ sung; mục "Câu trong LRC không tìm thấy (K)" nếu có.
+- Tạo lời mới: SnackBar thêm "bổ sung N từ, M câu từ LRC".
+
+---
+
+## T10 – AI nghe lại để xác nhận chỗ nghi vấn (bổ sung 2026-12-05, làm sau T9)
+
+**Lý do:** code (T9) căn đúng từ thiếu trong câu đã khớp, nhưng **không biết** (a) câu LRC nghi thiếu có thật sự được hát không và hát lúc nào, (b) từ được bổ sung là AI nghe sót hay ca sĩ cố ý bỏ. Chỉ âm thanh trả lời được → nghe lại **đúng đoạn ngắn** quanh chỗ nghi vấn.
+
+### 10.1 Native cắt đoạn theo mốc – `AudioChunkerNative.kt` + `audio_chunker.dart`
+- Method mới `cutRange(srcPath, startMs, endMs, outPath)` (cùng channel hiện có): MediaExtractor `seekTo(startUs, SEEK_TO_PREVIOUS_SYNC)` → ghi sample đến `endUs` bằng MediaMuxer MPEG_4; trả `{path, actualStartMs, durationMs}` (`actualStartMs` = thời điểm sample đầu tiên thật sự ghi, để quy đổi mốc chính xác). Chạy nền. Chỉ hỗ trợ AAC/mp4a như `splitToChunks`; định dạng khác → trả null.
+- Dart: `AudioChunker.cutRange(...)` → `AudioClip?`; file tạm trong thư mục tạm riêng, luôn dọn sau khi dùng.
+
+### 10.2 Chọn chỗ nghi vấn (thuần Dart, unit test) – `lib/features/lyrics/domain/lyrics_verify_plan.dart`
+- Từ `ReferenceCheckResult` (T9) + danh sách câu có mốc:
+  - **Loại A – câu LRC nghi thiếu:** cửa sổ = [mốc câu lời i − 1s, mốc câu lời i+1 + 1s] (câu cuối: + 8s, giới hạn độ dài bài).
+  - **Loại B – câu có từ được bổ sung:** cửa sổ = [mốc câu − 1s, mốc câu kế + 0.5s].
+- Cửa sổ tối đa 30s (dài hơn → cắt quanh phần giữa, ghi chú); gộp các cửa sổ chồng nhau thành một lượt nghe (một clip có thể chứa nhiều câu hỏi).
+- Giới hạn **tối đa 6 lượt nghe** mỗi lần chạy (ưu tiên loại A, rồi B theo số từ bổ sung giảm dần); phần dư chỉ báo.
+- Lời không có mốc thời gian → không tạo kế hoạch nghe (chỉ báo như T9).
+
+### 10.3 Gọi AI nghe – `ai_lyrics_service.dart` `verifyWithAudio(...)`
+- Mỗi lượt: cắt clip (10.1) → `generateRawWithAudio` với prompt liệt kê câu hỏi:
+  - A: "Câu sau có được hát trong đoạn này không: «...»? Nếu có, giây bắt đầu (tính từ đầu đoạn) và chép đúng từng từ ca sĩ hát."
+  - B: "Câu này ca sĩ hát là phiên bản 1 «...» (có từ bổ sung) hay phiên bản 2 «...» (không có), hay khác? Chép đúng từng từ."
+  - Trả JSON `{"answers":[{"q":0,"sung":true,"start":"05.2","text":"..."}]}`; nhắc nguyên tắc: chép đúng giọng hát, LRC chỉ để chính tả.
+- Không cắt được clip (MP3, lỗi native) → **dự phòng**: gộp tất cả câu hỏi vào **một** lượt gửi cả file, mỗi câu hỏi kèm khoảng thời gian tuyệt đối "từ mm:ss đến mm:ss".
+- Áp dụng kết quả:
+  - A, `sung = true`: chèn câu với mốc = đầu clip thật (`actualStartMs`) + `start`, kẹp giữa mốc câu trước/sau (cách ≥ 0.3s); text qua `guardProofreadLine` với câu LRC (giữ đại từ AI nghe) rồi lint. `sung = false` → không chèn, đánh dấu "đã xác nhận không hát".
+  - B: chọn phiên bản theo AI (1 → giữ từ bổ sung; 2 → bỏ từ bổ sung; khác → dùng text AI nghe qua guard với câu hiện tại).
+  - Câu trả lời thiếu/không hợp lệ/lỗi mạng ở một lượt → giữ nguyên kết quả T9 cho các câu hỏi đó, không làm hỏng cả bài.
+- Hàm áp dụng kết quả là thuần Dart (`applyVerification(...)` trong `lyrics_verify_plan.dart`), unit test kỹ (kẹp mốc, sung=false, phiên bản 1/2/khác, câu trả lời rác).
+
+### 10.4 Gắn vào luồng & UI
+- Thứ tự cuối cùng: ... → `finalReview` (T8) → `referenceCheck` (T9) → **`verifyWithAudio` (T10)** → lint lại. Chỉ chạy khi có LRC + lời có mốc + có chỗ nghi vấn. `onStage`: "AI đang nghe lại đoạn x/y để xác nhận...".
+- Cài đặt AI: thêm công tắc "Nghe lại để xác nhận chỗ nghi vấn" (mặc định bật, lưu trong `AiSettings`, có trong backup như các field khác – đọc tuỳ chọn).
+- Xem trước: dòng "Nghe lại xác nhận: chèn N câu, giữ M từ bổ sung, bỏ K từ"; câu chèn tô xanh kèm biểu tượng tai nghe; mục "Chưa xác nhận được (P)".

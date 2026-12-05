@@ -11,6 +11,9 @@ import '../data/ai_lyrics_service.dart';
 import '../data/lyrics_repo.dart';
 import '../domain/lrc_parser.dart';
 import '../domain/lyrics_data.dart';
+import '../domain/lyrics_lint.dart';
+import '../domain/lyrics_reference_check.dart';
+import '../domain/lyrics_verify_plan.dart';
 import 'lyrics_editor_screen.dart';
 import 'lyrics_provider.dart';
 import 'tap_sync_screen.dart';
@@ -99,7 +102,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     });
     try {
       final service = AiLyricsService(ref.read(geminiClientProvider));
-      final entry = await service.generateKaraokeLyrics(
+      final generated = await service.generateKaraokeLyrics(
         settings: settings,
         song: widget.song,
         referenceLyrics: referenceLyrics,
@@ -109,14 +112,32 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
           if (mounted) setState(() => _aiStage = stage);
         },
       );
-      await ref.read(lyricsProvider.notifier).save(widget.song.id, entry);
+      await ref
+          .read(lyricsProvider.notifier)
+          .save(widget.song.id, generated.entry);
       if (mounted) {
+        final base = chunked
+            ? 'AI đã tạo xong lời Karaoke (chế độ cắt khúc 60s)!'
+            : 'AI đã tạo xong lời Karaoke!';
+        final note = generated.reviewFailed
+            ? ' Chưa rà soát lần cuối được.'
+            : generated.remaining.isNotEmpty
+                ? ' Đã rà soát, còn ${generated.remaining.length} chỗ cần kiểm tra.'
+                : '';
+        final ref = generated.reference;
+        final verify = generated.verify;
+        final refNote = ref == null
+            ? ''
+            : [
+                if (ref.addedWordCount > 0)
+                  ' Đối chiếu LRC: bổ sung ${ref.addedWordCount} từ.',
+                // Đã nghe lại thì chỉ còn báo chỗ chưa xác nhận được.
+                if (verify == null && ref.missing.isNotEmpty)
+                  ' ${ref.missing.length} câu LRC có thể bị thiếu.',
+                if (verify != null) ..._verifyNotes(verify),
+              ].join();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(chunked
-                ? 'AI đã tạo xong lời Karaoke (chế độ cắt khúc 60s)!'
-                : 'AI đã tạo xong lời Karaoke!'),
-          ),
+          SnackBar(content: Text('$base$note$refNote')),
         );
       }
     } catch (e) {
@@ -170,7 +191,7 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         ref.read(geminiClientProvider),
         lyricsRepo: ref.read(lyricsRepoProvider),
       );
-      final fixed = await service.proofreadLyricsWithLrcLib(
+      final result = await service.proofreadLyricsWithLrcLib(
         settings: settings,
         song: widget.song,
         currentEntry: currentEntry,
@@ -180,12 +201,40 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
           if (mounted) setState(() => _aiStage = stage);
         },
       );
-      await ref.read(lyricsProvider.notifier).save(widget.song.id, fixed);
+      if (!mounted) return;
+      // Câu LRC nghi thiếu/không tìm thấy cũng phải được xem, kể cả khi không sửa chữ nào.
+      final verify = result.verify;
+      final refIssues = (result.reference?.missing
+                  .where((m) => !(verify?.coveredRefIndexes.contains(m.refIndex) ?? false))
+                  .length ??
+              0) +
+          (result.reference?.unmatchedRefLines.length ?? 0) +
+          (verify?.unresolved.length ?? 0);
+      if (result.changedLines == 0 &&
+          result.remaining.isEmpty &&
+          !result.reviewFailed &&
+          refIssues == 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Lời đã khớp bản chuẩn, không cần sửa')),
+        );
+        return;
+      }
+      final apply = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xFF1E1E1E),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        ),
+        builder: (_) => _ProofreadPreviewSheet(result: result),
+      );
+      if (apply != true || !mounted) return;
+      await ref.read(lyricsProvider.notifier).save(widget.song.id, result.entry);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-                'Đã ghép chữ chuẩn từ "${chosen.trackName}" (giữ nguyên mốc thời gian)!'),
+            content: Text('Đã áp dụng ${result.changedLines} câu sửa chính tả.'),
           ),
         );
       }
@@ -921,4 +970,353 @@ class _Badge extends StatelessWidget {
             style: TextStyle(
                 color: color, fontSize: 10, fontWeight: FontWeight.w600)),
       );
+}
+
+List<String> _verifyNotes(VerifyOutcome v) => [
+      if (v.insertedCount > 0) ' Nghe lại: chèn ${v.insertedCount} câu.',
+      if (v.removedWords > 0) ' Bỏ ${v.removedWords} từ bổ sung sai.',
+      if (v.unresolved.isNotEmpty)
+        ' ${v.unresolved.length} chỗ chưa xác nhận được.',
+    ];
+
+/// Xem trước các câu sẽ đổi khi sửa chính tả; trả `true` khi người dùng bấm "Áp dụng".
+class _ProofreadPreviewSheet extends StatelessWidget {
+  const _ProofreadPreviewSheet({required this.result});
+
+  final ProofreadResult result;
+
+  static const _maxShown = 50;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = result.changes.take(_maxShown).toList();
+    final extra = result.changes.length - shown.length;
+    final notes = <String>[
+      'Sửa ${result.changedLines} câu',
+      if (result.protectedWords > 0)
+        'giữ ${result.protectedWords} chỗ theo giọng hát',
+      if (result.revertedLines > 0)
+        '${result.revertedLines} câu AI lệch nên giữ nguyên',
+    ];
+    final reviewNote = result.reviewFailed
+        ? 'Rà soát lần cuối: chưa thực hiện được'
+        : 'Rà soát lần cuối: sửa thêm ${result.reviewFixed} chỗ';
+    final ref = result.reference;
+    final refNote = ref == null
+        ? 'Đối chiếu LRC: không có bản LRC để đối chiếu'
+        : 'Đối chiếu LRC: bổ sung ${ref.addedWordCount} từ';
+    final verify = result.verify;
+    final verifyNote = verify == null
+        ? null
+        : 'Nghe lại xác nhận: chèn ${verify.insertedCount} câu, '
+            'giữ ${verify.keptWords} từ bổ sung, bỏ ${verify.removedWords} từ'
+            '${verify.failedListens > 0 ? ' (${verify.failedListens} lượt nghe lỗi)' : ''}';
+    final canApply = result.changedLines > 0;
+    final addedByAfter = <String, ReferenceAddition>{
+      if (ref != null)
+        for (final a in ref.additions) a.after: a,
+    };
+    // Câu LRC nghi thiếu đã đưa ra nghe được báo riêng (đã chèn / không hát / chưa xác nhận).
+    final missing = ref == null
+        ? const <MissingRefLine>[]
+        : [
+            for (final m in ref.missing)
+              if (!(verify?.coveredRefIndexes.contains(m.refIndex) ?? false)) m,
+          ];
+    // Các mục cuối danh sách: câu chèn, cần kiểm tra lại, chưa xác nhận, câu LRC nghi thiếu,
+    // câu LRC không tìm thấy.
+    final tail = <Widget>[
+      if (verify != null && verify.insertedCount > 0)
+        _InsertedLines(
+          lines: [for (final i in verify.insertedIndexes.toList()..sort()) verify.lines[i]],
+        ),
+      if (result.remaining.isNotEmpty)
+        _RemainingIssues(remaining: result.remaining),
+      if (verify != null && verify.unresolved.isNotEmpty)
+        _ReferenceList(
+          title: 'Chưa xác nhận được (${verify.unresolved.length})',
+          items: [for (final q in verify.unresolved) q.label],
+        ),
+      if (missing.isNotEmpty)
+        _ReferenceList(
+          title: 'Câu trong LRC có thể bị thiếu (${missing.length})',
+          items: [
+            for (final m in missing)
+              m.from != null && m.to != null
+                  ? '${m.text}  (giữa ${_fmtTime(m.from!)} và ${_fmtTime(m.to!)})'
+                  : m.text,
+          ],
+        ),
+      if (ref != null && ref.unmatchedRefLines.isNotEmpty)
+        _ReferenceList(
+          title: 'Câu trong LRC không tìm thấy (${ref.unmatchedRefLines.length})',
+          items: ref.unmatchedRefLines,
+        ),
+    ];
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(
+                'Xem thay đổi',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(notes.join(' · '),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+              child: Text(reviewNote,
+                  style: TextStyle(
+                      color: result.reviewFailed
+                          ? Colors.orangeAccent
+                          : Colors.white70,
+                      fontSize: 13)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+              child: Text(refNote,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            ),
+            if (verifyNote != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+                child: Text(verifyNote,
+                    style:
+                        const TextStyle(color: Colors.white70, fontSize: 13)),
+              ),
+            const SizedBox(height: 8),
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: shown.length + (extra > 0 ? 1 : 0) + tail.length,
+                separatorBuilder: (context, index) => const Divider(height: 12),
+                itemBuilder: (_, i) {
+                  final tailStart = shown.length + (extra > 0 ? 1 : 0);
+                  if (i >= tailStart) return tail[i - tailStart];
+                  if (i >= shown.length) {
+                    return Text('... và $extra câu khác',
+                        style: const TextStyle(color: Colors.white54));
+                  }
+                  final (before, after) = shown[i];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(before,
+                          style: const TextStyle(
+                              color: Colors.white54,
+                              decoration: TextDecoration.lineThrough)),
+                      const SizedBox(height: 2),
+                      _AddedHighlight(
+                        text: after,
+                        addition: addedByAfter[after],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: Text(canApply ? 'Huỷ' : 'Đóng'),
+                    ),
+                  ),
+                  if (canApply) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF1DB954),
+                            foregroundColor: Colors.black),
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text('Áp dụng'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _fmtTime(Duration d) {
+  final m = d.inMinutes.toString().padLeft(2, '0');
+  final sec = (d.inSeconds % 60).toString().padLeft(2, '0');
+  return '$m:$sec';
+}
+
+/// Câu sau khi sửa (xanh lá); các từ được bổ sung từ LRC in đậm + gạch chân.
+class _AddedHighlight extends StatelessWidget {
+  const _AddedHighlight({required this.text, this.addition});
+
+  final String text;
+  final ReferenceAddition? addition;
+
+  @override
+  Widget build(BuildContext context) {
+    const green = Color(0xFF1DB954);
+    final added = addition?.addedIndexes.toSet() ?? const <int>{};
+    if (added.isEmpty) return Text(text, style: const TextStyle(color: green));
+    final words = text.trim().split(RegExp(r'\s+'));
+    return Text.rich(TextSpan(
+      style: const TextStyle(color: green),
+      children: [
+        for (var i = 0; i < words.length; i++)
+          TextSpan(
+            text: i == 0 ? words[i] : ' ${words[i]}',
+            style: added.contains(i)
+                ? const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    decoration: TextDecoration.underline,
+                    decorationColor: green)
+                : null,
+          ),
+      ],
+    ));
+  }
+}
+
+/// Câu được chèn nhờ AI nghe lại xác nhận (xanh lá, biểu tượng tai nghe).
+class _InsertedLines extends StatelessWidget {
+  const _InsertedLines({required this.lines});
+
+  final List<LyricLine> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    const green = Color(0xFF1DB954);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Câu chèn từ nghe lại (${lines.length})',
+            style: const TextStyle(color: green, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        for (final l in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2, right: 6),
+                  child: Icon(Icons.headphones, size: 14, color: green),
+                ),
+                Expanded(
+                  child: Text(
+                    l.time == null ? l.text : '[${_fmtTime(l.time!)}] ${l.text}',
+                    style: const TextStyle(color: green),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Danh sách câu LRC chỉ để báo (không tự sửa).
+class _ReferenceList extends StatelessWidget {
+  const _ReferenceList({required this.title, required this.items});
+
+  final String title;
+  final List<String> items;
+
+  static const _maxShown = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = items.take(_maxShown).toList();
+    final extra = items.length - shown.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title,
+            style: const TextStyle(
+                color: Colors.orangeAccent, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        for (final item in shown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(item, style: const TextStyle(color: Colors.white70)),
+          ),
+        if (extra > 0)
+          Text('... và $extra câu khác',
+              style: const TextStyle(color: Colors.white54)),
+      ],
+    );
+  }
+}
+
+/// Mục "Cần kiểm tra lại": câu còn nghi vấn sau rà soát, từ nghi vấn tô cam.
+class _RemainingIssues extends StatelessWidget {
+  const _RemainingIssues({required this.remaining});
+
+  final List<LineIssues> remaining;
+
+  static const _maxShown = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = remaining.take(_maxShown).toList();
+    final extra = remaining.length - shown.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Cần kiểm tra lại (${remaining.length})',
+            style: const TextStyle(
+                color: Colors.orangeAccent, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        for (final item in shown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text.rich(_highlight(item)),
+          ),
+        if (extra > 0)
+          Text('... và $extra câu khác',
+              style: const TextStyle(color: Colors.white54)),
+      ],
+    );
+  }
+
+  TextSpan _highlight(LineIssues item) {
+    final flagged = {for (final i in item.issues) i.wordIndex};
+    // Cùng cách đánh số từ như lintLine: token toàn dấu câu không được đếm.
+    final words = item.text.trim().split(RegExp(r'\s+'));
+    final hasWord = RegExp(r'[\p{L}\p{N}]', unicode: true);
+    final spans = <InlineSpan>[];
+    var idx = 0;
+    for (var i = 0; i < words.length; i++) {
+      final hit = hasWord.hasMatch(words[i]) && flagged.contains(idx++);
+      spans.add(TextSpan(
+        text: i == 0 ? words[i] : ' ${words[i]}',
+        style: hit
+            ? const TextStyle(
+                color: Colors.orangeAccent, fontWeight: FontWeight.w700)
+            : null,
+      ));
+    }
+    return TextSpan(
+        style: const TextStyle(color: Colors.white70), children: spans);
+  }
 }

@@ -141,3 +141,39 @@
 - [ ] Bấm tim trên màn hình khoá → NowPlaying đổi theo
 - [ ] Tốc độ 1.5x giữ sau khi mở lại app
 - [ ] Build release với `key.properties` thật cài đè được lên bản cũ (lưu ý: đổi từ debug key sang key thật sẽ **không** cài đè được – cần gỡ bản cũ, nhớ sao lưu trước)
+
+## T7 – Sửa chính tả lời theo LRC, khớp giọng hát
+- [x] Proofread gửi/nhận theo chỉ số `i`; mốc thời gian, số dòng, thứ tự do code giữ (`mergeProofread` có unit test)
+- [x] Prompt mới: bản nghe = nội dung, LRC = chính tả; có ví dụ anh↔em; không thêm/gộp/tách câu
+- [x] `guardProofreadLine` có unit test: khôi phục đại từ bị đổi, giữ sửa dấu, revert câu lệch (< 0.5), câu rỗng
+- [x] Xem trước thay đổi trước khi lưu; Huỷ không đổi gì; không có thay đổi → thông báo
+- [x] Prompt tạo lời (full + chunked) cập nhật cùng nguyên tắc
+- [ ] Máy thật: bài nam hát lại bài nữ (anh↔em) → sửa chính tả không đổi đại từ
+
+## T8 – Rà soát lần cuối
+- [x] `isValidVietnameseSyllable` có unit test (hợp lệ: "nghiêng", "khuya", "người", "quyến"; không hợp lệ: "ngiêng", "khôg", "kà", "tớc" thanh sai…)
+- [x] `lintLine` có unit test: bắt "anh anh yêu em", không bắt "mãi mãi", "la la la", tiếng Anh thường gặp
+- [x] `dedupeAdjacentLines` có unit test (trùng <4s bị bỏ, điệp khúc cách xa giữ)
+- [x] `_finalReview`: không gọi AI khi sạch; chỉ gửi dòng lỗi + ngữ cảnh; ghép qua guard; lỗi AI không làm hỏng kết quả
+- [x] Áp dụng cho sửa chính tả + tạo lời (full, chunked)
+- [x] Xem trước hiển thị số chỗ rà soát sửa thêm và danh sách cần kiểm tra lại
+- [ ] Máy thật: bài từng bị lặp từ → sau sửa không còn lặp
+
+## T9 – Đối chiếu LRC lần cuối
+- [x] Lint không báo từ lặp khi LRC cũng có cặp lặp đó; prompt rà soát giữ từ láy trong LRC
+- [x] `matchReferenceLines` có unit test (thứ tự, điệp khúc lặp, câu không khớp)
+- [x] `fillMissingWords` có unit test: "mãi" vs LRC "mãi mãi" → "mãi mãi"; thiếu 1–3 từ được chèn đúng vị trí; "anh yêu em" vs LRC "em yêu anh" KHÔNG đổi; câu lệch < 0.6 không đụng
+- [x] `findMissingLines` có unit test: chèn câu thiếu với mốc chia đều; khoảng quá hẹp chỉ báo
+- [x] Chạy cuối cùng cho cả sửa chính tả và tạo lời; không có LRC thì bỏ qua
+- [x] UI hiện số từ/câu bổ sung, tô xanh lá, danh sách câu LRC không tìm thấy
+- [ ] Máy thật: bài từng mất từ láy/thiếu từ → đủ từ sau khi sửa
+
+## T10 – AI nghe lại để xác nhận
+- [x] `cutRange` native chạy nền, trả `actualStartMs`; không phải AAC → null; file tạm luôn dọn
+- [x] Kế hoạch nghe (gộp cửa sổ, ≤ 30s, ≤ 6 lượt, ưu tiên A) có unit test
+- [x] `applyVerification` có unit test (kẹp mốc, sung=false, phiên bản 1/2/khác, trả lời rác)
+- [x] Dự phòng một lượt cả file khi không cắt được clip
+- [x] Lỗi một lượt không làm hỏng cả bài; API key không lộ
+- [x] Công tắc trong Cài đặt AI (mặc định bật, backup đọc tuỳ chọn)
+- [x] Xem trước hiển thị kết quả nghe lại
+- [ ] Máy thật: bài bản cover bỏ 1 đoạn so với LRC → không bị chèn câu không hát; bài thiếu câu thật → được chèn đúng mốc
