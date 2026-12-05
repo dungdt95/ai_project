@@ -70,8 +70,10 @@ class SchemaBuilder {
       );
 
   /// Schema bước 2 — chỉ gồm các module trong [modules] (identify/price bị bỏ qua).
+  /// [withComparison] chỉ bật khi hồ sơ đã có lần kiểm tra trước (PLAN §4.8).
   static Map<String, Object?> analysis({
     required Iterable<CategoryModule> modules,
+    bool withComparison = false,
   }) {
     final enabled = [
       for (final m in analysisModuleOrder)
@@ -84,6 +86,7 @@ class SchemaBuilder {
         'missingInfo': _strList,
         'recommendations': _strList,
         for (final m in enabled) m.name: _module(m),
+        if (withComparison) 'comparison': _comparison,
       },
       required: [
         'summary',
@@ -91,9 +94,18 @@ class SchemaBuilder {
         'missingInfo',
         'recommendations',
         for (final m in enabled) m.name,
+        if (withComparison) 'comparison',
       ],
     );
   }
+
+  static final Map<String, Object?> _comparison = _object(
+    {
+      'trend': _enum(['improved', 'same', 'worse', 'unknown']),
+      'notes': _str,
+    },
+    required: ['trend', 'notes'],
+  );
 
   static Map<String, Object?> _module(CategoryModule m) => switch (m) {
     CategoryModule.health => _object(

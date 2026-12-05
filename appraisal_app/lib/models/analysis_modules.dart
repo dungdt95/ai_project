@@ -302,3 +302,35 @@ class CareModule {
 
   Map<String, Object?> toJson() => {'tips': tips, 'warnings': warnings};
 }
+
+/// Xu hướng so với lần kiểm tra trước (PLAN §4.4 comparison).
+enum ComparisonTrend {
+  improved('Tốt lên', '↑'),
+  same('Giữ nguyên', '→'),
+  worse('Xấu đi', '↓'),
+  unknown('Chưa rõ', '?');
+
+  const ComparisonTrend(this.label, this.arrow);
+  final String label;
+  final String arrow;
+
+  static ComparisonTrend parse(Object? v) {
+    final k = _key(v);
+    for (final t in values) {
+      if (t.name == k) return t;
+    }
+    return unknown;
+  }
+}
+
+class ComparisonModule {
+  const ComparisonModule({required this.trend, this.notes = ''});
+
+  final ComparisonTrend trend;
+  final String notes;
+
+  ComparisonModule copyWith({String? notes}) =>
+      ComparisonModule(trend: trend, notes: notes ?? this.notes);
+
+  Map<String, Object?> toJson() => {'trend': trend.name, 'notes': notes};
+}

@@ -5,6 +5,7 @@ import '../../models/analysis_modules.dart';
 import '../../models/analysis_result.dart';
 import '../shared/safety_banner.dart';
 import '../shared/status_tone.dart';
+import 'extra_cards.dart';
 import 'item_providers.dart';
 import 'result_cards.dart';
 
@@ -120,6 +121,19 @@ class ResultView extends StatelessWidget {
           ),
         ],
         if (result.care case final c?) ...[gap, CareCard(care: c)],
+        if (result.comparison case final c?) ...[
+          gap,
+          ComparisonCard(comparison: c),
+        ],
+        if (detail.wantsPrice && detail.check != null) ...[
+          gap,
+          PriceSection(
+            key: ValueKey('price_${detail.check?.id}'),
+            itemId: detail.item.id,
+            checkId: detail.check?.id ?? '',
+            price: detail.price,
+          ),
+        ],
         if (result.missingInfo.isNotEmpty) ...[
           gap,
           ResultCard(

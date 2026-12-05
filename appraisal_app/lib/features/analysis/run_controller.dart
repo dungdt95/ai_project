@@ -67,6 +67,7 @@ class RunController extends Notifier<RunState> {
       ref.invalidate(itemListProvider);
       final check = outcome.check;
       if (check != null) {
+        ref.invalidate(selectedCheckProvider(check.itemId));
         ref.invalidate(itemDetailProvider(check.itemId));
         state = RunState(phase: RunPhase.done, itemId: check.itemId);
       } else {

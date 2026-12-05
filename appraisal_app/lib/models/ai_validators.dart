@@ -132,10 +132,12 @@ IdentifyResult parseIdentify(
 /// Kiểm tra kết quả bước 2. [requiredModules] = module phải có (thiếu → lỗi) và
 /// module ngoài danh sách bị bỏ; null = giữ mọi module có mặt (khi đọc lại từ DB).
 /// [photoCount] = số ảnh đã gửi để kiểm `photoIndex`.
+/// [allowComparison] = false bỏ module `comparison` (chưa có lần kiểm tra trước).
 AnalysisResult parseAnalysis(
   Object? json, {
   Set<CategoryModule>? requiredModules,
   int? photoCount,
+  bool allowComparison = true,
 }) {
   final m = _root(json, 'phân tích');
   final summary = _str(m['summary']);
@@ -158,6 +160,10 @@ AnalysisResult parseAnalysis(
   final condition = module(CategoryModule.condition);
   final auth = module(CategoryModule.authenticity);
   final care = module(CategoryModule.care);
+  // So sánh là tuỳ chọn: AI bỏ sót thì chỉ mất thẻ So sánh, không làm hỏng kết quả.
+  final comparison = allowComparison && m['comparison'] is Map
+      ? _asMap(m['comparison'] as Map)
+      : null;
 
   return AnalysisResult(
     summary: summary,
@@ -168,6 +174,12 @@ AnalysisResult parseAnalysis(
     condition: condition == null ? null : _condition(condition, photoCount),
     authenticity: auth == null ? null : _authenticity(auth, photoCount),
     care: care == null ? null : _care(care),
+    comparison: comparison == null
+        ? null
+        : ComparisonModule(
+            trend: ComparisonTrend.parse(comparison['trend']),
+            notes: _str(comparison['notes']) ?? '',
+          ),
     photoIds: _strList(m['photoIds']),
   );
 }

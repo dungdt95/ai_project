@@ -188,7 +188,12 @@ class _CaptureBodyState extends ConsumerState<_CaptureBody> {
     final itemId = await context.push<String>(AppRoutes.run(checkId));
     if (!context.mounted) return;
     if (itemId != null) {
-      context.pushReplacement(AppRoutes.item(itemId));
+      // Kiểm tra lại: quay về màn Hồ sơ phía dưới (đã được làm mới), không chồng thêm màn.
+      if (state.isRecheck && context.canPop()) {
+        context.pop();
+      } else {
+        context.pushReplacement(AppRoutes.item(itemId));
+      }
     } else {
       ref.invalidate(captureControllerProvider(checkId));
     }
@@ -275,7 +280,8 @@ class _CaptureBodyState extends ConsumerState<_CaptureBody> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
             children: [
-              if (identify != null) _IdentifySummary(identify: identify),
+              if (identify != null)
+                _IdentifySummary(identify: identify, reused: state.isRecheck),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
                 child: Text(
@@ -375,6 +381,7 @@ class _CaptureBodyState extends ConsumerState<_CaptureBody> {
         _ActionBar(
           missingRequired: state.missingRequired,
           identifying: _identifying,
+          reidentify: state.isRecheck && state.identify != null,
           onIdentify: () => _identify(context, ref),
           onAnalyze: () => _analyze(context, ref),
         ),
@@ -385,9 +392,12 @@ class _CaptureBodyState extends ConsumerState<_CaptureBody> {
 
 /// Tóm tắt kết quả nhận dạng + banner nguy hiểm (nếu có).
 class _IdentifySummary extends StatelessWidget {
-  const _IdentifySummary({required this.identify});
+  const _IdentifySummary({required this.identify, this.reused = false});
 
   final IdentifyResult identify;
+
+  /// Nhận dạng được dùng lại từ lần kiểm tra trước (bỏ qua bước 1).
+  final bool reused;
 
   @override
   Widget build(BuildContext context) {
@@ -418,6 +428,14 @@ class _IdentifySummary extends StatelessWidget {
               ),
             ),
           ),
+          if (reused)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'Dùng lại nhận dạng của lần trước. Bấm "Nhận dạng lại" nếu đối tượng đã thay đổi.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
           if (identify.isUncertain)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -436,12 +454,16 @@ class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.missingRequired,
     required this.identifying,
+    required this.reidentify,
     required this.onIdentify,
     required this.onAnalyze,
   });
 
   final int missingRequired;
   final bool identifying;
+
+  /// Kiểm tra lại đang dùng nhận dạng cũ: nút đổi thành "Nhận dạng lại".
+  final bool reidentify;
   final VoidCallback onIdentify;
   final VoidCallback onAnalyze;
 
@@ -472,7 +494,13 @@ class _ActionBar extends StatelessWidget {
                   Expanded(
                     child: FilledButton.tonal(
                       onPressed: onIdentify,
-                      child: Text(identifying ? 'Huỷ nhận dạng' : 'Nhận dạng'),
+                      child: Text(
+                        identifying
+                            ? 'Huỷ nhận dạng'
+                            : reidentify
+                            ? 'Nhận dạng lại'
+                            : 'Nhận dạng',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/providers.dart';
 import '../../features/analysis/run_screen.dart';
 import '../../features/capture/capture_screen.dart';
+import '../../features/chat/chat_screen.dart';
 import '../../features/capture/category_picker_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/item/item_screen.dart';
@@ -86,10 +87,8 @@ GoRouter buildRouter({
         routes: [
           GoRoute(
             path: 'chat',
-            builder: (context, state) => const PlaceholderScreen(
-              title: 'Hỏi đáp',
-              message: 'Hỏi thêm về hồ sơ này.',
-            ),
+            builder: (context, state) =>
+                ChatScreen(itemId: state.pathParameters['itemId'] ?? ''),
           ),
           GoRoute(
             path: 'report',

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ai/ai_settings.dart';
 import '../../core/ai/gemini_client.dart';
+import '../../core/utils/money_format.dart';
 import '../../data/providers.dart';
 import '../shared/app_notes.dart';
 
@@ -166,6 +167,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _setCurrency(String currency) async {
+    try {
+      await ref.read(currencyProvider.notifier).set(currency);
+    } on Object catch (e) {
+      debugPrint('Không lưu được tiền tệ: ${e.runtimeType}');
+      if (mounted) _snack('Không lưu được lựa chọn tiền tệ.');
+    }
+  }
+
   Future<void> _showNotes() {
     return showDialog<void>(
       context: context,
@@ -205,6 +215,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
     final settings = ref.watch(aiSettingsProvider);
     final fetched = ref.watch(fetchedModelsProvider);
+    final currency = ref.watch(currencyProvider);
     final models = {
       ...AiSettings.availableModels,
       ...fetched,
@@ -301,6 +312,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: const Icon(Icons.cloud_download_outlined),
               label: const Text('Tải danh sách model'),
             ),
+          ),
+          const Divider(height: 32),
+          Text('Tiền tệ hiển thị giá', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            key: const Key('currency_selector'),
+            segments: [
+              for (final c in supportedCurrencies)
+                ButtonSegment(value: c, label: Text(c)),
+            ],
+            selected: {currency},
+            onSelectionChanged: (v) => _setCurrency(v.first),
           ),
           const Divider(height: 32),
           ListTile(

@@ -75,6 +75,10 @@ class CaptureState {
     ];
   }
 
+  /// Lượt "kiểm tra lại": hồ sơ đã có kết quả của lượt khác (PLAN §4.8).
+  bool get isRecheck =>
+      item.latestCheckId != null && item.latestCheckId != check.id;
+
   /// Số ô bắt buộc chưa có ảnh.
   int get missingRequired =>
       category.requiredSlots.where((s) => photoForSlot(s.id) == null).length;

@@ -163,6 +163,12 @@ void main() {
 
   testWidgets('xem lại lưu ý mở hộp thoại', (tester) async {
     await pump(tester, []);
+    // Mục mới "Tiền tệ" đẩy dòng này xuống dưới màn hình: cuộn tới trước khi chạm.
+    await tester.scrollUntilVisible(
+      find.text('Xem lại lưu ý'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Xem lại lưu ý'));
     await tester.pumpAndSettle();
     expect(find.text('Lưu ý khi dùng'), findsOneWidget);

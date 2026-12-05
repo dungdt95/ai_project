@@ -19,6 +19,10 @@ class FakeItemRepository extends Fake implements ItemRepository {
   final List<String> deleted = [];
   final List<ItemFilter> listCalls = [];
   Map<String, Object?>? lastContext;
+  final List<String> recheckCalls = [];
+  final List<String> deletedChecks = [];
+  final List<({String itemId, int? price, String? currency})> purchases = [];
+  Object? deleteCheckError;
   Object? listError;
   var _n = 0;
 
@@ -59,6 +63,58 @@ class FakeItemRepository extends Fake implements ItemRepository {
   @override
   Future<List<CheckPhoto>> photosOfCheck(String checkId) async =>
       List.of(photos[checkId] ?? const []);
+
+  @override
+  Future<List<Check>> checksOfItem(String itemId) async => [
+    for (final c in checks.values)
+      if (c.itemId == itemId) c,
+  ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
+  @override
+  Future<List<CheckPhoto>> photosOfItem(String itemId) async => [
+    for (final c in checks.values)
+      if (c.itemId == itemId) ...?photos[c.id],
+  ];
+
+  @override
+  Future<Check> startRecheck(String itemId) async {
+    recheckCalls.add(itemId);
+    final check = Check(
+      id: 'recheck${recheckCalls.length}',
+      itemId: itemId,
+      state: CheckState.draft,
+      contextAnswers: const {},
+      createdAt: 99,
+      updatedAt: 99,
+    );
+    checks[check.id] = check;
+    return check;
+  }
+
+  @override
+  Future<void> deleteCheck(String checkId) async {
+    final error = deleteCheckError;
+    if (error != null) throw error;
+    deletedChecks.add(checkId);
+    checks.remove(checkId);
+  }
+
+  @override
+  Future<void> updateInfo(
+    String itemId, {
+    required String title,
+    String notes = '',
+    List<String> tags = const [],
+  }) async {}
+
+  @override
+  Future<void> setPurchase(
+    String itemId, {
+    int? price,
+    String? currency,
+  }) async {
+    purchases.add((itemId: itemId, price: price, currency: currency));
+  }
 
   @override
   Future<void> updateContext(

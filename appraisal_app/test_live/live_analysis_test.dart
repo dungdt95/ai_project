@@ -16,7 +16,10 @@ import 'package:appraisal_app/data/analysis_service.dart';
 import 'package:appraisal_app/data/category_repository.dart';
 import 'package:appraisal_app/data/item_repository.dart';
 import 'package:appraisal_app/data/onboarding_repository.dart';
+import 'package:appraisal_app/data/ai_access.dart';
 import 'package:appraisal_app/data/photo_store.dart';
+import 'package:appraisal_app/data/price_service.dart';
+import 'package:appraisal_app/models/price_estimate.dart';
 import 'package:appraisal_app/core/ai/secure_key_store.dart';
 import 'package:appraisal_app/models/ai_validators.dart';
 import 'package:appraisal_app/models/analysis_modules.dart';
@@ -91,6 +94,16 @@ void main() {
       answers: {'check_authenticity': true},
       modules: {'condition', 'authenticity', 'care'},
     ),
+    _Scenario(
+      // M3: bật ước giá. Chỉ in kết quả; chấp nhận grounded=false (key miễn phí bị 429
+      // với google_search) hoặc không có giá nếu cả hai lần gọi đều lỗi.
+      name: 'quần áo + ước giá (price)',
+      category: 'clothing',
+      file: 'jacket.jpg',
+      slots: {'front': 'jacket.jpg'},
+      answers: {'check_authenticity': false, 'want_price': true},
+      modules: {'condition', 'care'},
+    ),
   ];
 
   late Database db;
@@ -116,17 +129,29 @@ void main() {
         });
         store = PhotoStore(() async => support);
         repo = ItemRepository(db: db, photos: store);
+        final categories = CategoryRepository(
+          () => File('assets/categories/categories.json').readAsString(),
+        );
+        final client = GeminiClient(GeminiClient.createDio());
+        final keys = _Key(apiKey);
+        final onboarding = _Consent();
         service = AnalysisService(
           items: repo,
           photos: store,
-          categories: CategoryRepository(
-            () => File('assets/categories/categories.json').readAsString(),
-          ),
-          client: GeminiClient(GeminiClient.createDio()),
-          keys: _Key(apiKey),
-          onboarding: _Consent(),
+          categories: categories,
+          client: client,
+          keys: keys,
+          onboarding: onboarding,
           processor: const ImageProcessor(),
           settings: () => AiSettings(model: model),
+          prices: PriceService(
+            items: repo,
+            categories: categories,
+            client: client,
+            access: AiAccess(keys: keys, onboarding: onboarding),
+            settings: () => AiSettings(model: model),
+            currency: () => 'VND',
+          ),
         );
 
         final draft = await repo.createDraft(s.category);
@@ -179,6 +204,21 @@ void main() {
         }
         expect(result.summary, isNotEmpty);
         expect(check.policyNotes, isNotNull);
+        if (s.answers['want_price'] == true) {
+          final priceJson = check.priceJson;
+          if (priceJson == null) {
+            // ignore: avoid_print
+            print('Không ước giá được (cả hai lần gọi đều lỗi) — chấp nhận.');
+          } else {
+            final price = PriceEstimate.fromJson(priceJson);
+            // ignore: avoid_print
+            print(
+              'Giá: ${price.low} – ${price.high} ${price.currency}, '
+              'grounded=${price.grounded}, nguồn=${price.sources.length}, '
+              'cơ sở="${price.basis}"',
+            );
+          }
+        }
         if (i < scenarios.length - 1) {
           await Future<void>.delayed(_pauseBetween);
         }

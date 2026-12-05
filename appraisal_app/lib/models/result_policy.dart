@@ -247,6 +247,11 @@ AnalysisResult _filterBanned(
           if (!banned(line)) line,
       ],
     ),
+    comparison: r.comparison == null
+        ? null
+        : banned(r.comparison?.notes ?? '')
+        ? r.comparison?.copyWith(notes: '')
+        : r.comparison,
     photoIds: r.photoIds,
   );
 }

@@ -84,6 +84,7 @@ class _Progress extends StatelessWidget {
     AnalysisStep.identifying: 'Nhận dạng',
     AnalysisStep.analyzing: 'Phân tích',
     AnalysisStep.saving: 'Lưu kết quả',
+    AnalysisStep.pricing: 'Ước giá',
   };
 
   @override
@@ -96,36 +97,39 @@ class _Progress extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Dòng "Ước giá" chỉ xuất hiện khi quần áo bật ước giá (tới lượt mới thêm).
             for (final s in AnalysisStep.values)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    if (s.index < step.index)
-                      Icon(Icons.check_circle, color: scheme.primary)
-                    else if (s == step)
-                      const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    else
-                      Icon(
-                        Icons.radio_button_unchecked,
-                        color: scheme.onSurfaceVariant,
+              if (s != AnalysisStep.pricing || step == AnalysisStep.pricing)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      if (s.index < step.index)
+                        Icon(Icons.check_circle, color: scheme.primary)
+                      else if (s == step)
+                        const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        )
+                      else
+                        Icon(
+                          Icons.radio_button_unchecked,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      const SizedBox(width: 16),
+                      Text(
+                        _labels[s] ?? '',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: s.index > step.index
+                                  ? scheme.onSurfaceVariant
+                                  : null,
+                            ),
                       ),
-                    const SizedBox(width: 16),
-                    Text(
-                      _labels[s] ?? '',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: s.index > step.index
-                            ? scheme.onSurfaceVariant
-                            : null,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             const SizedBox(height: 16),
             Text(
               'AI có thể mất vài chục giây. Bạn có thể huỷ bất cứ lúc nào.',

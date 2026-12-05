@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/item_repository.dart';
 import '../../data/providers.dart';
+import '../../models/status_filter.dart';
 
 class ItemFilterNotifier extends Notifier<ItemFilter> {
   @override
@@ -14,6 +15,9 @@ class ItemFilterNotifier extends Notifier<ItemFilter> {
 
   void setFavoritesOnly(bool value) =>
       state = state.copyWith(favoritesOnly: value);
+
+  void setStatus(StatusFilter? status) =>
+      state = state.copyWith(status: status);
 
   void clear() => state = const ItemFilter();
 }

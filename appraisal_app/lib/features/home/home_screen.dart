@@ -6,6 +6,7 @@ import '../../core/router/app_router.dart';
 import '../../data/item_repository.dart';
 import '../../data/providers.dart';
 import '../../models/category.dart';
+import '../../models/status_filter.dart';
 import '../shared/category_icons.dart';
 import '../shared/error_view.dart';
 import 'home_providers.dart';
@@ -190,6 +191,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     onSelected: (v) => ref
                         .read(itemFilterProvider.notifier)
                         .setCategory(v ? c.id : null),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SingleChildScrollView(
+            key: const Key('status_filters'),
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Row(
+              children: [
+                for (final st in StatusFilter.values) ...[
+                  if (st != StatusFilter.values.first) const SizedBox(width: 8),
+                  FilterChip(
+                    key: Key('status_${st.name}'),
+                    label: Text(st.label),
+                    selected: filter.status == st,
+                    onSelected: (v) => ref
+                        .read(itemFilterProvider.notifier)
+                        .setStatus(v ? st : null),
                   ),
                 ],
               ],

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' hide Category;
+import 'package:intl/intl.dart';
 
 import '../core/ai/ai_settings.dart';
 import '../core/ai/gemini_client.dart';
@@ -18,16 +19,17 @@ import '../models/identify_result.dart';
 import '../models/item.dart';
 import '../models/json_reader.dart';
 import '../models/result_policy.dart';
+import 'ai_access.dart';
 import 'category_repository.dart';
 import 'item_repository.dart';
 import 'onboarding_repository.dart';
 import 'photo_store.dart';
+import 'price_service.dart';
+
+export 'ai_access.dart' show AiReadiness;
 
 /// Các bước hiển thị ở màn Đang phân tích.
-enum AnalysisStep { preparing, identifying, analyzing, saving }
-
-/// Điều kiện để gọi AI (DEV_CHECKLIST M2: chặn luồng khi chưa có key).
-enum AiReadiness { ready, needsConsent, missingKey }
+enum AnalysisStep { preparing, identifying, analyzing, saving, pricing }
 
 /// Kết quả bước 1: [result] hoặc [rejectReason] (khi `isAnalyzable = false`).
 class IdentifyOutcome {
@@ -63,6 +65,7 @@ class AnalysisService {
     required this.onboarding,
     required this.processor,
     required this.settings,
+    this.prices,
   });
 
   /// Bước 1 gửi tối đa 3 ảnh, bước 2 tối đa 8 ảnh (DEV_RULES §4.7).
@@ -78,25 +81,14 @@ class AnalysisService {
   final ImageProcessor processor;
   final AiSettings Function() settings;
 
-  Future<AiReadiness> readiness() async {
-    if (!onboarding.isAccepted) return AiReadiness.needsConsent;
-    final key = await keys.read();
-    if (key == null || key.trim().isEmpty) return AiReadiness.missingKey;
-    return AiReadiness.ready;
-  }
+  /// Bước "Ước giá" sau phân tích (quần áo bật price); null = không có bước này.
+  final PriceService? prices;
 
-  Future<String> _requireKey() async {
-    switch (await readiness()) {
-      case AiReadiness.needsConsent:
-        throw const AiException(
-          'Bạn cần đọc và đồng ý lưu ý ban đầu trước khi dùng AI.',
-        );
-      case AiReadiness.missingKey:
-        throw const MissingApiKeyException();
-      case AiReadiness.ready:
-        return (await keys.read())?.trim() ?? '';
-    }
-  }
+  AiAccess get _access => AiAccess(keys: keys, onboarding: onboarding);
+
+  Future<AiReadiness> readiness() => _access.readiness();
+
+  Future<String> _requireKey() => _access.requireKey();
 
   /// Chỉ chạy bước 1; lưu `identify_json` vào lượt kiểm tra (trạng thái giữ nguyên).
   Future<IdentifyOutcome> identify(
@@ -189,6 +181,7 @@ class AnalysisService {
       final selected = _select(ctx, analyzePhotoLimit);
       final images = await _images(ctx, selected, prepared);
       final labels = [for (final p in selected) _label(ctx, p, identify)];
+      final previous = await _previous(ctx);
       final modules = SchemaBuilder.modulesFor(
         category: ctx.category,
         answers: ctx.check.contextAnswers,
@@ -205,14 +198,23 @@ class AnalysisService {
           answers: ctx.check.contextAnswers,
           photoLabels: labels,
           modules: modules,
+          previous: previous?.info,
         ),
-        schema: SchemaBuilder.analysis(modules: modules),
-        images: [for (final b in images) AiImage(b)],
+        schema: SchemaBuilder.analysis(
+          modules: modules,
+          withComparison: previous != null,
+        ),
+        // Ảnh lần trước (nếu có) luôn đứng CUỐI và không tính vào giới hạn / photoIndex.
+        images: [
+          for (final b in images) AiImage(b),
+          if (previous?.photo case final bytes?) AiImage(bytes),
+        ],
         cancelToken: cancelToken,
         parse: (json) => parseAnalysis(
           json,
           requiredModules: modules.toSet(),
           photoCount: selected.length,
+          allowComparison: previous != null,
         ),
       );
 
@@ -236,6 +238,7 @@ class AnalysisService {
         statusLabel: policy.result.statusLabel,
         searchTerms: identify.searchTerms,
       );
+      await _estimatePrice(ctx, checkId, cancelToken, onStep);
       final saved = await items.getCheck(checkId);
       if (saved == null) throw const AiException('Không lưu được kết quả.');
       return AnalysisOutcome.done(saved);
@@ -252,6 +255,86 @@ class AnalysisService {
   }
 
   // ---- nội bộ ----
+
+  /// Bước "Ước giá": kết quả phân tích đã lưu rồi nên mọi lỗi ở đây chỉ được ghi log;
+  /// màn kết quả sẽ hiện thẻ "Không ước giá được" kèm nút thử lại.
+  Future<void> _estimatePrice(
+    _Ctx ctx,
+    String checkId,
+    CancelToken? cancelToken,
+    void Function(AnalysisStep step)? onStep,
+  ) async {
+    final service = prices;
+    if (service == null ||
+        !PriceService.appliesTo(ctx.category, ctx.check.contextAnswers)) {
+      return;
+    }
+    onStep?.call(AnalysisStep.pricing);
+    try {
+      await service.estimate(checkId, cancelToken: cancelToken);
+    } on Object catch (e) {
+      debugPrint(
+        'Bước ước giá lỗi (kết quả phân tích vẫn được giữ): ${e.runtimeType}',
+      );
+    }
+  }
+
+  /// Lần kiểm tra trước đã xong (nếu có): tóm tắt chữ + đúng 1 ảnh toàn cảnh
+  /// (ô bắt buộc đầu tiên). Kết quả trước không đọc được → bỏ so sánh, không báo lỗi.
+  Future<_Previous?> _previous(_Ctx ctx) async {
+    final Check? prev;
+    try {
+      prev = await items.previousDoneCheck(ctx.check.id);
+    } on Object catch (e) {
+      debugPrint('Không đọc được lần kiểm tra trước: ${e.runtimeType}');
+      return null;
+    }
+    final json = prev?.resultJson;
+    if (prev == null || json == null) return null;
+    final AnalysisResult result;
+    try {
+      result = parseAnalysis(json);
+    } on FormatException {
+      return null;
+    }
+    Uint8List? photo;
+    final firstRequired = ctx.category.requiredSlots.firstOrNull;
+    if (firstRequired != null) {
+      final prevPhotos = await items.photosOfCheck(prev.id);
+      final cover = prevPhotos
+          .where((p) => p.slotId == firstRequired.id)
+          .firstOrNull;
+      if (cover != null) {
+        try {
+          final file = await photos.fileFor(ctx.item.id, cover.fileName);
+          photo = await processor.prepareForAi(await file.readAsBytes());
+        } on Object catch (e) {
+          debugPrint('Không đọc được ảnh lần trước: ${e.runtimeType}');
+        }
+      }
+    }
+    String? name;
+    final idJson = prev.identifyJson;
+    if (idJson != null) {
+      try {
+        name = parseIdentify(
+          idJson,
+          fallbackCategoryId: ctx.item.categoryId,
+        ).name;
+      } on FormatException {
+        name = null;
+      }
+    }
+    return _Previous(
+      PreviousCheckInfo(
+        dateLabel: DateFormat('dd/MM/yyyy')
+            .format(DateTime.fromMillisecondsSinceEpoch(prev.createdAt)),
+        summary: Prompts.describePrevious(result, name: name),
+        hasPhoto: photo != null,
+      ),
+      photo,
+    );
+  }
 
   Future<IdentifyOutcome> _identify(
     _Ctx ctx,
@@ -446,6 +529,13 @@ class AnalysisService {
     debugPrint('Lỗi phân tích: $e');
     return const AiException('Đã xảy ra lỗi khi phân tích. Hãy thử lại.');
   }
+}
+
+class _Previous {
+  const _Previous(this.info, this.photo);
+
+  final PreviousCheckInfo info;
+  final Uint8List? photo;
 }
 
 class _Ctx {

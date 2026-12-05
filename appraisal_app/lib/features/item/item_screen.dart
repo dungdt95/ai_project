@@ -3,15 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_router.dart';
+import '../../core/utils/money_format.dart';
 import '../../data/providers.dart';
 import '../../models/check.dart';
 import '../home/home_providers.dart';
 import '../shared/error_view.dart';
 import '../shared/photo_image.dart';
+import 'item_edit_dialog.dart';
 import 'item_providers.dart';
 import 'result_view.dart';
+import 'timeline_section.dart';
 
-/// Màn Kết quả / Hồ sơ `/item/:itemId` (M2: chưa có so sánh, giá, hỏi đáp, dòng thời gian).
+/// Màn Kết quả / Hồ sơ `/item/:itemId`: kết quả của lần kiểm tra được chọn (mặc định mới nhất),
+/// dòng thời gian, kiểm tra lại, hỏi đáp.
 class ItemScreen extends ConsumerWidget {
   const ItemScreen({super.key, required this.itemId});
 
@@ -23,63 +27,97 @@ class ItemScreen extends ConsumerWidget {
     ItemDetail detail,
   ) async {
     final item = detail.item;
-    final title = TextEditingController(text: item.title);
-    final notes = TextEditingController(text: item.notes);
-    try {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Sửa tên và ghi chú'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  key: const Key('edit_title'),
-                  controller: title,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Tên hồ sơ'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const Key('edit_notes'),
-                  controller: notes,
-                  minLines: 2,
-                  maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'Ghi chú'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Huỷ'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Lưu'),
-            ),
-          ],
-        ),
+    final showPrice = item.categoryId == 'clothing';
+    final edit = await showItemEditDialog(
+      context,
+      item: item,
+      showPrice: showPrice,
+    );
+    if (edit == null || !context.mounted) return;
+    await _guard(context, 'Không lưu được thay đổi.', () async {
+      final repo = ref.read(itemRepositoryProvider);
+      await repo.updateInfo(
+        item.id,
+        title: edit.title,
+        notes: edit.notes,
+        tags: item.tags,
       );
-      if (ok != true || !context.mounted) return;
-      await _guard(context, 'Không lưu được thay đổi.', () async {
-        await ref
-            .read(itemRepositoryProvider)
-            .updateInfo(
-              item.id,
-              title: title.text,
-              notes: notes.text.trim(),
-              tags: item.tags,
-            );
-        ref.invalidate(itemDetailProvider(item.id));
-        ref.invalidate(itemListProvider);
-      });
-    } finally {
-      title.dispose();
-      notes.dispose();
-    }
+      if (showPrice) {
+        await repo.setPurchase(
+          item.id,
+          price: edit.price,
+          currency: edit.currency,
+        );
+      }
+      ref.invalidate(itemDetailProvider(item.id));
+      ref.invalidate(itemListProvider);
+    });
+  }
+
+  /// "Kiểm tra lại": mở lại lượt đang dở hoặc tạo lượt mới rồi sang màn Chụp.
+  Future<void> _recheck(
+    BuildContext context,
+    WidgetRef ref,
+    ItemDetail detail,
+  ) async {
+    Check? check;
+    await _guard(context, 'Không tạo được lần kiểm tra mới.', () async {
+      check = await ref
+          .read(itemRepositoryProvider)
+          .startRecheck(detail.item.id);
+    });
+    final target = check;
+    if (target == null || !context.mounted) return;
+    ref.invalidate(itemListProvider);
+    await context.push(AppRoutes.capture(target.id));
+    ref.invalidate(itemDetailProvider(detail.item.id));
+    ref.invalidate(itemListProvider);
+  }
+
+  Future<void> _deleteCheck(
+    BuildContext context,
+    WidgetRef ref,
+    ItemDetail detail,
+    String checkId,
+  ) async {
+    final entry = detail.timeline
+        .where((e) => e.checkId == checkId)
+        .firstOrNull;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xoá lần kiểm tra này?'),
+        content: Text(
+          'Kết quả và ảnh của lần kiểm tra'
+          '${entry == null ? '' : ' ngày ${formatDate(entry.createdAt)}'} '
+          'sẽ bị xoá vĩnh viễn khỏi máy. Các lần khác không bị ảnh hưởng.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Huỷ'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Xoá'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await _guard(
+      context,
+      'Không xoá được lần kiểm tra. Hãy thử lại.',
+      () async {
+        try {
+          await ref.read(itemRepositoryProvider).deleteCheck(checkId);
+        } finally {
+          ref.invalidate(selectedCheckProvider(detail.item.id));
+          ref.invalidate(itemDetailProvider(detail.item.id));
+          ref.invalidate(itemListProvider);
+        }
+      },
+    );
   }
 
   Future<void> _toggleFavorite(
@@ -218,23 +256,46 @@ class ItemScreen extends ConsumerWidget {
           message: friendlyError(e, fallback: 'Không mở được hồ sơ này.'),
           onRetry: () => ref.invalidate(itemDetailProvider(itemId)),
         ),
-        data: (d) =>
-            _Body(detail: d, onViewPhoto: (i) => _viewPhoto(context, d, i)),
+        data: (d) => _Body(
+          detail: d,
+          onViewPhoto: (i) => _viewPhoto(context, d, i),
+          onRecheck: () => _recheck(context, ref, d),
+          onChat: () => context.push(AppRoutes.chat(d.item.id)),
+          onSelect: (id) => ref
+              .read(selectedCheckProvider(d.item.id).notifier)
+              .select(id == d.item.latestCheckId ? null : id),
+          onDeleteCheck: (id) => _deleteCheck(context, ref, d, id),
+        ),
       ),
     );
   }
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.detail, required this.onViewPhoto});
+  const _Body({
+    required this.detail,
+    required this.onViewPhoto,
+    required this.onRecheck,
+    required this.onChat,
+    required this.onSelect,
+    required this.onDeleteCheck,
+  });
 
   final ItemDetail detail;
   final void Function(int photoIndex) onViewPhoto;
+  final VoidCallback onRecheck;
+  final VoidCallback onChat;
+  final void Function(String checkId) onSelect;
+  final void Function(String checkId) onDeleteCheck;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final result = detail.result;
     final check = detail.check;
+    final item = detail.item;
+    final category = detail.category;
+    final hasResult = detail.timeline.isNotEmpty;
     final Widget content;
     if (detail.resultError != null) {
       content = ErrorView(message: detail.resultError ?? '');
@@ -247,18 +308,84 @@ class _Body extends StatelessWidget {
         onViewPhoto: onViewPhoto,
       );
     }
+    final price = item.purchasePrice;
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       children: [
-        if (detail.item.notes.trim().isNotEmpty)
+        if (item.notes.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(item.notes, style: theme.textTheme.bodyMedium),
+          ),
+        if (price != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              detail.item.notes,
-              style: Theme.of(context).textTheme.bodyMedium,
+              'Giá mua: ${formatMoney(price, item.purchaseCurrency ?? defaultCurrency)}',
+              key: const Key('purchase_price_text'),
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+        if (hasResult)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  key: const Key('recheck_button'),
+                  onPressed: onRecheck,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(
+                    detail.pendingCheck == null
+                        ? 'Kiểm tra lại'
+                        : 'Tiếp tục kiểm tra dở',
+                  ),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('chat_button'),
+                  onPressed: onChat,
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: const Text('Hỏi thêm'),
+                ),
+              ],
+            ),
+          ),
+        if (!detail.isViewingLatest && check != null)
+          Card(
+            color: theme.colorScheme.secondaryContainer,
+            child: ListTile(
+              leading: const Icon(Icons.history),
+              title: Text(
+                'Đang xem lần kiểm tra ngày ${formatDate(check.createdAt)}',
+              ),
+              trailing: TextButton(
+                key: const Key('view_latest_button'),
+                onPressed: () => onSelect(item.latestCheckId ?? check.id),
+                child: const Text('Xem mới nhất'),
+              ),
             ),
           ),
         content,
+        if (hasResult) ...[
+          const SizedBox(height: 12),
+          TimelineSection(
+            entries: detail.timeline,
+            selectedCheckId: check?.id,
+            onSelect: onSelect,
+            onDelete: onDeleteCheck,
+          ),
+        ],
+        if (hasResult && category != null) ...[
+          const SizedBox(height: 12),
+          SlotHistoryChips(
+            itemId: item.id,
+            category: category,
+            checks: detail.checks,
+            photos: detail.allPhotos,
+          ),
+        ],
       ],
     );
   }

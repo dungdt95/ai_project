@@ -66,6 +66,7 @@ AiException friendlyAiError(Object error) {
     if (code == 429) {
       return const AiException(
         'Key tạm hết hạn mức (429). Hãy đợi khoảng 1 phút rồi thử lại.',
+        statusCode: 429,
       );
     }
     if (code != null && code >= 500) {
@@ -101,6 +102,27 @@ class AiImage {
   final Uint8List bytes;
   final String mimeType;
 }
+
+/// Nguồn web trong `groundingMetadata.groundingChunks[].web`.
+class GroundingSource {
+  const GroundingSource({required this.uri, required this.title});
+
+  final String uri;
+  final String title;
+}
+
+/// Phản hồi text kèm nguồn tham khảo (khi bật công cụ tìm kiếm).
+class AiTextResult {
+  const AiTextResult(this.text, [this.sources = const []]);
+
+  final String text;
+  final List<GroundingSource> sources;
+}
+
+/// Công cụ tìm kiếm Google cho Gemini (grounding).
+const Map<String, Object?> googleSearchTool = {
+  'google_search': <String, Object?>{},
+};
 
 /// REST client Gemini qua Dio. API key gửi bằng header `x-goog-api-key`,
 /// KHÔNG đặt trong URL/query và không bao giờ được log.
@@ -181,15 +203,39 @@ class GeminiClient {
     String? systemInstruction,
     List<AiImage> images = const [],
     double temperature = 0.2,
+    CancelToken? cancelToken,
+  }) async => (await generateTextResult(
+    apiKey: apiKey,
+    model: model,
+    prompt: prompt,
+    systemInstruction: systemInstruction,
+    images: images,
+    temperature: temperature,
+    cancelToken: cancelToken,
+  )).text;
+
+  /// Như [generateText] nhưng trả thêm nguồn tham khảo; [tools] (vd. [googleSearchTool])
+  /// được gửi nguyên vào body. Không dùng cùng `responseSchema`.
+  Future<AiTextResult> generateTextResult({
+    required String apiKey,
+    required String model,
+    required String prompt,
+    String? systemInstruction,
+    List<AiImage> images = const [],
+    double temperature = 0.2,
+    List<Map<String, Object?>> tools = const [],
+    CancelToken? cancelToken,
   }) async {
     final body = _body(
       prompt: prompt,
       systemInstruction: systemInstruction,
       images: images,
       generationConfig: {'temperature': temperature},
+      tools: tools,
     );
     try {
-      return (await _generate(apiKey, model, body)).trim();
+      final r = await _generateResult(apiKey, model, body, cancelToken);
+      return AiTextResult(r.text.trim(), r.sources);
     } on FormatException {
       throw const AiException('AI chưa trả lời được. Hãy thử hỏi lại.');
     }
@@ -235,7 +281,9 @@ class GeminiClient {
     required Map<String, Object?> generationConfig,
     String? systemInstruction,
     List<AiImage> images = const [],
+    List<Map<String, Object?>> tools = const [],
   }) => {
+    if (tools.isNotEmpty) 'tools': tools,
     if (systemInstruction != null && systemInstruction.isNotEmpty)
       'systemInstruction': {
         'parts': [
@@ -265,6 +313,13 @@ class GeminiClient {
     String model,
     Map<String, Object?> body, [
     CancelToken? cancelToken,
+  ]) async => (await _generateResult(apiKey, model, body, cancelToken)).text;
+
+  Future<AiTextResult> _generateResult(
+    String apiKey,
+    String model,
+    Map<String, Object?> body, [
+    CancelToken? cancelToken,
   ]) async {
     _requireKey(apiKey);
     final id = model.trim();
@@ -283,7 +338,7 @@ class GeminiClient {
             contentType: Headers.jsonContentType,
           ),
         );
-        return _extractText(res.data);
+        return AiTextResult(_extractText(res.data), _extractSources(res.data));
       } on DioException catch (e) {
         if (attempt == 0 && e.response?.statusCode == 503) {
           await _delay(retryDelay);
@@ -299,6 +354,42 @@ class GeminiClient {
         throw friendlyAiError(e);
       }
     }
+  }
+
+  /// Nguồn từ `groundingMetadata.groundingChunks[].web`; chỉ nhận http/https.
+  List<GroundingSource> _extractSources(Object? data) {
+    if (data is! Map) return const [];
+    final candidates = data['candidates'];
+    final first = candidates is List && candidates.isNotEmpty
+        ? candidates.first
+        : null;
+    final meta = first is Map ? first['groundingMetadata'] : null;
+    final chunks = meta is Map ? meta['groundingChunks'] : null;
+    if (chunks is! List) return const [];
+    final out = <GroundingSource>[];
+    for (final c in chunks) {
+      final web = c is Map ? c['web'] : null;
+      if (web is! Map) continue;
+      final uri = web['uri'];
+      if (uri is! String) continue;
+      final parsed = Uri.tryParse(uri.trim());
+      if (parsed == null ||
+          (parsed.scheme != 'https' && parsed.scheme != 'http') ||
+          parsed.host.isEmpty ||
+          out.any((s) => s.uri == uri.trim())) {
+        continue;
+      }
+      final title = web['title'];
+      out.add(
+        GroundingSource(
+          uri: uri.trim(),
+          title: title is String && title.trim().isNotEmpty
+              ? title.trim()
+              : parsed.host,
+        ),
+      );
+    }
+    return out;
   }
 
   String _extractText(Object? data) {

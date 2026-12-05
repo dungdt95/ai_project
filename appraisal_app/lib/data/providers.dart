@@ -11,13 +11,20 @@ import '../core/ai/gemini_client.dart';
 import '../core/ai/secure_key_store.dart';
 import '../core/image/image_picker_service.dart';
 import '../core/image/image_processor.dart';
+import '../core/platform/link_opener.dart';
+import '../core/utils/money_format.dart';
 import '../core/utils/clock.dart';
 import '../models/category.dart';
+import 'ai_access.dart';
 import 'analysis_service.dart';
 import 'category_repository.dart';
+import 'chat_repository.dart';
+import 'chat_service.dart';
+import 'currency_repository.dart';
 import 'item_repository.dart';
 import 'onboarding_repository.dart';
 import 'photo_store.dart';
+import 'price_service.dart';
 
 /// Tắt tự thử lại của Riverpod 3 để màn hình hiện lỗi ngay kèm nút "Thử lại".
 Duration? noAutoRetry(int retryCount, Object error) => null;
@@ -128,6 +135,74 @@ final aiSettingsProvider = NotifierProvider<AiSettingsNotifier, AiSettings>(
   AiSettingsNotifier.new,
 );
 
+final aiAccessProvider = Provider<AiAccess>(
+  (ref) => AiAccess(
+    keys: ref.watch(secureKeyStoreProvider),
+    onboarding: ref.watch(onboardingRepositoryProvider),
+  ),
+);
+
+final currencyRepositoryProvider = Provider<CurrencyRepository>(
+  (ref) => CurrencyRepository(ref.watch(sharedPreferencesProvider)),
+);
+
+/// Tiền tệ đang chọn ("VND"/"USD"); đọc lỗi → VND.
+class CurrencyNotifier extends Notifier<String> {
+  @override
+  String build() {
+    try {
+      return ref.read(currencyRepositoryProvider).load();
+    } on Object {
+      return defaultCurrency;
+    }
+  }
+
+  Future<void> set(String currency) async {
+    final next = normalizeCurrency(currency);
+    await ref.read(currencyRepositoryProvider).save(next);
+    state = next;
+  }
+}
+
+final currencyProvider = NotifierProvider<CurrencyNotifier, String>(
+  CurrencyNotifier.new,
+);
+
+final linkOpenerProvider = Provider<LinkOpener>(
+  (ref) => const UrlLauncherOpener(),
+);
+
+final priceServiceProvider = Provider<PriceService>(
+  (ref) => PriceService(
+    items: ref.watch(itemRepositoryProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    client: ref.watch(geminiClientProvider),
+    access: ref.watch(aiAccessProvider),
+    settings: () => ref.read(aiSettingsProvider),
+    currency: () => ref.read(currencyProvider),
+  ),
+);
+
+final chatRepositoryProvider = Provider<ChatRepository>(
+  (ref) => ChatRepository(
+    db: ref.watch(databaseProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+final chatServiceProvider = Provider<ChatService>(
+  (ref) => ChatService(
+    items: ref.watch(itemRepositoryProvider),
+    chats: ref.watch(chatRepositoryProvider),
+    photos: ref.watch(photoStoreProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    client: ref.watch(geminiClientProvider),
+    access: ref.watch(aiAccessProvider),
+    processor: ref.watch(imageProcessorProvider),
+    settings: () => ref.read(aiSettingsProvider),
+  ),
+);
+
 final analysisServiceProvider = Provider<AnalysisService>(
   (ref) => AnalysisService(
     items: ref.watch(itemRepositoryProvider),
@@ -138,5 +213,6 @@ final analysisServiceProvider = Provider<AnalysisService>(
     onboarding: ref.watch(onboardingRepositoryProvider),
     processor: ref.watch(imageProcessorProvider),
     settings: () => ref.read(aiSettingsProvider),
+    prices: ref.watch(priceServiceProvider),
   ),
 );

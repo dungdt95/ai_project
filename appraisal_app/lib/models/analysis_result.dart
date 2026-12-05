@@ -28,6 +28,7 @@ class AnalysisResult {
     this.condition,
     this.authenticity,
     this.care,
+    this.comparison,
     this.photoIds = const [],
   });
 
@@ -41,6 +42,9 @@ class AnalysisResult {
   final ConditionModule? condition;
   final AuthenticityModule? authenticity;
   final CareModule? care;
+
+  /// Chỉ có khi hồ sơ đã có lần kiểm tra trước (PLAN §4.8).
+  final ComparisonModule? comparison;
 
   /// Id ảnh theo đúng thứ tự "Ảnh 1, Ảnh 2…" đã gửi AI, để `photoIndex` trỏ lại ảnh.
   final List<String> photoIds;
@@ -60,6 +64,7 @@ class AnalysisResult {
     HealthModule? health,
     AuthenticityModule? authenticity,
     CareModule? care,
+    ComparisonModule? comparison,
     List<String>? photoIds,
   }) => AnalysisResult(
     summary: summary ?? this.summary,
@@ -70,6 +75,7 @@ class AnalysisResult {
     condition: condition,
     authenticity: authenticity ?? this.authenticity,
     care: care ?? this.care,
+    comparison: comparison ?? this.comparison,
     photoIds: photoIds ?? this.photoIds,
   );
 
@@ -82,6 +88,7 @@ class AnalysisResult {
     if (condition != null) 'condition': condition!.toJson(),
     if (authenticity != null) 'authenticity': authenticity!.toJson(),
     if (care != null) 'care': care!.toJson(),
+    if (comparison != null) 'comparison': comparison!.toJson(),
     'photoIds': photoIds,
   };
 
