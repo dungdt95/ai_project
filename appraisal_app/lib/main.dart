@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
-import 'app.dart';
 import 'core/database/app_database.dart';
-import 'data/providers.dart';
+import 'data/backup_service.dart';
+import 'root_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
+    // Lần khôi phục trước bị ngắt giữa chừng → trả dữ liệu về bản cũ trước khi mở DB.
+    await BackupService.recoverInterrupted(
+      dbPath: p.join(await getDatabasesPath(), AppDatabase.fileName),
+      support: await getApplicationSupportDirectory(),
+    );
     final db = await AppDatabase.open();
     final prefs = await SharedPreferences.getInstance();
-    runApp(
-      ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-          sharedPreferencesProvider.overrideWithValue(prefs),
-        ],
-        child: const GiamDinhApp(),
-      ),
-    );
+    runApp(RootApp(database: db, prefs: prefs));
   } on Object catch (e) {
     debugPrint('Không khởi động được dữ liệu: $e');
     runApp(const _StartupError());

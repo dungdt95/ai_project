@@ -9,14 +9,17 @@ import 'package:sqflite/sqflite.dart';
 import '../core/ai/ai_settings.dart';
 import '../core/ai/gemini_client.dart';
 import '../core/ai/secure_key_store.dart';
+import '../core/database/app_database.dart';
 import '../core/image/image_picker_service.dart';
 import '../core/image/image_processor.dart';
+import '../core/platform/backup_file_picker.dart';
 import '../core/platform/link_opener.dart';
 import '../core/utils/money_format.dart';
 import '../core/utils/clock.dart';
 import '../models/category.dart';
 import 'ai_access.dart';
 import 'analysis_service.dart';
+import 'backup_service.dart';
 import 'category_repository.dart';
 import 'chat_repository.dart';
 import 'chat_service.dart';
@@ -25,6 +28,8 @@ import 'item_repository.dart';
 import 'onboarding_repository.dart';
 import 'photo_store.dart';
 import 'price_service.dart';
+import 'report_service.dart';
+import 'share_service.dart';
 
 /// Tắt tự thử lại của Riverpod 3 để màn hình hiện lỗi ngay kèm nút "Thử lại".
 Duration? noAutoRetry(int retryCount, Object error) => null;
@@ -214,5 +219,41 @@ final analysisServiceProvider = Provider<AnalysisService>(
     processor: ref.watch(imageProcessorProvider),
     settings: () => ref.read(aiSettingsProvider),
     prices: ref.watch(priceServiceProvider),
+  ),
+);
+
+final shareServiceProvider = Provider<ShareService>(
+  (ref) => const SharePlusShareService(),
+);
+
+final backupFilePickerProvider = Provider<BackupFilePicker>(
+  (ref) => const PluginBackupFilePicker(),
+);
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(
+    database: () => ref.read(databaseProvider),
+    supportDir: getApplicationSupportDirectory,
+    tempDir: getTemporaryDirectory,
+    openDatabase: AppDatabase.open,
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+/// Thay kết nối DB của cả app sau khi khôi phục (được ghi đè ở gốc trong `main.dart`
+/// để dựng lại toàn bộ ProviderScope với DB mới).
+final databaseSwapperProvider = Provider<void Function(Database)>(
+  (ref) =>
+      throw UnimplementedError('databaseSwapperProvider chưa được ghi đè.'),
+);
+
+final reportServiceProvider = Provider<ReportService>(
+  (ref) => ReportService(
+    items: ref.watch(itemRepositoryProvider),
+    photos: ref.watch(photoStoreProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    clock: ref.watch(clockProvider),
+    loadAsset: rootBundle.load,
+    tempDir: getTemporaryDirectory,
   ),
 );

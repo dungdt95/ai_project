@@ -1,12 +1,14 @@
 import 'package:appraisal_app/app.dart';
 import 'package:appraisal_app/core/router/app_router.dart';
 import 'package:appraisal_app/data/providers.dart';
+import 'package:appraisal_app/features/report/report_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/fakes.dart';
+import 'helpers/m4_fakes.dart';
 import 'helpers/test_data.dart';
 import 'helpers/widget_fakes.dart';
 
@@ -98,7 +100,11 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: overrides(FakeItemRepository()),
+        overrides: [
+          ...overrides(FakeItemRepository()),
+          reportServiceProvider.overrideWithValue(FakeReportService()),
+          pdfPrinterProvider.overrideWithValue(FakePdfPrinter()),
+        ],
         child: MaterialApp.router(routerConfig: router),
       ),
     );
@@ -109,7 +115,7 @@ void main() {
       '/check/c1/run': 'Đang phân tích',
       '/item/i1': 'Hồ sơ chi tiết',
       '/item/i1/chat': 'Hỏi đáp',
-      '/item/i1/report': 'Báo cáo',
+      '/item/i1/report': 'Báo cáo PDF',
       AppRoutes.settings: 'Cài đặt',
     };
     for (final e in expected.entries) {

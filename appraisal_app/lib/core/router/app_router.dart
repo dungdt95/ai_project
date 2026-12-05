@@ -9,9 +9,9 @@ import '../../features/capture/category_picker_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/item/item_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/report/report_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import 'app_shell.dart';
-import 'placeholder_screen.dart';
 
 /// Đường dẫn tập trung để các màn sau dùng lại, tránh gõ chuỗi rải rác.
 class AppRoutes {
@@ -25,7 +25,9 @@ class AppRoutes {
   static String run(String checkId) => '/check/$checkId/run';
   static String item(String itemId) => '/item/$itemId';
   static String chat(String itemId) => '/item/$itemId/chat';
-  static String report(String itemId) => '/item/$itemId/report';
+  static String report(String itemId, {String? checkId}) => checkId == null
+      ? '/item/$itemId/report'
+      : '/item/$itemId/report?check=${Uri.encodeQueryComponent(checkId)}';
 }
 
 /// [isOnboarded] báo đã bấm "Tôi hiểu" chưa; chưa thì mọi đường dẫn chuyển sang /onboarding.
@@ -92,9 +94,9 @@ GoRouter buildRouter({
           ),
           GoRoute(
             path: 'report',
-            builder: (context, state) => const PlaceholderScreen(
-              title: 'Báo cáo',
-              message: 'Xuất báo cáo PDF.',
+            builder: (context, state) => ReportScreen(
+              itemId: state.pathParameters['itemId'] ?? '',
+              initialCheckId: state.uri.queryParameters['check'],
             ),
           ),
         ],

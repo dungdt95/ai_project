@@ -1,0 +1,7 @@
+# Mẫu cấu hình ký bản release. Sao chép thành android/key.properties (file đó đã
+# nằm trong .gitignore, KHÔNG commit) rồi thay giá trị. Không có key.properties
+# thì build release tự ký bằng debug key.
+storeFile=D:/khoa/giamdinh-release.jks
+storePassword=THAY_MAT_KHAU_KEYSTORE
+keyAlias=giamdinh
+keyPassword=THAY_MAT_KHAU_KHOA

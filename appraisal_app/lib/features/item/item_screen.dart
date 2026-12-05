@@ -243,6 +243,15 @@ class ItemScreen extends ConsumerWidget {
               ),
               onPressed: () => _toggleFavorite(context, ref, detail),
             ),
+            if (detail.timeline.isNotEmpty)
+              IconButton(
+                key: const Key('report_button'),
+                tooltip: 'Xuất báo cáo PDF',
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                onPressed: () => context.push(
+                  AppRoutes.report(detail.item.id, checkId: detail.check?.id),
+                ),
+              ),
             PopupMenuButton<String>(
               tooltip: 'Thao tác khác',
               onSelected: (v) {

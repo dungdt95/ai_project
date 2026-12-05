@@ -6,6 +6,7 @@ import '../../core/ai/gemini_client.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/providers.dart';
 import '../shared/app_notes.dart';
+import 'backup_section.dart';
 
 /// Danh sách model tải từ API (Cài đặt → "Tải danh sách model").
 class FetchedModelsNotifier extends Notifier<List<String>> {
@@ -325,6 +326,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             selected: {currency},
             onSelectionChanged: (v) => _setCurrency(v.first),
           ),
+          const Divider(height: 32),
+          const BackupSection(),
           const Divider(height: 32),
           ListTile(
             contentPadding: EdgeInsets.zero,

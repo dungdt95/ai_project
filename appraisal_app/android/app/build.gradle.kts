@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Khoá ký release đọc từ android/key.properties (không commit). Không có file hoặc
+// thiếu trường → ký bằng debug key để vẫn build/cài được trên máy cá nhân.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+val releaseKeyFields = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val hasReleaseKey = releaseKeyFields.all { !keystoreProperties.getProperty(it).isNullOrBlank() }
+if (keystorePropertiesFile.exists() && !hasReleaseKey) {
+    logger.warn("android/key.properties thiếu trường (cần: ${releaseKeyFields.joinToString()}) -> ký bằng debug key.")
 }
 
 android {
@@ -29,11 +44,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

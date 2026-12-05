@@ -45,19 +45,15 @@ class ResultView extends StatelessWidget {
       children: [
         if (urgent) ...[
           const SafetyBanner(
-            title: 'Cần xử lý khẩn cấp',
-            message:
-                'Có dấu hiệu nghiêm trọng. Hãy liên hệ chuyên gia hoặc bác sĩ '
-                'thú y ngay thay vì chờ theo dõi thêm.',
+            title: urgentBannerTitle,
+            message: urgentBannerMessage,
           ),
           gap,
         ],
         if (identify != null && identify.possiblyDangerous) ...[
           const SafetyBanner(
-            title: 'Có thể nguy hiểm',
-            message:
-                'Đối tượng này có thể độc hoặc gây hại. Tránh chạm, nhai hay ăn; '
-                'giữ xa trẻ em và vật nuôi.',
+            title: dangerousBannerTitle,
+            message: dangerousBannerMessage,
             tone: StatusTone.caution,
           ),
           gap,
