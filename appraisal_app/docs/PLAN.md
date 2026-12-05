@@ -33,7 +33,7 @@ App dùng được **không mạng/không key** với mọi thứ trừ nút AI.
 | Ảnh | `image_picker`, `flutter_image_compress`, `image` |
 | Xuất / chia sẻ (M4) | `share_plus`, `pdf`, `printing`, `archive`, `file_picker`, `url_launcher` |
 | Tiện ích | `intl` |
-| Test | `flutter_test`, `sqflite_common_ffi`, `flutter_lints` |
+| Test | `flutter_test`, `sqflite_common_ffi`, `mocktail`, `flutter_lints` |
 
 Gói trùng với `cooking_app` dùng cùng major; ghi phiên bản vào báo cáo M0.
 
@@ -160,14 +160,14 @@ Sao chép & điều chỉnh `cooking_app/lib/core/ai/` (BYOK, header `x-goog-api
   variety: string?,             // giống / dòng
   keyFeatures: string[], identifyConfidence: int 0-100,
   possiblyDangerous: bool,      // động vật có độc, cây có độc khi chạm
-  suggestedModules: string[],   // chỉ dùng cho "other"
+  suggestedModules: enum(health|condition|authenticity|care)[],   // chỉ dùng cho "other"
   suggestedShots: [{ slotId: string?, title: string, reason: string }] }
 ```
 Sau bước 1: `categoryId` khác lựa chọn → hỏi đổi danh mục; `suggestedShots` mới → thêm thành ô **tuỳ chọn**; `possiblyDangerous` → banner cảnh báo ngay.
 
 ### 4.4 Bước 2 — Phân tích (`AnalysisResult`, schema dựng theo module)
 Đầu vào: ảnh có nhãn "Ảnh i: <tên ô>", kết quả bước 1, ngữ cảnh, `aiHints`; nếu có check trước: tóm tắt kết quả trước + ngày + 1 ảnh toàn cảnh trước (§4.8).
-`schema_builder.dart` chỉ đưa vào schema các module đang bật (danh mục + tuỳ chọn người dùng / `suggestedModules`).
+`schema_builder.dart` chỉ đưa vào schema các module đang bật (danh mục + tuỳ chọn người dùng / `suggestedModules`); module không bật thì không có trong schema; mỗi object module khai báo `required` cho các trường chính (xem `docs/SPIKE.md`).
 ```
 common: { summary: string, confidence: int 0-100,
           missingInfo: string[], recommendations: string[] }
@@ -187,7 +187,7 @@ comparison: { trend: enum(improved|same|worse|unknown), notes: string }  // ch�
 Hạng tình trạng: A như mới · B tốt, lỗi rất nhỏ · C đã qua sử dụng rõ · D lỗi đáng kể · E hỏng nặng.
 
 ### 4.5 Validator (`ai_validators.dart`, thuần, có test)
-Kiểm kiểu từng trường; enum lạ → giá trị an toàn (`unknown`/`inconclusive`/`monitor`); thiếu `summary` hoặc thiếu module bắt buộc → lỗi (retry 1 lần); `photoIndex` ngoài phạm vi → null; chuỗi rỗng bị loại khỏi mảng; `confidence` kẹp 0–100.
+Kiểm kiểu từng trường; mảng thiếu → `[]` (spike: model bỏ hẳn mảng không bắt buộc); enum lạ → giá trị an toàn (`unknown`/`inconclusive`/`monitor`); thiếu `summary` hoặc thiếu module bắt buộc → lỗi (retry 1 lần); `photoIndex` ngoài phạm vi → null; chuỗi rỗng bị loại khỏi mảng; `confidence` kẹp 0–100.
 
 ### 4.6 Chốt chặn tại máy (`result_policy.dart`, thuần, có test đủ ca)
 Áp dụng sau validator, trước khi lưu/hiển thị; mỗi điều chỉnh thêm 1 dòng `policyNotes`.
@@ -200,7 +200,7 @@ Kiểm kiểu từng trường; enum lạ → giá trị an toàn (`unknown`/`in
 Dải tin cậy hiển thị: 0–39 **Thấp**, 40–69 **Trung bình**, 70–100 **Cao**.
 
 ### 4.7 Giá đồ si (P1, `price_service.dart`)
-Chỉ `clothing` khi bật price. Gọi riêng với công cụ `google_search`; yêu cầu JSON trong text `{currency, low, high, basis}`; parse khoan dung (khối `{…}` đầu tiên, low > high → đảo, số âm → bỏ). Nguồn từ `groundingMetadata`. Không ước giá khi `likely_fake` hoặc `identifyConfidence < 50`. Spike M0 xác nhận grounding + responseSchema có dùng chung được không.
+Chỉ `clothing` khi bật price. Gọi riêng với công cụ `google_search`; yêu cầu JSON trong text `{currency, low, high, basis}`; parse khoan dung (khối `{…}` đầu tiên, low > high → đảo, số âm → bỏ). Nguồn từ `groundingMetadata`. **Spike: key miễn phí bị 429 với google_search** → khi grounding lỗi 429/400, gọi lại không có tool và gắn nhãn "AI ước lượng, không có nguồn tham khảo". Không ước giá khi `likely_fake` hoặc `identifyConfidence < 50`. Spike M0 xác nhận grounding + responseSchema có dùng chung được không.
 
 ### 4.8 Kiểm tra định kỳ & so sánh (P1)
 - Hồ sơ → "Kiểm tra lại" tạo check mới (sao chép câu trả lời ngữ cảnh lần trước làm mặc định, người dùng sửa được).
@@ -212,7 +212,7 @@ Chỉ `clothing` khi bật price. Gọi riêng với công cụ `google_search`;
 Ngữ cảnh: nhận dạng + kết quả check mới nhất + ngữ cảnh + 10 tin gần nhất; đính kèm ≤ 2 ảnh (lưu vào hồ sơ). Áp dụng cùng system prompt an toàn §4.2.
 
 ### 4.10 Lỗi AI
-Tiếng Việt: mất mạng / key sai / hết hạn mức / máy chủ bận / nội dung bị chặn / định dạng sai. JSON hỏng → retry 1 lần. Lỗi → check `failed`, **ảnh và câu trả lời giữ nguyên**, nút "Thử lại". Có nút Huỷ khi đang chờ.
+Tiếng Việt: mất mạng / key sai / hết hạn mức / máy chủ bận / nội dung bị chặn / định dạng sai. JSON hỏng → retry 1 lần. **503 → tự thử lại 1 lần sau ~3s**; 429 → không tự thử lại. Lỗi → check `failed`, **ảnh và câu trả lời giữ nguyên**, nút "Thử lại". Có nút Huỷ khi đang chờ.
 
 ---
 

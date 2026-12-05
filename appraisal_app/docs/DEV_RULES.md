@@ -48,6 +48,7 @@
 1. `flutter analyze` → 0 error, 0 warning.
 2. `flutter test` → pass.
 3. Đổi `pubspec.yaml`/`android/` → `flutter build apk --debug` thành công.
+   Giữ `kotlin.incremental=false` trong `android/gradle.properties` (pub cache ở ổ C, project ở ổ D → cache Kotlin incremental lỗi).
 
 ## 8. Báo cáo khi xong task
 Danh sách file đã đổi + tóm tắt; mục checklist đạt/chưa đạt (lý do); output cuối của 3 lệnh §7; việc cần kiểm thử tay trên máy thật; quyết định tự đưa ra khi plan không rõ; đề xuất thay đổi đặc tả (nếu có).

@@ -15,12 +15,12 @@
 ## B. Theo milestone
 
 ### M0 — Khởi tạo
-- [ ] `applicationId com.personal.giamdinh`, label "Giám Định AI", minSdk 24
-- [ ] Packages theo PLAN §2.2 (ghi phiên bản); `flutter pub get` OK
-- [ ] Router đủ route §2.4 (v2), bottom nav + FAB chạy; đã xoá test counter mặc định
-- [ ] `GeminiClient`/`SecureKeyStore`/`AiSettings` đã sao chép, test chạy
-- [ ] `docs/SPIKE.md`: (a) schema bước 1 với ảnh cây/con vật/áo; (b) schema bước 2 có module tuỳ chọn; (c) grounding + schema dùng chung được không
-- [ ] `.gitignore` có key.properties, *.jks, *.keystore, .env
+- [x] `applicationId com.personal.giamdinh`, label "Giám Định AI", minSdk 24
+- [x] Packages theo PLAN §2.2 (ghi phiên bản); `flutter pub get` OK
+- [x] Router đủ route §2.4 (v2), bottom nav + FAB chạy; đã xoá test counter mặc định
+- [x] `GeminiClient`/`SecureKeyStore`/`AiSettings` đã sao chép, test chạy
+- [x] `docs/SPIKE.md`: (a) schema bước 1 với ảnh cây/con vật/áo; (b) schema bước 2 có module tuỳ chọn; (c) grounding + schema dùng chung được không
+- [x] `.gitignore` có key.properties, *.jks, *.keystore, .env
 
 ### M1 — Dữ liệu & chụp ảnh
 - [ ] Migration v1 tạo đủ 4 bảng (items, checks, check_photos, chat_messages); test bằng sqflite_common_ffi
