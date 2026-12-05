@@ -55,10 +55,10 @@
 - [x] Hỏi đáp giữ ngữ cảnh; ảnh đính kèm lưu vào hồ sơ; vẫn áp dụng luật an toàn
 
 ### M4 — Xuất & hoàn thiện
-- [ ] PDF tiếng Việt có dấu, có ảnh, ngữ cảnh, kết quả theo module, miễn trừ trách nhiệm
-- [ ] Backup → khôi phục round-trip (DB + ảnh) — có test; manifest sai → báo lỗi, không ghi đè
-- [ ] Backup không chứa API key
-- [ ] Build release split-per-abi OK
+- [x] PDF tiếng Việt có dấu, có ảnh, ngữ cảnh, kết quả theo module, miễn trừ trách nhiệm
+- [x] Backup → khôi phục round-trip (DB + ảnh) — có test; manifest sai → báo lỗi, không ghi đè
+- [x] Backup không chứa API key
+- [x] Build release split-per-abi OK
 
 ## C. QA máy thật (Android)
 - [ ] Chụp bằng camera + chọn từ thư viện (Photo Picker) đều OK

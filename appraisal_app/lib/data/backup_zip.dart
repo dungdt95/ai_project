@@ -5,6 +5,8 @@ import 'dart:isolate';
 import 'package:archive/archive_io.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/utils/isolate_utils.dart';
+
 /// Tên các thành phần trong file sao lưu (PLAN §6 M4).
 const String backupManifestName = 'manifest.json';
 const String backupDbName = 'appraisal.db';
@@ -18,6 +20,10 @@ const String backupUnsafeMessage =
 /// Giới hạn chống "zip bomb": tổng dung lượng giải nén và cỡ manifest.
 const int backupMaxTotalBytes = 4 * 1024 * 1024 * 1024;
 const int _maxManifestBytes = 64 * 1024;
+
+/// Chống zip bomb: entry giải nén > 50 MB mà tỉ lệ giải nén/nén > 200 bị từ chối.
+const int _ratioCheckMinBytes = 50 * 1024 * 1024;
+const int _maxCompressionRatio = 200;
 
 /// Tên entry hợp lệ trong zip sao lưu: chỉ `manifest.json`, `appraisal.db` hoặc
 /// `items/...`; không tuyệt đối, không `..`, không `\`, không ký tự điều khiển.
@@ -43,12 +49,20 @@ bool isSafeBackupEntryName(String name, {bool isDirectory = false}) {
 
 /// Kết quả kiểm tra zip (chỉ chứa kiểu gửi được qua isolate).
 class ZipInspection {
-  const ZipInspection({this.error, this.manifestText, this.photoFiles = 0});
+  const ZipInspection({
+    this.error,
+    this.manifestText,
+    this.photoFiles = 0,
+    this.totalBytes = 0,
+  });
 
   /// Khác null = không dùng được; là thông báo tiếng Việt.
   final String? error;
   final String? manifestText;
   final int photoFiles;
+
+  /// Tổng dung lượng sau giải nén (để kiểm tra dung lượng trống).
+  final int totalBytes;
 }
 
 class _InspectJob {
@@ -84,7 +98,7 @@ class _ZipJob {
 /// Đọc danh mục zip (không giải nén nội dung), kiểm tra tên entry, kích thước và
 /// lấy `manifest.json`. Chạy trong isolate.
 Future<ZipInspection> inspectBackupZip(String zipPath) =>
-    Isolate.run(() => _inspect(_InspectJob(zipPath)));
+    runIsolated(_inspect, _InspectJob(zipPath));
 
 ZipInspection _inspect(_InspectJob job) {
   InputFileStream? input;
@@ -104,6 +118,12 @@ ZipInspection _inspect(_InspectJob job) {
       total += f.size;
       if (total > backupMaxTotalBytes) {
         return const ZipInspection(error: backupCorruptMessage);
+      }
+      if (f.size > _ratioCheckMinBytes) {
+        final packed = f.rawContent?.length ?? 0;
+        if (packed <= 0 || f.size / packed > _maxCompressionRatio) {
+          return const ZipInspection(error: backupCorruptMessage);
+        }
       }
       if (f.name == backupManifestName) {
         if (manifest != null || f.size > _maxManifestBytes) {
@@ -130,7 +150,11 @@ ZipInspection _inspect(_InspectJob job) {
     }
     final bytes = manifest.readBytes();
     if (bytes == null) return const ZipInspection(error: backupCorruptMessage);
-    return ZipInspection(manifestText: utf8.decode(bytes), photoFiles: photos);
+    return ZipInspection(
+      manifestText: utf8.decode(bytes),
+      photoFiles: photos,
+      totalBytes: total,
+    );
   } on Object {
     return const ZipInspection(error: backupCorruptMessage);
   } finally {
@@ -151,7 +175,7 @@ Future<String?> extractBackupZip(
   });
   try {
     final job = _ExtractJob(zipPath, destDir, port.sendPort);
-    return await Isolate.run(() => _extract(job));
+    return await runIsolated(_extract, job);
   } finally {
     await sub.cancel();
     port.close();
@@ -213,7 +237,7 @@ Future<String?> writeBackupZip({
       itemsDir: itemsDir,
       progress: port.sendPort,
     );
-    return await Isolate.run(() => _write(job));
+    return await runIsolated(_write, job);
   } finally {
     await sub.cancel();
     port.close();

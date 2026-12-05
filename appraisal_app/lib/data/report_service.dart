@@ -1,11 +1,11 @@
 import 'dart:io';
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
 import '../core/image/image_resize.dart';
 import '../core/utils/clock.dart';
+import '../core/utils/isolate_utils.dart';
 import '../models/check.dart';
 import '../models/json_reader.dart';
 import 'category_repository.dart';
@@ -53,6 +53,38 @@ List<Uint8List?> shrinkPhotosForReport(List<Uint8List> inputs) {
         }
       }(),
   ];
+}
+
+/// Dữ liệu thuần gửi sang isolate dựng PDF.
+class _ReportJob {
+  const _ReportJob({
+    required this.content,
+    required this.ids,
+    required this.inputs,
+    required this.regular,
+    required this.bold,
+  });
+
+  final ReportContent content;
+  final List<String> ids;
+  final List<Uint8List> inputs;
+  final ByteData regular;
+  final ByteData bold;
+}
+
+Future<Uint8List> _renderJob(_ReportJob job) async {
+  final shrunk = shrinkPhotosForReport(job.inputs);
+  final small = <String, Uint8List>{};
+  for (var i = 0; i < job.ids.length; i++) {
+    final s = shrunk[i];
+    if (s != null) small[job.ids[i]] = s;
+  }
+  return renderReportPdf(
+    job.content,
+    regularFont: job.regular,
+    boldFont: job.bold,
+    photoBytes: small,
+  );
 }
 
 /// Lựa chọn lượt kiểm tra có kết quả để xuất báo cáo.
@@ -142,20 +174,16 @@ class ReportService {
     final bold = await loadAsset(_boldFontAsset);
     final ids = raw.keys.toList();
     final inputs = [for (final id in ids) raw[id] ?? Uint8List(0)];
-    return Isolate.run(() async {
-      final shrunk = shrinkPhotosForReport(inputs);
-      final small = <String, Uint8List>{};
-      for (var i = 0; i < ids.length; i++) {
-        final s = shrunk[i];
-        if (s != null) small[ids[i]] = s;
-      }
-      return renderReportPdf(
-        content,
-        regularFont: regular,
-        boldFont: bold,
-        photoBytes: small,
-      );
-    });
+    return runIsolated(
+      _renderJob,
+      _ReportJob(
+        content: content,
+        ids: ids,
+        inputs: inputs,
+        regular: regular,
+        bold: bold,
+      ),
+    );
   }
 
   /// Thư mục tạm để ghi PDF trước khi chia sẻ.

@@ -258,10 +258,10 @@ ReportContent composeReport({
   return ReportContent(
     itemId: item.id,
     title: itemTitle,
-    infoLines: infoLines,
+    infoLines: [for (final l in infoLines) ...splitLongText(l)],
     banners: banners,
     photos: photoRefs,
-    sections: sections,
+    sections: [for (final s in sections) _splitSection(s)],
     disclaimer: disclaimerLines(item.categoryId),
     exportedAtText: 'Xuất ngày ${_dateTime(exportedAt.millisecondsSinceEpoch)}',
   );
@@ -546,3 +546,62 @@ String _slotTitle(CheckPhoto p, Category? category, IdentifyResult? identify) {
   }
   return 'Ảnh bổ sung';
 }
+
+/// Độ dài tối đa một khối văn bản trong PDF: khối cao hơn một trang không chia
+/// trang được (MultiPage báo "Widget won't fit"), nên văn bản dài phải tách nhỏ.
+const int reportMaxChunk = 1500;
+
+/// Tách [text] thành các khối ≤ [max] ký tự mà không bỏ chữ nào: theo xuống
+/// dòng, rồi theo câu, cuối cùng cắt cứng.
+List<String> splitLongText(String text, {int max = reportMaxChunk}) {
+  if (text.length <= max && !text.contains('\n')) return [text];
+  final out = <String>[];
+  for (final para in text.split('\n')) {
+    if (para.trim().isEmpty) continue;
+    if (para.length <= max) {
+      out.add(para);
+      continue;
+    }
+    final sentences = para.split(RegExp(r'(?<=[.!?…;])\s+'));
+    var buf = '';
+    void flush() {
+      if (buf.isNotEmpty) out.add(buf);
+      buf = '';
+    }
+
+    for (final sentence in sentences) {
+      if (sentence.length > max) {
+        flush();
+        for (var i = 0; i < sentence.length; i += max) {
+          final end = i + max < sentence.length ? i + max : sentence.length;
+          out.add(sentence.substring(i, end));
+        }
+      } else if (buf.isEmpty) {
+        buf = sentence;
+      } else if (buf.length + 1 + sentence.length <= max) {
+        buf = '$buf $sentence';
+      } else {
+        flush();
+        buf = sentence;
+      }
+    }
+    flush();
+  }
+  return out.isEmpty ? [''] : out;
+}
+
+ReportSection _splitSection(ReportSection s) => ReportSection(s.title, [
+  for (final l in s.lines)
+    ...() {
+      final parts = splitLongText(l.text);
+      return [
+        ReportLine(l.kind, parts.first),
+        // Phần nối tiếp của gạch đầu dòng thụt vào như dòng chi tiết.
+        for (final rest in parts.skip(1))
+          ReportLine(
+            l.kind == ReportLineKind.bullet ? ReportLineKind.detail : l.kind,
+            rest,
+          ),
+      ];
+    }(),
+], tone: s.tone);

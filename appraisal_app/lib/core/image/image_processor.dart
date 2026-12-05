@@ -1,9 +1,9 @@
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
 import '../../models/image_quality.dart';
+import '../utils/isolate_utils.dart';
 import 'image_quality.dart';
 import 'image_resize.dart';
 
@@ -104,8 +104,8 @@ class ImageProcessor {
   const ImageProcessor();
 
   Future<ProcessedPhoto> processPickedPhoto(Uint8List raw) =>
-      Isolate.run(() => processPickedPhotoSync(raw));
+      runIsolated(processPickedPhotoSync, raw);
 
   Future<Uint8List> prepareForAi(Uint8List stored) =>
-      Isolate.run(() => prepareForAiSync(stored));
+      runIsolated(prepareForAiSync, stored);
 }

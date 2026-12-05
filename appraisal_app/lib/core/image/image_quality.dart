@@ -1,9 +1,9 @@
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
 import '../../models/image_quality.dart';
+import '../utils/isolate_utils.dart';
 import 'image_resize.dart';
 
 /// Ngưỡng cảnh báo chất lượng ảnh (PLAN §3.4), hiệu chỉnh bằng ảnh sinh trong test.
@@ -105,7 +105,7 @@ ImageQuality assessDecodedImage(img.Image image) {
 
 /// Giải mã [bytes] rồi đo chất lượng ngoài UI isolate.
 Future<ImageQuality> assessImageQuality(Uint8List bytes) =>
-    Isolate.run(() => assessImageBytesSync(bytes));
+    runIsolated(assessImageBytesSync, bytes);
 
 /// Bản đồng bộ để chạy bên trong isolate hoặc trong test.
 ImageQuality assessImageBytesSync(Uint8List bytes) {

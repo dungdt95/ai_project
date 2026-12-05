@@ -154,7 +154,8 @@ class BackupService {
     required this._clock,
     this._factory,
     this._swapHook,
-  });
+    Future<int?> Function(String path)? freeSpace,
+  }) : _freeSpace = freeSpace ?? _dfFreeBytes;
 
   /// Kết nối đang dùng.
   final Database Function() _database;
@@ -167,8 +168,13 @@ class BackupService {
   /// Chỉ để test: gọi sau từng bước thay thế (`dbMoved`, `itemsMoved`, `installed`, `opened`).
   final Future<void> Function(String step)? _swapHook;
 
+  /// Dung lượng trống (byte) của thư mục chứa [path]; null = không lấy được (bỏ qua kiểm tra).
+  final Future<int?> Function(String path) _freeSpace;
+
   static const String _stageDirName = 'restore_tmp';
   static const String _markerName = 'restore.marker';
+  static const String _markerSwap = 'swap';
+  static const String _markerCommitted = 'committed';
   static const List<String> _dbSuffixes = ['', '-wal', '-shm', '-journal'];
 
   String backupFileName() {
@@ -280,7 +286,12 @@ class BackupService {
   // ---- Khôi phục ----
 
   /// Kiểm tra file zip (zip hợp lệ, đường dẫn an toàn, manifest). Không đụng dữ liệu.
-  Future<BackupManifest> inspect(String zipPath) async {
+  Future<BackupManifest> inspect(String zipPath) async =>
+      (await _inspectRaw(zipPath)).manifest;
+
+  Future<({BackupManifest manifest, int totalBytes})> _inspectRaw(
+    String zipPath,
+  ) async {
     if (!await File(zipPath).exists()) {
       throw const BackupException('Không tìm thấy tệp đã chọn.');
     }
@@ -296,7 +307,7 @@ class BackupService {
         'Manifest của bản sao lưu không đọc được (JSON hỏng).',
       );
     }
-    return BackupManifest.fromJson(json);
+    return (manifest: BackupManifest.fromJson(json), totalBytes: r.totalBytes);
   }
 
   /// Khôi phục thay thế toàn bộ dữ liệu hiện tại bằng [zipPath].
@@ -309,9 +320,17 @@ class BackupService {
     void Function(BackupProgress progress)? onProgress,
   }) async {
     onProgress?.call(const BackupProgress('Đang kiểm tra bản sao lưu…'));
-    final manifest = await inspect(zipPath);
+    final inspected = await _inspectRaw(zipPath);
+    final manifest = inspected.manifest;
     final support = await _supportDir();
     final stage = Directory(p.join(support.path, _stageDirName));
+    // Cần chỗ cho bản giải nén (bản cũ vẫn còn cho tới khi xong).
+    final free = await _freeSpace(support.path);
+    if (free != null && free < inspected.totalBytes) {
+      throw const BackupException(
+        'Không đủ dung lượng trống để khôi phục. Hãy giải phóng bộ nhớ rồi thử lại.',
+      );
+    }
     try {
       await _deleteIfExists(stage);
       await stage.create(recursive: true);
@@ -390,7 +409,7 @@ class BackupService {
     final marker = File(p.join(support.path, _markerName));
     Database? fresh;
     try {
-      await marker.writeAsString('swap', flush: true);
+      await _writeMarker(marker, _markerSwap);
       await oldDb.close();
       // Bản dự phòng cũ còn sót (nếu có) không còn giá trị.
       for (final s in _dbSuffixes) {
@@ -422,13 +441,24 @@ class BackupService {
       await fresh.rawQuery('SELECT COUNT(*) FROM items');
       await _swapHook?.call('opened');
 
+      final items =
+          Sqflite.firstIntValue(
+            await fresh.rawQuery('SELECT COUNT(*) FROM items'),
+          ) ??
+          0;
+      final photoRows =
+          Sqflite.firstIntValue(
+            await fresh.rawQuery('SELECT COUNT(*) FROM check_photos'),
+          ) ??
+          0;
+      // Từ đây dữ liệu mới là bản chính thức: ghi trạng thái TRƯỚC khi xoá bất kỳ .bak nào.
+      await _writeMarker(marker, _markerCommitted);
       await _cleanupAfterSuccess(dbPath, itemsDir, stage, marker);
       return RestoreOutcome(
         restored: true,
         database: fresh,
         manifest: manifest,
-        message:
-            'Đã khôi phục ${manifest.itemCount} hồ sơ và ${manifest.photoCount} ảnh.',
+        message: 'Đã khôi phục $items hồ sơ và $photoRows ảnh.',
       );
     } on Object catch (e) {
       debugPrint(
@@ -506,7 +536,56 @@ class BackupService {
   }) async {
     final marker = File(p.join(support.path, _markerName));
     if (!await marker.exists()) return;
-    await _rollback(dbPath: dbPath, support: support);
+    var committed = false;
+    try {
+      committed = (await marker.readAsString()).trim() == _markerCommitted;
+    } on Object {
+      committed = false; // hỏng/rỗng/nhị phân: coi như chưa xong → phục hồi
+    }
+    // Không còn DB cũ (.bak chính) thì không thể về bản cũ mà không lẫn dữ liệu:
+    // bản mới đã đặt xong, chỉ dọn phần dư.
+    if (!committed && !await File('$dbPath.bak').exists()) committed = true;
+    if (committed) {
+      await _finishCommitted(dbPath: dbPath, support: support);
+    } else {
+      await _rollback(dbPath: dbPath, support: support);
+    }
+  }
+
+  static Future<void> _finishCommitted({
+    required String dbPath,
+    required Directory support,
+  }) async {
+    for (final s in _dbSuffixes) {
+      await _deleteFile('$dbPath$s.bak');
+    }
+    await _deleteIfExists(Directory(p.join(support.path, 'items.bak')));
+    await _deleteIfExists(Directory(p.join(support.path, _stageDirName)));
+    await _deleteFile(p.join(support.path, _markerName));
+  }
+
+  /// Ghi marker an toàn: file tạm rồi đổi tên đè.
+  static Future<void> _writeMarker(File marker, String state) async {
+    final tmp = File('${marker.path}.tmp');
+    await tmp.writeAsString(state, flush: true);
+    await tmp.rename(marker.path);
+  }
+
+  /// Dung lượng trống qua `df -k` (Android/Linux); không chạy được → null.
+  static Future<int?> _dfFreeBytes(String path) async {
+    if (Platform.isWindows) return null;
+    try {
+      final r = await Process.run('df', ['-k', path]);
+      if (r.exitCode != 0) return null;
+      final lines = (r.stdout as String).trim().split('\n');
+      if (lines.length < 2) return null;
+      final cols = lines.last.trim().split(RegExp(r'\s+'));
+      if (cols.length < 4) return null;
+      final kb = int.tryParse(cols[3]);
+      return kb == null ? null : kb * 1024;
+    } on Object {
+      return null;
+    }
   }
 
   static Future<void> _move(String from, String to) async {
