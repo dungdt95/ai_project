@@ -95,3 +95,38 @@
 | 4 | T5 + T6 | T6 dùng `toggleFavorite` của T4 |
 
 Sau mỗi lượt: Opus review diff, sửa lỗi, chạy lại analyze/test/build, commit trên nhánh `feature/music-player-v3` (chưa push).
+
+---
+
+## T7 – Sửa chính tả lời bài hát theo LRC nhưng khớp giọng hát thực tế (bổ sung 2026-12-05)
+
+**Vấn đề:** `proofreadLyricsWithLrcLib` (`lib/features/lyrics/data/ai_lyrics_service.dart`) bắt AI "COPY NGUYÊN VĂN" từ LRCLIB → chỗ ca sĩ hát khác bản chuẩn (đổi `anh`↔`em` khi ca sĩ khác giới hát lại, thêm/bớt "ơi", đổi vài từ) bị ghi đè sai. Ngoài ra mốc thời gian được đọc lại từ JSON AI trả về (AI có thể làm lệch/thêm/bớt dòng) và kết quả lưu đè ngay không cho xem trước.
+
+**Nguyên tắc mới:** bản AI nghe từ file nhạc = **nguồn sự thật về NỘI DUNG** (từ nào được hát); bản LRC = **từ điển chính tả** (dấu, cách viết, từ bị nghe nhầm âm gần).
+
+### 7.1 Ghép theo chỉ số, mốc thời gian do code giữ
+- Gửi AI danh sách `{"i": <chỉ số>, "text": "..."}` (không gửi/không nhận `time`). AI trả `{"lines":[{"i":0,"text":"..."}]}`.
+- Hàm thuần `mergeProofread(original: List<LyricLine>, fixedByIndex: Map<int,String>) → List<LyricLine>`: giữ nguyên thời gian + số dòng + thứ tự của bản gốc; chỉ số thiếu/rỗng/không hợp lệ → giữ câu gốc. Áp dụng cho cả lời có mốc và lời thường.
+
+### 7.2 Prompt mới (sửa chính tả)
+- Bản nghe là nội dung thật; bản LRC chỉ để sửa chính tả. Thay chữ khi: sai dấu/thiếu dấu, nghe nhầm âm gần (vd "dzậy"→"vậy", "chời"→"trời"), viết sai.
+- **Giữ nguyên theo bản nghe** khi: từ phát âm khác rõ so với bản chuẩn — đặc biệt đại từ xưng hô (`anh/em/tôi/ta/mình/người/cô/chàng/nàng/...`; bài có thể do ca sĩ khác giới hát), từ đệm thêm/bớt ("ơi", "à", "này"), từ lặp, câu ad-lib/rap không có trong bản chuẩn.
+- Không thêm câu từ bản chuẩn mà bản nghe không có; không gộp/tách dòng.
+- Nêu ví dụ cụ thể trong prompt (anh↔em).
+
+### 7.3 Lưới an toàn bằng code (thuần Dart, có unit test) – `lib/features/lyrics/domain/lyrics_proofread_guard.dart`
+- `guardProofreadLine(heard, fixed) → ({String text, bool reverted, int restoredWords})`:
+  - Tách từ, so sánh trên chuỗi đã bỏ dấu (`foldVietnamese` ở `lib/core/util/vi_normalize.dart`), căn từ bằng LCS.
+  - Cặp từ bị thay mà **cả hai đều là đại từ xưng hô** (tập hằng số) và khác nhau sau khi bỏ dấu → khôi phục từ của bản nghe (giữ vị trí, giữ chữ hoa đầu câu nếu có).
+  - Nếu độ khớp (số từ khớp sau bỏ dấu / max(số từ hai câu)) < 0.5 → coi AI lấy nhầm câu, trả lại nguyên câu nghe (`reverted = true`).
+- `mergeProofread` gọi guard cho từng dòng; service trả về kèm thống kê `ProofreadResult { LyricsEntry entry; int changedLines; int protectedWords; int revertedLines; List<(String before, String after)> changes }`.
+
+### 7.4 Xem trước trước khi lưu
+- `lyrics_view.dart` `_proofreadWithAi`: không lưu ngay. Hiện bottom sheet/dialog "Xem thay đổi": số câu sửa, số chỗ giữ theo giọng hát, danh sách câu đổi (trước → sau, tối đa ~50, cuộn được). Nút "Áp dụng" (lưu) / "Huỷ". Không có thay đổi → SnackBar "Lời đã khớp bản chuẩn, không cần sửa".
+
+### 7.5 Prompt tạo lời (`_generateFullSong`, `_generateChunked`)
+- Sửa đoạn "Lời tham khảo" theo cùng nguyên tắc: chép theo đúng giọng hát; chỉ dùng tham khảo để viết đúng chính tả; nếu ca sĩ hát khác (đại từ anh/em, từ đệm, câu thêm) thì chép theo giọng hát.
+- Áp dụng guard đại từ (7.3) không cần cho bước tạo lời (không có bản "nghe" riêng) – chỉ đổi prompt.
+
+### Ngoài phạm vi
+- Gửi lại audio ở bước sửa chính tả (tốn thêm lượt API) – để sau nếu guard + prompt chưa đủ.

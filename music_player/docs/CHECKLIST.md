@@ -141,3 +141,11 @@
 - [ ] Bấm tim trên màn hình khoá → NowPlaying đổi theo
 - [ ] Tốc độ 1.5x giữ sau khi mở lại app
 - [ ] Build release với `key.properties` thật cài đè được lên bản cũ (lưu ý: đổi từ debug key sang key thật sẽ **không** cài đè được – cần gỡ bản cũ, nhớ sao lưu trước)
+
+## T7 – Sửa chính tả lời theo LRC, khớp giọng hát
+- [ ] Proofread gửi/nhận theo chỉ số `i`; mốc thời gian, số dòng, thứ tự do code giữ (`mergeProofread` có unit test)
+- [ ] Prompt mới: bản nghe = nội dung, LRC = chính tả; có ví dụ anh↔em; không thêm/gộp/tách câu
+- [ ] `guardProofreadLine` có unit test: khôi phục đại từ bị đổi, giữ sửa dấu, revert câu lệch (< 0.5), câu rỗng
+- [ ] Xem trước thay đổi trước khi lưu; Huỷ không đổi gì; không có thay đổi → thông báo
+- [ ] Prompt tạo lời (full + chunked) cập nhật cùng nguyên tắc
+- [ ] Máy thật: bài nam hát lại bài nữ (anh↔em) → sửa chính tả không đổi đại từ
