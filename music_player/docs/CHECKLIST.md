@@ -158,3 +158,12 @@
 - [x] Áp dụng cho sửa chính tả + tạo lời (full, chunked)
 - [x] Xem trước hiển thị số chỗ rà soát sửa thêm và danh sách cần kiểm tra lại
 - [ ] Máy thật: bài từng bị lặp từ → sau sửa không còn lặp
+
+## T9 – Đối chiếu LRC lần cuối
+- [ ] Lint không báo từ lặp khi LRC cũng có cặp lặp đó; prompt rà soát giữ từ láy trong LRC
+- [ ] `matchReferenceLines` có unit test (thứ tự, điệp khúc lặp, câu không khớp)
+- [ ] `fillMissingWords` có unit test: "mãi" vs LRC "mãi mãi" → "mãi mãi"; thiếu 1–3 từ được chèn đúng vị trí; "anh yêu em" vs LRC "em yêu anh" KHÔNG đổi; câu lệch < 0.6 không đụng
+- [ ] `findMissingLines` có unit test: chèn câu thiếu với mốc chia đều; khoảng quá hẹp chỉ báo
+- [ ] Chạy cuối cùng cho cả sửa chính tả và tạo lời; không có LRC thì bỏ qua
+- [ ] UI hiện số từ/câu bổ sung, tô xanh lá, danh sách câu LRC không tìm thấy
+- [ ] Máy thật: bài từng mất từ láy/thiếu từ → đủ từ sau khi sửa

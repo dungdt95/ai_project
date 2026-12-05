@@ -160,3 +160,32 @@ Sau mỗi lượt: Opus review diff, sửa lỗi, chạy lại analyze/test/buil
 - Màn xem trước sửa chính tả: thêm dòng "Rà soát lần cuối: sửa thêm N chỗ"; nếu còn vấn đề → mục "Cần kiểm tra lại (M)" liệt kê câu + từ nghi vấn (tô màu cam). Danh sách thay đổi vẫn tính so với bản gốc ban đầu.
 - Sau khi tạo lời mới: SnackBar kèm "đã rà soát, còn M chỗ cần kiểm tra" nếu M > 0.
 - Màn hiển thị lời (`lyrics_view.dart`): không cần tô lỗi (ngoài phạm vi).
+
+---
+
+## T9 – Đối chiếu LRC lần cuối: không thiếu từ, không cắt từ láy (bổ sung 2026-12-05)
+
+**Vấn đề:** sau T7/T8 vẫn còn **thiếu từ** (AI nghe sót) và **từ láy/điệp bị cắt mất 1 từ** ("mãi mãi" → "mãi") — có thể do AI nghe sót, hoặc bước rà soát T8 coi là "lặp do nghe vấp" rồi xoá.
+
+**Nguyên tắc:** bản LRC là chuẩn về **đủ từ**; bản nghe là chuẩn về **từ nào được hát khi hai bên khác nhau**. Phân biệt:
+- **Thiếu (deletion):** LRC có từ, bản lời KHÔNG có gì ở vị trí đó → **bổ sung** từ LRC.
+- **Khác (substitution):** cả hai đều có từ nhưng khác nhau → **giữ bản lời** (ca sĩ hát khác: anh/em…), như T7.
+
+### 9.1 Ngăn cắt từ láy ngay từ T8
+- `lintLine(text, {Set<String> allowedRepeats})`: từ lặp liền kề mà chính bản LRC cũng có cặp lặp đó (so sau `foldVietnamese`) → không báo. `finalReview` truyền tập này lấy từ bản LRC.
+- Prompt rà soát T8: thêm "giữ nguyên từ láy/điệp từ có trong bản LRC".
+
+### 9.2 Đối chiếu từng câu (thuần Dart, unit test) – `lib/features/lyrics/domain/lyrics_reference_check.dart`
+- `matchReferenceLines(List<LyricLine> lines, List<String> refLines) → List<int?>`: mỗi câu lời → chỉ số câu LRC khớp nhất (độ khớp từ sau bỏ dấu ≥ 0.6), ưu tiên câu LRC ngay sau câu khớp trước đó (giữ thứ tự), cho phép lặp lại câu LRC (điệp khúc hát nhiều lần). Không khớp → null.
+- `fillMissingWords(String line, String refLine) → ({String text, List<String> added})`: căn từ bằng LCS (bỏ dấu, có thể tái dùng ý tưởng ở `lyrics_proofread_guard.dart`). Với mỗi khoảng chưa khớp: phía lời **rỗng** và phía LRC có 1–3 từ → chèn từ LRC (giữ chính tả LRC) đúng vị trí; khoảng có từ ở cả hai phía → giữ nguyên lời. Không chèn nếu độ khớp câu < 0.6. Giữ dấu câu/viết hoa hợp lý.
+- `findMissingLines(...)`: câu LRC nằm giữa hai câu LRC đã khớp liên tiếp (lời i ↔ LRC a, lời i+1 ↔ LRC b, a < k < b) mà không câu lời nào khớp → câu thiếu; chèn với mốc thời gian chia đều giữa lời i và lời i+1 (chỉ khi khoảng cách ≥ 1.5s × số câu chèn; không đủ thì chỉ báo). Lời không có mốc → chèn vào đúng vị trí, không cần mốc.
+- `referenceCheck(lines, refPlain) → ReferenceCheckResult { lines, addedWords (danh sách theo dòng), insertedLines, unmatchedRefLines (câu LRC vẫn không tìm thấy, chỉ báo) }`.
+
+### 9.3 Gắn vào luồng – `ai_lyrics_service.dart`
+- Bước cuối cùng, sau `finalReview`, **chỉ khi có bản LRC**: `referenceCheck`. Sau đó lint lại để cập nhật `remaining`.
+- Áp dụng cho `proofreadLyricsWithLrcLib` và `generateKaraokeLyrics` (full + chunked). `onStage`: "Đang đối chiếu với bản LRC lần cuối...".
+- Không có LRC → bỏ qua, kết quả ghi `referenceChecked = false`.
+
+### 9.4 UI – `lyrics_view.dart`
+- Xem trước sửa chính tả: dòng "Đối chiếu LRC: bổ sung N từ, M câu" (hoặc "không có bản LRC để đối chiếu"); trong danh sách thay đổi tô xanh lá các từ/câu được bổ sung; mục "Câu trong LRC không tìm thấy (K)" nếu có.
+- Tạo lời mới: SnackBar thêm "bổ sung N từ, M câu từ LRC".
