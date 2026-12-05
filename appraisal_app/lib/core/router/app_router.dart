@@ -1,6 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/providers.dart';
+import '../../features/capture/capture_screen.dart';
+import '../../features/capture/category_picker_screen.dart';
+import '../../features/home/home_screen.dart';
+import '../../features/onboarding/onboarding_screen.dart';
 import 'app_shell.dart';
 import 'placeholder_screen.dart';
 
@@ -19,9 +24,18 @@ class AppRoutes {
   static String report(String itemId) => '/item/$itemId/report';
 }
 
-GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
+/// [isOnboarded] báo đã bấm "Tôi hiểu" chưa; chưa thì mọi đường dẫn chuyển sang /onboarding.
+GoRouter buildRouter({
+  String initialLocation = AppRoutes.home,
+  bool Function() isOnboarded = _alwaysOnboarded,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    redirect: (context, state) {
+      final atOnboarding = state.matchedLocation == AppRoutes.onboarding;
+      if (!isOnboarded() && !atOnboarding) return AppRoutes.onboarding;
+      return null;
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
@@ -30,11 +44,7 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const PlaceholderScreen(
-                  title: 'Hồ sơ',
-                  message: 'Danh sách hồ sơ sẽ có ở bước sau.',
-                  showAppBar: false,
-                ),
+                builder: (context, state) => const HomeScreen(),
               ),
             ],
           ),
@@ -54,24 +64,16 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (context, state) => const PlaceholderScreen(
-          title: 'Chào mừng',
-          message: 'Màn giới thiệu sẽ có ở bước sau.',
-        ),
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: AppRoutes.newCategory,
-        builder: (context, state) => const PlaceholderScreen(
-          title: 'Chọn danh mục',
-          message: 'Chọn Cây cảnh, Động vật, Quần áo hoặc Khác.',
-        ),
+        builder: (context, state) => const CategoryPickerScreen(),
       ),
       GoRoute(
         path: '/check/:checkId/capture',
-        builder: (context, state) => const PlaceholderScreen(
-          title: 'Chụp ảnh',
-          message: 'Chụp ảnh và trả lời câu hỏi ngữ cảnh.',
-        ),
+        builder: (context, state) =>
+            CaptureScreen(checkId: state.pathParameters['checkId'] ?? ''),
       ),
       GoRoute(
         path: '/check/:checkId/run',
@@ -107,5 +109,13 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
   );
 }
 
-/// Provider để test thay router (ví dụ đổi vị trí ban đầu).
-final routerProvider = Provider<GoRouter>((ref) => buildRouter());
+bool _alwaysOnboarded() => true;
+
+/// Provider để test thay router. Cờ onboarding đọc lúc điều hướng nên không cần dựng lại router.
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = buildRouter(
+    isOnboarded: () => ref.read(onboardingAcceptedProvider),
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

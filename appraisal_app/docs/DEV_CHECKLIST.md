@@ -23,16 +23,16 @@
 - [x] `.gitignore` có key.properties, *.jks, *.keystore, .env
 
 ### M1 — Dữ liệu & chụp ảnh
-- [ ] Migration v1 tạo đủ 4 bảng (items, checks, check_photos, chat_messages); test bằng sqflite_common_ffi
-- [ ] Model round-trip JSON; dữ liệu sai kiểu → exception tiếng Việt
-- [ ] `foldVietnamese`: "Trầu bà lá xẻ" → "trau ba la xe"; "Đuôi" → "duoi"; tìm "trau ba" ra hồ sơ — có test
-- [ ] `categories.json` đủ 4 danh mục, ô ảnh + câu hỏi đúng PLAN §3.3; validator bắt id trùng / module lạ / thiếu ô bắt buộc / choice không có options — có test
-- [ ] Chất lượng ảnh: fixture nét/mờ/tối/lóa cho đúng issue — có test
-- [ ] Ảnh lưu đã xoá EXIF GPS — có test bằng fixture có GPS
-- [ ] Xử lý ảnh chạy ngoài UI isolate
-- [ ] Form câu hỏi sinh từ JSON (choice/multi/text/bool), tất cả tuỳ chọn
-- [ ] Nháp (ảnh + câu trả lời) tự lưu; tắt app mở lại còn nguyên
-- [ ] Xoá hồ sơ xoá cả thư mục ảnh; có xác nhận
+- [x] Migration v1 tạo đủ 4 bảng (items, checks, check_photos, chat_messages); test bằng sqflite_common_ffi
+- [x] Model round-trip JSON; dữ liệu sai kiểu → exception tiếng Việt
+- [x] `foldVietnamese`: "Trầu bà lá xẻ" → "trau ba la xe"; "Đuôi" → "duoi"; tìm "trau ba" ra hồ sơ — có test
+- [x] `categories.json` đủ 4 danh mục, ô ảnh + câu hỏi đúng PLAN §3.3; validator bắt id trùng / module lạ / thiếu ô bắt buộc / choice không có options — có test
+- [x] Chất lượng ảnh: fixture nét/mờ/tối/lóa cho đúng issue — có test
+- [x] Ảnh lưu đã xoá EXIF GPS — có test bằng fixture có GPS
+- [x] Xử lý ảnh chạy ngoài UI isolate
+- [x] Form câu hỏi sinh từ JSON (choice/multi/text/bool), tất cả tuỳ chọn
+- [x] Nháp (ảnh + câu trả lời) tự lưu (test tích hợp); [ ] tắt app mở lại – thử máy thật
+- [x] Xoá hồ sơ xoá cả thư mục ảnh; có xác nhận
 
 ### M2 — AI
 - [ ] `schema_builder`: chỉ chứa module đang bật — có test cho 4 danh mục + clothing bật/tắt authenticity

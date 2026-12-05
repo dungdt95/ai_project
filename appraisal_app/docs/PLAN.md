@@ -119,8 +119,8 @@ Nội dung bắt buộc cho 4 danh mục:
 
 | Danh mục | Module | Ô ảnh (* = bắt buộc) | Câu hỏi |
 |---|---|---|---|
-| `plant` | identify, health, care | Toàn cây*, Lá mặt trên*, Vùng bất thường*, Mặt dưới lá, Thân/gốc, Đất/chậu, Rễ | Vị trí đặt; tưới bao lâu; đất khô hay ẩm khi sờ; thay chậu/bón phân gần đây; triệu chứng xuất hiện bao lâu; nhà có chó/mèo |
-| `animal` | identify, health, care | Toàn thân*, Mặt (mắt, mũi)*, Vùng bất thường*, Da/lông cận cảnh, Chất thải, Nơi ở/bể | Loài (chó/mèo/cá/chim/gà/bò sát/khác/không rõ); tuổi; là thú nuôi hay gặp ngoài trời; ăn uống (bình thường/giảm/bỏ ăn); triệu chứng (multi: nôn, tiêu chảy, ho, hắt hơi, gãi, lừ đừ, khó thở, chảy máu); bao lâu rồi |
+| `plant` | identify, health, care | Toàn cây*, Lá mặt trên*, Vùng bất thường (tuỳ chọn – cây/con vật khoẻ không cần), Mặt dưới lá, Thân/gốc, Đất/chậu, Rễ | Vị trí đặt; tưới bao lâu; đất khô hay ẩm khi sờ; thay chậu/bón phân gần đây; triệu chứng xuất hiện bao lâu; nhà có chó/mèo |
+| `animal` | identify, health, care | Toàn thân*, Mặt (mắt, mũi)*, Vùng bất thường (tuỳ chọn – cây/con vật khoẻ không cần), Da/lông cận cảnh, Chất thải, Nơi ở/bể | Loài (chó/mèo/cá/chim/gà/bò sát/khác/không rõ); tuổi; là thú nuôi hay gặp ngoài trời; ăn uống (bình thường/giảm/bỏ ăn); triệu chứng (multi: nôn, tiêu chảy, ho, hắt hơi, gãi, lừ đừ, khó thở, chảy máu); bao lâu rồi |
 | `clothing` | identify, condition, care; tuỳ chọn: authenticity, price | Mặt trước*, Mác cổ/logo*, Nhãn giặt–thành phần*, Mặt sau, Đường may cận cảnh, Vùng lỗi/vết bẩn, Khoá/cúc/kim loại | Kiểm tra hàng hiệu? (bool → bật authenticity); mua ở đâu; giá mua; muốn ước giá bán lại? (bool → bật price) |
 | `other` | identify + AI chọn trong {health, condition, authenticity, care} | Toàn cảnh*, Cận cảnh 1, Cận cảnh 2 | Bạn muốn biết điều gì? (text) |
 
