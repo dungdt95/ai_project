@@ -46,7 +46,7 @@ class OnboardingScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Text(
                       'Chụp ảnh cây cảnh, thú cưng, quần áo hay đồ vật để nhận '
-                      'nhận xét tham khảo từ AI, và theo dõi theo thời gian.',
+                      'đánh giá tham khảo từ AI, và theo dõi theo thời gian.',
                       style: theme.textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 24),
