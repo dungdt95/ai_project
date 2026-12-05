@@ -249,8 +249,26 @@ final _edgePunct = RegExp(r'^[^\p{L}\p{N}]*(.*?)[^\p{L}\p{N}]*$', unicode: true)
 final _pureLetters = RegExp(r'^\p{L}+$', unicode: true);
 final _combining = RegExp('[̀-ͯ]');
 
+/// Các từ (đã bỏ dấu) mà bản tham khảo có lặp liền kề đúng 2 lần ("mãi mãi"):
+/// truyền vào [lintLine] để không coi là lặp do nghe vấp.
+Set<String> repeatedPairsIn(List<String> referenceLines) {
+  final out = <String>{};
+  for (final line in referenceLines) {
+    final keys = [
+      for (final raw in line.trim().split(RegExp(r'\s+')))
+        if ((_edgePunct.firstMatch(raw)?.group(1) ?? '').isNotEmpty)
+          foldVietnamese(_edgePunct.firstMatch(raw)!.group(1)!),
+    ];
+    for (var i = 0; i + 1 < keys.length; i++) {
+      if (keys[i] == keys[i + 1]) out.add(keys[i]);
+    }
+  }
+  return out;
+}
+
 /// Phát hiện từ lặp liền kề và âm tiết nghi sai trong một câu hát.
-List<LyricIssue> lintLine(String text) {
+/// [allowedRepeats]: từ (đã bỏ dấu) được phép lặp vì bản LRC cũng lặp.
+List<LyricIssue> lintLine(String text, {Set<String> allowedRepeats = const {}}) {
   final words = <String>[];
   for (final raw in text.trim().split(RegExp(r'\s+'))) {
     final core = _edgePunct.firstMatch(raw)?.group(1) ?? '';
@@ -270,6 +288,7 @@ List<LyricIssue> lintLine(String text) {
     final run = j - i;
     if (run == 2 &&
         !_allowedRepeats.contains(key) &&
+        !allowedRepeats.contains(key) &&
         !_englishCommon.contains(key)) {
       issues.add(LyricIssue(
         kind: LyricIssueKind.repeatedWord,
@@ -310,10 +329,13 @@ List<LyricIssue> lintLine(String text) {
 }
 
 /// Lint cả bài; chỉ trả các dòng có vấn đề.
-List<LineIssues> lintLines(List<LyricLine> lines) {
+List<LineIssues> lintLines(
+  List<LyricLine> lines, {
+  Set<String> allowedRepeats = const {},
+}) {
   final out = <LineIssues>[];
   for (var i = 0; i < lines.length; i++) {
-    final issues = lintLine(lines[i].text);
+    final issues = lintLine(lines[i].text, allowedRepeats: allowedRepeats);
     if (issues.isNotEmpty) {
       out.add(LineIssues(lineIndex: i, text: lines[i].text, issues: issues));
     }

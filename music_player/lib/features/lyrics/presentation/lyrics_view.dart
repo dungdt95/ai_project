@@ -12,6 +12,7 @@ import '../data/lyrics_repo.dart';
 import '../domain/lrc_parser.dart';
 import '../domain/lyrics_data.dart';
 import '../domain/lyrics_lint.dart';
+import '../domain/lyrics_reference_check.dart';
 import 'lyrics_editor_screen.dart';
 import 'lyrics_provider.dart';
 import 'tap_sync_screen.dart';
@@ -122,8 +123,17 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
             : generated.remaining.isNotEmpty
                 ? ' Đã rà soát, còn ${generated.remaining.length} chỗ cần kiểm tra.'
                 : '';
+        final ref = generated.reference;
+        final refNote = ref == null
+            ? ''
+            : [
+                if (ref.addedWordCount > 0)
+                  ' Đối chiếu LRC: bổ sung ${ref.addedWordCount} từ.',
+                if (ref.missing.isNotEmpty)
+                  ' ${ref.missing.length} câu LRC có thể bị thiếu.',
+              ].join();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$base$note')),
+          SnackBar(content: Text('$base$note$refNote')),
         );
       }
     } catch (e) {
@@ -188,9 +198,13 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         },
       );
       if (!mounted) return;
+      // Câu LRC nghi thiếu/không tìm thấy cũng phải được xem, kể cả khi không sửa chữ nào.
+      final refIssues = (result.reference?.missing.length ?? 0) +
+          (result.reference?.unmatchedRefLines.length ?? 0);
       if (result.changedLines == 0 &&
           result.remaining.isEmpty &&
-          !result.reviewFailed) {
+          !result.reviewFailed &&
+          refIssues == 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
               content: Text('Lời đã khớp bản chuẩn, không cần sửa')),
@@ -971,7 +985,35 @@ class _ProofreadPreviewSheet extends StatelessWidget {
     final reviewNote = result.reviewFailed
         ? 'Rà soát lần cuối: chưa thực hiện được'
         : 'Rà soát lần cuối: sửa thêm ${result.reviewFixed} chỗ';
+    final ref = result.reference;
+    final refNote = ref == null
+        ? 'Đối chiếu LRC: không có bản LRC để đối chiếu'
+        : 'Đối chiếu LRC: bổ sung ${ref.addedWordCount} từ';
     final canApply = result.changedLines > 0;
+    final addedByAfter = <String, ReferenceAddition>{
+      if (ref != null)
+        for (final a in ref.additions) a.after: a,
+    };
+    // Các mục cuối danh sách: cần kiểm tra lại, câu LRC nghi thiếu, câu LRC không tìm thấy.
+    final tail = <Widget>[
+      if (result.remaining.isNotEmpty)
+        _RemainingIssues(remaining: result.remaining),
+      if (ref != null && ref.missing.isNotEmpty)
+        _ReferenceList(
+          title: 'Câu trong LRC có thể bị thiếu (${ref.missing.length})',
+          items: [
+            for (final m in ref.missing)
+              m.from != null && m.to != null
+                  ? '${m.text}  (giữa ${_fmtTime(m.from!)} và ${_fmtTime(m.to!)})'
+                  : m.text,
+          ],
+        ),
+      if (ref != null && ref.unmatchedRefLines.isNotEmpty)
+        _ReferenceList(
+          title: 'Câu trong LRC không tìm thấy (${ref.unmatchedRefLines.length})',
+          items: ref.unmatchedRefLines,
+        ),
+    ];
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -1002,19 +1044,21 @@ class _ProofreadPreviewSheet extends StatelessWidget {
                           : Colors.white70,
                       fontSize: 13)),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+              child: Text(refNote,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13)),
+            ),
             const SizedBox(height: 8),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: shown.length +
-                    (extra > 0 ? 1 : 0) +
-                    (result.remaining.isEmpty ? 0 : 1),
+                itemCount: shown.length + (extra > 0 ? 1 : 0) + tail.length,
                 separatorBuilder: (context, index) => const Divider(height: 12),
                 itemBuilder: (_, i) {
-                  if (i == shown.length + (extra > 0 ? 1 : 0)) {
-                    return _RemainingIssues(remaining: result.remaining);
-                  }
+                  final tailStart = shown.length + (extra > 0 ? 1 : 0);
+                  if (i >= tailStart) return tail[i - tailStart];
                   if (i >= shown.length) {
                     return Text('... và $extra câu khác',
                         style: const TextStyle(color: Colors.white54));
@@ -1028,8 +1072,10 @@ class _ProofreadPreviewSheet extends StatelessWidget {
                               color: Colors.white54,
                               decoration: TextDecoration.lineThrough)),
                       const SizedBox(height: 2),
-                      Text(after,
-                          style: const TextStyle(color: Color(0xFF1DB954))),
+                      _AddedHighlight(
+                        text: after,
+                        addition: addedByAfter[after],
+                      ),
                     ],
                   );
                 },
@@ -1063,6 +1109,76 @@ class _ProofreadPreviewSheet extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+String _fmtTime(Duration d) {
+  final m = d.inMinutes.toString().padLeft(2, '0');
+  final sec = (d.inSeconds % 60).toString().padLeft(2, '0');
+  return '$m:$sec';
+}
+
+/// Câu sau khi sửa (xanh lá); các từ được bổ sung từ LRC in đậm + gạch chân.
+class _AddedHighlight extends StatelessWidget {
+  const _AddedHighlight({required this.text, this.addition});
+
+  final String text;
+  final ReferenceAddition? addition;
+
+  @override
+  Widget build(BuildContext context) {
+    const green = Color(0xFF1DB954);
+    final added = addition?.addedIndexes.toSet() ?? const <int>{};
+    if (added.isEmpty) return Text(text, style: const TextStyle(color: green));
+    final words = text.trim().split(RegExp(r'\s+'));
+    return Text.rich(TextSpan(
+      style: const TextStyle(color: green),
+      children: [
+        for (var i = 0; i < words.length; i++)
+          TextSpan(
+            text: i == 0 ? words[i] : ' ${words[i]}',
+            style: added.contains(i)
+                ? const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    decoration: TextDecoration.underline,
+                    decorationColor: green)
+                : null,
+          ),
+      ],
+    ));
+  }
+}
+
+/// Danh sách câu LRC chỉ để báo (không tự sửa).
+class _ReferenceList extends StatelessWidget {
+  const _ReferenceList({required this.title, required this.items});
+
+  final String title;
+  final List<String> items;
+
+  static const _maxShown = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = items.take(_maxShown).toList();
+    final extra = items.length - shown.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title,
+            style: const TextStyle(
+                color: Colors.orangeAccent, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        for (final item in shown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(item, style: const TextStyle(color: Colors.white70)),
+          ),
+        if (extra > 0)
+          Text('... và $extra câu khác',
+              style: const TextStyle(color: Colors.white54)),
+      ],
     );
   }
 }

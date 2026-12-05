@@ -4,6 +4,7 @@ import 'package:music_player/core/ai/gemini_client.dart';
 import 'package:music_player/features/library/domain/song.dart';
 import 'package:music_player/features/lyrics/data/ai_lyrics_service.dart';
 import 'package:music_player/features/lyrics/domain/lrc_parser.dart';
+import 'package:music_player/features/lyrics/domain/lyrics_data.dart';
 import 'package:music_player/features/lyrics/domain/lyrics_lint.dart';
 
 class _FakeClient extends GeminiClient {
@@ -293,6 +294,68 @@ void main() {
       );
       expect(r.fixedLines, 0);
       expect(r.remaining, hasLength(1));
+    });
+  });
+  group('allowedRepeats (từ láy có trong LRC)', () {
+    test('repeatedPairsIn lấy cặp lặp liền kề của bản LRC', () {
+      expect(repeatedPairsIn(['Đẹp đẹp lắm, em ơi', 'Anh yêu em']), {'dep'});
+    });
+
+    test('lintLine không báo khi LRC cũng lặp, vẫn báo khi không', () {
+      expect(lintLine('đẹp đẹp lắm'), hasLength(1));
+      expect(lintLine('đẹp đẹp lắm', allowedRepeats: {'dep'}), isEmpty);
+      expect(lintLine('anh anh yêu em', allowedRepeats: {'dep'}), hasLength(1));
+    });
+
+    test('finalReview không gọi AI khi từ lặp có trong LRC', () async {
+      final client = _FakeClient((_) => {'lines': []});
+      final r = await AiLyricsService(client).finalReview(
+        settings: const AiSettings(apiKey: 'k'),
+        song: _song(),
+        lines: _lines(['Đẹp đẹp lắm']),
+        referencePlain: const ['Đẹp đẹp lắm'],
+      );
+      expect(client.calls, 0);
+      expect(r.remaining, isEmpty);
+    });
+
+    test('prompt rà soát dặn giữ từ láy có trong LRC', () async {
+      final client = _FakeClient((_) => {'lines': []});
+      await AiLyricsService(client).finalReview(
+        settings: const AiSettings(apiKey: 'k'),
+        song: _song(),
+        lines: _lines(['anh anh yêu em']),
+        referencePlain: const ['Anh yêu em'],
+      );
+      expect(client.lastPrompt, contains('từ láy/điệp từ có trong BẢN LRC'));
+    });
+  });
+
+  group('proofreadLyricsWithLrcLib + đối chiếu LRC', () {
+    test('AI cắt mất "mãi" -> bước đối chiếu bổ sung lại; có bản đồ thay đổi so với gốc', () async {
+      final client = _FakeClient((_) => {
+            'lines': [
+              {'i': 0, 'text': 'Anh yêu em mãi'},
+              {'i': 1, 'text': 'Trời mưa rơi'},
+            ]
+          });
+      final entry = LyricsEntry(
+        raw: formatLrc(_lines(['Anh yêu em mãi mãi', 'Trời mưa rơi'])),
+        offsetMs: 0,
+        useSynced: true,
+        source: 'ai_gemini',
+      );
+      final r = await AiLyricsService(client).proofreadLyricsWithLrcLib(
+        settings: const AiSettings(apiKey: 'k'),
+        song: _song(),
+        currentEntry: entry,
+        referenceLyrics: 'Anh yêu em mãi mãi\nTrời mưa rơi',
+      );
+      expect(r.reference, isNotNull);
+      expect(r.reference!.addedWordCount, 1);
+      expect(parseLrc(r.entry.raw).lines.map((e) => e.text),
+          ['Anh yêu em mãi mãi', 'Trời mưa rơi']);
+      expect(r.changedLines, 0); // so với gốc không đổi gì
     });
   });
 }

@@ -8,6 +8,7 @@ import '../domain/lrc_parser.dart';
 import '../domain/lyrics_data.dart';
 import '../domain/lyrics_lint.dart';
 import '../domain/lyrics_proofread_guard.dart';
+import '../domain/lyrics_reference_check.dart';
 import 'audio_chunker.dart';
 import 'lyrics_repo.dart';
 
@@ -155,6 +156,7 @@ class ProofreadResult {
     this.reviewFixed = 0,
     this.remaining = const [],
     this.reviewFailed = false,
+    this.reference,
   });
 
   final LyricsEntry entry;
@@ -173,6 +175,9 @@ class ProofreadResult {
 
   /// `true` nếu bước rà soát gặp lỗi AI/mạng nên không chạy được.
   final bool reviewFailed;
+
+  /// Kết quả đối chiếu LRC lần cuối; `null` khi không có bản LRC để đối chiếu.
+  final ReferenceCheckResult? reference;
 }
 
 /// Kết quả tạo lời Karaoke kèm thống kê bước rà soát lần cuối.
@@ -182,12 +187,16 @@ class KaraokeResult {
     this.reviewFixed = 0,
     this.remaining = const [],
     this.reviewFailed = false,
+    this.reference,
   });
 
   final LyricsEntry entry;
   final int reviewFixed;
   final List<LineIssues> remaining;
   final bool reviewFailed;
+
+  /// Kết quả đối chiếu LRC lần cuối; `null` khi không có bản LRC để đối chiếu.
+  final ReferenceCheckResult? reference;
 }
 
 /// Kết quả bước rà soát lần cuối ([AiLyricsService.finalReview]).
@@ -358,16 +367,19 @@ class AiLyricsService {
       onStage: onStage,
     );
 
-    // Thay đổi tính so với bản gốc ban đầu (gồm cả phần rà soát sửa thêm).
+    final checked = _referenceCheckStep(review.lines, refPlain, onStage);
+    final finalLines = checked.lines;
+
+    // Thay đổi tính so với bản gốc ban đầu (gồm rà soát và đối chiếu LRC); số dòng không đổi.
     final changes = <(String, String)>[];
     for (var i = 0; i < parsed.lines.length; i++) {
       final before = parsed.lines[i].text;
-      final after = review.lines[i].text;
+      final after = finalLines[i].text;
       if (before.trim() != after.trim()) changes.add((before, after));
     }
     final raw = parsed.hasTimestamps
-        ? formatLrc(review.lines)
-        : review.lines.map((l) => l.text).join('\n');
+        ? formatLrc(finalLines)
+        : finalLines.map((l) => l.text).join('\n');
     return ProofreadResult(
       entry: currentEntry.copyWith(raw: raw),
       changedLines: changes.length,
@@ -375,9 +387,24 @@ class AiLyricsService {
       revertedLines: merge.revertedLines + review.revertedLines,
       changes: changes,
       reviewFixed: review.fixedLines,
-      remaining: review.remaining,
+      remaining: checked.reference == null
+          ? review.remaining
+          : lintLines(finalLines, allowedRepeats: repeatedPairsIn(refPlain)),
       reviewFailed: review.failed,
+      reference: checked.reference,
     );
+  }
+
+  /// Bước cuối: đối chiếu từng câu với bản LRC để bổ sung từ thiếu. Không có LRC thì bỏ qua.
+  ({List<LyricLine> lines, ReferenceCheckResult? reference}) _referenceCheckStep(
+    List<LyricLine> lines,
+    List<String> refPlain,
+    void Function(String stage)? onStage,
+  ) {
+    if (refPlain.isEmpty) return (lines: lines, reference: null);
+    onStage?.call('Đang đối chiếu với bản LRC lần cuối...');
+    final r = referenceCheck(lines, refPlain);
+    return (lines: r.lines, reference: r);
   }
 
   /// Rà soát lần cuối: lint máy móc (từ lặp, âm tiết lạ); chỉ khi có vấn đề mới gọi
@@ -391,7 +418,9 @@ class AiLyricsService {
     List<String> referencePlain = const [],
     void Function(String stage)? onStage,
   }) async {
-    final flagged = lintLines(lines);
+    // Từ láy mà chính bản LRC cũng lặp ("mãi mãi") là chủ ý, không được coi là nghe vấp.
+    final allowedRepeats = repeatedPairsIn(referencePlain);
+    final flagged = lintLines(lines, allowedRepeats: allowedRepeats);
     if (flagged.isEmpty) return FinalReviewResult(lines: lines);
 
     onStage?.call('Đang rà soát lần cuối...');
@@ -409,7 +438,7 @@ class AiLyricsService {
     final prompt = StringBuffer()
       ..writeln('Lời bài hát "${song.title}" (${song.artist}) đã được chép từ giọng hát. Máy kiểm tra phát hiện một số dòng nghi lỗi (từ lặp liền kề hoặc từ sai chính tả).')
       ..writeln('NHIỆM VỤ: chỉ sửa ĐÚNG chỗ được nêu trong "issues" của từng dòng; các dòng "prev"/"next" chỉ là ngữ cảnh, không trả lại.')
-      ..writeln('- Từ lặp: bỏ từ thừa nếu là do nghe vấp (vd "anh anh yêu em" -> "anh yêu em"); GIỮ NGUYÊN nếu là điệp từ có chủ ý (láy, nhấn mạnh, từ đệm).')
+      ..writeln('- Từ lặp: bỏ từ thừa nếu là do nghe vấp (vd "anh anh yêu em" -> "anh yêu em"); GIỮ NGUYÊN nếu là điệp từ có chủ ý (láy, nhấn mạnh, từ đệm), và GIỮ NGUYÊN mọi từ láy/điệp từ có trong BẢN LRC (vd "mãi mãi").')
       ..writeln('- Từ nghi sai chính tả: sửa thành từ tiếng Việt đúng gần âm nhất theo ngữ cảnh; nếu không chắc thì giữ nguyên dòng.')
       ..writeln('KHÔNG đổi đại từ xưng hô (anh/em/tôi/...) hay bất kỳ từ nào khác ngoài chỗ được nêu; KHÔNG thêm/gộp/tách câu; mỗi dòng trả đúng chỉ số "i". Dòng không cần sửa thì có thể bỏ qua.');
     if (referencePlain.isNotEmpty) {
@@ -443,7 +472,7 @@ class AiLyricsService {
         fixedLines: merge.changedLines,
         protectedWords: merge.protectedWords,
         revertedLines: merge.revertedLines,
-        remaining: lintLines(merge.lines),
+        remaining: lintLines(merge.lines, allowedRepeats: allowedRepeats),
       );
     } catch (e) {
       debugPrint('Rà soát lần cuối lỗi: ${e.runtimeType}');
@@ -490,25 +519,30 @@ class AiLyricsService {
     final deduped = generated.boundaries.isEmpty
         ? generated.lines
         : dedupeAdjacentLines(generated.lines, boundaries: generated.boundaries);
+    final refPlain = effectiveRef == null
+        ? const <String>[]
+        : extractPlainLines(effectiveRef);
     final review = await finalReview(
       settings: settings,
       song: song,
       lines: deduped,
-      referencePlain: effectiveRef == null
-          ? const <String>[]
-          : extractPlainLines(effectiveRef),
+      referencePlain: refPlain,
       onStage: onStage,
     );
+    final checked = _referenceCheckStep(review.lines, refPlain, onStage);
     return KaraokeResult(
       entry: LyricsEntry(
-        raw: formatLrc(review.lines),
+        raw: formatLrc(checked.lines),
         offsetMs: 0,
         useSynced: true,
         source: generated.source,
       ),
       reviewFixed: review.fixedLines,
-      remaining: review.remaining,
+      remaining: checked.reference == null
+          ? review.remaining
+          : lintLines(checked.lines, allowedRepeats: repeatedPairsIn(refPlain)),
       reviewFailed: review.failed,
+      reference: checked.reference,
     );
   }
 

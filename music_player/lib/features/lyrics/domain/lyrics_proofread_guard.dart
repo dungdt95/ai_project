@@ -19,8 +19,9 @@ bool _isPronoun(String core) {
 }
 
 /// Một "từ" của câu: phần chữ/số ([core]) và dấu câu dính hai đầu.
-class _Tok {
-  _Tok(this.lead, this.core, this.trail) : key = foldVietnamese(core);
+/// Dùng chung với `lyrics_reference_check.dart`.
+class LyricToken {
+  LyricToken(this.lead, this.core, this.trail) : key = foldVietnamese(core);
   final String lead;
   final String core;
   final String trail;
@@ -29,14 +30,14 @@ class _Tok {
 
 final _edgePunct = RegExp(r'^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$', unicode: true);
 
-List<_Tok> _tokenize(String s) {
-  final out = <_Tok>[];
+List<LyricToken> tokenizeLyric(String s) {
+  final out = <LyricToken>[];
   for (final w in s.trim().split(RegExp(r'\s+'))) {
     if (w.isEmpty) continue;
     final m = _edgePunct.firstMatch(w)!;
     final core = m.group(2)!;
     if (core.isEmpty) continue; // token toàn dấu câu ("-", "...") bỏ qua
-    out.add(_Tok(m.group(1)!, core, m.group(3)!));
+    out.add(LyricToken(m.group(1)!, core, m.group(3)!));
   }
   return out;
 }
@@ -55,8 +56,8 @@ String _capitalize(String s) =>
   if (fixedTrim.isEmpty) {
     return (text: heard, reverted: false, restoredWords: 0);
   }
-  final h = _tokenize(heard);
-  final f = _tokenize(fixedTrim);
+  final h = tokenizeLyric(heard);
+  final f = tokenizeLyric(fixedTrim);
   if (h.isEmpty || f.isEmpty) {
     return (text: heard, reverted: false, restoredWords: 0);
   }
@@ -79,7 +80,7 @@ String _capitalize(String s) =>
 
   // Khôi phục đại từ: chỉ ghép cặp trong các khoảng giữa hai điểm neo LCS
   // khi hai khoảng dài bằng nhau (ghép theo vị trí), tránh ghép nhầm.
-  final restored = <int, _Tok>{}; // chỉ số trong f -> từ của heard
+  final restored = <int, LyricToken>{}; // chỉ số trong f -> từ của heard
   var matched = 0;
   var i = 0, j = 0;
   var gapI = 0, gapJ = 0; // đầu khoảng chưa khớp hiện tại
