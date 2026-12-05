@@ -179,6 +179,7 @@ class _PlayerView extends StatelessWidget {
                   ],
                 ),
               ),
+              _FavoriteButton(songId: song.id),
             ],
           ),
           const SizedBox(height: 24),
@@ -190,6 +191,23 @@ class _PlayerView extends StatelessWidget {
               style: const TextStyle(color: Colors.white38, fontSize: 12)),
         ],
       ),
+    );
+  }
+}
+
+class _FavoriteButton extends ConsumerWidget {
+  const _FavoriteButton({required this.songId});
+  final String songId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final fav = ref.watch(libraryProvider
+        .select((l) => l.where((s) => s.id == songId).firstOrNull?.isFavorite ?? false));
+    return IconButton(
+      tooltip: fav ? 'Bỏ yêu thích' : 'Yêu thích',
+      icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
+          color: fav ? const Color(0xFF1DB954) : Colors.white60),
+      onPressed: () => ref.read(libraryProvider.notifier).toggleFavorite(songId),
     );
   }
 }

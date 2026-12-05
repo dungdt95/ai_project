@@ -18,6 +18,9 @@ class BackupSongRecord {
     this.audioRelPath,
     this.artworkFileName,
     this.originalFilePath = '',
+    this.isFavorite = false,
+    this.playCount = 0,
+    this.lastPlayedAtMs,
   });
 
   final String id;
@@ -32,6 +35,11 @@ class BackupSongRecord {
   final String? artworkFileName;
   final String originalFilePath;
 
+  /// Thêm ở v3; bản sao lưu cũ không có nên khi đọc mặc định false/0/null.
+  final bool isFavorite;
+  final int playCount;
+  final int? lastPlayedAtMs;
+
   bool get isYoutube => album == 'YouTube' && RegExp(r'^[a-zA-Z0-9_-]{11}$').hasMatch(id);
 
   Map<String, dynamic> toJson() => {
@@ -44,6 +52,9 @@ class BackupSongRecord {
         if (audioRelPath != null) 'audioRelPath': audioRelPath,
         if (artworkFileName != null) 'artworkFileName': artworkFileName,
         'originalFilePath': originalFilePath,
+        if (isFavorite) 'isFavorite': true,
+        if (playCount > 0) 'playCount': playCount,
+        if (lastPlayedAtMs != null) 'lastPlayedAtMs': lastPlayedAtMs,
       };
 
   static BackupSongRecord? fromJson(Object? raw) {
@@ -65,6 +76,11 @@ class BackupSongRecord {
           raw['artworkFileName'] is String ? raw['artworkFileName'] as String : null,
       originalFilePath:
           raw['originalFilePath'] is String ? raw['originalFilePath'] as String : '',
+      isFavorite: raw['isFavorite'] == true,
+      playCount: raw['playCount'] is int && (raw['playCount'] as int) > 0
+          ? raw['playCount'] as int
+          : 0,
+      lastPlayedAtMs: raw['lastPlayedAtMs'] is int ? raw['lastPlayedAtMs'] as int : null,
     );
   }
 }
@@ -256,6 +272,11 @@ RestorePlan buildRestorePlan({
       durationMs: r.durationMs,
       artworkPath: resolveArtworkPath(r),
       addedAt: DateTime.fromMillisecondsSinceEpoch(r.addedAtMs),
+      isFavorite: r.isFavorite,
+      playCount: r.playCount,
+      lastPlayedAt: r.lastPlayedAtMs == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(r.lastPlayedAtMs!),
     ));
   }
 

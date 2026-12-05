@@ -13,14 +13,15 @@ class SongTile extends ConsumerWidget {
     required this.song,
     required this.isPlaying,
     required this.onTap,
-    required this.onRemove,
+    this.onRemove,
     this.removeLabel = 'Xoá khỏi thư viện',
   });
 
   final Song song;
   final bool isPlaying;
   final VoidCallback onTap;
-  final VoidCallback onRemove;
+  /// null: không hiện mục xoá (danh sách tự động chỉ đọc).
+  final VoidCallback? onRemove;
   final String removeLabel;
 
   @override
@@ -49,6 +50,11 @@ class SongTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (song.isFavorite)
+            const Padding(
+              padding: EdgeInsets.only(right: 6),
+              child: Icon(Icons.favorite, color: Color(0xFF1DB954), size: 14),
+            ),
           Text(song.durationLabel,
               style: const TextStyle(color: Colors.white38, fontSize: 12)),
           PopupMenuButton<String>(
@@ -83,8 +89,10 @@ class SongTile extends ConsumerWidget {
                     ..hideCurrentSnackBar()
                     ..showSnackBar(SnackBar(content: Text(msg)));
                 }
+              } else if (v == 'favorite') {
+                await ref.read(libraryProvider.notifier).toggleFavorite(song.id);
               } else if (v == 'remove') {
-                onRemove();
+                onRemove?.call();
               } else if (v.startsWith('pl:')) {
                 final playlistId = v.substring(3);
                 await ref.read(playlistProvider.notifier).addSong(playlistId, song.id);
@@ -113,6 +121,16 @@ class SongTile extends ConsumerWidget {
                   Icon(Icons.queue_music, color: Colors.white70, size: 18),
                   SizedBox(width: 8),
                   Text('Thêm vào hàng đợi', style: TextStyle(color: Colors.white)),
+                ]),
+              ),
+              PopupMenuItem(
+                value: 'favorite',
+                child: Row(children: [
+                  Icon(song.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: Colors.white70, size: 18),
+                  const SizedBox(width: 8),
+                  Text(song.isFavorite ? 'Bỏ yêu thích' : 'Yêu thích',
+                      style: const TextStyle(color: Colors.white)),
                 ]),
               ),
               const PopupMenuItem(
@@ -147,14 +165,15 @@ class SongTile extends ConsumerWidget {
                 )),
                 const PopupMenuDivider(),
               ],
-              PopupMenuItem(
-                value: 'remove',
-                child: Row(children: [
-                  const Icon(Icons.delete_outline, color: Colors.redAccent, size: 18),
-                  const SizedBox(width: 8),
-                  Text(removeLabel, style: const TextStyle(color: Colors.white)),
-                ]),
-              ),
+              if (onRemove != null)
+                PopupMenuItem(
+                  value: 'remove',
+                  child: Row(children: [
+                    const Icon(Icons.delete_outline, color: Colors.redAccent, size: 18),
+                    const SizedBox(width: 8),
+                    Text(removeLabel, style: const TextStyle(color: Colors.white)),
+                  ]),
+                ),
             ],
           ),
         ],

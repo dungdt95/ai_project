@@ -28,6 +28,16 @@ class Song extends HiveObject {
   @HiveField(7)
   DateTime addedAt;
 
+  // Field 8–10 thêm ở v3: bản ghi cũ không có nên cần default (xem song.g.dart).
+  @HiveField(8, defaultValue: false)
+  bool isFavorite;
+
+  @HiveField(9, defaultValue: 0)
+  int playCount;
+
+  @HiveField(10)
+  DateTime? lastPlayedAt;
+
   Song({
     required this.id,
     required this.title,
@@ -37,6 +47,9 @@ class Song extends HiveObject {
     required this.durationMs,
     this.artworkPath,
     required this.addedAt,
+    this.isFavorite = false,
+    this.playCount = 0,
+    this.lastPlayedAt,
   });
 
   String get durationLabel {

@@ -29,6 +29,26 @@ void main() {
       expect(await n.updateFilePath('zzz', '/x'), isNull);
     });
 
+    test('toggleFavorite đảo trạng thái và phát state mới', () async {
+      final n = LibraryNotifier(initial: [_song('1', 'A')]);
+      final before = n.state;
+      expect(await n.toggleFavorite('1'), true);
+      expect(n.state.single.isFavorite, true);
+      expect(identical(n.state, before), isFalse);
+      expect(await n.toggleFavorite('1'), false);
+      expect(await n.toggleFavorite('zzz'), isNull);
+    });
+
+    test('recordPlay tăng playCount và đặt lastPlayedAt', () {
+      final n = LibraryNotifier(initial: [_song('1', 'A')]);
+      final t = DateTime(2026, 5, 1);
+      n.recordPlay('1', at: t);
+      n.recordPlay('1');
+      n.recordPlay('zzz');
+      expect(n.state.single.playCount, 2);
+      expect(n.state.single.lastPlayedAt, isNotNull);
+    });
+
     test('addSongs thêm bài mới', () {
       final n = LibraryNotifier(initial: [_song('1', 'A')]);
       n.addSongs([_song('2', 'B')]);

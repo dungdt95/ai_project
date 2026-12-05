@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
+import '../../domain/auto_playlists.dart';
 import '../../domain/playlist.dart';
 import 'ai_playlist_sheet.dart';
+import 'auto_playlist_screen.dart';
 import 'playlist_detail_screen.dart';
 
 class PlaylistScreen extends ConsumerWidget {
@@ -11,6 +13,7 @@ class PlaylistScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playlists = ref.watch(playlistProvider);
+    final library = ref.watch(libraryProvider);
 
     return Column(
       children: [
@@ -38,6 +41,9 @@ class PlaylistScreen extends ConsumerWidget {
             ],
           ),
         ),
+        for (final kind in AutoPlaylistKind.values)
+          _AutoPlaylistTile(
+              kind: kind, count: selectAutoPlaylist(kind, library).length),
         if (playlists.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
@@ -86,6 +92,33 @@ class PlaylistScreen extends ConsumerWidget {
             child: const Text('Tạo', style: TextStyle(color: Color(0xFF1DB954))),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AutoPlaylistTile extends StatelessWidget {
+  const _AutoPlaylistTile({required this.kind, required this.count});
+  final AutoPlaylistKind kind;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Container(
+        width: 48, height: 48,
+        decoration: BoxDecoration(
+          color: const Color(0xFF1DB954).withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Icon(autoPlaylistIcon(kind), color: const Color(0xFF1DB954)),
+      ),
+      title: Text(kind.title,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
+      subtitle: Text('$count bài',
+          style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => AutoPlaylistScreen(kind: kind)),
       ),
     );
   }

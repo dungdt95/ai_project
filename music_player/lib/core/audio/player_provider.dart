@@ -8,6 +8,7 @@ import '../../features/library/domain/playlist.dart';
 import '../../features/library/domain/song.dart';
 import '../../core/database/hive_boxes.dart';
 import 'audio_handler.dart';
+import 'play_count_tracker.dart';
 import 'playback_resume.dart';
 import 'queue_ops.dart';
 
@@ -50,6 +51,28 @@ class LibraryNotifier extends StateNotifier<List<Song>> {
     if (song.isInBox) await song.save();
     state = [...state];
     return song;
+  }
+
+  /// Đảo trạng thái yêu thích của bài [id]; lưu Hive và phát state mới.
+  /// Trả trạng thái mới, null nếu không có bài.
+  Future<bool?> toggleFavorite(String id) async {
+    final song = state.where((s) => s.id == id).firstOrNull;
+    if (song == null) return null;
+    song.isFavorite = !song.isFavorite;
+    state = [...state];
+    if (song.isInBox) await song.save();
+    return song.isFavorite;
+  }
+
+  /// Ghi nhận một lượt nghe của bài [id]: tăng `playCount`, đặt `lastPlayedAt`.
+  /// Chỉ gọi một lần mỗi lượt đếm nên ghi Hive ngay không dày.
+  void recordPlay(String id, {DateTime? at}) {
+    final song = state.where((s) => s.id == id).firstOrNull;
+    if (song == null) return;
+    song.playCount += 1;
+    song.lastPlayedAt = at ?? DateTime.now();
+    if (song.isInBox) song.save();
+    state = [...state];
   }
 
   /// Cập nhật độ dài thật cho bài có `durationMs == 0` (file chọn tay không có metadata).
@@ -255,14 +278,18 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   PlayerNotifier(
     this._handler, {
     this.onDurationResolved,
+    this.onPlayCounted,
     this.loadSnapshot,
     this.saveSnapshot,
     this.fileExists = _fileExists,
   }) : super(const PlayerState()) {
+    _tracker = PlayCountTracker(onCounted: (id) => onPlayCounted?.call(id));
     _subs.addAll([
       _handler.playbackState.listen(_onPlaybackState),
       _handler.currentIndexStream.listen(_onIndex),
       _handler.durationStream.listen(_onDuration),
+      // Chỉ đưa vào tracker, không đụng state: vị trí đổi nhiều lần/giây.
+      _handler.positionStream.listen(_tracker.onPosition),
     ]);
     // Lưu vị trí định kỳ khi đang phát; không ghi theo từng tick.
     _saveTimer = Timer.periodic(const Duration(seconds: 10), (_) {
@@ -274,10 +301,13 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
 
   /// Gọi khi biết độ dài thật của bài đang phát (để lưu lại nếu `durationMs == 0`).
   final void Function(Song song, Duration duration)? onDurationResolved;
+  /// Gọi khi một bài được tính 1 lượt nghe (xem [PlayCountTracker]).
+  final void Function(String songId)? onPlayCounted;
   final PlaybackSnapshot? Function()? loadSnapshot;
   final void Function(PlaybackSnapshot snapshot)? saveSnapshot;
   final Future<bool> Function(String path) fileExists;
   final _subs = <StreamSubscription<dynamic>>[];
+  late final PlayCountTracker _tracker;
   Timer? _saveTimer;
 
   // Chặn ghi snapshot trước khi restore xong, kẻo state rỗng lúc khởi động ghi đè snapshot cũ.
@@ -325,13 +355,16 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     if (_relocating) return;
     if (idx == null || idx < 0 || idx >= state.queue.length) return;
     final changed = idx != state.currentIndex;
-    state = state.copyWith(currentIndex: idx, currentSong: state.queue[idx]);
+    final song = state.queue[idx];
+    state = state.copyWith(currentIndex: idx, currentSong: song);
+    _tracker.onSongChanged(song.id, duration: Duration(milliseconds: song.durationMs));
     if (changed) _persist(position: Duration.zero);
   }
 
   void _onDuration(Duration? dur) {
     if (dur == null) return;
     state = state.copyWith(duration: dur);
+    _tracker.onDuration(dur);
     // Lấy bài theo index hiện tại của player (không dùng currentSong) để tránh
     // gán nhầm độ dài khi duration phát ra trước lúc state kịp đổi bài.
     final idx = _handler.currentIndex;
@@ -402,6 +435,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     if (idx < 0) return;
     final newQueue = [...state.queue]..removeAt(idx);
     if (newQueue.isEmpty) {
+      _tracker.onSongChanged(null);
       await _handler.removeQueueItemAt(idx);
       state = state.copyWith(
           queue: const [],
@@ -547,6 +581,7 @@ final playerProvider = StateNotifierProvider<PlayerNotifier, PlayerState>((ref) 
     onDurationResolved: (song, dur) => ref
         .read(libraryProvider.notifier)
         .updateDuration(song.id, dur.inMilliseconds),
+    onPlayCounted: (id) => ref.read(libraryProvider.notifier).recordPlay(id),
     loadSnapshot: () => PlaybackSnapshot.fromMap(HiveBoxes.settings.get(HiveBoxes.keyPlayback)),
     saveSnapshot: (snap) => HiveBoxes.settings.put(HiveBoxes.keyPlayback, snap.toMap()),
   );

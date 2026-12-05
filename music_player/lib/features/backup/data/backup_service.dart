@@ -96,6 +96,9 @@ class BackupService {
         audioRelPath: audioRel,
         artworkFileName: artName,
         originalFilePath: s.filePath,
+        isFavorite: s.isFavorite,
+        playCount: s.playCount,
+        lastPlayedAtMs: s.lastPlayedAt?.millisecondsSinceEpoch,
       ));
     }
 

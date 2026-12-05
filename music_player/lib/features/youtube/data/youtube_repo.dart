@@ -153,6 +153,8 @@ class YoutubeRepo {
       }
     }
 
+    // Tải lại bài đã có (vd. file bị mất): giữ yêu thích/lượt nghe.
+    final old = HiveBoxes.songs.get(video.id.value);
     final song = Song(
       id: video.id.value,
       title: title,
@@ -162,6 +164,9 @@ class YoutubeRepo {
       durationMs: video.duration?.inMilliseconds ?? 0,
       artworkPath: artworkPath,
       addedAt: DateTime.now(),
+      isFavorite: old?.isFavorite ?? false,
+      playCount: old?.playCount ?? 0,
+      lastPlayedAt: old?.lastPlayedAt,
     );
 
     await HiveBoxes.songs.put(song.id, song);

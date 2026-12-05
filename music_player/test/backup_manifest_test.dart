@@ -95,4 +95,72 @@ void main() {
     expect(plan.lyricsToPut.length, 1);
     expect(plan.missingYoutubeSongs, isEmpty);
   });
+
+  test('BackupSongRecord ghi/đọc isFavorite, playCount, lastPlayedAtMs và đưa vào Song khi khôi phục', () {
+    const m = BackupManifest(
+      createdAtMs: 1700000000000,
+      includesMedia: false,
+      songs: [
+        BackupSongRecord(
+          id: 'x',
+          title: 'X',
+          artist: 'A',
+          album: 'B',
+          durationMs: 1000,
+          addedAtMs: 1700000000000,
+          isFavorite: true,
+          playCount: 4,
+          lastPlayedAtMs: 1710000000000,
+        ),
+      ],
+      playlists: [],
+      lyrics: {},
+    );
+    final r = BackupManifest.fromJson(m.toJson()).songs.single;
+    expect(r.isFavorite, true);
+    expect(r.playCount, 4);
+    expect(r.lastPlayedAtMs, 1710000000000);
+
+    final plan = buildRestorePlan(
+      manifest: m,
+      mode: RestoreMode.replace,
+      existingSongIds: const {},
+      existingPlaylistIds: const {},
+      existingLyricIds: const {},
+      resolveAudioPath: (_) => '/x.mp3',
+      resolveArtworkPath: (_) => null,
+      fileExists: (_) => true,
+    );
+    final s = plan.songsToPut.single;
+    expect(s.isFavorite, true);
+    expect(s.playCount, 4);
+    expect(s.lastPlayedAt, DateTime.fromMillisecondsSinceEpoch(1710000000000));
+  });
+
+  test('bản sao lưu cũ (không có field v3) vẫn khôi phục, mặc định 0/false/null', () {
+    final old = {
+      'version': 1,
+      'createdAtMs': 1700000000000,
+      'includesMedia': false,
+      'songs': [
+        {
+          'id': 'old',
+          'title': 'Cũ',
+          'artist': 'A',
+          'album': 'B',
+          'durationMs': 1000,
+          'addedAtMs': 1700000000000,
+          'originalFilePath': '/old.mp3',
+        },
+      ],
+      'playlists': [],
+      'lyrics': {},
+    };
+    final r = BackupManifest.fromJson(old).songs.single;
+    expect(r.isFavorite, false);
+    expect(r.playCount, 0);
+    expect(r.lastPlayedAtMs, isNull);
+    // Không ghi field rỗng ra JSON để file không phình.
+    expect(r.toJson().containsKey('playCount'), false);
+  });
 }
