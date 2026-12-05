@@ -286,6 +286,69 @@ class ItemRepository {
     }
   }
 
+  /// Lưu nhiều ảnh (ảnh bổ sung, không ô) trong MỘT transaction: hoặc đủ hết hoặc không
+  /// ảnh nào; lỗi thì xoá mọi file đã ghi.
+  Future<List<CheckPhoto>> addPhotos({
+    required String checkId,
+    required List<
+      ({Uint8List bytes, int width, int height, ImageQuality quality})
+    >
+    photos,
+  }) async {
+    final check = await getCheck(checkId);
+    if (check == null) {
+      throw StateError('Không tìm thấy lượt kiểm tra để thêm ảnh.');
+    }
+    final now = _clock.nowMs();
+    final written = <String>[];
+    try {
+      final ids = <String>[];
+      for (final p in photos) {
+        final id = _newId();
+        written.add(
+          await _photos.save(itemId: check.itemId, photoId: id, bytes: p.bytes),
+        );
+        ids.add(id);
+      }
+      return await _db.transaction((txn) async {
+        final maxRow = await txn.rawQuery(
+          'SELECT COALESCE(MAX(sort_order), -1) AS m FROM check_photos WHERE check_id = ?',
+          [checkId],
+        );
+        final maxOrder = maxRow.first['m'];
+        var order = (maxOrder is int ? maxOrder : -1) + 1;
+        final out = <CheckPhoto>[];
+        for (final (i, p) in photos.indexed) {
+          final photo = CheckPhoto(
+            id: ids[i],
+            checkId: checkId,
+            fileName: written[i],
+            width: p.width,
+            height: p.height,
+            quality: p.quality,
+            sortOrder: order++,
+            createdAt: now,
+          );
+          await txn.insert('check_photos', photo.toRow());
+          out.add(photo);
+        }
+        await txn.update(
+          'checks',
+          {'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [checkId],
+        );
+        await _touchItemOfCheck(txn, checkId, now);
+        return out;
+      });
+    } on Object {
+      for (final f in written) {
+        await _tryDeleteFile(() => _photos.deletePhoto(check.itemId, f));
+      }
+      rethrow;
+    }
+  }
+
   /// Xoá ảnh: DB trước, file sau. Lỗi xoá file là lỗi phụ (file mồ côi), không ném ra.
   Future<void> removePhoto(String photoId) async {
     final rows = await _db.rawQuery(
@@ -569,48 +632,66 @@ class ItemRepository {
 
   /// "Kiểm tra lại" (PLAN §4.8): mở lại lượt đang dở nếu có; không thì tạo lượt nháp
   /// mới chép câu trả lời ngữ cảnh của lượt gần nhất, và nhận dạng cũ nếu cùng danh mục.
-  Future<Check> startRecheck(String itemId) async {
-    final pending = await pendingCheckOf(itemId);
-    if (pending != null) return pending;
-    final item = await getItem(itemId);
-    if (item == null) {
-      throw const DataFormatException(
-        'Không tìm thấy hồ sơ này. Có thể hồ sơ đã bị xoá.',
+  Future<Check> startRecheck(String itemId) {
+    // Đọc nháp dở + tạo nháp mới nằm cùng một transaction (được sqflite xếp hàng),
+    // nên bấm đôi chỉ ra đúng một lượt nháp.
+    return _db.transaction((txn) async {
+      final pendingRows = await txn.query(
+        'checks',
+        where: 'item_id = ? AND state != ?',
+        whereArgs: [itemId, CheckState.done.name],
+        orderBy: 'created_at DESC, rowid DESC',
+        limit: 1,
       );
-    }
-    final checks = await checksOfItem(itemId);
-    final done = checks.where((c) => c.state == CheckState.done).toList();
-    if (done.isEmpty) {
-      throw const DataFormatException(
-        'Hồ sơ này chưa có kết quả để kiểm tra lại.',
+      if (pendingRows.isNotEmpty) return Check.fromRow(pendingRows.first);
+      final itemRows = await txn.query(
+        'items',
+        where: 'id = ?',
+        whereArgs: [itemId],
       );
-    }
-    final base = done.last;
-    Map<String, Object?>? identifyJson;
-    final stored = base.identifyJson;
-    if (stored != null) {
-      try {
-        final id = parseIdentify(stored, fallbackCategoryId: item.categoryId);
-        if (id.categoryId == item.categoryId) identifyJson = stored;
-      } on FormatException {
-        identifyJson = null; // nhận dạng cũ hỏng: để AI nhận dạng lại
+      if (itemRows.isEmpty) {
+        throw const DataFormatException(
+          'Không tìm thấy hồ sơ này. Có thể hồ sơ đã bị xoá.',
+        );
       }
-    }
-    final now = _clock.nowMs();
-    final check = Check(
-      id: _newId(),
-      itemId: itemId,
-      state: CheckState.draft,
-      contextAnswers: base.contextAnswers,
-      identifyJson: identifyJson,
-      createdAt: now,
-      updatedAt: now,
-    );
-    await _db.transaction((txn) async {
+      final item = Item.fromRow(itemRows.first);
+      final doneRows = await txn.query(
+        'checks',
+        where: 'item_id = ? AND state = ?',
+        whereArgs: [itemId, CheckState.done.name],
+        orderBy: 'created_at DESC, rowid DESC',
+        limit: 1,
+      );
+      if (doneRows.isEmpty) {
+        throw const DataFormatException(
+          'Hồ sơ này chưa có kết quả để kiểm tra lại.',
+        );
+      }
+      final base = Check.fromRow(doneRows.first);
+      Map<String, Object?>? identifyJson;
+      final stored = base.identifyJson;
+      if (stored != null) {
+        try {
+          final id = parseIdentify(stored, fallbackCategoryId: item.categoryId);
+          if (id.categoryId == item.categoryId) identifyJson = stored;
+        } on FormatException {
+          identifyJson = null; // nhận dạng cũ hỏng: để AI nhận dạng lại
+        }
+      }
+      final now = _clock.nowMs();
+      final check = Check(
+        id: _newId(),
+        itemId: itemId,
+        state: CheckState.draft,
+        contextAnswers: base.contextAnswers,
+        identifyJson: identifyJson,
+        createdAt: now,
+        updatedAt: now,
+      );
       await txn.insert('checks', check.toRow());
       await _touchItemOfCheck(txn, check.id, now);
+      return check;
     });
-    return check;
   }
 
   /// Xoá một lượt kiểm tra (không phải lượt duy nhất): DB trước, file ảnh sau commit.

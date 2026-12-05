@@ -380,6 +380,19 @@ void main() {
       },
     );
 
+    testWidgets(
+      'bấm "Kiểm tra lại" hai lần liên tiếp: chỉ gọi startRecheck một lần',
+      (tester) async {
+        final repo = seed();
+        await pump(tester, repo);
+        final finder = find.byKey(const Key('recheck_button'));
+        await tester.tap(finder);
+        await tester.tap(finder, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(repo.recheckCalls, ['i1']);
+      },
+    );
+
     testWidgets('đang có lượt dở → nút đổi thành "Tiếp tục kiểm tra dở"', (
       tester,
     ) async {

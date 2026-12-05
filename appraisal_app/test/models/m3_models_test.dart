@@ -247,7 +247,8 @@ void main() {
 
     test('mỗi nhãn rơi vào đúng một nhóm', () {
       expect(m(StatusFilter.urgent, 'Khẩn cấp'), isTrue);
-      expect(m(StatusFilter.urgent, 'Hạng C · Có vẻ giả'), isTrue);
+      expect(m(StatusFilter.problem, 'Hạng C · Có vẻ giả'), isTrue);
+      expect(m(StatusFilter.urgent, 'Hạng C · Có vẻ giả'), isFalse);
       expect(m(StatusFilter.problem, 'Có vấn đề'), isTrue);
       expect(m(StatusFilter.problem, 'Cần chú ý'), isTrue);
       expect(m(StatusFilter.problem, 'Hạng B · Nghi vấn'), isTrue);

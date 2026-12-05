@@ -123,6 +123,8 @@ class ChatController extends AsyncNotifier<ChatState> {
     final cur = _current;
     if (cur == null || cur.sending) return;
     final service = ref.read(chatServiceProvider);
+    // Token tạo ngay từ lúc bấm gửi: Huỷ trong lúc còn đang lưu tin/ảnh vẫn có tác dụng.
+    _token = CancelToken();
     _set(cur.copyWith(sending: true, error: null));
     try {
       await service.addUserMessage(itemId, text, rawPhotos: cur.drafts);
@@ -149,14 +151,16 @@ class ChatController extends AsyncNotifier<ChatState> {
   Future<void> retry() async {
     final cur = _current;
     if (cur == null || cur.sending || !cur.hasUnanswered) return;
+    _token = CancelToken();
     _set(cur.copyWith(sending: true, error: null));
     await _reply();
   }
 
   Future<void> _reply() async {
-    final token = _token = CancelToken();
+    final token = _token ?? (_token = CancelToken());
     String? error;
     try {
+      if (token.isCancelled) throw const AiCancelledException();
       await ref.read(chatServiceProvider).reply(itemId, cancelToken: token);
     } on AiCancelledException {
       error = 'Đã huỷ. Bấm "Gửi lại" để hỏi AI lần nữa.';

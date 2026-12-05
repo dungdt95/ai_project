@@ -1,8 +1,8 @@
 /// Bộ lọc trạng thái ở trang chủ (PLAN §5), dựa trên nhãn `items.status_label`.
 enum StatusFilter {
   urgent('Khẩn cấp'),
-  problem('Có vấn đề'),
-  healthy('Khoẻ'),
+  problem('Cần chú ý'),
+  healthy('Ổn'),
   insufficient('Không đủ dữ liệu'),
   draft('Nháp');
 
@@ -11,7 +11,7 @@ enum StatusFilter {
 
   /// [statusLabel] là nhãn đã lưu ("Khẩn cấp", "Hạng B · Có vẻ thật"…); [isDraft] =
   /// hồ sơ chưa có lần kiểm tra nào hoàn tất. Mức cao nhất thắng:
-  /// khẩn cấp > có vấn đề > khoẻ.
+  /// Khẩn cấp > Cần chú ý > Ổn.
   bool matches({String? statusLabel, required bool isDraft}) {
     if (this == draft) return isDraft;
     if (isDraft) return false;
@@ -31,20 +31,21 @@ enum _Tier { urgent, problem, healthy, none }
 _Tier _tierOf(String? label) {
   final l = label?.trim().toLowerCase() ?? '';
   if (l.isEmpty) return _Tier.none;
-  if (l.contains('khẩn cấp') || l.contains('giả') || l.contains('hạng e')) {
-    return _Tier.urgent;
-  }
+  // Khẩn cấp chỉ là sức khoẻ urgent/critical (nhãn "Khẩn cấp").
+  if (l.contains('khẩn cấp')) return _Tier.urgent;
   if (l.contains('có vấn đề') ||
       l.contains('cần chú ý') ||
       l.contains('nghi vấn') ||
-      l.contains('hạng c') ||
-      l.contains('hạng d')) {
+      l.contains('giả') ||
+      l.contains('hạng d') ||
+      l.contains('hạng e')) {
     return _Tier.problem;
   }
   if (l.contains('khoẻ') ||
       l.contains('thật') ||
       l.contains('hạng a') ||
-      l.contains('hạng b')) {
+      l.contains('hạng b') ||
+      l.contains('hạng c')) {
     return _Tier.healthy;
   }
   return _Tier.none;

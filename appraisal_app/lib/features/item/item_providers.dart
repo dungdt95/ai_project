@@ -84,6 +84,26 @@ class SelectedCheckNotifier extends Notifier<String?> {
 final selectedCheckProvider = NotifierProvider.autoDispose
     .family<SelectedCheckNotifier, String?, String>(SelectedCheckNotifier.new);
 
+/// Hồ sơ đang trong thao tác "Kiểm tra lại" (tạo nháp + đang ở màn Chụp): chặn bấm đúp.
+/// Nằm trong ProviderScope (không phải biến static) nên không rò giữa các test/phiên.
+class RecheckBusyNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  /// true nếu giành được quyền; false nếu hồ sơ này đang bận.
+  bool acquire(String itemId) {
+    if (state.contains(itemId)) return false;
+    state = {...state, itemId};
+    return true;
+  }
+
+  void release(String itemId) => state = {...state}..remove(itemId);
+}
+
+final recheckBusyProvider = NotifierProvider<RecheckBusyNotifier, Set<String>>(
+  RecheckBusyNotifier.new,
+);
+
 /// Key là `itemId` (String) nên có value-equality.
 final itemDetailProvider = FutureProvider.autoDispose
     .family<ItemDetail, String>((ref, itemId) async {

@@ -62,10 +62,19 @@ class PriceEstimate {
     final list = r.json['sources'];
     if (list is List) {
       for (final e in list) {
-        if (e is Map && e['uri'] is String) {
+        final uri = e is Map && e['uri'] is String
+            ? (e['uri'] as String).trim()
+            : null;
+        final parsed = uri == null ? null : Uri.tryParse(uri);
+        // Dữ liệu đã lưu cũng phải là liên kết http/https có host (không mở scheme lạ).
+        if (e is Map &&
+            uri != null &&
+            parsed != null &&
+            (parsed.scheme == 'https' || parsed.scheme == 'http') &&
+            parsed.host.isNotEmpty) {
           sources.add(
             PriceSource(
-              uri: e['uri'] as String,
+              uri: uri,
               title: e['title'] is String ? e['title'] as String : '',
             ),
           );
@@ -73,7 +82,7 @@ class PriceEstimate {
       }
     }
     return PriceEstimate(
-      currency: _currencyOrDefault(r.optString('currency')),
+      currency: canonicalCurrency(r.optString('currency')),
       low: low,
       high: high,
       basis: r.optString('basis') ?? '',
@@ -116,11 +125,6 @@ class PriceEstimate {
           'grounded': grounded,
           'sources': [for (final s in sources) s.toJson()],
         };
-}
-
-String _currencyOrDefault(String? raw) {
-  final c = raw?.trim().toUpperCase() ?? '';
-  return c.isEmpty ? defaultCurrency : c;
 }
 
 /// Lỗi AI trả giá không đọc được; là [FormatException] để service thử lại 1 lần.
@@ -198,7 +202,9 @@ PriceEstimate parsePriceEstimate(
       : '';
   final basis = json['basis'];
   return PriceEstimate(
-    currency: currency.isEmpty ? normalizeCurrency(fallbackCurrency) : currency,
+    currency: currency.isEmpty
+        ? normalizeCurrency(fallbackCurrency)
+        : canonicalCurrency(currency),
     low: low ?? 0,
     high: high ?? 0,
     basis: basis is String ? basis.trim() : '',

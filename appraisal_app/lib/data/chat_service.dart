@@ -78,17 +78,23 @@ class ChatService {
         if (checkId == null) {
           throw const AiException('Hồ sơ chưa có lượt kiểm tra để lưu ảnh.');
         }
-        for (final raw in rawPhotos) {
-          final p = await processor.processPickedPhoto(raw);
-          final saved = await items.addPhoto(
-            checkId: checkId,
-            jpegBytes: p.bytes,
-            width: p.width,
-            height: p.height,
-            quality: p.quality,
-          );
-          photoIds.add(saved.id);
-        }
+        // Xử lý HẾT ảnh trước; chỉ khi mọi ảnh ổn mới ghi file + DB (một transaction).
+        final processed = [
+          for (final raw in rawPhotos) await processor.processPickedPhoto(raw),
+        ];
+        final saved = await items.addPhotos(
+          checkId: checkId,
+          photos: [
+            for (final p in processed)
+              (
+                bytes: p.bytes,
+                width: p.width,
+                height: p.height,
+                quality: p.quality,
+              ),
+          ],
+        );
+        photoIds.addAll(saved.map((p) => p.id));
       }
       return await chats.add(
         itemId: itemId,

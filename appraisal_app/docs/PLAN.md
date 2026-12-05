@@ -229,6 +229,8 @@ Tiếng Việt: mất mạng / key sai / hết hạn mức / máy chủ bận / 
 | Hỏi đáp | Chat, đính kèm ảnh |
 | Cài đặt | API key (nhập, ẩn/hiện, kiểm tra, xoá), model, tiền tệ, sao lưu/khôi phục, xem lại lưu ý, phiên bản |
 
+Chip lọc trạng thái (đổi khi review M3): **Khẩn cấp** = sức khoẻ khẩn cấp/nguy kịch; **Cần chú ý** = sức khoẻ có vấn đề, nghi vấn/có vẻ giả, hạng D/E; **Ổn** = khoẻ, có vẻ thật, hạng A/B/C; **Không đủ dữ liệu**; **Nháp**.
+
 Màu luôn kèm chữ + biểu tượng: xanh lá = tốt/thật, cam = cần chú ý/nghi vấn, đỏ = khẩn cấp/giả, xám = không đủ dữ liệu.
 
 ---

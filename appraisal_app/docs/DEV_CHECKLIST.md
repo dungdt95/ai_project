@@ -46,13 +46,13 @@
 - [x] Không key → dẫn sang Cài đặt; key sai / hết hạn mức / mất mạng → thông báo đúng
 
 ### M3 — Theo dõi & P1
-- [ ] Kiểm tra lại: câu trả lời lần trước làm mặc định; bỏ qua bước 1 nếu cùng danh mục
-- [ ] Module comparison chỉ có khi có check trước; gửi kèm đúng 1 ảnh toàn cảnh trước
-- [ ] Dòng thời gian đúng thứ tự; xem ảnh cùng ô qua các lần
-- [ ] Tìm kiếm bỏ dấu, lọc danh mục/trạng thái/yêu thích; sửa thông tin cập nhật `search_text`
-- [ ] Parse giá: JSON sạch / có rác / không có JSON / low > high / số âm — có test
-- [ ] Không ước giá khi `likely_fake` hoặc nhận dạng < 50
-- [ ] Hỏi đáp giữ ngữ cảnh; ảnh đính kèm lưu vào hồ sơ; vẫn áp dụng luật an toàn
+- [x] Kiểm tra lại: câu trả lời lần trước làm mặc định; bỏ qua bước 1 nếu cùng danh mục
+- [x] Module comparison chỉ có khi có check trước; gửi kèm đúng 1 ảnh toàn cảnh trước
+- [x] Dòng thời gian đúng thứ tự; xem ảnh cùng ô qua các lần
+- [x] Tìm kiếm bỏ dấu, lọc danh mục/trạng thái/yêu thích; sửa thông tin cập nhật `search_text`
+- [x] Parse giá: JSON sạch / có rác / không có JSON / low > high / số âm — có test
+- [x] Không ước giá khi `likely_fake` hoặc nhận dạng < 50
+- [x] Hỏi đáp giữ ngữ cảnh; ảnh đính kèm lưu vào hồ sơ; vẫn áp dụng luật an toàn
 
 ### M4 — Xuất & hoàn thiện
 - [ ] PDF tiếng Việt có dấu, có ảnh, ngữ cảnh, kết quả theo module, miễn trừ trách nhiệm

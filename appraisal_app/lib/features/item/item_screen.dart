@@ -60,18 +60,25 @@ class ItemScreen extends ConsumerWidget {
     WidgetRef ref,
     ItemDetail detail,
   ) async {
-    Check? check;
-    await _guard(context, 'Không tạo được lần kiểm tra mới.', () async {
-      check = await ref
-          .read(itemRepositoryProvider)
-          .startRecheck(detail.item.id);
-    });
-    final target = check;
-    if (target == null || !context.mounted) return;
-    ref.invalidate(itemListProvider);
-    await context.push(AppRoutes.capture(target.id));
-    ref.invalidate(itemDetailProvider(detail.item.id));
-    ref.invalidate(itemListProvider);
+    // Chặn bấm đúp khi đang tạo nháp / đang ở màn Chụp của lượt này.
+    final busy = ref.read(recheckBusyProvider.notifier);
+    if (!busy.acquire(detail.item.id)) return;
+    try {
+      Check? check;
+      await _guard(context, 'Không tạo được lần kiểm tra mới.', () async {
+        check = await ref
+            .read(itemRepositoryProvider)
+            .startRecheck(detail.item.id);
+      });
+      final target = check;
+      if (target == null || !context.mounted) return;
+      ref.invalidate(itemListProvider);
+      await context.push(AppRoutes.capture(target.id));
+      ref.invalidate(itemDetailProvider(detail.item.id));
+      ref.invalidate(itemListProvider);
+    } finally {
+      busy.release(detail.item.id);
+    }
   }
 
   Future<void> _deleteCheck(
