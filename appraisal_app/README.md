@@ -83,7 +83,7 @@ GEMINI_API_KEY=... LIVE_IMAGES_DIR=/duong/dan/anh flutter test test_live
 $env:GEMINI_API_KEY="..."; $env:LIVE_IMAGES_DIR="D:\anh"; flutter test test_live
 ```
 
-`LIVE_IMAGES_DIR` cần có `plant.jpg`, `cat.jpg`, `jacket.jpg`; `GEMINI_MODEL` (tuỳ chọn) chọn model. Thiếu biến môi trường thì các test live tự bỏ qua; key không bị in ra.
+`LIVE_IMAGES_DIR` cần có `plant.jpg`, `cat.jpg`, `jacket.jpg`; `GEMINI_MODEL` (tuỳ chọn) chọn model, mặc định `gemini-flash-lite-latest` (cũng là model mặc định của app, đổi được trong Cài đặt). Thiếu biến môi trường thì các test live tự bỏ qua; key không bị in ra.
 
 ## Sao lưu & khôi phục
 

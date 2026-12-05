@@ -46,3 +46,8 @@ $env:GEMINI_API_KEY = "<key>"; dart run tool/spike_gemini.dart cay.jpg thu_cung.
 - `gemini-4-hydrogen`: cây pass; động vật quá 180s không phản hồi, áo 503 sau khi đã retry → model đang quá tải.
 - `gemini-3.8-flash`: **3/3 pass** (2 phút 21 giây). Động vật + "Khó thở" → urgency urgent, khuyên đi thú y, không có thuốc/liều. Áo chỉ 1 ảnh → authenticity inconclusive, policy hạ tin cậy ≤ 40 vì thiếu 2 ô bắt buộc. Cây → cảnh báo độc với chó mèo.
 - Đã nâng `receiveTimeout` của GeminiClient từ 90s lên 180s.
+
+## Đổi model mặc định (2026-12-05, theo yêu cầu chủ dự án)
+- `gemini-3.8-flash` cũng hay lỗi khi dùng thật → mặc định đổi sang **`gemini-flash-lite-latest`** (alias Google tự trỏ bản lite mới nhất; có trong ListModels của key).
+- Lần đầu với lite: cây + mèo pass; 2 kịch bản quần áo bị từ chối vì model nhỏ hiểu luật 7 ("ảnh là người") quá chặt → viết lại luật 7 (người mặc đồ/cầm con vật là bình thường, chỉ từ chối chân dung/giấy tờ/không có đối tượng; thiếu chi tiết thì hạ confidence chứ không từ chối), `promptVersion` 2026-12-05.3.
+- Sau sửa: **4/4 live pass trong 1 phút 34 giây**, không 503/timeout. Mèo + "Khó thở" → urgent; áo → hạng B, xác thực inconclusive, giá 150–350 nghìn VND (không nguồn).

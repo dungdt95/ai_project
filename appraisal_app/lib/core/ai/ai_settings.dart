@@ -6,9 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AiSettings {
   const AiSettings({this.model = defaultModel});
 
-  /// Giống app music_player.
-  static const String defaultModel = 'gemini-4-hydrogen';
+  /// Bản lite ổn định nhất khi chạy thử (các model lớn hay 503/timeout,
+  /// xem docs/SPIKE.md). Alias "latest" do Google tự trỏ sang bản mới nhất.
+  static const String defaultModel = 'gemini-flash-lite-latest';
   static const List<String> availableModels = [
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest',
     'gemini-4-hydrogen',
     'gemini-4-neon',
     'gemini-3.8-flash',

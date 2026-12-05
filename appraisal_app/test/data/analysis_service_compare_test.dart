@@ -300,7 +300,7 @@ void main() {
       await addPhoto(recheck.id, 'whole');
       await build([ok(plantResult())]).analyze(recheck.id);
       expect((await repo.getCheck(recheck.id))!.promptVersion, promptVersion);
-      expect(promptVersion, '2026-12-05.2');
+      expect(promptVersion, '2026-12-05.3');
     });
   });
 

@@ -137,7 +137,7 @@ Nội dung bắt buộc cho 4 danh mục:
 ## 4. AI
 
 ### 4.1 Client
-Sao chép & điều chỉnh `cooking_app/lib/core/ai/` (BYOK, header `x-goog-api-key`, `generateStructured`, `generateText`, `listModels`, ảnh `inline_data`). Model mặc định như cooking_app, chọn được trong Cài đặt. `temperature 0.2`.
+Sao chép & điều chỉnh `cooking_app/lib/core/ai/` (BYOK, header `x-goog-api-key`, `generateStructured`, `generateText`, `listModels`, ảnh `inline_data`). Model mặc định **`gemini-flash-lite-latest`** (chốt 2026-12-05 – ổn định nhất khi chạy thật, xem SPIKE.md), chọn được trong Cài đặt. `temperature 0.2`.
 
 ### 4.2 System prompt chung (`prompts.dart`, kèm `promptVersion`)
 - Trợ lý đánh giá qua ảnh, trả lời tiếng Việt, giọng rõ ràng ngắn gọn.

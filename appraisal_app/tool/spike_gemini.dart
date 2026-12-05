@@ -1,13 +1,13 @@
 // Spike M0 (không thuộc app, không import Flutter).
 // Chạy: GEMINI_API_KEY=... dart run tool/spike_gemini.dart anh1.jpg anh2.jpg ...
-// Biến tuỳ chọn: GEMINI_MODEL (mặc định gemini-4-hydrogen).
+// Biến tuỳ chọn: GEMINI_MODEL (mặc định gemini-flash-lite-latest).
 // Key chỉ đọc từ biến môi trường, gửi qua header, không bao giờ in ra.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 
-const _defaultModel = 'gemini-4-hydrogen';
+const _defaultModel = 'gemini-flash-lite-latest';
 
 /// Schema bước 1 (PLAN §4.3).
 final Map<String, Object?> _identifySchema = {

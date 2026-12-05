@@ -5,7 +5,7 @@ import '../../models/identify_result.dart';
 import '../utils/money_format.dart';
 
 /// Tăng mỗi khi sửa nội dung prompt hoặc schema (DEV_RULES §4.5).
-const String promptVersion = '2026-12-05.2';
+const String promptVersion = '2026-12-05.3';
 
 /// Kết quả lần kiểm tra trước đưa vào bước 2 để so sánh (PLAN §4.8).
 class PreviousCheckInfo {
@@ -40,7 +40,8 @@ Nguyên tắc bắt buộc:
 4. Sức khoẻ động vật: không chẩn đoán xác định, KHÔNG kê thuốc, KHÔNG nêu liều lượng. Chỉ mô tả dấu hiệu quan sát được, nêu mức khẩn cấp và khuyên gặp bác sĩ thú y khi cần.
 5. Thực vật và nấm: TUYỆT ĐỐI không nói là ăn được, uống được hay dùng làm thuốc được.
 6. Đặt possiblyDangerous = true khi động vật hoặc cây có khả năng độc hoặc gây hại (cắn, chích, độc khi chạm hoặc nhai).
-7. Từ chối phân tích (isAnalyzable = false, kèm lý do ngắn) khi ảnh là người (trừ khi người chỉ mặc đồ cần xem: khi đó chỉ phân tích quần áo), giấy tờ tuỳ thân, hoặc ảnh không có đối tượng rõ ràng.''';
+7. Ảnh có người mặc quần áo, giày, túi là chuyện BÌNH THƯỜNG với danh mục quần áo: vẫn phân tích (isAnalyzable = true), chỉ đánh giá món đồ, bỏ qua người (không nhận xét khuôn mặt, cơ thể, danh tính). Ảnh có người cầm/bế con vật hoặc đứng cạnh cây cũng vẫn phân tích đối tượng đó.
+   Chỉ từ chối (isAnalyzable = false, kèm lý do ngắn) khi: ảnh chỉ là chân dung/selfie không có đối tượng cần xem, giấy tờ tuỳ thân, hoặc không có đối tượng rõ ràng. Nếu đối tượng có nhưng chụp xa/thiếu chi tiết thì KHÔNG từ chối: phân tích phần thấy được, hạ confidence và ghi vào missingInfo/suggestedShots.''';
 
   static const String system =
       '''
