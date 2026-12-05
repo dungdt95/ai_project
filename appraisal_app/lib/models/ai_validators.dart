@@ -47,8 +47,9 @@ Map<String, Object?> _asMap(Map<Object?, Object?> m) => {
 };
 
 int _percent(Object? v, {int fallback = 0}) {
-  if (v is! num || v.isNaN || v.isInfinite) return fallback;
-  return v.round().clamp(0, 100);
+  final n = v is String ? num.tryParse(v.trim()) : v;
+  if (n is! num || n.isNaN || n.isInfinite) return fallback;
+  return n.round().clamp(0, 100);
 }
 
 /// `photoIndex` hợp lệ là số nguyên trong 1..[photoCount] (không giới hạn nếu null).

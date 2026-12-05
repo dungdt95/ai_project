@@ -1,5 +1,10 @@
 // Các module kết quả của bước 2 (PLAN §4.4). Enum luôn có giá trị an toàn khi AI trả lạ.
 
+/// Chuẩn hoá giá trị enum AI: bỏ khoảng trắng, chữ thường, "-"/" " → "_".
+String? _key(Object? v) => v is String
+    ? v.trim().toLowerCase().replaceAll(RegExp(r'[\s-]+'), '_')
+    : null;
+
 enum HealthStatus {
   healthy('Khoẻ mạnh'),
   minorIssues('Có vấn đề nhỏ'),
@@ -10,7 +15,7 @@ enum HealthStatus {
   const HealthStatus(this.label);
   final String label;
 
-  static HealthStatus parse(Object? v) => switch (v) {
+  static HealthStatus parse(Object? v) => switch (_key(v)) {
     'healthy' => healthy,
     'minor_issues' => minorIssues,
     'unhealthy' => unhealthy,
@@ -35,8 +40,9 @@ enum Urgency {
   final String label;
 
   static Urgency parse(Object? v) {
+    final k = _key(v);
     for (final u in values) {
-      if (u.name == v) return u;
+      if (u.name == k) return u;
     }
     return monitor;
   }
@@ -54,8 +60,9 @@ enum Severity {
   final String label;
 
   static Severity parse(Object? v) {
+    final k = _key(v);
     for (final s in values) {
-      if (s.name == v) return s;
+      if (s.name == k) return s;
     }
     return medium;
   }
@@ -70,8 +77,9 @@ enum ActionPriority {
   final String label;
 
   static ActionPriority parse(Object? v) {
+    final k = _key(v);
     for (final p in values) {
-      if (p.name == v) return p;
+      if (p.name == k) return p;
     }
     return soon;
   }
@@ -202,7 +210,7 @@ enum AuthVerdict {
   const AuthVerdict(this.label);
   final String label;
 
-  static AuthVerdict parse(Object? v) => switch (v) {
+  static AuthVerdict parse(Object? v) => switch (_key(v)) {
     'likely_authentic' => likelyAuthentic,
     'suspicious' => suspicious,
     'likely_fake' => likelyFake,
@@ -225,7 +233,7 @@ enum CheckpointResult {
   const CheckpointResult(this.label);
   final String label;
 
-  static CheckpointResult parse(Object? v) => switch (v) {
+  static CheckpointResult parse(Object? v) => switch (_key(v)) {
     'pass' => pass,
     'concern' => concern,
     'fail' => fail,

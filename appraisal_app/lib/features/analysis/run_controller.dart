@@ -36,6 +36,7 @@ class RunController extends Notifier<RunState> {
 
   final String checkId;
   CancelToken? _token;
+  bool _running = false;
 
   @override
   RunState build() {
@@ -45,7 +46,9 @@ class RunController extends Notifier<RunState> {
   }
 
   Future<void> start() async {
-    if (!ref.mounted) return;
+    // Chặn chạy trùng (bấm Thử lại nhiều lần / start gọi hai lần).
+    if (!ref.mounted || _running) return;
+    _running = true;
     final token = _token = CancelToken();
     state = const RunState(phase: RunPhase.running);
     try {
@@ -95,6 +98,8 @@ class RunController extends Notifier<RunState> {
           message: 'Đã xảy ra lỗi khi phân tích. Hãy thử lại.',
         );
       }
+    } finally {
+      _running = false;
     }
   }
 

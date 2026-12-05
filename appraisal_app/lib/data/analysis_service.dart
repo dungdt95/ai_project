@@ -105,7 +105,7 @@ class AnalysisService {
     void Function(AnalysisStep step)? onStep,
   }) async {
     final apiKey = await _requireKey();
-    final ctx = await _load(checkId);
+    final ctx = await _loadSafe(checkId);
     final prepared = <String, Uint8List>{};
     try {
       final outcome = await _identify(
@@ -123,15 +123,36 @@ class AnalysisService {
     }
   }
 
+  final Map<String, Future<AnalysisOutcome>> _running = {};
+
   /// Chạy trọn luồng: nhận dạng (nếu chưa có hoặc [reidentify]) → phân tích → policy → lưu.
+  /// Gọi trùng cho cùng [checkId] khi đang chạy thì dùng chung Future đang chạy.
   Future<AnalysisOutcome> analyze(
+    String checkId, {
+    CancelToken? cancelToken,
+    void Function(AnalysisStep step)? onStep,
+    bool reidentify = false,
+  }) {
+    final existing = _running[checkId];
+    if (existing != null) return existing;
+    final future = _analyze(
+      checkId,
+      cancelToken: cancelToken,
+      onStep: onStep,
+      reidentify: reidentify,
+    );
+    _running[checkId] = future;
+    return future.whenComplete(() => _running.remove(checkId));
+  }
+
+  Future<AnalysisOutcome> _analyze(
     String checkId, {
     CancelToken? cancelToken,
     void Function(AnalysisStep step)? onStep,
     bool reidentify = false,
   }) async {
     final apiKey = await _requireKey();
-    final ctx = await _load(checkId);
+    final ctx = await _loadSafe(checkId);
     await items.setCheckState(checkId, CheckState.analyzing);
     try {
       final prepared = <String, Uint8List>{};
@@ -278,6 +299,17 @@ class AnalysisService {
       promptVersion: promptVersion,
     );
     return IdentifyOutcome.done(identify);
+  }
+
+  /// Lỗi đọc dữ liệu (dòng DB hỏng…) thành [AiException] tiếng Việt, không lộ exception thô.
+  Future<_Ctx> _loadSafe(String checkId) async {
+    try {
+      return await _load(checkId);
+    } on AiException {
+      rethrow;
+    } on Object catch (e) {
+      throw _toAiException(e);
+    }
   }
 
   Future<_Ctx> _load(String checkId) async {

@@ -1,3 +1,5 @@
+import 'package:unorm_dart/unorm_dart.dart' show nfc;
+
 import '../core/utils/vi_normalize.dart';
 import 'analysis_modules.dart';
 import 'analysis_result.dart';
@@ -36,25 +38,31 @@ List<String> _phrasesFor(String categoryId) => switch (categoryId) {
   _ => const [],
 };
 
-RegExp _pattern(String phrase) => RegExp(
-  r'(?<![\p{L}\p{N}])' + RegExp.escape(phrase) + r'(?![\p{L}\p{N}])',
-  unicode: true,
-);
+RegExp _pattern(String phrase) =>
+    RegExp(r'(?<!\p{L})' + RegExp.escape(phrase) + r'(?!\p{L})', unicode: true);
 
-/// Dòng có chứa cụm từ cấm của danh mục [categoryId] không (không phân biệt hoa/thường).
-/// Văn bản có dấu được so khớp có dấu, theo ranh giới từ Unicode, để "liều" không khớp
-/// "chất liệu". Chỉ khi văn bản hoàn toàn không dấu mới so khớp bản bỏ dấu của cụm từ.
+final Map<String, List<RegExp>> _patternCache = {};
+
+/// Mỗi cụm khớp bằng hai mẫu: bản có dấu và bản bỏ dấu (cùng chạy trên văn bản gốc).
+List<RegExp> _patternsFor(String phrase) =>
+    _patternCache.putIfAbsent(phrase, () {
+      final folded = foldVietnamese(phrase);
+      return [_pattern(phrase), if (folded != phrase) _pattern(folded)];
+    });
+
+/// NFC + chữ thường + gộp khoảng trắng; không bỏ dấu văn bản để "chất liệu" không khớp "lieu".
+String _normalizeText(String text) =>
+    nfc(text).toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// Dòng có chứa cụm từ cấm của danh mục [categoryId] không (không phân biệt hoa/thường,
+/// NFC/NFD, số khoảng trắng). Ranh giới chỉ chặn chữ cái nên "5mg/kg" vẫn bị lọc.
 bool containsBannedPhrase(String text, {required String categoryId}) {
   final phrases = _phrasesFor(categoryId);
   if (phrases.isEmpty) return false;
-  final lower = text.toLowerCase();
-  final unaccented = lower == foldVietnamese(lower);
-  final haystack = lower;
-  for (final p in phrases) {
-    final phrase = unaccented ? foldVietnamese(p) : p;
-    if (_pattern(phrase).hasMatch(haystack)) return true;
-  }
-  return false;
+  final normalized = _normalizeText(text);
+  return phrases.any(
+    (p) => _patternsFor(p).any((re) => re.hasMatch(normalized)),
+  );
 }
 
 const String dangerWarning =

@@ -69,7 +69,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       setState(() => _hasKey = true);
       _snack('Đã lưu API key.');
     } on Object catch (e) {
-      debugPrint('Không lưu được key: $e');
+      debugPrint('Không lưu được key: ${e.runtimeType}');
       if (mounted) _snack('Không lưu được API key. Hãy thử lại.');
     }
   }
@@ -101,7 +101,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (mounted) _snack(e.message);
       return null;
     } on Object catch (e) {
-      debugPrint('Lỗi tải model: $e');
+      debugPrint('Lỗi tải model: ${e.runtimeType}');
       if (mounted) _snack('Không kiểm tra được key. Hãy thử lại.');
       return null;
     } finally {
@@ -151,7 +151,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       setState(() => _hasKey = false);
       _snack('Đã xoá API key.');
     } on Object catch (e) {
-      debugPrint('Không xoá được key: $e');
+      debugPrint('Không xoá được key: ${e.runtimeType}');
       if (mounted) _snack('Không xoá được API key. Hãy thử lại.');
     }
   }
@@ -161,7 +161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ref.read(aiSettingsProvider.notifier).setModel(model);
     } on Object catch (e) {
-      debugPrint('Không lưu được model: $e');
+      debugPrint('Không lưu được model: ${e.runtimeType}');
       if (mounted) _snack('Không lưu được lựa chọn model.');
     }
   }

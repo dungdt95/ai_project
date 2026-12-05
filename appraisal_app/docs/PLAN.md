@@ -32,7 +32,7 @@ App dùng được **không mạng/không key** với mọi thứ trừ nút AI.
 | Mạng / AI | `dio` |
 | Ảnh | `image_picker`, `flutter_image_compress`, `image` |
 | Xuất / chia sẻ (M4) | `share_plus`, `pdf`, `printing`, `archive`, `file_picker`, `url_launcher` |
-| Tiện ích | `intl` |
+| Tiện ích | `intl`, `unorm_dart` (chuẩn hoá NFC cho bộ lọc an toàn) |
 | Test | `flutter_test`, `sqflite_common_ffi`, `mocktail`, `flutter_lints` |
 
 Gói trùng với `cooking_app` dùng cùng major; ghi phiên bản vào báo cáo M0.

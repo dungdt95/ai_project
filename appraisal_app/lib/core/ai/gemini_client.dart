@@ -117,6 +117,13 @@ class GeminiClient {
   static const String keyHeader = 'x-goog-api-key';
   static final RegExp _modelPattern = RegExp(r'^[A-Za-z0-9._-]+$');
 
+  static const Set<String> _blockedFinishReasons = {
+    'SAFETY',
+    'PROHIBITED_CONTENT',
+    'BLOCKLIST',
+    'SPII',
+  };
+
   final Dio _dio;
   final Duration retryDelay;
   final Future<void> Function(Duration) _delay;
@@ -307,6 +314,12 @@ class GeminiClient {
       throw const FormatException('Không có kết quả');
     }
     final first = candidates.first;
+    final finish = first is Map ? first['finishReason'] : null;
+    if (finish is String && _blockedFinishReasons.contains(finish)) {
+      throw const AiException(
+        'AI từ chối phân tích nội dung này. Hãy thử ảnh hoặc thông tin khác.',
+      );
+    }
     final content = first is Map ? first['content'] : null;
     final parts = content is Map ? content['parts'] : null;
     if (parts is! List) throw const FormatException('Không có nội dung');
