@@ -2,7 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/audio/player_provider.dart';
+import '../../data/media_export_service.dart';
 import '../../domain/song.dart';
+import '../export_songs.dart';
 import 'edit_song_dialog.dart';
 
 class SongTile extends ConsumerWidget {
@@ -24,6 +26,8 @@ class SongTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playlists = ref.watch(playlistProvider);
+    final exportable =
+        isSongExportable(song, ref.watch(appMusicDirPathProvider).valueOrNull);
 
     return ListTile(
       leading: _Artwork(path: song.artworkPath, isPlaying: isPlaying),
@@ -69,6 +73,16 @@ class SongTile extends ConsumerWidget {
                 if (updated != null) {
                   ref.read(playerProvider.notifier).refreshSongInfo(updated);
                 }
+              } else if (v == 'export') {
+                // Lấy container trước khi await: tile có thể bị dựng lại khi thư viện đổi.
+                final container = ProviderScope.containerOf(context, listen: false);
+                final r = await exportSongToMusic(container, MediaExportService(), song);
+                final msg = exportOutcomeMessage(r);
+                if (msg != null && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(msg)));
+                }
               } else if (v == 'remove') {
                 onRemove();
               } else if (v.startsWith('pl:')) {
@@ -109,6 +123,15 @@ class SongTile extends ConsumerWidget {
                   Text('Sửa thông tin', style: TextStyle(color: Colors.white)),
                 ]),
               ),
+              if (exportable)
+                const PopupMenuItem(
+                  value: 'export',
+                  child: Row(children: [
+                    Icon(Icons.drive_file_move_outline, color: Colors.white70, size: 18),
+                    SizedBox(width: 8),
+                    Text('Lưu ra thư mục Music', style: TextStyle(color: Colors.white)),
+                  ]),
+                ),
               const PopupMenuDivider(),
               // Add to playlist submenu
               if (playlists.isNotEmpty) ...[

@@ -10,6 +10,7 @@ class HiveBoxes {
 
   // Key trong box settings (không kiểu).
   static const keyPlayback = 'playback_snapshot';
+  static const keyDownloadQueue = 'download_queue';
 
   static Future<void> init() async {
     await Hive.initFlutter();

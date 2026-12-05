@@ -41,6 +41,17 @@ class LibraryNotifier extends StateNotifier<List<Song>> {
 
   void removeSong(String id) => state = state.where((s) => s.id != id).toList();
 
+  /// Đổi đường dẫn file của bài [id] (sau khi chuyển ra thư mục Music); giữ nguyên `id`.
+  /// Lưu Hive và phát state mới. Trả bài đã sửa, null nếu không có bài.
+  Future<Song?> updateFilePath(String id, String newPath) async {
+    final song = state.where((s) => s.id == id).firstOrNull;
+    if (song == null) return null;
+    song.filePath = newPath;
+    if (song.isInBox) await song.save();
+    state = [...state];
+    return song;
+  }
+
   /// Cập nhật độ dài thật cho bài có `durationMs == 0` (file chọn tay không có metadata).
   void updateDuration(String id, int durationMs) {
     final song = state.where((s) => s.id == id).firstOrNull;
@@ -272,6 +283,8 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   // Chặn ghi snapshot trước khi restore xong, kẻo state rỗng lúc khởi động ghi đè snapshot cũ.
   bool _persistEnabled = false;
 
+  bool _relocating = false;
+
   @override
   void dispose() {
     _saveTimer?.cancel();
@@ -308,6 +321,8 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   // Dùng currentIndex của just_audio (chỉ số trong danh sách gốc, đúng cả khi shuffle)
   // thay vì suy từ mediaItem để không lệch lúc vừa setQueue.
   void _onIndex(int? idx) {
+    // Đang thay nguồn của một bài trong hàng đợi: chỉ số trung gian không đáng tin.
+    if (_relocating) return;
     if (idx == null || idx < 0 || idx >= state.queue.length) return;
     final changed = idx != state.currentIndex;
     state = state.copyWith(currentIndex: idx, currentSong: state.queue[idx]);
@@ -406,6 +421,27 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       // Bài đang phát bị xoá: player tự sang bài kế, duration cập nhật theo stream.
       duration: wasCurrent ? Duration.zero : state.duration,
     );
+  }
+
+  /// `true` nếu [songId] là bài hiện tại của player (đang phát hoặc tạm dừng).
+  bool isCurrentSong(String songId) => state.currentSong?.id == songId;
+
+  /// [song] vừa đổi `filePath` (đã có đường dẫn mới): thay nguồn của nó trong hàng
+  /// đợi tại đúng vị trí cũ bằng cách gỡ rồi chèn lại. Không dùng cho bài hiện tại
+  /// (người gọi phải chặn trước). Hàng đợi/vị trí phát/resume (khoá theo id) giữ nguyên.
+  Future<void> relocateQueueSong(Song song) async {
+    final idx = state.queue.indexWhere((s) => s.id == song.id);
+    if (idx < 0 || idx == state.currentIndex) return;
+    _relocating = true;
+    try {
+      await _handler.removeQueueItemAt(idx);
+      await _handler.insertSongAt(idx, song);
+      final queue = [...state.queue]..[idx] = song;
+      final cur = (_handler.currentIndex ?? state.currentIndex).clamp(0, queue.length - 1);
+      state = state.copyWith(queue: queue, currentIndex: cur, currentSong: queue[cur]);
+    } finally {
+      _relocating = false;
+    }
   }
 
   /// Bài [song] vừa được sửa thông tin: làm mới hàng đợi/bài hiện tại và

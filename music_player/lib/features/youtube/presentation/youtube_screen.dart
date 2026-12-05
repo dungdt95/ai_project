@@ -160,6 +160,7 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
   @override
   Widget build(BuildContext context) {
     final downloads = ref.watch(downloadProvider);
+    final saved = ref.watch(savedDownloadsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -231,6 +232,45 @@ class _YoutubeScreenState extends ConsumerState<YoutubeScreen> {
       ),
       body: Column(
         children: [
+          // Bài còn dở từ lần mở app trước: hỏi, không tự tải.
+          if (saved.isNotEmpty)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              padding: const EdgeInsets.fromLTRB(12, 10, 4, 6),
+              decoration: BoxDecoration(
+                color: Colors.amber.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Còn ${saved.length} bài chưa tải xong từ lần trước',
+                      style: const TextStyle(color: Colors.amber, fontSize: 13)),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Wrap(
+                      children: [
+                        TextButton(
+                          onPressed: () =>
+                              ref.read(downloadProvider.notifier).discardSaved(),
+                          child: const Text('Bỏ', style: TextStyle(color: Colors.white54)),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              ref.read(downloadProvider.notifier).resumeSaved(),
+                          child: const Text('Tải tiếp',
+                              style: TextStyle(
+                                  color: Color(0xFF1DB954), fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
           // Active / completed downloads
           const DownloadList(),
 

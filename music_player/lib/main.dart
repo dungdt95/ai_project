@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'features/library/presentation/library_screen.dart';
 import 'features/library/presentation/widgets/mini_player.dart';
 import 'features/player/presentation/now_playing_screen.dart';
+import 'features/youtube/presentation/download_notifier.dart';
 import 'features/youtube/presentation/preview_player.dart';
 import 'features/youtube/presentation/youtube_screen.dart';
 
@@ -74,6 +75,8 @@ class _HomeShellState extends ConsumerState<_HomeShell> {
     Future.microtask(() {
       if (!mounted) return;
       ref.read(playerProvider.notifier).restore(ref.read(libraryProvider));
+      // Chỉ nạp danh sách bài tải dở; việc tải tiếp do người dùng chọn ở tab YouTube.
+      ref.read(downloadProvider.notifier).restoreSaved();
     });
   }
 

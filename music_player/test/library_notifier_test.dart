@@ -19,6 +19,16 @@ void main() {
       expect(n.state.map((s) => s.id), ['1', '2']);
     });
 
+    test('updateFilePath đổi đường dẫn, giữ id, phát state mới', () async {
+      final n = LibraryNotifier(initial: [_song('1', 'A')]);
+      final before = n.state;
+      final r = await n.updateFilePath('1', '/Music/MusicPlayer/A.mp3');
+      expect(r?.id, '1');
+      expect(n.state.single.filePath, '/Music/MusicPlayer/A.mp3');
+      expect(identical(n.state, before), isFalse);
+      expect(await n.updateFilePath('zzz', '/x'), isNull);
+    });
+
     test('addSongs thêm bài mới', () {
       final n = LibraryNotifier(initial: [_song('1', 'A')]);
       n.addSongs([_song('2', 'B')]);

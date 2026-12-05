@@ -24,6 +24,9 @@ class MainActivity : AudioServiceFragmentActivity() {
         // Đăng ký lại handler trên messenger hiện tại (ghi đè handler cũ nếu có).
         ch.register(flutterEngine.dartExecutor.binaryMessenger)
 
+        // Chuyển nhạc của app ra thư mục Music công cộng (MediaStore).
+        MediaExportChannel(applicationContext).register(flutterEngine.dartExecutor.binaryMessenger)
+
         // Giữ sáng màn hình khi người dùng đang xem lời Karaoke hoặc Bắt nhịp tay.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SCREEN_CHANNEL)
             .setMethodCallHandler { call, result ->
