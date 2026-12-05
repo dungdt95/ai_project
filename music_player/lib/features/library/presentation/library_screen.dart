@@ -6,6 +6,7 @@ import '../data/local_music_repo.dart';
 import '../domain/song.dart';
 import '../../player/presentation/now_playing_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import 'missing_songs.dart';
 import 'playlist/playlist_screen.dart';
 import 'widgets/play_feedback.dart';
 import 'widgets/song_tile.dart';
@@ -21,6 +22,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     with SingleTickerProviderStateMixin {
   final _repo = LocalMusicRepo();
   bool _loading = false;
+  // (đã xử lý, tổng) khi đang quét; null khi không quét.
+  ({int done, int total})? _scanProgress;
   String _search = '';
   final _searchCtrl = TextEditingController();
   late TabController _tabCtrl;
@@ -39,20 +42,48 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   }
 
   Future<void> _scan() async {
-    setState(() => _loading = true);
-    final found = await _repo.scanStorage();
-    if (found.isNotEmpty) {
-      ref.read(libraryProvider.notifier).addSongs(found);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tìm thấy ${found.length} bài mới')),
-        );
-      }
-    } else if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Không tìm thấy bài nào mới')));
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _scanProgress = (done: 0, total: 0);
+    });
+    ScanResult? result;
+    try {
+      result = await _repo.scanStorage(
+        onProgress: (done, total) {
+          if (mounted) setState(() => _scanProgress = (done: done, total: total));
+        },
+      );
+    } catch (e) {
+      debugPrint('Lỗi quét nhạc: $e');
     }
-    setState(() => _loading = false);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _scanProgress = null;
+    });
+    if (result == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Quét nhạc thất bại')));
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    if (result.added.isNotEmpty) {
+      ref.read(libraryProvider.notifier).addSongs(result.added);
+      messenger.showSnackBar(
+          SnackBar(content: Text('Tìm thấy ${result.added.length} bài mới')));
+    } else {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('Không tìm thấy bài nào mới')));
+    }
+    if (result.missing.isNotEmpty) {
+      final removed =
+          await confirmAndRemoveMissing(context, ref, _repo, result.missing);
+      if (removed > 0 && mounted) {
+        messenger.showSnackBar(
+            SnackBar(content: Text('Đã gỡ $removed bài mất file khỏi thư viện')));
+      }
+    }
   }
 
   Future<void> _pickFiles() async {
@@ -73,12 +104,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     );
     if (result == null || !mounted) return;
 
-    // Phải gỡ khỏi hàng đợi player trước khi xoá file.
-    await ref.read(playerProvider.notifier).removeFromQueue(song.filePath);
-    await _repo.removeSong(song, deleteFile: result.deleteFile && canDeleteFile);
-    await ref.read(playlistProvider.notifier).removeSongEverywhere(song.id);
-    if (!mounted) return;
-    ref.read(libraryProvider.notifier).removeSong(song.id);
+    await removeSongFromLibrary(ref, _repo, song,
+        deleteFile: result.deleteFile && canDeleteFile);
   }
 
   Future<void> _playSong(List<Song> songs, int index) async {
@@ -156,6 +183,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       ),
       body: Column(
         children: [
+          if (_scanProgress != null) _ScanProgressBar(progress: _scanProgress!),
           // Search bar (only on songs tab)
           AnimatedBuilder(
             animation: _tabCtrl,
@@ -228,6 +256,34 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           Text(label, style: const TextStyle(color: Colors.white)),
         ]),
       );
+}
+
+class _ScanProgressBar extends StatelessWidget {
+  const _ScanProgressBar({required this.progress});
+  final ({int done, int total}) progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = progress.total;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            total == 0 ? 'Đang quét...' : 'Đang quét ${progress.done}/$total',
+            style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+          ),
+          const SizedBox(height: 4),
+          LinearProgressIndicator(
+            value: total == 0 ? null : progress.done / total,
+            backgroundColor: Colors.white12,
+            valueColor: const AlwaysStoppedAnimation(Color(0xFF1DB954)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RemoveSongDialog extends StatefulWidget {

@@ -106,7 +106,7 @@ class GeminiClient {
 
     final future = _postWithRetry(
       '/v1beta/models/${settings.model}:generateContent',
-      queryParameters: {'key': settings.apiKey.trim()},
+      apiKey: settings.apiKey.trim(),
       data: body,
     );
     final res = timeout != null ? await future.timeout(timeout) : await future;
@@ -181,7 +181,7 @@ class GeminiClient {
 
       final res = await _postWithRetry(
         '/v1beta/models/${settings.model}:generateContent',
-        queryParameters: {'key': settings.apiKey.trim()},
+        apiKey: settings.apiKey.trim(),
         data: body,
         onRetry: (attempt, code, waitSec) => onStage?.call(
             'Máy chủ Gemini tạm quá tải ($code), tự thử lại lần $attempt sau ${waitSec}s...'),
@@ -220,7 +220,8 @@ class GeminiClient {
     }
     final res = await _dio.get<Map<String, dynamic>>(
       '/v1beta/models',
-      queryParameters: {'key': key, 'pageSize': 100},
+      queryParameters: {'pageSize': 100},
+      options: _auth(key),
     ).timeout(const Duration(seconds: 15));
 
     final rawModels = res.data?['models'];
@@ -254,7 +255,7 @@ class GeminiClient {
     _ensureKey(settings);
     final res = await _dio.post<Map<String, dynamic>>(
       '/v1beta/models/${settings.model}:generateContent',
-      queryParameters: {'key': settings.apiKey.trim()},
+      options: _auth(settings.apiKey.trim()),
       data: {
         'contents': [
           {
@@ -273,6 +274,11 @@ class GeminiClient {
     _extractText(res.data);
   }
 
+  /// Key gửi qua header (không đặt trong URL để khỏi lộ trong log/lỗi mạng).
+  Options _auth(String apiKey, [Map<String, String>? extra]) => Options(
+        headers: {'x-goog-api-key': apiKey, ...?extra},
+      );
+
   void _ensureKey(AiSettings settings) {
     if (!settings.hasApiKey) {
       throw const AiException(
@@ -283,7 +289,7 @@ class GeminiClient {
   /// Tự động thử lại tối đa 3 lần (backoff 4s → 8s → 15s) khi Gemini trả 503/500/429.
   Future<Response<Map<String, dynamic>>> _postWithRetry(
     String path, {
-    required Map<String, dynamic> queryParameters,
+    required String apiKey,
     required Object data,
     void Function(int attempt, int statusCode, int waitSec)? onRetry,
   }) async {
@@ -292,7 +298,7 @@ class GeminiClient {
       try {
         return await _dio.post<Map<String, dynamic>>(
           path,
-          queryParameters: queryParameters,
+          options: _auth(apiKey),
           data: data,
         );
       } on DioException catch (e) {
@@ -315,16 +321,13 @@ class GeminiClient {
     // 1. Khởi tạo phiên resumable upload
     final startRes = await _dio.post<dynamic>(
       '/upload/v1beta/files',
-      queryParameters: {'key': apiKey},
-      options: Options(
-        headers: {
-          'X-Goog-Upload-Protocol': 'resumable',
-          'X-Goog-Upload-Command': 'start',
-          'X-Goog-Upload-Header-Content-Length': size.toString(),
-          'X-Goog-Upload-Header-Content-Type': mimeType,
-          'Content-Type': 'application/json',
-        },
-      ),
+      options: _auth(apiKey, {
+        'X-Goog-Upload-Protocol': 'resumable',
+        'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': size.toString(),
+        'X-Goog-Upload-Header-Content-Type': mimeType,
+        'Content-Type': 'application/json',
+      }),
       data: {
         'file': {'display_name': p.basename(file.path)},
       },
@@ -339,14 +342,12 @@ class GeminiClient {
     final bytes = await file.readAsBytes();
     final finishRes = await _dio.post<Map<String, dynamic>>(
       uploadUrl,
-      options: Options(
-        headers: {
-          'Content-Length': bytes.length.toString(),
-          'X-Goog-Upload-Offset': '0',
-          'X-Goog-Upload-Command': 'upload, finalize',
-          'Content-Type': mimeType,
-        },
-      ),
+      options: _auth(apiKey, {
+        'Content-Length': bytes.length.toString(),
+        'X-Goog-Upload-Offset': '0',
+        'X-Goog-Upload-Command': 'upload, finalize',
+        'Content-Type': mimeType,
+      }),
       data: bytes,
     );
 
@@ -368,7 +369,7 @@ class GeminiClient {
       await Future<void>.delayed(const Duration(seconds: 2));
       final res = await _dio.get<Map<String, dynamic>>(
         '/v1beta/$fileName',
-        queryParameters: {'key': apiKey},
+        options: _auth(apiKey),
       );
       final state = res.data?['state'] as String?;
       if (state == 'ACTIVE') return;
@@ -383,7 +384,7 @@ class GeminiClient {
     try {
       await _dio.delete<dynamic>(
         '/v1beta/$fileName',
-        queryParameters: {'key': apiKey},
+        options: _auth(apiKey),
       );
     } catch (e) {
       debugPrint('Xoá file tạm Gemini thất bại ($fileName): $e');
