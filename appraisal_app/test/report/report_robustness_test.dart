@@ -19,7 +19,7 @@ import '../helpers/test_data.dart';
 Future<ByteData> _loadFromDisk(String path) async =>
     ByteData.sublistView(await File(path).readAsBytes());
 
-const _fakeKey = 'AIzaSyFAKE-test-key-0123456789abcdef';
+const _fakeKey = 'FAKE-TEST-KEY-not-a-real-secret-123456';
 
 Map<String, Object?> _identify({
   bool analyzable = true,

@@ -13,7 +13,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../helpers/fakes.dart';
 import 'backup_env.dart';
 
-const _fakeKey = 'AIzaSyFAKE-test-key-0123456789abcdef';
+const _fakeKey = 'FAKE-TEST-KEY-not-a-real-secret-123456';
 
 void main() {
   late BackupEnv env;
