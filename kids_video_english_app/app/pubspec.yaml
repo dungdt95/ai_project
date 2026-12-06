@@ -43,6 +43,7 @@ dependencies:
   file_picker: ^13.4.1
   flutter_animate: ^4.5.2
   confetti: ^0.8.0
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../domain/logic/video_progress_policy.dart';
 import '../../domain/models/video_topic.dart';
+import '../../services/screen_awake.dart';
 import '../../services/video_player_gateway.dart';
 import '../common/message_view.dart';
 import 'video_controls.dart';
@@ -86,6 +87,8 @@ class _VideoBodyState extends ConsumerState<_VideoBody> {
   late final VideoPlayerGateway _gateway;
   late final AppLifecycleListener _lifecycle;
   late final ProviderContainer _container;
+  late final ScreenAwake _screenAwake;
+  bool _awake = false;
   Timer? _hideTimer;
   bool _failed = false;
   bool _controlsVisible = true;
@@ -95,11 +98,15 @@ class _VideoBodyState extends ConsumerState<_VideoBody> {
   void initState() {
     super.initState();
     _container = ProviderScope.containerOf(context, listen: false);
+    _screenAwake = ref.read(screenAwakeProvider);
     _gateway = ref.read(videoPlayerGatewayFactoryProvider)(widget.source);
     _gateway.state.addListener(_onState);
     _lifecycle = AppLifecycleListener(
       onStateChange: (s) {
-        if (s != AppLifecycleState.resumed) unawaited(_gateway.pause());
+        if (s != AppLifecycleState.resumed) {
+          _setAwake(false);
+          unawaited(_gateway.pause());
+        }
       },
     );
     unawaited(SystemChrome.setPreferredOrientations(DeviceOrientation.values));
@@ -126,6 +133,7 @@ class _VideoBodyState extends ConsumerState<_VideoBody> {
   void _fail() {
     if (_failed) return;
     _hideTimer?.cancel();
+    _setAwake(false);
     _restoreSystemUi();
     setState(() => _failed = true);
   }
@@ -137,9 +145,17 @@ class _VideoBodyState extends ConsumerState<_VideoBody> {
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   }
 
+  /// Chỉ gọi dịch vụ khi trạng thái giữ sáng thật sự đổi.
+  void _setAwake(bool value) {
+    if (_awake == value) return;
+    _awake = value;
+    unawaited(value ? _screenAwake.enable() : _screenAwake.disable());
+  }
+
   void _onState() {
     if (!mounted) return;
     final s = _gateway.state.value;
+    _setAwake(!_failed && !s.hasError && s.isPlaying && !s.isCompleted);
     if (s.hasError && !_failed) {
       _fail();
       return;
@@ -225,6 +241,7 @@ class _VideoBodyState extends ConsumerState<_VideoBody> {
     _hideTimer?.cancel();
     _lifecycle.dispose();
     _gateway.state.removeListener(_onState);
+    _setAwake(false);
     unawaited(_gateway.dispose());
     _restoreSystemUi();
     super.dispose();
