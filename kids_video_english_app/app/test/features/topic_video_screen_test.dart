@@ -11,6 +11,7 @@ import 'package:kids_video_english/data/topic_repository.dart';
 import 'package:kids_video_english/domain/models/topic_progress.dart';
 import 'package:kids_video_english/domain/models/video_topic.dart';
 import 'package:kids_video_english/features/video_player/topic_video_screen.dart';
+import 'package:kids_video_english/services/screen_awake.dart';
 import 'package:kids_video_english/services/video_player_gateway.dart';
 
 class FakeGateway extends VideoPlayerGateway {
@@ -76,6 +77,17 @@ class FakeGateway extends VideoPlayerGateway {
   Future<void> dispose() async => disposed = true;
 }
 
+class FakeScreenAwake implements ScreenAwake {
+  final List<bool> calls = [];
+  bool get enabled => calls.isNotEmpty && calls.last;
+
+  @override
+  Future<void> enable() async => calls.add(true);
+
+  @override
+  Future<void> disable() async => calls.add(false);
+}
+
 class CountingStorage extends InMemoryProgressStorage {
   int marks = 0;
 
@@ -100,11 +112,12 @@ VideoTopic topic({String id = 't01', String? video = 'video.mp4'}) =>
     );
 
 class Harness {
-  Harness(this.router, this.gateway, this.storage, this.container);
+  Harness(this.router, this.gateway, this.storage, this.container, this.awake);
   final GoRouter router;
   final FakeGateway gateway;
   final CountingStorage storage;
   final ProviderContainer container;
+  final FakeScreenAwake awake;
 }
 
 Future<Harness> pumpVideo(
@@ -125,6 +138,7 @@ Future<Harness> pumpVideo(
   });
   final fake = gateway ?? FakeGateway();
   final storage = CountingStorage();
+  final awake = FakeScreenAwake();
   final list = topics ?? [topicToServe ?? topic()];
   final router = GoRouter(
     initialLocation: '/',
@@ -159,6 +173,7 @@ Future<Harness> pumpVideo(
       ),
       progressStorageProvider.overrideWith((ref) async => storage),
       videoPlayerGatewayFactoryProvider.overrideWithValue((_) => fake),
+      screenAwakeProvider.overrideWithValue(awake),
     ],
   );
   addTearDown(container.dispose);
@@ -174,7 +189,7 @@ Future<Harness> pumpVideo(
   await tester.pumpAndSettle();
   router.push(location);
   await tester.pumpAndSettle();
-  return Harness(router, fake, storage, container);
+  return Harness(router, fake, storage, container, awake);
 }
 
 double controlsOpacity(WidgetTester tester) => tester
@@ -433,6 +448,74 @@ void main() {
     ]) {
       tester.binding.handleAppLifecycleStateChanged(st);
     }
+  });
+
+  group('giữ màn hình sáng', () {
+    testWidgets('đang phát bật; pause tắt; phát lại bật; không gọi lặp', (
+      tester,
+    ) async {
+      final h = await pumpVideo(tester);
+      expect(h.awake.calls, [true]);
+      h.gateway.set(position: const Duration(seconds: 5));
+      await tester.pump();
+      expect(h.awake.calls, [true]);
+      await tester.tap(find.byTooltip('Tạm dừng'));
+      await tester.pump();
+      expect(h.awake.calls, [true, false]);
+      await tester.tap(find.byTooltip('Phát'));
+      await tester.pump();
+      expect(h.awake.calls, [true, false, true]);
+    });
+
+    testWidgets('phát xong tắt; xem lại bật', (tester) async {
+      final h = await pumpVideo(tester);
+      h.gateway.set(position: const Duration(seconds: 100), isCompleted: true);
+      await tester.pump();
+      expect(h.awake.enabled, isFalse);
+      await tester.tap(find.text('Xem lại'));
+      await tester.pump();
+      expect(h.awake.enabled, isTrue);
+    });
+
+    testWidgets('khởi tạo lỗi không bật giữ sáng', (tester) async {
+      final h = await pumpVideo(tester, gateway: FakeGateway(failInit: true));
+      expect(h.awake.enabled, isFalse);
+      expect(h.awake.calls.where((c) => c), isEmpty);
+    });
+
+    testWidgets('lỗi giữa chừng tắt giữ sáng', (tester) async {
+      final h = await pumpVideo(tester);
+      expect(h.awake.enabled, isTrue);
+      h.gateway.notifier.value = const VideoSnapshot(
+        isInitialized: true,
+        hasError: true,
+      );
+      await tester.pump();
+      expect(h.awake.enabled, isFalse);
+    });
+
+    testWidgets('app vào nền tắt giữ sáng', (tester) async {
+      final h = await pumpVideo(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(h.awake.enabled, isFalse);
+      for (final st in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(st);
+      }
+    });
+
+    testWidgets('thoát màn khi đang phát thì tắt', (tester) async {
+      final h = await pumpVideo(tester);
+      expect(h.awake.enabled, isTrue);
+      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.pumpAndSettle();
+      expect(h.awake.enabled, isFalse);
+      expect(h.gateway.disposed, isTrue);
+    });
   });
 
   for (final size in [const Size(360, 640), const Size(640, 360)]) {

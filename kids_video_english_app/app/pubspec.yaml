@@ -43,6 +43,7 @@ dependencies:
   file_picker: ^13.4.1
   flutter_animate: ^4.5.2
   confetti: ^0.8.0
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +55,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -73,3 +75,15 @@ flutter:
     - assets/audio/instructions/
     - assets/audio/words/
     - assets/videos/
+
+# Icon app (Momo + nút Play, nền xanh ngọc). Ảnh nguồn: python tools/make_icon.py
+# Sau đó sinh icon: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  image_path: "tools/icon/app_icon.png"
+  adaptive_icon_background: "tools/icon/app_icon_background.png"
+  adaptive_icon_foreground: "tools/icon/app_icon_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 21

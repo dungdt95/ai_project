@@ -13,6 +13,7 @@ import '../data/topic_repository.dart';
 import '../domain/models/topic_progress.dart';
 import '../domain/models/video_topic.dart';
 import '../services/pack_file_picker.dart';
+import '../services/screen_awake.dart';
 import '../services/video_player_gateway.dart';
 
 const progressBoxName = 'progress';
@@ -105,3 +106,8 @@ final installedPacksProvider = FutureProvider<List<VideoTopic>>((ref) async {
   final installer = await ref.watch(packInstallerProvider.future);
   return installer.listInstalled();
 });
+
+/// Giữ màn hình sáng khi xem video; test override bằng fake.
+final screenAwakeProvider = Provider<ScreenAwake>(
+  (ref) => const WakelockScreenAwake(),
+);
