@@ -5,6 +5,7 @@ import '../../core/ai/ai_settings.dart';
 import '../../core/ai/gemini_client.dart';
 import '../../core/utils/money_format.dart';
 import '../../data/providers.dart';
+import '../../services/app_update_service.dart';
 import '../shared/app_notes.dart';
 import 'backup_section.dart';
 
@@ -33,6 +34,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _keyController = TextEditingController();
   bool _obscure = true;
   bool _busy = false;
+  bool _checkingUpdate = false;
   bool? _hasKey;
 
   @override
@@ -335,6 +337,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: const Text('Xem lại lưu ý'),
             subtitle: const Text('Kết quả chỉ tham khảo; ảnh gửi tới Gemini.'),
             onTap: _showNotes,
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.system_update_outlined),
+            title: const Text('Kiểm tra cập nhật'),
+            subtitle: const Text('Tải và cài đặt phiên bản mới nhất'),
+            trailing: _checkingUpdate
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.chevron_right),
+            onTap: _checkingUpdate
+                ? null
+                : () async {
+                    setState(() => _checkingUpdate = true);
+                    try {
+                      await AppUpdateService.checkAndPrompt(
+                        context,
+                        manual: true,
+                      );
+                    } finally {
+                      if (mounted) setState(() => _checkingUpdate = false);
+                    }
+                  },
           ),
         ],
       ),

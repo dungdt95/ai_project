@@ -53,6 +53,8 @@ dependencies:
   web_socket_channel: ^3.0.3
   flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
+  app_updater:
+    path: ../packages/app_updater
 
 dev_dependencies:
   flutter_test:

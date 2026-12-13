@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../services/app_update_service.dart';
 import 'progress_tab.dart';
 import 'topic_packs_tab.dart';
 
@@ -20,6 +21,14 @@ class ParentZoneScreen extends StatelessWidget {
             onPressed: () => context.canPop() ? context.pop() : context.go('/'),
           ),
           title: const Text('Góc phụ huynh'),
+          actions: [
+            IconButton(
+              tooltip: 'Kiểm tra cập nhật',
+              icon: const Icon(Icons.system_update_outlined),
+              onPressed: () =>
+                  AppUpdateService.checkAndPrompt(context, manual: true),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Tiến độ'),

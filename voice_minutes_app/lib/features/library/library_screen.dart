@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/badges.dart';
 import '../../models/meeting.dart';
 import '../../models/meeting_status.dart';
+import '../../services/app_update_service.dart';
 import 'library_provider.dart';
 
 /// Màn hình Thư viện cuộc họp: tìm kiếm toàn văn, lọc nhãn/yêu thích, quản lý biên bản.
@@ -20,6 +21,15 @@ class LibraryScreen extends ConsumerStatefulWidget {
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
 
   @override
   void dispose() {

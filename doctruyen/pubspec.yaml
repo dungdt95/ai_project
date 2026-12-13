@@ -52,6 +52,8 @@ dependencies:
   scrollable_positioned_list: ^0.3.8
   http: ^1.2.2
   crypto: ^3.0.6
+  app_updater:
+    path: ../packages/app_updater
 
 dev_dependencies:
   flutter_test:

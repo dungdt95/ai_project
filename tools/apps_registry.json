@@ -1,0 +1,72 @@
+{
+  "release_repo": "dungdt95/ai_project_releases",
+  "manifest_url": "https://raw.githubusercontent.com/dungdt95/ai_project_releases/main/manifest.json",
+  "local_apk_dir": "E:\\ai_project_apk",
+  "apps": {
+    "quanlychitieu": {
+      "app_name": "Quản Lý Thu Chi",
+      "apk_prefix": "QuanLyThuChi",
+      "path": "quanlychitieu"
+    },
+    "quanlynhatro": {
+      "app_name": "Quản Lý Nhà Trọ",
+      "apk_prefix": "QuanLyNhaTro",
+      "path": "quanlynhatro"
+    },
+    "cooking_app": {
+      "app_name": "Bếp Nhà AI",
+      "apk_prefix": "BepNhaAI",
+      "path": "cooking_app"
+    },
+    "appraisal_app": {
+      "app_name": "Giám Định AI",
+      "apk_prefix": "GiamDinhAI",
+      "path": "appraisal_app"
+    },
+    "bybrowser": {
+      "app_name": "ByBrowser",
+      "apk_prefix": "ByBrowser",
+      "path": "bybrowser"
+    },
+    "chiahoadon": {
+      "app_name": "Chia Hóa Đơn",
+      "apk_prefix": "ChiaHoaDon",
+      "path": "chiahoadon"
+    },
+    "doctruyen": {
+      "app_name": "Đọc Truyện",
+      "apk_prefix": "DocTruyen",
+      "path": "doctruyen"
+    },
+    "minishop": {
+      "app_name": "MiniShop",
+      "apk_prefix": "MiniShop",
+      "path": "minishop"
+    },
+    "music_player": {
+      "app_name": "Music Player",
+      "apk_prefix": "MusicPlayer",
+      "path": "music_player"
+    },
+    "voice_minutes_app": {
+      "app_name": "AI Voice Minutes",
+      "apk_prefix": "AIVoiceMinutes",
+      "path": "voice_minutes_app"
+    },
+    "jp_study": {
+      "app_name": "JP Study",
+      "apk_prefix": "JPStudy",
+      "path": "jp_study/app"
+    },
+    "kids_english_app": {
+      "app_name": "Bé Vui Tiếng Anh",
+      "apk_prefix": "KidsEnglish",
+      "path": "kids_english_app/app"
+    },
+    "kids_video_english_app": {
+      "app_name": "Kids Video English",
+      "apk_prefix": "KidsVideoEnglish",
+      "path": "kids_video_english_app/app"
+    }
+  }
+}

@@ -7,6 +7,7 @@ import '../../core/utils/format.dart';
 import '../../data/data_providers.dart';
 import '../../domain/ai/story_bible.dart';
 import '../../domain/models/book.dart';
+import '../../services/app_update_service.dart';
 import '../ai/ai_bible_sheet.dart';
 import '../ai/ai_new_book_screen.dart';
 import '../ai/ai_settings_sheet.dart';
@@ -37,8 +38,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Mở app: tự cập nhật truyện/chương mới từ thư mục Drive chung.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _syncLibrary());
+    // Mở app: tự cập nhật truyện/chương mới từ thư mục Drive chung + kiểm tra bản cập nhật app.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncLibrary();
+      if (mounted) {
+        unawaited(AppUpdateService.checkAndPrompt(context));
+      }
+    });
   }
 
   @override
@@ -234,6 +240,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   showAiSettingsSheet(context);
                 case 'backup':
                   showBackupSheet(context);
+                case 'check_update':
+                  unawaited(
+                    AppUpdateService.checkAndPrompt(context, manual: true),
+                  );
                 case 'restore':
                   unawaited(_restoreHidden());
               }
@@ -255,6 +265,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               const PopupMenuItem(
                 value: 'ai_settings',
                 child: Text('Cài đặt AI (Gemini)'),
+              ),
+              const PopupMenuItem(
+                value: 'check_update',
+                child: Text('Kiểm tra cập nhật'),
               ),
               const PopupMenuItem(
                 value: 'backup',

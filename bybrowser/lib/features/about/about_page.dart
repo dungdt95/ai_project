@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../services/app_update_service.dart';
+
 /// Giới thiệu ứng dụng và giới hạn hỗ trợ từng định dạng.
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key, required this.version});
@@ -41,6 +43,18 @@ class AboutPage extends StatelessWidget {
             'Excel (.xlsx), Word (.docx), PDF và PowerPoint (.pptx) ngay trên '
             'điện thoại, hoàn toàn offline. Tích hợp tùy chọn Trợ lý AI Gemini '
             'Flash Lite để tổng hợp và phân tích tài liệu.',
+          ),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Icon(Icons.system_update_outlined),
+              title: const Text('Kiểm tra cập nhật'),
+              subtitle: Text('Phiên bản hiện tại: $version'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  AppUpdateService.checkAndPrompt(context, manual: true),
+            ),
           ),
           const SizedBox(height: 24),
           const _Section(

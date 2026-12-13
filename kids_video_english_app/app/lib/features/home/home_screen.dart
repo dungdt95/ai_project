@@ -5,16 +5,31 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../domain/models/topic_progress.dart';
 import '../../domain/models/video_topic.dart';
+import '../../services/app_update_service.dart';
 import '../common/hold_to_open_button.dart';
 import '../common/message_view.dart';
 import '../common/stars_row.dart';
 import '../common/topic_icon.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final catalog = ref.watch(topicsProvider);
     // Tiến độ lỗi/đang tải thì coi như chưa có, không chặn danh sách chủ đề.
     final progress =

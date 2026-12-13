@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../services/app_update_service.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -254,6 +256,19 @@ class _Content extends ConsumerWidget {
             ),
             subtitle: const Text('Không hoàn tác được'),
             onTap: () => _reset(context, ref),
+          ),
+        ),
+
+        const SizedBox(height: AppTheme.s16),
+        const _SectionTitle('ỨNG DỤNG'),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.system_update_outlined),
+            title: const Text('Kiểm tra cập nhật'),
+            subtitle: const Text('Tải và cài đặt phiên bản mới nhất'),
+            trailing: const Icon(Icons.chevron_right, size: 20),
+            onTap: () =>
+                AppUpdateService.checkAndPrompt(context, manual: true),
           ),
         ),
 

@@ -21,6 +21,7 @@ import 'features/settings/presentation/theme_settings_screen.dart';
 import 'features/wallets/presentation/wallets_screen.dart';
 import 'features/budgets/presentation/budgets_screen.dart';
 import 'features/recurring/presentation/recurring_screen.dart';
+import 'services/app_update_service.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -72,6 +73,19 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _collectRecurring();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _checkForUpdatesOnLaunch();
+    });
+  }
+
+  /// Kiểm tra bản cập nhật nền sau frame đầu để không cản trở khởi động app.
+  Future<void> _checkForUpdatesOnLaunch() async {
+    try {
+      await AppUpdateService.checkAndPrompt(context, manual: false);
+    } catch (e) {
+      debugPrint('Kiểm tra cập nhật nền lỗi: ${e.runtimeType}');
+    }
   }
 
   @override
