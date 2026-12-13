@@ -9,6 +9,7 @@ import '../../core/models/document_ref.dart';
 import '../../core/recent/recent_files.dart';
 import '../../core/saf/saf_service.dart';
 import '../../core/settings/app_settings.dart';
+import '../../services/app_update_service.dart';
 import '../../shared/dialogs.dart';
 import '../about/about_page.dart';
 import '../ai_assistant/ai_settings_page.dart';
@@ -97,7 +98,11 @@ class _HomePageState extends State<HomePage> {
     OpenIntent.onOpen = _openFromIntent;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final uri = await OpenIntent.takePending();
-      if (uri != null) _openFromIntent(uri);
+      if (uri != null) {
+        _openFromIntent(uri);
+      } else if (mounted) {
+        AppUpdateService.checkAndPrompt(context);
+      }
     });
   }
 

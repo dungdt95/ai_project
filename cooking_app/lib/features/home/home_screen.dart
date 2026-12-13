@@ -6,6 +6,7 @@ import '../../core/utils/meal_time.dart';
 import '../../data/providers.dart';
 import '../../data/recipe_repository.dart';
 import '../../models/recipe.dart';
+import '../../services/app_update_service.dart';
 import '../journal/journal_cards.dart';
 import '../learn/next_lesson_card.dart';
 import '../pantry/pantry_home_cards.dart';
@@ -16,11 +17,25 @@ import '../stats/streak_card.dart';
 const _quickQuery = RecipeQuery(maxMinutes: 20, limit: 10);
 const _favoriteQuery = RecipeQuery(favoritesOnly: true, limit: 10);
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final meal = mealForHour(ref.watch(clockProvider).now().hour);
     final mealQuery = RecipeQuery(mealType: meal, limit: 10);
     final theme = Theme.of(context);

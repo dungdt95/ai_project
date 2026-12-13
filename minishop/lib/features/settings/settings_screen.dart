@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/backup/backup_service.dart';
+import '../../services/app_update_service.dart';
 import '../../data/models/bank_account.dart';
 import '../../data/models/notification_app.dart';
 import '../invoices/invoices_controller.dart';
@@ -161,6 +162,16 @@ class _SettingsScreenState extends State<SettingsScreen>
               subtitle: const Text(
                   'Chọn file backup — sẽ thay thế toàn bộ dữ liệu hiện tại'),
               onTap: _restoreData,
+            ),
+            const Divider(height: 24),
+            _sectionHeader('Ứng dụng'),
+            ListTile(
+              leading: const Icon(Icons.system_update_outlined),
+              title: const Text('Kiểm tra cập nhật'),
+              subtitle: const Text('Tải và cài đặt phiên bản mới nhất'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  AppUpdateService.checkAndPrompt(context, manual: true),
             ),
             const SizedBox(height: 80),
           ],

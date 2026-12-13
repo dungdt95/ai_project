@@ -53,6 +53,8 @@ dependencies:
   archive: ^4.7.1
   file_picker: ^13.4.1
   share_plus: ^13.3.1
+  app_updater:
+    path: ../packages/app_updater
 
 dev_dependencies:
   flutter_test:

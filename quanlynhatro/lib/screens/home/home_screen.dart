@@ -7,6 +7,7 @@ import '../../models/room.dart';
 import '../../models/tenant.dart';
 import '../../providers/app_state.dart';
 import '../../services/ai/ai_feature_flags.dart';
+import '../../services/app_update_service.dart';
 import '../../utils/format_utils.dart';
 import '../../widgets/ai_feature_widgets.dart';
 import '../../widgets/location_selector.dart';
@@ -38,6 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
     _month = now.month;
     _year = now.year;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
   }
 
   Future<void> _loadMonth() async {

@@ -7,6 +7,7 @@ import '../../data/item_repository.dart';
 import '../../data/providers.dart';
 import '../../models/category.dart';
 import '../../models/status_filter.dart';
+import '../../services/app_update_service.dart';
 import '../shared/category_icons.dart';
 import '../shared/error_view.dart';
 import 'home_providers.dart';
@@ -24,6 +25,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   late final TextEditingController _search = TextEditingController(
     text: ref.read(itemFilterProvider).query,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
 
   @override
   void dispose() {

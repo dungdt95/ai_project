@@ -4,6 +4,7 @@ import 'features/invoices/invoices_screen.dart';
 import 'features/items/items_screen.dart';
 import 'features/reports/reports_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'services/app_update_service.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -14,6 +15,15 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
 
   static const _screens = [
     ItemsScreen(),

@@ -4,6 +4,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../services/app_update_service.dart';
+
 import '../../core/providers/app_providers.dart';
 import '../../models/app_settings.dart';
 import '../library/library_provider.dart';
@@ -368,6 +370,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ],
                     ),
                   ],
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // 6. Cập nhật ứng dụng
+              _SettingsSectionCard(
+                title: 'Cập nhật ứng dụng',
+                icon: Icons.system_update_outlined,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () =>
+                        AppUpdateService.checkAndPrompt(context, manual: true),
+                    icon: const Icon(Icons.system_update_outlined, size: 18),
+                    label: const Text('Kiểm tra cập nhật'),
+                  ),
                 ),
               ),
             ],
