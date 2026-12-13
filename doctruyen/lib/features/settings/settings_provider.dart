@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/data_providers.dart';
 import '../../domain/models/reading_settings.dart';
+import '../../domain/reader/auto_scroll_logic.dart';
 
 class SettingsNotifier extends Notifier<ReadingSettings> {
   late SharedPreferences _prefs;
@@ -25,6 +26,9 @@ class SettingsNotifier extends Notifier<ReadingSettings> {
       ),
       keepScreenOn: _prefs.getBool('keepScreenOn') ?? d.keepScreenOn,
       pageMode: _prefs.getBool('pageMode') ?? d.pageMode,
+      autoScrollSpeed: AutoScrollLogic.clampSpeed(
+        _prefs.getDouble('autoScrollSpeed') ?? d.autoScrollSpeed,
+      ),
       ttsSpeed: _prefs.getDouble('ttsSpeed') ?? d.ttsSpeed,
       ttsPitch: _prefs.getDouble('ttsPitch') ?? d.ttsPitch,
       ttsVoiceName: _prefs.getString('ttsVoiceName'),
@@ -34,21 +38,26 @@ class SettingsNotifier extends Notifier<ReadingSettings> {
   }
 
   void update(ReadingSettings s) {
-    state = s;
-    _prefs.setDouble('fontSize', s.fontSize);
-    _prefs.setString('font', s.font.name);
-    _prefs.setDouble('lineHeight', s.lineHeight);
-    _prefs.setDouble('margin', s.margin);
-    _prefs.setString('theme', s.theme.name);
-    _prefs.setBool('keepScreenOn', s.keepScreenOn);
-    _prefs.setBool('pageMode', s.pageMode);
-    _prefs.setDouble('ttsSpeed', s.ttsSpeed);
-    _prefs.setDouble('ttsPitch', s.ttsPitch);
-    final vn = s.ttsVoiceName;
+    final speed = AutoScrollLogic.clampSpeed(s.autoScrollSpeed);
+    final normalized = speed == s.autoScrollSpeed
+        ? s
+        : s.copyWith(autoScrollSpeed: speed);
+    state = normalized;
+    _prefs.setDouble('fontSize', normalized.fontSize);
+    _prefs.setString('font', normalized.font.name);
+    _prefs.setDouble('lineHeight', normalized.lineHeight);
+    _prefs.setDouble('margin', normalized.margin);
+    _prefs.setString('theme', normalized.theme.name);
+    _prefs.setBool('keepScreenOn', normalized.keepScreenOn);
+    _prefs.setBool('pageMode', normalized.pageMode);
+    _prefs.setDouble('autoScrollSpeed', speed);
+    _prefs.setDouble('ttsSpeed', normalized.ttsSpeed);
+    _prefs.setDouble('ttsPitch', normalized.ttsPitch);
+    final vn = normalized.ttsVoiceName;
     if (vn != null) _prefs.setString('ttsVoiceName', vn);
-    final vl = s.ttsVoiceLocale;
+    final vl = normalized.ttsVoiceLocale;
     if (vl != null) _prefs.setString('ttsVoiceLocale', vl);
-    final en = s.ttsEngine;
+    final en = normalized.ttsEngine;
     if (en != null) _prefs.setString('ttsEngine', en);
   }
 }
