@@ -160,4 +160,98 @@ void main() {
       );
     });
   });
+
+  group('AutoScrollLogic.onSingleTap', () {
+    test('trả về stopAutoScroll khi đang cuộn và không tạm dừng', () {
+      expect(
+        AutoScrollLogic.onSingleTap(
+          autoScrollActive: true,
+          autoScrollPaused: false,
+        ),
+        ScrollGestureAction.stopAutoScroll,
+      );
+    });
+
+    test('trả về toggleBars khi chưa bật hoặc đang tạm dừng', () {
+      expect(
+        AutoScrollLogic.onSingleTap(
+          autoScrollActive: false,
+          autoScrollPaused: false,
+        ),
+        ScrollGestureAction.toggleBars,
+      );
+      expect(
+        AutoScrollLogic.onSingleTap(
+          autoScrollActive: false,
+          autoScrollPaused: true,
+        ),
+        ScrollGestureAction.toggleBars,
+      );
+      expect(
+        AutoScrollLogic.onSingleTap(
+          autoScrollActive: true,
+          autoScrollPaused: true,
+        ),
+        ScrollGestureAction.toggleBars,
+      );
+    });
+  });
+
+  group('AutoScrollLogic.onDoubleTap', () {
+    test('trả về none khi đang ở chế độ lật trang', () {
+      for (final active in [false, true]) {
+        for (final paused in [false, true]) {
+          expect(
+            AutoScrollLogic.onDoubleTap(
+              pageMode: true,
+              autoScrollActive: active,
+              autoScrollPaused: paused,
+            ),
+            ScrollGestureAction.none,
+          );
+        }
+      }
+    });
+
+    test('trả về none khi đang cuộn ở chế độ cuộn dọc', () {
+      expect(
+        AutoScrollLogic.onDoubleTap(
+          pageMode: false,
+          autoScrollActive: true,
+          autoScrollPaused: false,
+        ),
+        ScrollGestureAction.none,
+      );
+    });
+
+    test('trả về resumeAutoScroll khi đang tạm dừng ở chế độ cuộn dọc', () {
+      expect(
+        AutoScrollLogic.onDoubleTap(
+          pageMode: false,
+          autoScrollActive: true,
+          autoScrollPaused: true,
+        ),
+        ScrollGestureAction.resumeAutoScroll,
+      );
+    });
+
+    test('trả về startAutoScroll khi chưa bật cuộn ở chế độ cuộn dọc', () {
+      expect(
+        AutoScrollLogic.onDoubleTap(
+          pageMode: false,
+          autoScrollActive: false,
+          autoScrollPaused: false,
+        ),
+        ScrollGestureAction.startAutoScroll,
+      );
+      expect(
+        AutoScrollLogic.onDoubleTap(
+          pageMode: false,
+          autoScrollActive: false,
+          autoScrollPaused: true,
+        ),
+        ScrollGestureAction.startAutoScroll,
+      );
+    });
+  });
 }
