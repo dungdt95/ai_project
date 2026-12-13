@@ -21,6 +21,9 @@ class ReaderBottomBar extends StatelessWidget {
     required this.onVoiceSettings,
     required this.color,
     required this.textColor,
+    this.showAutoScroll = false,
+    this.autoScrollActive = false,
+    this.onAutoScrollToggle,
     super.key,
   });
 
@@ -39,6 +42,9 @@ class ReaderBottomBar extends StatelessWidget {
   final VoidCallback onVoiceSettings;
   final Color color;
   final Color textColor;
+  final bool showAutoScroll;
+  final bool autoScrollActive;
+  final VoidCallback? onAutoScrollToggle;
 
   /// Chiều cao tối đa của thanh (chưa tính vùng an toàn phía dưới) khi đang đọc
   /// TTS: nút điều khiển + thanh tốc độ + thanh tiến trình. Chế độ lật trang
@@ -86,6 +92,17 @@ class ReaderBottomBar extends StatelessWidget {
                         playing ? 'Tạm dừng' : (active ? 'Tiếp tục' : 'Nghe'),
                       ),
                     ),
+                    if (showAutoScroll && !active)
+                      IconButton(
+                        tooltip: 'Tự động cuộn',
+                        icon: Icon(
+                          Icons.slow_motion_video,
+                          color: autoScrollActive
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
+                        onPressed: onAutoScrollToggle,
+                      ),
                     if (active)
                       IconButton(
                         tooltip: 'Câu sau',
