@@ -8,11 +8,14 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/data_providers.dart';
+import '../../data/repositories/library_repository.dart';
 import '../../domain/ai/story_bible.dart';
 import '../../domain/models/book.dart';
 import '../../domain/models/reading_settings.dart';
+import '../../domain/reader/auto_scroll_logic.dart';
 import '../../domain/text/markdown_lite.dart';
 import '../../domain/text/paragraph.dart';
+import '../../services/activity_tracker.dart';
 import '../../services/tts_audio_handler.dart';
 import '../ai/ai_bible_sheet.dart';
 import '../ai/ai_write_chapter_screen.dart';
@@ -22,6 +25,7 @@ import '../settings/settings_provider.dart';
 import '../tts/sleep_timer_sheet.dart';
 import '../tts/tts_provider.dart';
 import '../tts/tts_settings_sheet.dart';
+import 'auto_scroll_bar.dart';
 import 'book_search_screen.dart';
 import 'paginator.dart';
 import 'reader_controls.dart';
@@ -62,7 +66,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 
   // Chế độ cuộn.
   ItemScrollController _scroll = ItemScrollController();
+  ScrollOffsetController _scrollOffset = ScrollOffsetController();
   final ItemPositionsListener _positions = ItemPositionsListener.create();
+
+  // Tự động cuộn.
+  bool _autoScrollActive = false;
+  bool _autoScrollPaused = false;
+  bool _autoScrollTouchPaused = false;
+  bool _atBottomOfChapter = false;
+  int _autoScrollRunId = 0;
+  Timer? _touchResumeTimer;
 
   // Chế độ lật trang.
   PageController? _pager;
@@ -71,12 +84,21 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   bool _programmaticPage = false;
   int _pageIndex = 0;
 
+  // Cache provider để dùng an toàn trong dispose() (Riverpod 3 cấm ref.read khi unmount).
+  late final ActivityTracker _activityTracker;
+  late final LibraryRepository _libraryRepo;
+  late final StoryAudioHandler _ttsHandler;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _activityTracker = ref.read(activityTrackerProvider);
+    _libraryRepo = ref.read(libraryRepositoryProvider);
+    _ttsHandler = ref.read(ttsHandlerProvider);
     _positions.itemPositions.addListener(_onPositions);
-    ref.read(activityTrackerProvider).readerOpened(widget.bookId);
+    _activityTracker.readerOpened(widget.bookId);
+    _syncWakelock();
     _bootstrap();
   }
 
@@ -91,11 +113,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _touchResumeTimer?.cancel();
+    _autoScrollRunId++;
     _messenger?.hideCurrentMaterialBanner();
     _positions.itemPositions.removeListener(_onPositions);
     _saveTimer?.cancel();
     unawaited(_saveNow());
-    ref.read(activityTrackerProvider).readerClosed();
+    _activityTracker.readerClosed();
     _pager?.dispose();
     _current.dispose();
     unawaited(WakelockPlus.disable());
@@ -104,7 +128,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) unawaited(_saveNow());
+    if (state != AppLifecycleState.resumed) {
+      unawaited(_saveNow());
+      if (_autoScrollActive && !_autoScrollPaused) {
+        _pauseAutoScrollForLifecycle();
+      }
+      unawaited(WakelockPlus.disable());
+    } else {
+      _syncWakelock();
+    }
   }
 
   Future<void> _bootstrap() async {
@@ -171,6 +203,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   }
 
   Future<void> _openChapter(int chapterId, int paragraph) async {
+    _stopAutoScroll();
+    _atBottomOfChapter = false;
     final repo = ref.read(libraryRepositoryProvider);
     var chapter = await repo.getChapter(chapterId);
     if (chapter == null || !mounted) return;
@@ -216,6 +250,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       _retryAction = null;
       _userMoved = false;
       _scroll = ItemScrollController();
+      _scrollOffset = ScrollOffsetController();
+      _atBottomOfChapter = false;
       _pagesKey = '';
     });
     _current.value = p;
@@ -259,7 +295,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   }
 
   bool get _ttsOwnsPosition {
-    final s = ref.read(ttsHandlerProvider).state;
+    final s = _ttsHandler.state;
     return s.playing && s.bookId == widget.bookId;
   }
 
@@ -267,14 +303,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final chapter = _chapter;
     if (chapter == null || _paras.isEmpty || _ttsOwnsPosition) return;
     try {
-      await ref
-          .read(libraryRepositoryProvider)
-          .saveProgress(
-            bookId: widget.bookId,
-            chapterId: chapter.id,
-            paragraph: _current.value,
-            fraction: _current.value / _paras.length,
-          );
+      await _libraryRepo.saveProgress(
+        bookId: widget.bookId,
+        chapterId: chapter.id,
+        paragraph: _current.value,
+        fraction: _current.value / _paras.length,
+      );
     } catch (_) {
       // DB có thể đã đóng khi thoát app; bỏ qua.
     }
@@ -284,9 +318,249 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final chapter = _chapter;
     if (_finishedMarked || chapter == null) return;
     _finishedMarked = true;
-    unawaited(
-      ref.read(libraryRepositoryProvider).markChapterFinished(chapter.id),
+    unawaited(_libraryRepo.markChapterFinished(chapter.id));
+  }
+
+  // ───────────────────────── tự động cuộn ─────────────────────────
+
+  bool get _isActivelyAutoScrolling =>
+      _autoScrollActive &&
+      !_autoScrollPaused &&
+      !_autoScrollTouchPaused &&
+      !ref.read(settingsProvider).pageMode;
+
+  void _syncWakelock([ReadingSettings? overrideSettings]) {
+    if (overrideSettings == null && !mounted) return;
+    final s = overrideSettings ?? ref.read<ReadingSettings>(settingsProvider);
+    final enable = AutoScrollLogic.shouldKeepScreenOn(
+      settingKeepScreenOn: s.keepScreenOn,
+      autoScrolling: _autoScrollActive && !_autoScrollPaused,
     );
+    unawaited(WakelockPlus.toggle(enable: enable));
+  }
+
+  void _haltScrollAnimation() {
+    _autoScrollRunId++;
+    if (_scroll.isAttached) {
+      try {
+        unawaited(
+          _scrollOffset
+              .animateScroll(
+                offset: 0,
+                duration: const Duration(milliseconds: 1),
+              )
+              .catchError((Object _) {}),
+        );
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _runAutoScrollLoop(int runId) async {
+    while (mounted && runId == _autoScrollRunId && _isActivelyAutoScrolling) {
+      if (!_scroll.isAttached) break;
+      if (_atBottomOfChapter) {
+        _onAutoScrollReachedEnd();
+        break;
+      }
+      final speed = ref.read(settingsProvider).autoScrollSpeed;
+      final delta = AutoScrollLogic.stepOffsetPx(
+        speed,
+        AutoScrollLogic.stepDurationMs,
+      );
+      try {
+        await _scrollOffset.animateScroll(
+          offset: delta,
+          duration: const Duration(
+            milliseconds: AutoScrollLogic.stepDurationMs,
+          ),
+          curve: Curves.linear,
+        );
+      } catch (_) {
+        break;
+      }
+      if (!mounted || runId != _autoScrollRunId) break;
+      if (_atBottomOfChapter) {
+        _onAutoScrollReachedEnd();
+        break;
+      }
+    }
+  }
+
+  void _toggleAutoScroll() {
+    if (_autoScrollActive) {
+      _stopAutoScroll();
+    } else {
+      _startAutoScroll();
+    }
+  }
+
+  void _startAutoScroll() {
+    if (ref.read(settingsProvider).pageMode || _paras.isEmpty) return;
+    if (_ttsOwnsPosition) {
+      unawaited(ref.read(ttsHandlerProvider).pause());
+    }
+    if (_atBottomOfChapter) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Đã ở cuối chương'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
+    _touchResumeTimer?.cancel();
+    _autoScrollRunId++;
+    setState(() {
+      _autoScrollActive = true;
+      _autoScrollPaused = false;
+      _autoScrollTouchPaused = false;
+      _showBars = false;
+    });
+    _syncWakelock();
+    unawaited(_runAutoScrollLoop(_autoScrollRunId));
+  }
+
+  void _toggleAutoScrollPause() {
+    if (!_autoScrollActive) return;
+    if (!_autoScrollPaused) {
+      _touchResumeTimer?.cancel();
+      _haltScrollAnimation();
+      setState(() {
+        _autoScrollPaused = true;
+        _autoScrollTouchPaused = false;
+      });
+      _syncWakelock();
+    } else {
+      if (_atBottomOfChapter) {
+        _onAutoScrollReachedEnd();
+        return;
+      }
+      _touchResumeTimer?.cancel();
+      _autoScrollRunId++;
+      setState(() {
+        _autoScrollPaused = false;
+        _autoScrollTouchPaused = false;
+      });
+      _syncWakelock();
+      unawaited(_runAutoScrollLoop(_autoScrollRunId));
+    }
+  }
+
+  void _pauseAutoScrollForLifecycle() {
+    _touchResumeTimer?.cancel();
+    _haltScrollAnimation();
+    if (!mounted) return;
+    setState(() {
+      _autoScrollPaused = true;
+      _autoScrollTouchPaused = false;
+    });
+  }
+
+  void _stopAutoScroll() {
+    _touchResumeTimer?.cancel();
+    _haltScrollAnimation();
+    if (_autoScrollActive || _autoScrollPaused || _autoScrollTouchPaused) {
+      if (mounted) {
+        setState(() {
+          _autoScrollActive = false;
+          _autoScrollPaused = false;
+          _autoScrollTouchPaused = false;
+        });
+      } else {
+        _autoScrollActive = false;
+        _autoScrollPaused = false;
+        _autoScrollTouchPaused = false;
+      }
+    }
+    _syncWakelock();
+  }
+
+  void _onAutoScrollReachedEnd() {
+    _stopAutoScroll();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Đã cuộn hết chương'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _scheduleTouchResume() {
+    if (!_autoScrollActive || _autoScrollPaused) return;
+    _touchResumeTimer?.cancel();
+    _touchResumeTimer = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted ||
+          !_autoScrollActive ||
+          _autoScrollPaused ||
+          ref.read(settingsProvider).pageMode) {
+        return;
+      }
+      _autoScrollTouchPaused = false;
+      if (_atBottomOfChapter) {
+        _onAutoScrollReachedEnd();
+        return;
+      }
+      _autoScrollRunId++;
+      unawaited(_runAutoScrollLoop(_autoScrollRunId));
+    });
+  }
+
+  void _setAutoScrollSpeed(double speed) {
+    final clamped = AutoScrollLogic.clampSpeed(speed);
+    final current = ref.read(settingsProvider);
+    ref
+        .read(settingsProvider.notifier)
+        .update(current.copyWith(autoScrollSpeed: clamped));
+  }
+
+  void _increaseAutoScrollSpeed() {
+    final current = ref.read(settingsProvider);
+    _setAutoScrollSpeed(AutoScrollLogic.increaseSpeed(current.autoScrollSpeed));
+  }
+
+  void _decreaseAutoScrollSpeed() {
+    final current = ref.read(settingsProvider);
+    _setAutoScrollSpeed(AutoScrollLogic.decreaseSpeed(current.autoScrollSpeed));
+  }
+
+  void _handleScrollSingleTap() {
+    final action = AutoScrollLogic.onSingleTap(
+      autoScrollActive: _autoScrollActive,
+      autoScrollPaused: _autoScrollPaused,
+    );
+    switch (action) {
+      case ScrollGestureAction.stopAutoScroll:
+        _stopAutoScroll();
+      case ScrollGestureAction.toggleBars:
+        setState(() => _showBars = !_showBars);
+      case ScrollGestureAction.none:
+      case ScrollGestureAction.startAutoScroll:
+      case ScrollGestureAction.resumeAutoScroll:
+        break;
+    }
+  }
+
+  void _handleScrollDoubleTap() {
+    final action = AutoScrollLogic.onDoubleTap(
+      pageMode: ref.read(settingsProvider).pageMode,
+      autoScrollActive: _autoScrollActive,
+      autoScrollPaused: _autoScrollPaused,
+    );
+    switch (action) {
+      case ScrollGestureAction.startAutoScroll:
+        _startAutoScroll();
+      case ScrollGestureAction.resumeAutoScroll:
+        _toggleAutoScrollPause();
+      case ScrollGestureAction.none:
+      case ScrollGestureAction.toggleBars:
+      case ScrollGestureAction.stopAutoScroll:
+        break;
+    }
   }
 
   // ───────────────────────── điều hướng ─────────────────────────
@@ -349,6 +623,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   }
 
   Future<void> _writeNextWithAi() async {
+    _stopAutoScroll();
     await _saveNow();
     if (!mounted) return;
     final newChapterId = await Navigator.of(context).push<int>(
@@ -399,6 +674,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
 
   Future<void> _jump(JumpTarget target) async {
     if (target.chapterId == _chapter?.id) {
+      _stopAutoScroll();
       _goToParagraph(target.paragraph);
     } else {
       if (_ttsActiveHere) {
@@ -534,6 +810,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       await h.pause();
       return;
     }
+    _stopAutoScroll();
     await _ensureNotificationPermission();
     if (!mounted) return;
     final s = ref.read(settingsProvider);
@@ -621,6 +898,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (action == 'bookmark') {
       await _toggleBookmark(index);
     } else if (action == 'tts') {
+      _stopAutoScroll();
       await _ensureNotificationPermission();
       if (!mounted) return;
       _current.value = index;
@@ -681,11 +959,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final ttsAsync = ref.watch(ttsStateProvider);
 
     ref.listen<ReadingSettings>(settingsProvider, (prev, next) {
-      unawaited(WakelockPlus.toggle(enable: next.keepScreenOn));
+      if (next.pageMode && _autoScrollActive) {
+        _stopAutoScroll();
+      }
+      _syncWakelock(next);
     });
     ref.listen<AsyncValue<TtsUiState>>(ttsStateProvider, (prev, next) {
       final s = next.value;
       if (s == null || s.bookId != widget.bookId || !s.active) return;
+      if (s.playing && _autoScrollActive) {
+        _stopAutoScroll();
+      }
       if (s.chapterId != _chapter?.id) {
         unawaited(
           _openChapter(
@@ -724,8 +1008,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         );
       }
     });
-    unawaited(WakelockPlus.toggle(enable: settings.keepScreenOn));
-
     final tts = ttsAsync.value;
     final ttsHere = (tts != null && tts.bookId == widget.bookId && tts.active)
         ? tts
@@ -798,13 +1080,26 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final barsVisible = _showBars;
 
     final content = Listener(
-      onPointerDown: (_) => ref.read(activityTrackerProvider).interaction(),
+      onPointerDown: (_) {
+        ref.read(activityTrackerProvider).interaction();
+        if (_autoScrollActive && !_autoScrollPaused) {
+          _touchResumeTimer?.cancel();
+          _autoScrollTouchPaused = true;
+          _haltScrollAnimation();
+        }
+      },
+      onPointerUp: (_) => _scheduleTouchResume(),
+      onPointerCancel: (_) => _scheduleTouchResume(),
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           ref.read(activityTrackerProvider).interaction();
           if (n is UserScrollNotification &&
               n.direction != ScrollDirection.idle) {
             _userMoved = true;
+          }
+          if (!settings.pageMode && n.metrics.axis == Axis.vertical) {
+            _atBottomOfChapter =
+                n.metrics.pixels >= n.metrics.maxScrollExtent - 1.0;
           }
           return false;
         },
@@ -837,35 +1132,82 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           bottom: 0,
           left: 0,
           right: 0,
-          child: IgnorePointer(
-            ignoring: !(barsVisible || tts != null),
-            child: AnimatedOpacity(
-              opacity: (barsVisible || tts != null) ? 1 : 0,
-              duration: const Duration(milliseconds: 150),
-              child: ReaderBottomBar(
-                tts: tts,
-                color: pal.background,
-                textColor: pal.text,
-                hasPrevious: _hasPrevious,
-                hasNext: _hasNext,
-                onPreviousChapter: () => _step(forward: false),
-                onNextChapter: () => _step(forward: true),
-                onPlayPause: _togglePlay,
-                onPreviousSentence: () =>
-                    ref.read(ttsHandlerProvider).previousSentence(),
-                onNextSentence: () =>
-                    ref.read(ttsHandlerProvider).nextSentence(),
-                onStop: () => ref.read(ttsHandlerProvider).stop(),
-                onSpeedChanged: (v) {
-                  ref
-                      .read(settingsProvider.notifier)
-                      .update(ref.read(settingsProvider).copyWith(ttsSpeed: v));
-                  unawaited(ref.read(ttsHandlerProvider).changeSpeed(v));
-                },
-                onSleepTimer: () => showSleepTimerSheet(context),
-                onVoiceSettings: () => showTtsSettingsSheet(context),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_autoScrollActive && !settings.pageMode)
+                SafeArea(
+                  top: false,
+                  bottom: !(barsVisible || tts != null),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      12,
+                      0,
+                      12,
+                      (barsVisible || tts != null) ? 8 : 16,
+                    ),
+                    child: AutoScrollBar(
+                      speed: settings.autoScrollSpeed,
+                      paused: _autoScrollPaused,
+                      expanded: barsVisible,
+                      palette: pal,
+                      onDecrease: _decreaseAutoScrollSpeed,
+                      onIncrease: _increaseAutoScrollSpeed,
+                      onSpeedChanged: _setAutoScrollSpeed,
+                      onTogglePause: _toggleAutoScrollPause,
+                      onStop: _stopAutoScroll,
+                    ),
+                  ),
+                ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 150),
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SizeTransition(
+                    sizeFactor: animation,
+                    alignment: Alignment.bottomCenter,
+                    child: child,
+                  ),
+                ),
+                child: (barsVisible || tts != null)
+                    ? ReaderBottomBar(
+                        key: const ValueKey('reader-bottom-bar'),
+                        tts: tts,
+                        color: pal.background,
+                        textColor: pal.text,
+                        hasPrevious: _hasPrevious,
+                        hasNext: _hasNext,
+                        showAutoScroll: !settings.pageMode,
+                        autoScrollActive: _autoScrollActive,
+                        onAutoScrollToggle: _toggleAutoScroll,
+                        onPreviousChapter: () => _step(forward: false),
+                        onNextChapter: () => _step(forward: true),
+                        onPlayPause: _togglePlay,
+                        onPreviousSentence: () =>
+                            ref.read(ttsHandlerProvider).previousSentence(),
+                        onNextSentence: () =>
+                            ref.read(ttsHandlerProvider).nextSentence(),
+                        onStop: () => ref.read(ttsHandlerProvider).stop(),
+                        onSpeedChanged: (v) {
+                          ref
+                              .read(settingsProvider.notifier)
+                              .update(
+                                ref
+                                    .read(settingsProvider)
+                                    .copyWith(ttsSpeed: v),
+                              );
+                          unawaited(
+                            ref.read(ttsHandlerProvider).changeSpeed(v),
+                          );
+                        },
+                        onSleepTimer: () => showSleepTimerSheet(context),
+                        onVoiceSettings: () => showTtsSettingsSheet(context),
+                      )
+                    : const SizedBox.shrink(
+                        key: ValueKey('reader-bottom-bar-hidden'),
+                      ),
               ),
-            ),
+            ],
           ),
         ),
       ],
@@ -911,6 +1253,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           tooltip: 'Tìm trong truyện',
           icon: const Icon(Icons.search),
           onPressed: () async {
+            _stopAutoScroll();
             final t = await Navigator.of(context).push<JumpTarget>(
               MaterialPageRoute(
                 builder: (_) => BookSearchScreen(bookId: widget.bookId),
@@ -923,6 +1266,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           tooltip: 'Mục lục',
           icon: const Icon(Icons.list),
           onPressed: () async {
+            _stopAutoScroll();
             final book = _book;
             final chapter = _chapter;
             if (book == null || chapter == null) return;
@@ -990,12 +1334,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   ) {
     final top = MediaQuery.paddingOf(context).top;
     final spacing = s.fontSize * 0.6;
+    final isScrolling = _autoScrollActive && !_autoScrollPaused;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () => setState(() => _showBars = !_showBars),
+      onTap: _handleScrollSingleTap,
+      // Khi đang cuộn, bỏ double-tap để chạm 1 lần dừng cuộn tức thì không trễ 300ms.
+      onDoubleTap: isScrolling ? null : _handleScrollDoubleTap,
       child: ScrollablePositionedList.builder(
         key: ValueKey('scroll-${_chapter?.id}'),
         itemScrollController: _scroll,
+        scrollOffsetController: _scrollOffset,
         itemPositionsListener: _positions,
         initialScrollIndex: _current.value.clamp(0, _paras.length - 1),
         initialAlignment: _readAlignment(_current.value),

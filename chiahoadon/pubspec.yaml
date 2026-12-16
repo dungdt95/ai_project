@@ -34,6 +34,8 @@ dependencies:
   file_picker: ^13.1.0
   qr_flutter: ^4.1.0
   local_auth: ^3.0.2
+  app_updater:
+    path: ../packages/app_updater
 
 dev_dependencies:
   flutter_test:

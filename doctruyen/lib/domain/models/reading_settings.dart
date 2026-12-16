@@ -1,3 +1,5 @@
+import '../reader/auto_scroll_logic.dart';
+
 enum ReaderThemeId { light, dark, sepia, black }
 
 enum ReaderFont {
@@ -21,6 +23,7 @@ class ReadingSettings {
     this.theme = ReaderThemeId.light,
     this.keepScreenOn = true,
     this.pageMode = false,
+    this.autoScrollSpeed = AutoScrollLogic.defaultSpeed,
     this.ttsSpeed = 1.0,
     this.ttsPitch = 1.0,
     this.ttsVoiceName,
@@ -40,6 +43,7 @@ class ReadingSettings {
 
   /// `true` = lật trang, `false` = cuộn dọc.
   final bool pageMode;
+  final double autoScrollSpeed;
   final double ttsSpeed;
   final double ttsPitch;
   final String? ttsVoiceName;
@@ -54,6 +58,7 @@ class ReadingSettings {
     ReaderThemeId? theme,
     bool? keepScreenOn,
     bool? pageMode,
+    double? autoScrollSpeed,
     double? ttsSpeed,
     double? ttsPitch,
     String? ttsVoiceName,
@@ -67,6 +72,7 @@ class ReadingSettings {
     theme: theme ?? this.theme,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     pageMode: pageMode ?? this.pageMode,
+    autoScrollSpeed: autoScrollSpeed ?? this.autoScrollSpeed,
     ttsSpeed: ttsSpeed ?? this.ttsSpeed,
     ttsPitch: ttsPitch ?? this.ttsPitch,
     ttsVoiceName: ttsVoiceName ?? this.ttsVoiceName,

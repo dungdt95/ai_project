@@ -16,6 +16,7 @@ import '../../domain/models/expense_category.dart';
 import '../../domain/models/member.dart';
 import '../../domain/models/member_group.dart';
 import '../../domain/stats/stats_models.dart';
+import '../../services/app_update_service.dart';
 import '../bills/bills_provider.dart';
 import '../bills/detail/bill_detail_screen.dart';
 import '../bills/form/bill_form_screen.dart';
@@ -25,11 +26,25 @@ import '../settlement/settlement_screen.dart';
 import '../stats/stats_provider.dart';
 
 /// S01 — Dashboard (SPEC FR-7.8).
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final summary = ref.watch(dashboardProvider);
     final bills = ref.watch(billListProvider);
 

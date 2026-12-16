@@ -25,6 +25,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.1"
+  app_updater:
+    dependency: "direct main"
+    description:
+      path: "../../packages/app_updater"
+      relative: true
+    source: path
+    version: "0.1.0"
   archive:
     dependency: "direct main"
     description:

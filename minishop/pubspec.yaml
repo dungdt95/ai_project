@@ -60,6 +60,8 @@ dependencies:
   # No server involved — just hands the file to the OS share/picker UI.
   share_plus: ^9.0.0
   file_picker: ^8.0.0+1
+  app_updater:
+    path: ../packages/app_updater
 
 dev_dependencies:
   flutter_test:

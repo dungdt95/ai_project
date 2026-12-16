@@ -25,6 +25,8 @@ dependencies:
   two_dimensional_scrollables: ^0.5.4
   url_launcher: ^6.3.2
   xml: ^7.0.1
+  app_updater:
+    path: ../packages/app_updater
 
 dev_dependencies:
   flutter_test:

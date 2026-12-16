@@ -5,6 +5,7 @@ import '../../../core/providers/data_version_provider.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../services/app_update_service.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/backup_service.dart';
 import '../../../services/reminder_scheduler.dart';
@@ -23,6 +24,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _loading = true;
   bool _lockEnabled = false;
   bool _lockSupported = false;
+  bool _checkingUpdate = false;
 
   @override
   void initState() {
@@ -90,6 +92,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       await _load();
     }
     if (mounted && !result.cancelled) _showMessage(result.message);
+  }
+
+  Future<void> _checkForUpdate() async {
+    if (_checkingUpdate) return;
+    setState(() => _checkingUpdate = true);
+    try {
+      await AppUpdateService.checkAndPrompt(context, manual: true);
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
   }
 
   @override
@@ -216,6 +228,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const Divider(),
           const _SectionHeader('Thông tin'),
+          ListTile(
+            leading: const Icon(Icons.system_update_outlined),
+            title: const Text('Kiểm tra cập nhật'),
+            subtitle: const Text('Phiên bản hiện tại: $kAppVersion'),
+            trailing: _checkingUpdate
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.chevron_right),
+            onTap: _checkingUpdate ? null : _checkForUpdate,
+          ),
           const ListTile(
             leading: Icon(Icons.info_outline),
             title: Text('Phiên bản'),

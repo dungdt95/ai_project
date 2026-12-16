@@ -18,6 +18,7 @@ import '../../library/presentation/missing_songs.dart';
 import '../../lyrics/presentation/lyrics_provider.dart';
 import '../../youtube/data/youtube_repo.dart';
 import '../../youtube/presentation/download_notifier.dart';
+import '../../../services/app_update_service.dart';
 
 /// Màn hình Cài đặt tổng hợp: (1) Trợ lý AI (Gemini BYOK) & Dọn tên hàng loạt,
 /// (2) Sao lưu & Phục hồi dữ liệu (Quick JSON + Full ZIP + Tải lại bài YouTube thiếu).
@@ -45,6 +46,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _redownloading = false;
   bool _checkingMissing = false;
   bool _exportingAll = false;
+  bool _checkingUpdate = false;
   int _exportDone = 0;
   int _exportTotal = 0;
 
@@ -821,6 +823,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const _SectionHeader(
+            icon: Icons.system_update_outlined,
+            title: 'Cập nhật ứng dụng',
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.system_update_outlined),
+              title: const Text('Kiểm tra cập nhật'),
+              subtitle: const Text('Tải và cài đặt phiên bản mới nhất'),
+              trailing: _checkingUpdate
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.chevron_right),
+              onTap: _checkingUpdate
+                  ? null
+                  : () async {
+                      setState(() => _checkingUpdate = true);
+                      try {
+                        await AppUpdateService.checkAndPrompt(
+                          context,
+                          manual: true,
+                        );
+                      } finally {
+                        if (mounted) setState(() => _checkingUpdate = false);
+                      }
+                    },
             ),
           ),
         ],
