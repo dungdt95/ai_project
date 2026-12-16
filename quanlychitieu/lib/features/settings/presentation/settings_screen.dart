@@ -183,6 +183,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(),
           const _SectionHeader('Thông báo'),
           ListTile(
+            leading: const Icon(Icons.notifications_active_outlined),
+            title: const Text('Đọc thông báo ngân hàng'),
+            subtitle: const Text('Tự động gợi ý chi tiêu từ thông báo trừ tiền'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pushNamed(context, '/bank-capture-settings'),
+          ),
+          ListTile(
             leading: const Icon(Icons.notifications_outlined),
             title: const Text('Nhắc trước đáo hạn'),
             subtitle: Text('$_reminderDays ngày trước, lúc 08:00'),

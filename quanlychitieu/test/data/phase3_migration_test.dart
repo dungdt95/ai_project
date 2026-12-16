@@ -13,11 +13,11 @@ Future<Set<String>> _columns(Database db, String table) async =>
 void main() {
   setUpAll(initFfi);
 
-  test('cài mới có version 4 và cột/chỉ mục v4', () async {
+  test('cài mới có version >= 4 và cột/chỉ mục v4', () async {
     final db = await openTestDb();
     addTearDown(db.close);
-    expect(schema.kDatabaseVersion, 4);
-    expect(await db.getVersion(), 4);
+    expect(schema.kDatabaseVersion, greaterThanOrEqualTo(4));
+    expect(await db.getVersion(), schema.kDatabaseVersion);
     expect(await _columns(db, 'loans'), contains('direction'));
     expect(await _columns(db, 'bank_deposits'), containsAll(['closed_date', 'actual_interest']));
     expect(await _columns(db, 'transactions'), containsAll(['ref_type', 'ref_id']));
@@ -102,7 +102,7 @@ void main() {
           where: 'id = ?', whereArgs: [txId]);
 
       final backup = await BackupRestore.buildBackup(db);
-      expect(backup['schema_version'], 4);
+      expect(backup['schema_version'], schema.kDatabaseVersion);
 
       final other = await openTestDb();
       addTearDown(other.close);
