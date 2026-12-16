@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/providers/data_version_provider.dart';
 import 'features/ai/presentation/ai_assistant_screen.dart';
 import 'features/ai/presentation/ai_settings_screen.dart';
+import 'features/bank_capture/presentation/bank_capture_settings_screen.dart';
+import 'features/bank_capture/presentation/pending_bank_tx_screen.dart';
 import 'core/providers/finance_providers.dart';
 import 'core/theme/app_themes.dart';
 import 'core/theme/theme_provider.dart';
@@ -21,6 +24,7 @@ import 'features/settings/presentation/theme_settings_screen.dart';
 import 'features/wallets/presentation/wallets_screen.dart';
 import 'features/budgets/presentation/budgets_screen.dart';
 import 'features/recurring/presentation/recurring_screen.dart';
+import 'services/bank_capture/bank_capture_bridge.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -50,6 +54,8 @@ class App extends ConsumerWidget {
         '/recurring': (_) => const RecurringScreen(),
         '/ai-settings': (_) => const AiSettingsScreen(),
         '/ai-assistant': (_) => const AiAssistantScreen(),
+        '/bank-capture-settings': (_) => const BankCaptureSettingsScreen(),
+        '/pending-bank-tx': (_) => const PendingBankTxScreen(),
       },
     );
   }
@@ -65,24 +71,112 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserver {
   int _currentIndex = 0;
   bool _collecting = false;
+  bool _drainingBank = false;
   int _lastPending = 0;
+  StreamSubscription<RawBankNotification>? _bankEventSub;
+  StreamSubscription<String>? _bankRouteSub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _collectRecurring();
+    _initBankCapture();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _bankEventSub?.cancel();
+    _bankRouteSub?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _collectRecurring();
+    if (state == AppLifecycleState.resumed) {
+      _collectRecurring();
+      _drainBankQueue();
+    }
+  }
+
+  Future<void> _initBankCapture() async {
+    try {
+      final service = ref.read(bankCaptureServiceProvider);
+      await service.syncConfigToNative();
+      if (!mounted) return;
+
+      _bankEventSub = service.bridge.events.listen(
+        _onLiveBankEvent,
+        onError: (Object e) {
+          debugPrint('Lỗi luồng thông báo ngân hàng: ${e.runtimeType}');
+        },
+      );
+      _bankRouteSub = service.bridge.routeEvents.listen(
+        _openRoute,
+        onError: (Object e) {
+          debugPrint('Lỗi điều hướng từ thông báo: ${e.runtimeType}');
+        },
+      );
+
+      await _drainBankQueue();
+      if (!mounted) return;
+
+      final pendingRoute = await service.bridge.consumePendingRoute();
+      if (!mounted) return;
+      if (pendingRoute != null) {
+        _openRoute(pendingRoute);
+      }
+    } catch (e) {
+      debugPrint('Khởi tạo đọc thông báo ngân hàng lỗi: ${e.runtimeType}');
+    }
+  }
+
+  Future<void> _drainBankQueue() async {
+    if (_drainingBank) return;
+    _drainingBank = true;
+    try {
+      final added = await ref.read(bankCaptureServiceProvider).drainQueue();
+      if (!mounted) return;
+      if (added > 0) {
+        bumpDataVersion(ref);
+      }
+    } catch (e) {
+      debugPrint('Xử lý hàng đợi thông báo ngân hàng lỗi: ${e.runtimeType}');
+    } finally {
+      _drainingBank = false;
+    }
+  }
+
+  Future<void> _onLiveBankEvent(RawBankNotification raw) async {
+    try {
+      final added = await ref
+          .read(bankCaptureServiceProvider)
+          .processRawNotification(raw);
+      if (!mounted) return;
+      if (added > 0) {
+        bumpDataVersion(ref);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Phát hiện giao dịch ngân hàng mới'),
+            action: SnackBarAction(
+              label: 'Xem',
+              onPressed: () => _openRoute('/pending-bank-tx'),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Xử lý thông báo ngân hàng realtime lỗi: ${e.runtimeType}');
+    }
+  }
+
+  void _openRoute(String route) {
+    if (!mounted) return;
+    if (route == '/pending-bank-tx') {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      Navigator.of(context).pushNamed('/pending-bank-tx');
+    }
   }
 
   /// Tự tạo giao dịch định kỳ đến hạn (mở app / quay lại app) rồi làm mới màn hình

@@ -2,7 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 /// Tên file DB và phiên bản schema mới nhất.
 const String kDatabaseName = 'quanlychitieu.db';
-const int kDatabaseVersion = 4;
+const int kDatabaseVersion = 5;
 
 /// Mỗi bước `vN-1 → vN`. Không sửa bước đã phát hành; thay đổi schema = thêm bước mới
 /// rồi tăng [kDatabaseVersion].
@@ -11,6 +11,7 @@ final Map<int, Future<void> Function(Database db)> _migrations = {
   2: _migrateToV2,
   3: _migrateToV3,
   4: _migrateToV4,
+  5: _migrateToV5,
 };
 
 Future<void> onConfigure(Database db) => db.execute('PRAGMA foreign_keys = ON');
@@ -208,6 +209,32 @@ Future<void> _migrateToV4(Database db) async {
   await db.execute('ALTER TABLE transactions ADD COLUMN ref_type TEXT');
   await db.execute('ALTER TABLE transactions ADD COLUMN ref_id INTEGER');
   await db.execute('CREATE INDEX idx_tx_ref ON transactions(ref_type, ref_id)');
+}
+
+/// v5: hàng đợi giao dịch chi tiêu gợi ý từ thông báo ngân hàng/ví.
+Future<void> _migrateToV5(Database db) async {
+  await db.execute('''
+    CREATE TABLE pending_bank_transactions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      package_name TEXT NOT NULL,
+      bank_code TEXT,
+      bank_name TEXT NOT NULL,
+      raw_title TEXT,
+      raw_body TEXT NOT NULL,
+      amount REAL NOT NULL,
+      type TEXT NOT NULL DEFAULT 'expense',
+      suggested_category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+      suggested_wallet_id INTEGER REFERENCES wallets(id) ON DELETE SET NULL,
+      suggested_note TEXT,
+      tx_date TEXT NOT NULL,
+      received_at TEXT NOT NULL,
+      dedupe_hash TEXT NOT NULL UNIQUE,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_tx_id INTEGER REFERENCES transactions(id) ON DELETE SET NULL
+    )
+  ''');
+  await db.execute(
+      'CREATE INDEX idx_pending_bank_status ON pending_bank_transactions(status, received_at DESC)');
 }
 
 /// Seed 3 ví mặc định nếu chưa có ví nào. Dùng chung cho migration v3 và restore backup v2.
