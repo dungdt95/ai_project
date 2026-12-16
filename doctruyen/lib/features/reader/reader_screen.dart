@@ -8,12 +8,14 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/data_providers.dart';
+import '../../data/repositories/library_repository.dart';
 import '../../domain/ai/story_bible.dart';
 import '../../domain/models/book.dart';
 import '../../domain/models/reading_settings.dart';
 import '../../domain/reader/auto_scroll_logic.dart';
 import '../../domain/text/markdown_lite.dart';
 import '../../domain/text/paragraph.dart';
+import '../../services/activity_tracker.dart';
 import '../../services/tts_audio_handler.dart';
 import '../ai/ai_bible_sheet.dart';
 import '../ai/ai_write_chapter_screen.dart';
@@ -82,12 +84,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   bool _programmaticPage = false;
   int _pageIndex = 0;
 
+  // Cache provider để dùng an toàn trong dispose() (Riverpod 3 cấm ref.read khi unmount).
+  late final ActivityTracker _activityTracker;
+  late final LibraryRepository _libraryRepo;
+  late final StoryAudioHandler _ttsHandler;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _activityTracker = ref.read(activityTrackerProvider);
+    _libraryRepo = ref.read(libraryRepositoryProvider);
+    _ttsHandler = ref.read(ttsHandlerProvider);
     _positions.itemPositions.addListener(_onPositions);
-    ref.read(activityTrackerProvider).readerOpened(widget.bookId);
+    _activityTracker.readerOpened(widget.bookId);
     _syncWakelock();
     _bootstrap();
   }
@@ -109,7 +119,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _positions.itemPositions.removeListener(_onPositions);
     _saveTimer?.cancel();
     unawaited(_saveNow());
-    ref.read(activityTrackerProvider).readerClosed();
+    _activityTracker.readerClosed();
     _pager?.dispose();
     _current.dispose();
     unawaited(WakelockPlus.disable());
@@ -285,7 +295,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   }
 
   bool get _ttsOwnsPosition {
-    final s = ref.read(ttsHandlerProvider).state;
+    final s = _ttsHandler.state;
     return s.playing && s.bookId == widget.bookId;
   }
 
@@ -293,14 +303,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final chapter = _chapter;
     if (chapter == null || _paras.isEmpty || _ttsOwnsPosition) return;
     try {
-      await ref
-          .read(libraryRepositoryProvider)
-          .saveProgress(
-            bookId: widget.bookId,
-            chapterId: chapter.id,
-            paragraph: _current.value,
-            fraction: _current.value / _paras.length,
-          );
+      await _libraryRepo.saveProgress(
+        bookId: widget.bookId,
+        chapterId: chapter.id,
+        paragraph: _current.value,
+        fraction: _current.value / _paras.length,
+      );
     } catch (_) {
       // DB có thể đã đóng khi thoát app; bỏ qua.
     }
@@ -310,9 +318,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final chapter = _chapter;
     if (_finishedMarked || chapter == null) return;
     _finishedMarked = true;
-    unawaited(
-      ref.read(libraryRepositoryProvider).markChapterFinished(chapter.id),
-    );
+    unawaited(_libraryRepo.markChapterFinished(chapter.id));
   }
 
   // ───────────────────────── tự động cuộn ─────────────────────────
@@ -324,6 +330,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       !ref.read(settingsProvider).pageMode;
 
   void _syncWakelock([ReadingSettings? overrideSettings]) {
+    if (overrideSettings == null && !mounted) return;
     final s = overrideSettings ?? ref.read<ReadingSettings>(settingsProvider);
     final enable = AutoScrollLogic.shouldKeepScreenOn(
       settingKeepScreenOn: s.keepScreenOn,
@@ -519,6 +526,41 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   void _decreaseAutoScrollSpeed() {
     final current = ref.read(settingsProvider);
     _setAutoScrollSpeed(AutoScrollLogic.decreaseSpeed(current.autoScrollSpeed));
+  }
+
+  void _handleScrollSingleTap() {
+    final action = AutoScrollLogic.onSingleTap(
+      autoScrollActive: _autoScrollActive,
+      autoScrollPaused: _autoScrollPaused,
+    );
+    switch (action) {
+      case ScrollGestureAction.stopAutoScroll:
+        _stopAutoScroll();
+      case ScrollGestureAction.toggleBars:
+        setState(() => _showBars = !_showBars);
+      case ScrollGestureAction.none:
+      case ScrollGestureAction.startAutoScroll:
+      case ScrollGestureAction.resumeAutoScroll:
+        break;
+    }
+  }
+
+  void _handleScrollDoubleTap() {
+    final action = AutoScrollLogic.onDoubleTap(
+      pageMode: ref.read(settingsProvider).pageMode,
+      autoScrollActive: _autoScrollActive,
+      autoScrollPaused: _autoScrollPaused,
+    );
+    switch (action) {
+      case ScrollGestureAction.startAutoScroll:
+        _startAutoScroll();
+      case ScrollGestureAction.resumeAutoScroll:
+        _toggleAutoScrollPause();
+      case ScrollGestureAction.none:
+      case ScrollGestureAction.toggleBars:
+      case ScrollGestureAction.stopAutoScroll:
+        break;
+    }
   }
 
   // ───────────────────────── điều hướng ─────────────────────────
@@ -1292,9 +1334,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   ) {
     final top = MediaQuery.paddingOf(context).top;
     final spacing = s.fontSize * 0.6;
+    final isScrolling = _autoScrollActive && !_autoScrollPaused;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () => setState(() => _showBars = !_showBars),
+      onTap: _handleScrollSingleTap,
+      // Khi đang cuộn, bỏ double-tap để chạm 1 lần dừng cuộn tức thì không trễ 300ms.
+      onDoubleTap: isScrolling ? null : _handleScrollDoubleTap,
       child: ScrollablePositionedList.builder(
         key: ValueKey('scroll-${_chapter?.id}'),
         itemScrollController: _scroll,

@@ -1,3 +1,12 @@
+/// Hành động tương ứng khi người dùng chạm vào vùng nội dung ở chế độ cuộn dọc.
+enum ScrollGestureAction {
+  none,
+  toggleBars,
+  stopAutoScroll,
+  startAutoScroll,
+  resumeAutoScroll,
+}
+
 /// Logic thuần cho tính năng tự động cuộn dọc (không phụ thuộc Flutter).
 class AutoScrollLogic {
   const AutoScrollLogic._();
@@ -41,4 +50,30 @@ class AutoScrollLogic {
     required bool settingKeepScreenOn,
     required bool autoScrolling,
   }) => settingKeepScreenOn || autoScrolling;
+
+  /// Xác định hành động khi người dùng chạm 1 lần ở chế độ cuộn dọc.
+  static ScrollGestureAction onSingleTap({
+    required bool autoScrollActive,
+    required bool autoScrollPaused,
+  }) {
+    if (autoScrollActive && !autoScrollPaused) {
+      return ScrollGestureAction.stopAutoScroll;
+    }
+    return ScrollGestureAction.toggleBars;
+  }
+
+  /// Xác định hành động khi người dùng chạm 2 lần ở chế độ cuộn dọc.
+  static ScrollGestureAction onDoubleTap({
+    required bool pageMode,
+    required bool autoScrollActive,
+    required bool autoScrollPaused,
+  }) {
+    if (pageMode || (autoScrollActive && !autoScrollPaused)) {
+      return ScrollGestureAction.none;
+    }
+    if (autoScrollActive && autoScrollPaused) {
+      return ScrollGestureAction.resumeAutoScroll;
+    }
+    return ScrollGestureAction.startAutoScroll;
+  }
 }
