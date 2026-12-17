@@ -50,6 +50,10 @@ const _noisePhrases = [
   'dang nhap',
   'thiet bi moi',
   'doi mat khau',
+  'quay so',
+  'trung thuong',
+  'gui tiet kiem',
+  'lai suat',
 ];
 
 /// Dấu hiệu cộng tiền / hoàn tiền / nạp tiền -> không phải chi tiêu.
