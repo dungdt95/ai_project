@@ -41,16 +41,21 @@ class BankNotificationListenerService : NotificationListenerService() {
 
         val extras = notification.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""
-        val body = (
+        val rawBody = (
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
                 ?.takeIf { it.isNotBlank() }
                 ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                    ?.takeIf { it.isNotBlank() }
+                ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+                    ?.mapNotNull { it?.toString()?.trim()?.takeIf { line -> line.isNotEmpty() } }
+                    ?.joinToString("\n")
                     ?.takeIf { it.isNotBlank() }
                 ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
                     ?.takeIf { it.isNotBlank() }
                 ?: ""
             ).trim()
-        if (body.isEmpty()) return
+        if (title.isEmpty() && rawBody.isEmpty()) return
+        val body = rawBody.ifEmpty { title }
 
         val debitAmount = BankExpenseFilter.extractDebitAmount(title, body) ?: return
 

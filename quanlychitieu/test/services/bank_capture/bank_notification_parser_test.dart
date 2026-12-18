@@ -360,4 +360,184 @@ void main() {
       expect(r1.dedupeHash, isNot(r3.dedupeHash));
     });
   });
+
+  group('Techcombank Mobile: định dạng VND đứng trước số tiền', () {
+    test('khớp tiêu đề - VND 150,000 và bỏ qua Số dư: VND 10,000,000', () {
+      final res = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: '- VND 150,000',
+        body: 'Tài khoản: 1903xxx\nSố dư: VND 10,000,000\nNội dung: HIGHLANDS COFFEE',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(res, isNotNull);
+      expect(res!.amount, 150000);
+      expect(res.bankCode, 'TCB');
+      expect(res.suggestedCategoryName, 'Ăn uống');
+      expect(res.suggestedNote, 'HIGHLANDS COFFEE');
+    });
+
+    test('khớp tiêu đề -VND 85,000 không khoảng trắng sau dấu trừ', () {
+      final res = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: '-VND 85,000',
+        body: 'Tài khoản: 1903xxx | Số dư: VND 5,000,000 | Nội dung: GRABFOOD',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(res, isNotNull);
+      expect(res!.amount, 85000);
+      expect(res.bankCode, 'TCB');
+      expect(res.suggestedCategoryName, 'Ăn uống');
+      expect(res.suggestedNote, 'GRABFOOD');
+    });
+
+    test('khớp dấu trừ Unicode U+2212 và các dấu gạch ngang Unicode', () {
+      final unicodeMinus = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: '\u2212 VND 250,000',
+        body: 'Tài khoản: 1903xxx | Số dư: VND 5,000,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(unicodeMinus, isNotNull);
+      expect(unicodeMinus!.amount, 250000);
+
+      final enDash = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: '\u2013 VND 120,000',
+        body: '',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(enDash, isNotNull);
+      expect(enDash!.amount, 120000);
+    });
+
+    test('khớp VND -320,000, VND - 150,000 và - VND 50000', () {
+      final prefix1 = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: 'VND -320,000',
+        body: 'Tài khoản: 1903xxx | Số dư: VND 8,000,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(prefix1, isNotNull);
+      expect(prefix1!.amount, 320000);
+
+      final prefix2 = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: 'VND - 150,000',
+        body: 'Tài khoản: 1903xxx | Số dư: VND 8,000,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(prefix2, isNotNull);
+      expect(prefix2!.amount, 150000);
+
+      final ungrouped = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: '- VND 50000',
+        body: 'Số dư: VND 1,000,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(ungrouped, isNotNull);
+      expect(ungrouped!.amount, 50000);
+    });
+
+    test('hỗ trợ chỉ có title chứa số tiền khi body rỗng và bỏ qua title không có tiền', () {
+      final titleOnly = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: '- VND 150,000',
+        body: '',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(titleOnly, isNotNull);
+      expect(titleOnly!.amount, 150000);
+      expect(titleOnly.bankCode, 'TCB');
+
+      final titleWithoutAmount = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: 'Thông báo Techcombank',
+        body: '',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(titleWithoutAmount, isNull);
+    });
+
+    test('hỗ trợ mẫu Thanh toán VND..., Số tiền: VND... và Số tiền: - VND...', () {
+      final verbPrefix = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: 'Techcombank',
+        body: 'Thanh toán VND 150,000 tại HIGHLANDS COFFEE',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(verbPrefix, isNotNull);
+      expect(verbPrefix!.amount, 150000);
+      expect(verbPrefix.suggestedNote, 'HIGHLANDS COFFEE');
+
+      final soTienPrefix = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: 'Techcombank',
+        body: 'Giao dịch thẻ 4567xxxx. Số tiền: VND 180,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(soTienPrefix, isNotNull);
+      expect(soTienPrefix!.amount, 180000);
+
+      final labeledMinusPrefix = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: 'Techcombank',
+        body: 'Số tiền: - VND 210,000. Số dư: VND 5,000,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(labeledMinusPrefix, isNotNull);
+      expect(labeledMinusPrefix!.amount, 210000);
+    });
+
+    test('chặn tiền vào dạng + VND 500,000 và VND +500,000', () {
+      final plusBefore = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: '+ VND 500,000',
+        body: 'Tài khoản: 1903xxx\nSố dư: VND 15,000,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(plusBefore, isNull);
+
+      final vndPlus = parseBankExpenseNotification(
+        packageName: 'vn.com.techcombank.bb.app',
+        title: 'VND +500,000',
+        body: 'Tài khoản: 1903xxx\nSố dư: VND 15,000,000',
+        receivedAt: receivedAt,
+        categories: categories,
+      );
+      expect(vndPlus, isNull);
+    });
+
+    test('chặn các cụm nhiễu mới quay so, trung thuong, gui tiet kiem, lai suat', () {
+      final noiseSamples = [
+        'Tham gia quay số nhận quà - VND 100,000',
+        'Chúc mừng trúng thưởng chương trình - VND 200,000',
+        'Gửi tiết kiệm online nhận ngay ưu đãi 500,000 VND',
+        'Lãi suất tiết kiệm hấp dẫn cho khoản 10,000,000 VND',
+      ];
+      for (final body in noiseSamples) {
+        final res = parseBankExpenseNotification(
+          packageName: 'vn.com.techcombank.bb.app',
+          title: 'Techcombank',
+          body: body,
+          receivedAt: receivedAt,
+          categories: categories,
+        );
+        expect(res, isNull, reason: 'Phải loại bỏ cụm nhiễu: $body');
+      }
+    });
+  });
 }
