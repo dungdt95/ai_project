@@ -17,8 +17,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.flutter.plugin.common.EventChannel
-import java.text.Normalizer
-import java.util.Locale
 import java.util.UUID
 
 /**
@@ -43,18 +41,23 @@ class BankNotificationListenerService : NotificationListenerService() {
 
         val extras = notification.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""
-        val body = (
+        val rawBody = (
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
                 ?.takeIf { it.isNotBlank() }
                 ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                    ?.takeIf { it.isNotBlank() }
+                ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+                    ?.mapNotNull { it?.toString()?.trim()?.takeIf { line -> line.isNotEmpty() } }
+                    ?.joinToString("\n")
                     ?.takeIf { it.isNotBlank() }
                 ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
                     ?.takeIf { it.isNotBlank() }
                 ?: ""
             ).trim()
-        if (body.isEmpty()) return
+        if (title.isEmpty() && rawBody.isEmpty()) return
+        val body = rawBody.ifEmpty { title }
 
-        if (isPreliminaryNoise("$title\n$body")) return
+        val debitAmount = BankExpenseFilter.extractDebitAmount(title, body) ?: return
 
         val eventId = UUID.randomUUID().toString()
         val receivedAtMs = sbn.postTime.takeIf { it > 0L } ?: System.currentTimeMillis()
@@ -76,24 +79,15 @@ class BankNotificationListenerService : NotificationListenerService() {
                 eventSink?.success(eventMap)
             }
         } else {
-            showPromptNotification(appContext, event)
+            showPromptNotification(appContext, event, debitAmount)
         }
     }
 
-    private fun isPreliminaryNoise(rawText: String): Boolean {
-        val folded = foldBasicVietnamese(rawText)
-        return folded.contains("otp") ||
-            folded.contains("ma xac thuc") ||
-            folded.contains("verification code")
-    }
-
-    private fun foldBasicVietnamese(input: String): String {
-        val lower = input.lowercase(Locale.ROOT).replace('đ', 'd')
-        val normalized = Normalizer.normalize(lower, Normalizer.Form.NFD)
-        return COMBINING_MARKS_REGEX.replace(normalized, "")
-    }
-
-    private fun showPromptNotification(context: Context, event: BankNotificationEvent) {
+    private fun showPromptNotification(
+        context: Context,
+        event: BankNotificationEvent,
+        debitAmount: Long,
+    ) {
         ensureNotificationChannel(context)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -133,16 +127,17 @@ class BankNotificationListenerService : NotificationListenerService() {
         )
 
         val shortBankName = SHORT_BANK_NAMES[event.packageName]
+        val formattedAmount = BankExpenseFilter.formatVnd(debitAmount)
         val notifTitle = if (shortBankName != null) {
-            "Phát hiện thông báo $shortBankName"
+            "Chi tiêu $formattedAmount ($shortBankName)"
         } else {
-            "Phát hiện thông báo ngân hàng"
+            "Chi tiêu $formattedAmount"
         }
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(notifTitle)
-            .setContentText("Chạm để kiểm tra và xác nhận thêm chi tiêu")
+            .setContentText("Chạm để kiểm tra và xác nhận thêm vào sổ chi tiêu")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(contentPendingIntent)
@@ -183,7 +178,6 @@ class BankNotificationListenerService : NotificationListenerService() {
         private const val CHANNEL_ID = "bank_capture_channel"
         private const val CHANNEL_NAME = "Gợi ý giao dịch ngân hàng"
         private const val NOTIF_ID_BASE = 2_000_000
-        private val COMBINING_MARKS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
 
         private val SHORT_BANK_NAMES = mapOf(
             "com.tpb.mb.gprsandroid" to "TPBank",
