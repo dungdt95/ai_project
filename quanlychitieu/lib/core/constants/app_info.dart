@@ -1,6 +1,6 @@
 /// Tên và phiên bản hiển thị trong app. Giữ khớp `version:` trong pubspec.yaml.
 const kAppName = 'Quản lý Thu Chi';
-const kAppVersion = '2.1.1';
+const kAppVersion = '2.1.2';
 
 /// Cấu hình cập nhật APK từ GitHub Releases manifest.
 const kUpdateAppId = 'quanlychitieu';

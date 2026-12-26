@@ -20,12 +20,17 @@ object BankExpenseFilter {
         "(?:^|[\\s|.,;])(?:noi dung(?:\\s+(?:gd|chuyen khoan|ck))?|nd|dien giai|ref)\\s*[:\\-]\\s*([^\\n|]+)",
     )
     private val BALANCE_SEGMENT_REGEX = Regex(
-        "(?<!bien dong )(?<!thay doi )\\b(?:sd|so du(?:\\s+(?:hien tai|cuoi|kha dung))?|balance)\\s*[:\\-]?\\s*[+\\-]?\\s*[\\d.,]+\\s*(?:vnd|d)?",
+        "(?<!bien dong )(?<!thay doi )\\b(?:sd|so du(?:\\s+(?:hien tai|cuoi|kha dung))?|balance)\\s*[:\\-]?\\s*[+\\-]?\\s*(?:vnd\\s*)?[\\d.,]+\\s*(?:vnd|d)?",
     )
-    private val PLUS_AMOUNT_REGEX = Regex("(?:^|[\\s|:(,])\\+\\s*\\d[\\d.,]*")
+    private val PLUS_AMOUNT_REGEX = Regex(
+        "(?:^|[\\s|:(,])(?:\\+\\s*(?:vnd\\s*)?|vnd\\s*\\+\\s*)\\d[\\d.,]*",
+    )
 
     private val LABELED_MINUS_REGEX = Regex(
-        "(?:gd|ps|so tien gd|so tien|bien dong(?:\\s+so du)?|thay doi|thanh toan|ghi no)\\s*[:\\-]?\\s*-\\s*([\\d.,]+)\\s*(?:vnd|d)?\\b",
+        "(?:gd|ps|so tien gd|so tien|bien dong(?:\\s+so du)?|thay doi|thanh toan|ghi no)\\s*[:\\-]?\\s*-\\s*(?:vnd\\s*)?([\\d.,]+)\\s*(?:vnd|d)?\\b",
+    )
+    private val STANDALONE_MINUS_CURRENCY_PREFIX_REGEX = Regex(
+        "(?:^|[\\s|:(])(?:-\\s*vnd\\s*|vnd\\s*-\\s*)(\\d{1,3}(?:[.,]\\d{3})+|\\d+)(?=\\s|$|[|.,;)])",
     )
     private val STANDALONE_MINUS_WITH_CURRENCY_REGEX = Regex(
         "(?:^|[\\s|:(])-\\s*(\\d{1,3}(?:[.,]\\d{3})+|\\d+)\\s*(?:vnd|d)(?=\\s|$|[|.,;)])",
@@ -34,14 +39,15 @@ object BankExpenseFilter {
         "(?:^|[\\s|:(])-\\s*(\\d{1,3}(?:[.,]\\d{3})+)(?=\\s|$|[|.,;)])",
     )
     private val DEBIT_VERB_AMOUNT_REGEX = Regex(
-        "(?:thanh toan|chuyen tien(?:\\s+thanh cong)?|ghi no|rut tien|chi tieu|tra tien|mua hang)\\b[^.\\n|]{0,80}?\\b([\\d.,]+)\\s*(?:vnd|d)\\b",
+        "(?:thanh toan|chuyen tien(?:\\s+thanh cong)?|ghi no|rut tien|chi tieu|tra tien|mua hang)\\b[^.\\n|]{0,80}?\\b(?:vnd\\s*(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s*(?:vnd|d))\\b",
     )
     private val DEBIT_SO_TIEN_REGEX = Regex(
-        "\\bso tien(?:\\s+(?:gd|thanh toan|giao dich))?\\s*[:\\-]?\\s*([\\d.,]+)\\s*(?:vnd|d)\\b",
+        "\\bso tien(?:\\s+(?:gd|thanh toan|giao dich))?\\s*[:\\-]?\\s*(?:vnd\\s*(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s*(?:vnd|d))\\b",
     )
 
     private val AMOUNT_EXTRACTORS = listOf(
         LABELED_MINUS_REGEX,
+        STANDALONE_MINUS_CURRENCY_PREFIX_REGEX,
         STANDALONE_MINUS_WITH_CURRENCY_REGEX,
         STANDALONE_MINUS_GROUPED_REGEX,
         DEBIT_VERB_AMOUNT_REGEX,
@@ -111,9 +117,13 @@ object BankExpenseFilter {
     fun extractDebitAmount(title: String, body: String): Long? {
         val rawTitle = title.trim()
         val rawBody = body.trim()
-        if (rawBody.isEmpty()) return null
+        if (rawTitle.isEmpty() && rawBody.isEmpty()) return null
 
-        val combined = if (rawTitle.isEmpty()) rawBody else "$rawTitle\n$rawBody"
+        val combined = when {
+            rawTitle.isEmpty() -> rawBody
+            rawBody.isEmpty() -> rawTitle
+            else -> "$rawTitle\n$rawBody"
+        }
         val folded = foldVietnamese(combined)
 
         if (isNoiseNotification(folded)) return null
@@ -158,7 +168,11 @@ object BankExpenseFilter {
     }
 
     private fun foldVietnamese(input: String): String {
-        val lower = input.lowercase(Locale.ROOT).replace('đ', 'd')
+        val lower = input.lowercase(Locale.ROOT)
+            .replace('đ', 'd')
+            .replace('\u2212', '-')
+            .replace('\u2013', '-')
+            .replace('\u2014', '-')
         val normalized = Normalizer.normalize(lower, Normalizer.Form.NFD)
         return COMBINING_MARKS_REGEX.replace(normalized, "")
     }
@@ -195,8 +209,8 @@ object BankExpenseFilter {
         for (regex in AMOUNT_EXTRACTORS) {
             val match = regex.find(cleanHeader)
             if (match != null) {
-                val parsed = parseVndAmount(match.groupValues.getOrElse(1) { "" })
-                if (parsed != null && parsed > 0.0) return parsed
+                val parsed = extractMatchedAmount(match)
+                if (parsed != null) return parsed
             }
         }
 
@@ -205,7 +219,18 @@ object BankExpenseFilter {
         if (hasDebitCue) {
             val match = DEBIT_SO_TIEN_REGEX.find(cleanHeader)
             if (match != null) {
-                val parsed = parseVndAmount(match.groupValues.getOrElse(1) { "" })
+                val parsed = extractMatchedAmount(match)
+                if (parsed != null) return parsed
+            }
+        }
+        return null
+    }
+
+    private fun extractMatchedAmount(match: MatchResult): Double? {
+        for (i in 1 until match.groupValues.size) {
+            val raw = match.groupValues[i]
+            if (raw.isNotEmpty()) {
+                val parsed = parseVndAmount(raw)
                 if (parsed != null && parsed > 0.0) return parsed
             }
         }

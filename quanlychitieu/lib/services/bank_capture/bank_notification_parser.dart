@@ -214,17 +214,23 @@ const _merchantKeywords = <String, List<String>>{
   ],
 };
 
+final _unicodeMinusRe = RegExp(r'[\u2212\u2013\u2014]');
 final _otpWordRe = RegExp(r'\botp\b');
 final _memoFieldRe = RegExp(
   r'(?:^|[\s|.,;])(?:noi dung(?:\s+(?:gd|chuyen khoan|ck))?|nd|dien giai|ref)\s*[:\-]\s*([^\n|]+)',
 );
 final _balanceSegmentRe = RegExp(
-  r'(?<!bien dong )(?<!thay doi )\b(?:sd|so du(?:\s+(?:hien tai|cuoi|kha dung))?|balance)\s*[:\-]?\s*[+\-]?\s*[\d.,]+\s*(?:vnd|d)?',
+  r'(?<!bien dong )(?<!thay doi )\b(?:sd|so du(?:\s+(?:hien tai|cuoi|kha dung))?|balance)\s*[:\-]?\s*[+\-]?\s*(?:vnd\s*)?[\d.,]+\s*(?:vnd|d)?',
 );
-final _plusAmountRe = RegExp(r'(?:^|[\s|:(,])\+\s*\d[\d.,]*');
+final _plusAmountRe = RegExp(
+  r'(?:^|[\s|:(,])(?:\+\s*(?:vnd\s*)?|vnd\s*\+\s*)\d[\d.,]*',
+);
 
 final _labeledMinusRe = RegExp(
-  r'(?:gd|ps|so tien gd|so tien|bien dong(?:\s+so du)?|thay doi|thanh toan|ghi no)\s*[:\-]?\s*-\s*([\d.,]+)\s*(?:vnd|d)?\b',
+  r'(?:gd|ps|so tien gd|so tien|bien dong(?:\s+so du)?|thay doi|thanh toan|ghi no)\s*[:\-]?\s*-\s*(?:vnd\s*)?([\d.,]+)\s*(?:vnd|d)?\b',
+);
+final _standaloneMinusCurrencyPrefixRe = RegExp(
+  r'(?:^|[\s|:(])(?:-\s*vnd\s*|vnd\s*-\s*)(\d{1,3}(?:[.,]\d{3})+|\d+)(?=\s|$|[|.,;)])',
 );
 final _standaloneMinusWithCurrencyRe = RegExp(
   r'(?:^|[\s|:(])-\s*(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(?:vnd|d)(?=\s|$|[|.,;)])',
@@ -233,10 +239,10 @@ final _standaloneMinusGroupedRe = RegExp(
   r'(?:^|[\s|:(])-\s*(\d{1,3}(?:[.,]\d{3})+)(?=\s|$|[|.,;)])',
 );
 final _debitVerbAmountRe = RegExp(
-  r'(?:thanh toan|chuyen tien(?:\s+thanh cong)?|ghi no|rut tien|chi tieu|tra tien|mua hang)\b[^.\n|]{0,80}?\b([\d.,]+)\s*(?:vnd|d)\b',
+  r'(?:thanh toan|chuyen tien(?:\s+thanh cong)?|ghi no|rut tien|chi tieu|tra tien|mua hang)\b[^.\n|]{0,80}?\b(?:vnd\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:vnd|d))\b',
 );
 final _debitSoTienRe = RegExp(
-  r'\bso tien(?:\s+(?:gd|thanh toan|giao dich))?\s*[:\-]?\s*([\d.,]+)\s*(?:vnd|d)\b',
+  r'\bso tien(?:\s+(?:gd|thanh toan|giao dich))?\s*[:\-]?\s*(?:vnd\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:vnd|d))\b',
 );
 
 final _date4Re = RegExp(r'\b(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})\b');
@@ -255,10 +261,14 @@ ParsedBankExpense? parseBankExpenseNotification({
 
   final rawTitle = (title ?? '').trim();
   final rawBody = body.trim();
-  if (rawBody.isEmpty) return null;
+  if (rawTitle.isEmpty && rawBody.isEmpty) return null;
 
-  final combined = rawTitle.isEmpty ? rawBody : '$rawTitle\n$rawBody';
-  final folded = foldVietnamese(combined);
+  final combined = rawTitle.isEmpty
+      ? rawBody
+      : rawBody.isEmpty
+          ? rawTitle
+          : '$rawTitle\n$rawBody';
+  final folded = _foldNotificationText(combined);
 
   if (_isNoiseNotification(folded)) return null;
 
@@ -310,6 +320,9 @@ ParsedBankExpense? parseBankExpenseNotification({
   );
 }
 
+String _foldNotificationText(String input) =>
+    foldVietnamese(input).replaceAll(_unicodeMinusRe, '-');
+
 String _padded(String folded) =>
     ' ${folded.replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim()} ';
 
@@ -330,14 +343,15 @@ bool _isCreditOrIncoming(String cleanHeader) {
 double? _extractExpenseAmount(String cleanHeader) {
   for (final re in [
     _labeledMinusRe,
+    _standaloneMinusCurrencyPrefixRe,
     _standaloneMinusWithCurrencyRe,
     _standaloneMinusGroupedRe,
     _debitVerbAmountRe,
   ]) {
     final m = re.firstMatch(cleanHeader);
     if (m != null) {
-      final parsed = _parseVndAmount(m.group(1) ?? '');
-      if (parsed != null && parsed > 0) return parsed;
+      final parsed = _extractMatchedAmount(m);
+      if (parsed != null) return parsed;
     }
   }
 
@@ -346,7 +360,18 @@ double? _extractExpenseAmount(String cleanHeader) {
   if (hasDebitCue) {
     final m = _debitSoTienRe.firstMatch(cleanHeader);
     if (m != null) {
-      final parsed = _parseVndAmount(m.group(1) ?? '');
+      final parsed = _extractMatchedAmount(m);
+      if (parsed != null) return parsed;
+    }
+  }
+  return null;
+}
+
+double? _extractMatchedAmount(RegExpMatch match) {
+  for (var i = 1; i <= match.groupCount; i++) {
+    final raw = match.group(i);
+    if (raw != null && raw.isNotEmpty) {
+      final parsed = _parseVndAmount(raw);
       if (parsed != null && parsed > 0) return parsed;
     }
   }
