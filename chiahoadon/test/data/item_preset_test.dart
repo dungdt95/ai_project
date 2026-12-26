@@ -1,6 +1,11 @@
+import 'package:chiahoadon/data/dao/bill_dao.dart';
 import 'package:chiahoadon/data/dao/item_preset_dao.dart';
+import 'package:chiahoadon/data/dao/member_dao.dart';
 import 'package:chiahoadon/data/database/app_database.dart';
 import 'package:chiahoadon/data/repositories/item_preset_repository.dart';
+import 'package:chiahoadon/domain/models/bill_item.dart';
+import 'package:chiahoadon/domain/models/enums.dart';
+import 'package:chiahoadon/domain/models/item_preset.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'db_test_helper.dart';
@@ -122,7 +127,11 @@ void main() {
         unitPrice: 20000,
       )).valueOrNull!;
 
-      final result = await repository.update(bia, name: 'Bia', unitPrice: 25000);
+      final result = await repository.update(
+        bia,
+        name: 'Bia',
+        unitPrice: 25000,
+      );
 
       expect(result.isOk, isTrue);
       expect(result.valueOrNull!.unitPrice, 25000);
@@ -237,5 +246,201 @@ void main() {
 
       expect(preset.toBillItem(id: 'i', memberIds: const []).quantity, 1);
     });
+  });
+
+  group('Ghim món hay ăn lên đầu danh sách', () {
+    test(
+      'togglePinned bật tắt trạng thái và cập nhật thứ tự trong DAO',
+      () async {
+        await repository.create(name: 'Bia Sài Gòn', unitPrice: 20000);
+        final lau = (await repository.create(
+          name: 'Lẩu thái',
+          unitPrice: 500000,
+        )).valueOrNull!;
+        await repository.create(name: 'Trà đá', unitPrice: 5000);
+
+        final pinnedResult = await repository.togglePinned(lau);
+        expect(pinnedResult.isOk, isTrue);
+        final pinned = pinnedResult.valueOrNull!;
+        expect(pinned.isPinned, isTrue);
+        expect(pinned == lau, isFalse);
+
+        final all = await dao.getAll();
+        expect(all.first.name, 'Lẩu thái');
+
+        final searched = await dao.search('a');
+        expect(searched.first.name, 'Lẩu thái');
+
+        final unpinned = (await repository.togglePinned(pinned)).valueOrNull!;
+        expect(unpinned.isPinned, isFalse);
+        expect((await dao.getAll()).first.name, 'Bia Sài Gòn');
+      },
+    );
+
+    test('nhiều món ghim được xếp theo sortOrder rồi nameNorm và giữ nguyên các trường khác khi togglePinned', () async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await dao.save(
+        ItemPreset(
+          id: 'p-tra',
+          name: 'Trà đá',
+          nameNorm: 'tra da',
+          unitPrice: 5000,
+          isPinned: true,
+          sortOrder: 2,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await dao.save(
+        ItemPreset(
+          id: 'p-com',
+          name: 'Cơm sườn',
+          nameNorm: 'com suon',
+          unitPrice: 45000,
+          isPinned: true,
+          sortOrder: 1,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await dao.save(
+        ItemPreset(
+          id: 'p-bun',
+          name: 'Bún bò',
+          nameNorm: 'bun bo',
+          unitPrice: 50000,
+          sortOrder: 0,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      final all = await dao.getAll();
+      expect(all.map((e) => e.name).toList(), ['Cơm sườn', 'Trà đá', 'Bún bò']);
+
+      final toggled = (await repository.togglePinned(all.last)).valueOrNull!;
+      expect(toggled.name, 'Bún bò');
+      expect(toggled.unitPrice, 50000);
+      expect(toggled.sortOrder, 0);
+      expect(toggled.createdAt, now);
+      expect(toggled.isPinned, isTrue);
+    });
+
+    test('fromMap mặc định isPinned = false khi thiếu trường', () {
+      final preset = ItemPreset.fromMap({
+        'id': 'p1',
+        'name': 'Phở bò',
+        'name_norm': 'pho bo',
+        'unit_price': 55000,
+        'sort_order': 0,
+        'created_at': 100,
+        'updated_at': 100,
+      });
+
+      expect(preset.isPinned, isFalse);
+      expect(preset.hashCode, preset.copyWith().hashCode);
+      expect(preset == preset.copyWith(isPinned: true), isFalse);
+    });
+  });
+
+  group('Tần suất gọi món (getUsageFrequencies)', () {
+    test(
+      'đếm tổng số phần trên hóa đơn đã lưu, bỏ qua nháp và hóa đơn đã xóa mềm',
+      () async {
+        final memberDao = MemberDao(database);
+        final billDao = BillDao(database);
+        final an = DbTestHelper.member('An');
+        final binh = DbTestHelper.member('Bình');
+        await memberDao.insert(an);
+        await memberDao.insert(binh);
+
+        // Hóa đơn hợp lệ: Phở bò (2 phần của An + 1 của Bình = 3), Trà đá (0 người -> mặc định 1).
+        await billDao.save(
+          DbTestHelper.equalBill(
+            title: 'Ăn sáng',
+            total: 170000,
+            participants: [an, binh],
+            payer: an,
+          ).copyWith(
+            splitType: SplitType.itemized,
+            inputMode: InputMode.items,
+            items: [
+              BillItem(
+                id: 'i1',
+                name: 'Phở bò',
+                unitPrice: 55000,
+                participants: [
+                  ItemParticipant(memberId: an.id, weightNum: 2),
+                  ItemParticipant(memberId: binh.id),
+                ],
+              ),
+              const BillItem(id: 'i2', name: 'Trà đá', unitPrice: 5000),
+            ],
+          ),
+        );
+
+        // Hóa đơn hợp lệ khác: ghi "pho bo" thường -> phải gộp vào "pho bo".
+        await billDao.save(
+          DbTestHelper.equalBill(
+            title: 'Ăn trưa',
+            total: 55000,
+            participants: [an],
+            payer: an,
+          ).copyWith(
+            splitType: SplitType.itemized,
+            inputMode: InputMode.items,
+            items: [
+              DbTestHelper.item(name: 'pho bo', unitPrice: 55000, users: [an]),
+            ],
+          ),
+        );
+
+        // Bản nháp: không được tính.
+        await billDao.save(
+          DbTestHelper.equalBill(
+            title: 'Nháp',
+            total: 50000,
+            participants: [an],
+            payer: an,
+          ).copyWith(
+            status: BillStatus.draft,
+            splitType: SplitType.itemized,
+            inputMode: InputMode.items,
+            items: [
+              DbTestHelper.item(name: 'Bún bò', unitPrice: 50000, users: [an]),
+            ],
+          ),
+        );
+
+        // Hóa đơn đã xóa mềm: không được tính.
+        final deletedBill =
+            DbTestHelper.equalBill(
+              title: 'Đã xóa',
+              total: 40000,
+              participants: [an],
+              payer: an,
+            ).copyWith(
+              splitType: SplitType.itemized,
+              inputMode: InputMode.items,
+              items: [
+                DbTestHelper.item(
+                  name: 'Bánh mì',
+                  unitPrice: 40000,
+                  users: [an],
+                ),
+              ],
+            );
+        await billDao.save(deletedBill);
+        await billDao.softDelete(deletedBill.id);
+
+        final result = await repository.getUsageFrequencies();
+        expect(result.isOk, isTrue);
+        final freq = result.valueOrNull!;
+        expect(freq['pho bo'], 4);
+        expect(freq['tra da'], 1);
+        expect(freq.containsKey('bun bo'), isFalse);
+        expect(freq.containsKey('banh mi'), isFalse);
+      },
+    );
   });
 }

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/result.dart';
-import '../../core/utils/vn_text.dart';
 import '../../data/data_providers.dart';
+import '../../domain/items/item_preset_ranker.dart';
 import '../../domain/models/item_preset.dart';
 import '../bills/bills_provider.dart';
 
@@ -10,7 +10,9 @@ import '../bills/bills_provider.dart';
 class ItemPresetsNotifier extends AsyncNotifier<List<ItemPreset>> {
   @override
   Future<List<ItemPreset>> build() async =>
-      (await ref.watch(itemPresetRepositoryProvider).getAll()).valueOr(const []);
+      (await ref.watch(itemPresetRepositoryProvider).getAll()).valueOr(
+        const [],
+      );
 
   Future<Result<ItemPreset>> create({
     required String name,
@@ -44,6 +46,16 @@ class ItemPresetsNotifier extends AsyncNotifier<List<ItemPreset>> {
     return result;
   }
 
+  /// Ghim hoặc bỏ ghim món hay ăn lên đầu danh sách.
+  Future<Result<ItemPreset>> togglePinned(ItemPreset preset) async {
+    final result = await ref
+        .read(itemPresetRepositoryProvider)
+        .togglePinned(preset);
+
+    if (result.isOk) ref.invalidateSelf();
+    return result;
+  }
+
   /// Lưu nhanh một món vừa gõ tay trong lúc nhập hóa đơn.
   Future<Result<ItemPreset>> saveFromBill({
     required String name,
@@ -63,31 +75,26 @@ final itemPresetsProvider =
       ItemPresetsNotifier.new,
     );
 
-/// Danh sách món có sẵn, ưu tiên các món xuất hiện nhiều nhất trong các hóa
-/// đơn gần đây lên đầu — giúp chọn món ăn trưa quen thuộc chỉ trong 1 chạm.
+/// Tần suất gọi từng món (theo tên đã bỏ dấu) trên toàn bộ hóa đơn đã lưu.
+///
+/// Theo dõi `billListProvider` để tự làm mới mỗi khi hóa đơn thay đổi, nhưng
+/// đọc thẳng từ DB để không bị ảnh hưởng bởi bộ lọc hay phân trang danh sách.
+final itemPresetFrequenciesProvider = FutureProvider<Map<String, int>>((
+  ref,
+) async {
+  ref.watch(billListProvider);
+  return (await ref.watch(itemPresetRepositoryProvider).getUsageFrequencies())
+      .valueOr(const <String, int>{});
+});
+
+/// Danh sách món có sẵn, ưu tiên món đã ghim sao và các món xuất hiện nhiều
+/// nhất trong các hóa đơn gần đây lên đầu — giúp chọn món ăn trưa quen thuộc
+/// chỉ trong 1 chạm.
 final rankedItemPresetsProvider = Provider<List<ItemPreset>>((ref) {
   final presets = ref.watch(itemPresetsProvider).value ?? const <ItemPreset>[];
   if (presets.length <= 1) return presets;
 
-  final bills = ref.watch(billListProvider).value?.bills ?? const [];
-  if (bills.isEmpty) return presets;
-
-  final freq = <String, int>{};
-  for (final bill in bills) {
-    for (final item in bill.items) {
-      final norm = VnText.normalize(item.name);
-      freq[norm] = (freq[norm] ?? 0) + 1;
-    }
-  }
-  if (freq.isEmpty) return presets;
-
-  final sorted = [...presets]
-    ..sort((a, b) {
-      final byFreq = (freq[b.nameNorm] ?? 0).compareTo(freq[a.nameNorm] ?? 0);
-      if (byFreq != 0) return byFreq;
-      final byOrder = a.sortOrder.compareTo(b.sortOrder);
-      if (byOrder != 0) return byOrder;
-      return a.nameNorm.compareTo(b.nameNorm);
-    });
-  return sorted;
+  final freq =
+      ref.watch(itemPresetFrequenciesProvider).value ?? const <String, int>{};
+  return ItemPresetRanker.rank(presets, freq);
 });

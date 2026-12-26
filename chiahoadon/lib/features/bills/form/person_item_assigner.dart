@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/extensions/app_extensions.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_feedback.dart';
 import '../../../core/widgets/member_avatar.dart';
+import '../../../domain/items/item_assigner_logic.dart';
 import '../../../domain/models/bill_item.dart';
 import '../../../domain/models/item_preset.dart';
 import '../../../domain/models/member.dart';
@@ -146,6 +148,7 @@ class PersonItemAssigner extends ConsumerStatefulWidget {
 
 class _PersonItemAssignerState extends ConsumerState<PersonItemAssigner> {
   String? _expandedId;
+  bool _autoAdvance = true;
 
   @override
   void initState() {
@@ -186,6 +189,21 @@ class _PersonItemAssignerState extends ConsumerState<PersonItemAssigner> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (participants.length > 1) ...[
+          Wrap(
+            spacing: AppTheme.s8,
+            runSpacing: AppTheme.s4,
+            children: [
+              FilterChip(
+                visualDensity: VisualDensity.compact,
+                label: const Text('Tự chuyển người'),
+                selected: _autoAdvance,
+                onSelected: (value) => setState(() => _autoAdvance = value),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.s8),
+        ],
         for (final member in participants) ...[
           _PersonCard(
             member: member,
@@ -199,14 +217,27 @@ class _PersonItemAssignerState extends ConsumerState<PersonItemAssigner> {
               () => _expandedId = _expandedId == member.id ? null : member.id,
             ),
             onTapPreset: (preset) {
-              widget.onChanged(
-                widget.form.assignItemToMember(
-                  memberId: member.id,
-                  name: preset.name,
-                  unitPrice: preset.unitPrice,
-                ),
+              final wasUnassigned = widget.form
+                  .itemsForMember(member.id)
+                  .isEmpty;
+              final nextForm = widget.form.assignItemToMember(
+                memberId: member.id,
+                name: preset.name,
+                unitPrice: preset.unitPrice,
               );
+              widget.onChanged(nextForm);
+              final nextId = ItemAssignerLogic.nextMemberAfterAssign(
+                participantIds: nextForm.participantIds,
+                unassignedIdsAfter: nextForm.unassignedParticipantIds,
+                currentMemberId: member.id,
+                wasUnassigned: wasUnassigned,
+                autoAdvance: _autoAdvance,
+              );
+              if (nextId != _expandedId) {
+                setState(() => _expandedId = nextId);
+              }
             },
+            onLongPressPreset: _togglePinPreset,
             onIncrementItem: (name, unitPrice) {
               widget.onChanged(
                 widget.form.assignItemToMember(
@@ -292,14 +323,43 @@ class _PersonItemAssignerState extends ConsumerState<PersonItemAssigner> {
     List<Member> participants,
     Member target,
   ) async {
+    final wasUnassigned = widget.form.itemsForMember(target.id).isEmpty;
     final item = await ItemEditorSheet.show(
       context,
       participants: participants,
       initialUserIds: {target.id},
     );
-    if (item != null) {
-      widget.onChanged(widget.form.addItem(item));
+    if (!mounted || item == null) return;
+
+    final nextForm = widget.form.addItem(item);
+    widget.onChanged(nextForm);
+    final nextId = ItemAssignerLogic.nextMemberAfterAssign(
+      participantIds: nextForm.participantIds,
+      unassignedIdsAfter: nextForm.unassignedParticipantIds,
+      currentMemberId: target.id,
+      wasUnassigned: wasUnassigned,
+      autoAdvance: _autoAdvance,
+    );
+    if (nextId != _expandedId) {
+      setState(() => _expandedId = nextId);
     }
+  }
+
+  Future<void> _togglePinPreset(ItemPreset preset) async {
+    final result = await ref
+        .read(itemPresetsProvider.notifier)
+        .togglePinned(preset);
+    if (!mounted) return;
+
+    result.when(
+      ok: (updated) => AppSnackBar.success(
+        context,
+        updated.isPinned
+            ? 'Đã đưa "${updated.name}" lên đầu danh sách'
+            : 'Đã bỏ ghim "${updated.name}"',
+      ),
+      err: (error) => AppSnackBar.error(context, error.message),
+    );
   }
 }
 
@@ -314,6 +374,7 @@ class _PersonCard extends StatelessWidget {
     required this.nextUnassignedName,
     required this.onToggleExpand,
     required this.onTapPreset,
+    required this.onLongPressPreset,
     required this.onIncrementItem,
     required this.onDecrementItem,
     required this.onAddCustom,
@@ -329,6 +390,7 @@ class _PersonCard extends StatelessWidget {
   final String? nextUnassignedName;
   final VoidCallback onToggleExpand;
   final ValueChanged<ItemPreset> onTapPreset;
+  final ValueChanged<ItemPreset> onLongPressPreset;
   final void Function(String name, int unitPrice) onIncrementItem;
   final ValueChanged<String> onDecrementItem;
   final VoidCallback onAddCustom;
@@ -472,7 +534,7 @@ class _PersonCard extends StatelessWidget {
                 children: [
                   if (presets.isNotEmpty) ...[
                     Text(
-                      'Chạm để thêm nhanh:',
+                      'Chạm để thêm · Giữ để ghim lên đầu',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -483,12 +545,23 @@ class _PersonCard extends StatelessWidget {
                       runSpacing: AppTheme.s4,
                       children: [
                         for (final preset in presets.take(12))
-                          ActionChip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text(
-                              '${preset.name} · ${preset.unitPrice.toVndCompact()}',
+                          GestureDetector(
+                            onLongPress: () => onLongPressPreset(preset),
+                            child: ActionChip(
+                              visualDensity: VisualDensity.compact,
+                              avatar: preset.isPinned
+                                  ? const Icon(
+                                      Icons.star,
+                                      size: 14,
+                                      color: Colors.amber,
+                                    )
+                                  : null,
+                              label: Text(
+                                '${preset.name} · '
+                                '${preset.unitPrice.toVndCompact()}',
+                              ),
+                              onPressed: () => onTapPreset(preset),
                             ),
-                            onPressed: () => onTapPreset(preset),
                           ),
                       ],
                     ),

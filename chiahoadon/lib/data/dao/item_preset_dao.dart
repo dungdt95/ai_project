@@ -16,7 +16,7 @@ class ItemPresetDao {
   Future<List<ItemPreset>> getAll() async {
     final rows = await _db.query(
       Tables.itemPresets,
-      orderBy: 'sort_order ASC, name_norm ASC',
+      orderBy: 'is_pinned DESC, sort_order ASC, name_norm ASC',
     );
     return rows.map(ItemPreset.fromMap).toList();
   }
@@ -40,7 +40,7 @@ class ItemPresetDao {
       Tables.itemPresets,
       where: 'name_norm LIKE ?',
       whereArgs: ['%${VnText.normalize(trimmed)}%'],
-      orderBy: 'sort_order ASC, name_norm ASC',
+      orderBy: 'is_pinned DESC, sort_order ASC, name_norm ASC',
     );
     return rows.map(ItemPreset.fromMap).toList();
   }
@@ -52,9 +52,7 @@ class ItemPresetDao {
   Future<ItemPreset?> findByName(String name, {String? exceptId}) async {
     final rows = await _db.query(
       Tables.itemPresets,
-      where: exceptId == null
-          ? 'name_norm = ?'
-          : 'name_norm = ? AND id != ?',
+      where: exceptId == null ? 'name_norm = ?' : 'name_norm = ? AND id != ?',
       whereArgs: exceptId == null
           ? [VnText.normalize(name)]
           : [VnText.normalize(name), exceptId],
@@ -71,6 +69,16 @@ class ItemPresetDao {
     );
   }
 
+  /// Ghim hoặc bỏ ghim món lên đầu danh sách.
+  Future<void> setPinned(String id, bool pinned, int updatedAt) async {
+    await _db.update(
+      Tables.itemPresets,
+      {'is_pinned': pinned ? 1 : 0, 'updated_at': updatedAt},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   /// Xóa hẳn, không xóa mềm.
   ///
   /// Khác với thành viên: không hóa đơn nào trỏ tới bản mẫu, nên xóa đi không
@@ -84,5 +92,30 @@ class ItemPresetDao {
       'SELECT COUNT(*) AS cnt FROM ${Tables.itemPresets}',
     );
     return rows.first['cnt']! as int;
+  }
+
+  /// Đếm tổng số phần gọi của từng món (theo tên đã bỏ dấu) trên toàn bộ
+  /// hóa đơn đã lưu, bỏ qua bản nháp và hóa đơn đã xóa mềm.
+  Future<Map<String, int>> getUsageFrequencies() async {
+    final rows = await _db.rawQuery('''
+      SELECT bi.name AS name,
+             COALESCE(SUM(bip.weight_num), 1) AS portions
+      FROM ${Tables.billItems} bi
+      JOIN ${Tables.bills} b ON b.id = bi.bill_id
+      LEFT JOIN ${Tables.billItemParticipants} bip ON bip.item_id = bi.id
+      WHERE b.deleted_at IS NULL AND b.status != 'draft'
+      GROUP BY bi.id
+    ''');
+
+    final freq = <String, int>{};
+    for (final row in rows) {
+      final rawName = (row['name'] as String?)?.trim() ?? '';
+      if (rawName.isEmpty) continue;
+      final norm = VnText.normalize(rawName);
+      if (norm.isEmpty) continue;
+      final portions = (row['portions'] as num?)?.toInt() ?? 1;
+      freq[norm] = (freq[norm] ?? 0) + portions;
+    }
+    return freq;
   }
 }
