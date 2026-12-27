@@ -1,12 +1,46 @@
-import 'dart:isolate';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/app_providers.dart';
 import '../../data/models/general.dart';
 import '../../data/models/team_lineup.dart';
 import '../../domain/simulator/lineup_optimizer.dart';
+import '../../domain/simulator/sim_models.dart';
 import '../../services/ai/ai_client.dart';
 import '../../services/ai/ai_game_assistant.dart';
+
+class _OptimizeArgs {
+  final List<OptimizerGeneralInput> ownedGenerals;
+  final List<String> ownedTactics;
+  final OptimizeMode mode;
+  final Set<String> bannedGenerals;
+  final List<SimTeamSpec> lockedTeams;
+  final List<SimTeamSpec> pvpBenchmarks;
+  final List<SimTeamSpec> npcBenchmarks;
+
+  const _OptimizeArgs({
+    required this.ownedGenerals,
+    required this.ownedTactics,
+    required this.mode,
+    required this.bannedGenerals,
+    required this.lockedTeams,
+    required this.pvpBenchmarks,
+    required this.npcBenchmarks,
+  });
+}
+
+OptimizationOutput _runOptimizeInIsolate(_OptimizeArgs args) {
+  return optimizeLineups(
+    ownedGenerals: args.ownedGenerals,
+    ownedTactics: args.ownedTactics,
+    mode: args.mode,
+    bannedGenerals: args.bannedGenerals,
+    lockedTeams: args.lockedTeams,
+    pvpBenchmarks: args.pvpBenchmarks,
+    npcBenchmarks: args.npcBenchmarks,
+    simRuns: 60,
+  );
+}
 
 class AutoSuggestSheet extends ConsumerStatefulWidget {
   const AutoSuggestSheet({super.key});
@@ -64,8 +98,9 @@ class _AutoSuggestSheetState extends ConsumerState<AutoSuggestSheet> {
       final bannedCopy = Set<String>.from(_banned);
       final modeCopy = _mode;
 
-      final out = await Isolate.run(
-        () => optimizeLineups(
+      final out = await compute(
+        _runOptimizeInIsolate,
+        _OptimizeArgs(
           ownedGenerals: genInputs,
           ownedTactics: tacticNames,
           mode: modeCopy,
@@ -73,7 +108,6 @@ class _AutoSuggestSheetState extends ConsumerState<AutoSuggestSheet> {
           lockedTeams: locked,
           pvpBenchmarks: pvpB,
           npcBenchmarks: npcB,
-          simRuns: 60,
         ),
       );
 

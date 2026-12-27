@@ -1,15 +1,68 @@
-import 'dart:isolate';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/constants/formations.dart';
 import '../../core/providers/app_providers.dart';
-import '../../data/models/gear_item.dart';
-import '../../data/models/general.dart';
-import '../../data/models/horse_item.dart';
 import '../../data/models/meta_team.dart';
-import '../../data/models/tactic.dart';
 import '../../data/models/team_lineup.dart';
 import '../../domain/simulator/combat_engine.dart';
 import '../../domain/simulator/sim_models.dart';
+
+class _SimArgs {
+  final SimTeamSpec team;
+  final List<SimTeamSpec> benchmarks;
+  final int runs;
+  final String mode;
+  final int gauntletLen;
+
+  const _SimArgs({
+    required this.team,
+    required this.benchmarks,
+    required this.runs,
+    required this.mode,
+    required this.gauntletLen,
+  });
+}
+
+class _GridArgs {
+  final SimTeamSpec baseTeam;
+  final int unitIndex;
+  final int tacticSlotIndex;
+  final List<String> candidates;
+  final List<SimTeamSpec> benchmarks;
+  final String mode;
+
+  const _GridArgs({
+    required this.baseTeam,
+    required this.unitIndex,
+    required this.tacticSlotIndex,
+    required this.candidates,
+    required this.benchmarks,
+    required this.mode,
+  });
+}
+
+TeamSimulationReport _runSimIsolate(_SimArgs args) {
+  return simulateAgainstBenchmarks(
+    args.team,
+    args.benchmarks,
+    runs: args.runs,
+    mode: args.mode,
+    gauntletLen: args.gauntletLen,
+  );
+}
+
+List<GridSearchEntry> _runGridIsolate(_GridArgs args) {
+  return runTacticGridSearch(
+    baseTeam: args.baseTeam,
+    unitIndex: args.unitIndex,
+    tacticSlotIndex: args.tacticSlotIndex,
+    candidates: args.candidates,
+    benchmarks: args.benchmarks,
+    runs: 100,
+    mode: args.mode,
+  );
+}
 
 class SimulatorScreen extends ConsumerStatefulWidget {
   const SimulatorScreen({super.key});
@@ -21,6 +74,9 @@ class SimulatorScreen extends ConsumerStatefulWidget {
 class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
   int _selectedTeamIndex = 0;
   String _mode = 'PVP';
+  // 'all' | 'meta:<index>' | 'own:<slotIndex>' | 'custom'
+  String _opponentKey = 'all';
+  SimTeamSpec? _customOpponent;
   int _runs = 200;
   int _gauntletLen = 3;
   bool _isRunning = false;
@@ -32,11 +88,10 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
   int _gridUnitIdx = 2;
   int _gridTacticSlot = 1;
 
-  SimTeamSpec _buildSimSpec(TeamLineup team) {
-    final generals =
-        ref.read(allGeneralsProvider).valueOrNull ?? const <General>[];
-    final gears = ref.read(gearsProvider).valueOrNull ?? const <GearItem>[];
-    final horses = ref.read(horsesProvider).valueOrNull ?? const <HorseItem>[];
+  Future<SimTeamSpec> _buildSimSpecAsync(TeamLineup team) async {
+    final generals = await ref.read(allGeneralsProvider.future);
+    final gears = await ref.read(gearsProvider.future);
+    final horses = await ref.read(horsesProvider.future);
     return team.toSimTeamSpec(
       generalMap: {for (final g in generals) g.name: g},
       gearMap: {for (final g in gears) g.name: g},
@@ -44,57 +99,77 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     );
   }
 
-  List<SimTeamSpec> _getBenchmarks() {
-    final metas = ref.read(metaTeamsProvider).valueOrNull ?? const <MetaTeam>[];
-    return metas
-        .where((m) => m.category == _mode)
-        .map((m) => m.toSimTeamSpec())
-        .toList();
+  Future<List<SimTeamSpec>> _resolveOpponents(List<TeamLineup> myTeams) async {
+    final metas = await ref.read(metaTeamsProvider.future);
+    final filteredMetas = metas.where((m) => m.category == _mode).toList();
+    final defaultList =
+        _mode == 'NPC' ? kDefaultNpcBenchmarks : kDefaultPvpBenchmarks;
+
+    if (_opponentKey == 'custom' && _customOpponent != null) {
+      return [_customOpponent!];
+    }
+    if (_opponentKey.startsWith('meta:')) {
+      final idx = int.tryParse(_opponentKey.substring(5)) ?? -1;
+      if (idx >= 0 && idx < filteredMetas.length) {
+        return [filteredMetas[idx].toSimTeamSpec()];
+      }
+    }
+    if (_opponentKey.startsWith('own:')) {
+      final slot = int.tryParse(_opponentKey.substring(4)) ?? -1;
+      final match = myTeams.where((t) => t.slotIndex == slot).toList();
+      if (match.isNotEmpty) {
+        return [await _buildSimSpecAsync(match.first)];
+      }
+    }
+    if (filteredMetas.isNotEmpty) {
+      return [for (final m in filteredMetas) m.toSimTeamSpec()];
+    }
+    return defaultList;
   }
 
-  Future<void> _runSimulation(TeamLineup team) async {
+  Future<void> _runSimulation(
+      TeamLineup team, List<TeamLineup> allTeams) async {
     setState(() {
       _isRunning = true;
       _error = null;
       _gridResults = null;
     });
     try {
-      final teamSpec = _buildSimSpec(team);
-      final benchmarks = _getBenchmarks();
-      final runs = _runs;
-      final mode = _mode;
-      final gauntlet = _gauntletLen;
-
-      final res = await Isolate.run(
-        () => simulateAgainstBenchmarks(
-          teamSpec,
-          benchmarks,
-          runs: runs,
-          mode: mode,
-          gauntletLen: gauntlet,
+      final teamSpec = await _buildSimSpecAsync(team);
+      final benchmarks = await _resolveOpponents(allTeams);
+      final res = await compute(
+        _runSimIsolate,
+        _SimArgs(
+          team: teamSpec,
+          benchmarks: benchmarks,
+          runs: _runs,
+          mode: _mode,
+          gauntletLen: _gauntletLen,
         ),
       );
       if (!mounted) return;
       setState(() => _report = res);
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Simulator error: $e\n$st');
       if (!mounted) return;
       setState(
-          () => _error = 'Lỗi khi chạy mô phỏng. Hãy kiểm tra lại đội hình.');
+        () => _error = 'Lỗi khi chạy mô phỏng. Hãy kiểm tra lại đội hình.',
+      );
     } finally {
       if (mounted) setState(() => _isRunning = false);
     }
   }
 
-  Future<void> _runGridSearch(TeamLineup team) async {
+  Future<void> _runGridSearch(
+      TeamLineup team, List<TeamLineup> allTeams) async {
     setState(() {
       _isRunning = true;
       _error = null;
     });
     try {
-      final teamSpec = _buildSimSpec(team);
-      final benchmarks = _getBenchmarks();
-      final ownedTactics =
-          ref.read(ownedTacticsProvider).valueOrNull ?? const <Tactic>[];
+      final teamSpec = await _buildSimSpecAsync(team);
+      final benchmarks = await _resolveOpponents(allTeams);
+      final ownedTactics = await ref.read(ownedTacticsProvider.future);
       final candidates = ownedTactics
           .where((t) =>
               t.rarity == 'Cam' ||
@@ -105,23 +180,21 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
           .take(12)
           .toList();
       final unitIdx = _gridUnitIdx.clamp(0, teamSpec.units.length - 1);
-      final slotIdx = _gridTacticSlot;
-      final mode = _mode;
-
-      final res = await Isolate.run(
-        () => runTacticGridSearch(
+      final res = await compute(
+        _runGridIsolate,
+        _GridArgs(
           baseTeam: teamSpec,
           unitIndex: unitIdx,
-          tacticSlotIndex: slotIdx,
+          tacticSlotIndex: _gridTacticSlot,
           candidates: candidates,
           benchmarks: benchmarks,
-          runs: 100,
-          mode: mode,
+          mode: _mode,
         ),
       );
       if (!mounted) return;
       setState(() => _gridResults = res);
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Grid search error: $e\n$st');
       if (!mounted) return;
       setState(() => _error = 'Lỗi khi chạy Auto-Grid Search.');
     } finally {
@@ -129,9 +202,36 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     }
   }
 
+  Future<void> _openCustomOpponentSheet() async {
+    final generals = await ref.read(allGeneralsProvider.future);
+    final tactics = await ref.read(allTacticsProvider.future);
+    if (!mounted) return;
+    final picked = await showModalBottomSheet<SimTeamSpec>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _CustomOpponentSheet(
+        initial: _customOpponent,
+        generalNames: generals.map((g) => g.name).toList()..sort(),
+        tacticNames: tactics.map((t) => t.name).toList()..sort(),
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _customOpponent = picked;
+        _opponentKey = 'custom';
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final teamsAsync = ref.watch(teamsProvider);
+    final metasAsync = ref.watch(metaTeamsProvider);
+    // Keep inventory providers warm for instant spec building
+    ref.watch(allGeneralsProvider);
+    ref.watch(gearsProvider);
+    ref.watch(horsesProvider);
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -150,6 +250,49 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
           }
           final safeIdx = _selectedTeamIndex.clamp(0, teams.length - 1);
           final selectedTeam = teams[safeIdx];
+          final metas = (metasAsync.valueOrNull ?? const <MetaTeam>[])
+              .where((m) => m.category == _mode)
+              .toList();
+
+          // Build valid opponent dropdown items
+          final opponentItems = <DropdownMenuItem<String>>[
+            DropdownMenuItem(
+              value: 'all',
+              child: Text(
+                _mode == 'PVP'
+                    ? 'Tất cả đội Meta PVP (${metas.isNotEmpty ? metas.length : kDefaultPvpBenchmarks.length} đội)'
+                    : 'Tất cả đạo NPC (${metas.isNotEmpty ? metas.length : kDefaultNpcBenchmarks.length} đạo)',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            for (var i = 0; i < metas.length; i++)
+              DropdownMenuItem(
+                value: 'meta:$i',
+                child: Text(
+                  '1v1: ${metas[i].name}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            for (final t in teams)
+              DropdownMenuItem(
+                value: 'own:${t.slotIndex}',
+                child: Text(
+                  'Nội chiến: ${t.name}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            if (_customOpponent != null)
+              DropdownMenuItem(
+                value: 'custom',
+                child: Text(
+                  'Tự chọn: ${_customOpponent!.name}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ];
+          final validKeys = opponentItems.map((e) => e.value).toSet();
+          final safeOppKey =
+              validKeys.contains(_opponentKey) ? _opponentKey : 'all';
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
@@ -164,11 +307,17 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                         initialValue: safeIdx,
                         isExpanded: true,
                         decoration: const InputDecoration(
-                            labelText: 'Chọn đội hình của bạn'),
+                          labelText: 'Đội hình của bạn',
+                        ),
                         items: [
                           for (var i = 0; i < teams.length; i++)
                             DropdownMenuItem(
-                                value: i, child: Text(teams[i].name)),
+                              value: i,
+                              child: Text(
+                                teams[i].name,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                         ],
                         onChanged: (v) {
                           if (v != null) {
@@ -186,14 +335,50 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                             child: SegmentedButton<String>(
                               segments: const [
                                 ButtonSegment(
-                                    value: 'PVP', label: Text('PVP Meta')),
+                                  value: 'PVP',
+                                  label: Text('PVP Meta'),
+                                ),
                                 ButtonSegment(
-                                    value: 'NPC', label: Text('Đất NPC')),
+                                  value: 'NPC',
+                                  label: Text('Đất NPC'),
+                                ),
                               ],
                               selected: {_mode},
-                              onSelectionChanged: (s) =>
-                                  setState(() => _mode = s.first),
+                              onSelectionChanged: (s) => setState(() {
+                                _mode = s.first;
+                                if (_opponentKey.startsWith('meta:')) {
+                                  _opponentKey = 'all';
+                                }
+                              }),
                             ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              key: ValueKey(
+                                  '$_mode-$safeOppKey-${metas.length}'),
+                              initialValue: safeOppKey,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Đối thủ mô phỏng',
+                              ),
+                              items: opponentItems,
+                              onChanged: (v) {
+                                if (v != null) {
+                                  setState(() => _opponentKey = v);
+                                }
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton.filledTonal(
+                            tooltip: 'Tự dựng đội đối thủ tùy chỉnh',
+                            onPressed: _openCustomOpponentSheet,
+                            icon: const Icon(Icons.tune_rounded),
                           ),
                         ],
                       ),
@@ -229,7 +414,7 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                         child: FilledButton.icon(
                           onPressed: _isRunning
                               ? null
-                              : () => _runSimulation(selectedTeam),
+                              : () => _runSimulation(selectedTeam, teams),
                           icon: const Icon(Icons.play_arrow_rounded),
                           label: Text(
                             _isRunning
@@ -243,7 +428,6 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              // Auto-Grid Search card
               Card(
                 child: ExpansionTile(
                   title: const Text(
@@ -261,7 +445,9 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                         Expanded(
                           child: DropdownButtonFormField<int>(
                             initialValue: _gridUnitIdx.clamp(
-                                0, selectedTeam.units.length - 1),
+                              0,
+                              selectedTeam.units.length - 1,
+                            ),
                             isExpanded: true,
                             decoration:
                                 const InputDecoration(labelText: 'Tướng'),
@@ -286,7 +472,8 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                             initialValue: _gridTacticSlot,
                             isExpanded: true,
                             decoration: const InputDecoration(
-                                labelText: 'Ô Chiến pháp'),
+                              labelText: 'Ô Chiến pháp',
+                            ),
                             items: const [
                               DropdownMenuItem(value: 0, child: Text('Ô 1')),
                               DropdownMenuItem(value: 1, child: Text('Ô 2')),
@@ -306,7 +493,7 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                       child: FilledButton.tonalIcon(
                         onPressed: _isRunning
                             ? null
-                            : () => _runGridSearch(selectedTeam),
+                            : () => _runGridSearch(selectedTeam, teams),
                         icon: const Icon(Icons.grid_on_rounded, size: 18),
                         label: const Text('Quét tổ hợp tối ưu'),
                       ),
@@ -362,6 +549,218 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
   }
 }
 
+class _CustomOpponentSheet extends StatefulWidget {
+  final SimTeamSpec? initial;
+  final List<String> generalNames;
+  final List<String> tacticNames;
+
+  const _CustomOpponentSheet({
+    required this.initial,
+    required this.generalNames,
+    required this.tacticNames,
+  });
+
+  @override
+  State<_CustomOpponentSheet> createState() => _CustomOpponentSheetState();
+}
+
+class _CustomOpponentSheetState extends State<_CustomOpponentSheet> {
+  late String _formation;
+  late List<String> _gens;
+  late List<String> _pos;
+  late List<List<String>> _tactics;
+
+  @override
+  void initState() {
+    super.initState();
+    final init = widget.initial;
+    _formation = init?.formation ?? 'Cánh Cung';
+    final fallbackGens = widget.generalNames.isNotEmpty
+        ? widget.generalNames
+        : ['Tào Tháo', 'Viên Thiệu', 'Mã Siêu'];
+    _gens = [
+      for (var i = 0; i < 3; i++)
+        (init != null && i < init.units.length)
+            ? init.units[i].name
+            : fallbackGens[i % fallbackGens.length],
+    ];
+    _pos = [
+      for (var i = 0; i < 3; i++)
+        (init != null && i < init.units.length)
+            ? init.units[i].pos
+            : (i == 0 ? 'front' : 'back'),
+    ];
+    final fallbackT = widget.tacticNames.isNotEmpty
+        ? widget.tacticNames.first
+        : 'Đúc Giáp Hạ Khiên';
+    _tactics = [
+      for (var i = 0; i < 3; i++)
+        [
+          (init != null &&
+                  i < init.units.length &&
+                  init.units[i].tactics.isNotEmpty)
+              ? init.units[i].tactics[0]
+              : fallbackT,
+          (init != null &&
+                  i < init.units.length &&
+                  init.units[i].tactics.length > 1)
+              ? init.units[i].tactics[1]
+              : fallbackT,
+        ],
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gList = widget.generalNames;
+    final tList = widget.tacticNames;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        16 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Tự dựng Đội Đối Thủ 1v1',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _formation,
+              decoration: const InputDecoration(labelText: 'Trận hình địch'),
+              items: [
+                for (final f in kFormationNames)
+                  DropdownMenuItem(value: f, child: Text(f)),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _formation = v);
+              },
+            ),
+            const SizedBox(height: 10),
+            for (var i = 0; i < 3; i++) ...[
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: DropdownButtonFormField<String>(
+                              initialValue: gList.contains(_gens[i])
+                                  ? _gens[i]
+                                  : gList.first,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'Tướng địch ${i + 1}',
+                              ),
+                              items: [
+                                for (final g in gList)
+                                  DropdownMenuItem(
+                                    value: g,
+                                    child: Text(g,
+                                        overflow: TextOverflow.ellipsis),
+                                  ),
+                              ],
+                              onChanged: (v) {
+                                if (v != null) setState(() => _gens[i] = v);
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              initialValue: _pos[i],
+                              decoration:
+                                  const InputDecoration(labelText: 'Vị trí'),
+                              items: const [
+                                DropdownMenuItem(
+                                    value: 'front', child: Text('Trước')),
+                                DropdownMenuItem(
+                                    value: 'back', child: Text('Sau')),
+                              ],
+                              onChanged: (v) {
+                                if (v != null) setState(() => _pos[i] = v);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (var slot = 0; slot < 2; slot++) ...[
+                            if (slot == 1) const SizedBox(width: 8),
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                initialValue: tList.contains(_tactics[i][slot])
+                                    ? _tactics[i][slot]
+                                    : tList.first,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: 'CP ${slot + 1}',
+                                ),
+                                items: [
+                                  for (final t in tList)
+                                    DropdownMenuItem(
+                                      value: t,
+                                      child: Text(t,
+                                          overflow: TextOverflow.ellipsis),
+                                    ),
+                                ],
+                                onChanged: (v) {
+                                  if (v != null) {
+                                    setState(() => _tactics[i][slot] = v);
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () {
+                  final spec = SimTeamSpec(
+                    name: '${_gens[0]} – ${_gens[1]} – ${_gens[2]}',
+                    formation: _formation,
+                    units: [
+                      for (var i = 0; i < 3; i++)
+                        SimUnitSpec(
+                          name: _gens[i],
+                          pos: _pos[i],
+                          statFocus: 'vo',
+                          tactics: List<String>.from(_tactics[i]),
+                        ),
+                    ],
+                  );
+                  Navigator.pop(context, spec);
+                },
+                child: const Text('Chọn đối thủ này'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ReportSummaryCard extends StatelessWidget {
   final TeamSimulationReport report;
 
@@ -401,7 +800,9 @@ class _ReportSummaryCard extends StatelessWidget {
               Text(
                 'Liên chiến ${g.streakLen} trận: TB thắng ${g.avgStreak}/${g.streakLen} · Quét sạch: ${g.fullSweepPct}% · Diệt địch TB: ${g.avgEnemyKilled} quân',
                 style: const TextStyle(
-                    fontSize: 12.5, fontWeight: FontWeight.w500),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ],
@@ -445,16 +846,19 @@ class _MatchupResultCard extends StatelessWidget {
                   children: [
                     if (winFlex > 0)
                       Expanded(
-                          flex: winFlex,
-                          child: Container(color: const Color(0xFF16A34A))),
+                        flex: winFlex,
+                        child: Container(color: const Color(0xFF16A34A)),
+                      ),
                     if (drawFlex > 0)
                       Expanded(
-                          flex: drawFlex,
-                          child: Container(color: const Color(0xFFD97706))),
+                        flex: drawFlex,
+                        child: Container(color: const Color(0xFFD97706)),
+                      ),
                     if (lossFlex > 0)
                       Expanded(
-                          flex: lossFlex,
-                          child: Container(color: const Color(0xFFDC2626))),
+                        flex: lossFlex,
+                        child: Container(color: const Color(0xFFDC2626)),
+                      ),
                   ],
                 ),
               ),
@@ -466,12 +870,16 @@ class _MatchupResultCard extends StatelessWidget {
                 Text(
                   'Thắng ${result.winRate}% · Hòa ${result.drawRate}% · Thua ${result.lossRate}%',
                   style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w600),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   'Quân TB: ${result.avgRemA} vs ${result.avgRemB}',
-                  style:
-                      TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -484,7 +892,9 @@ class _MatchupResultCard extends StatelessWidget {
                   for (final w in warnings)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: scheme.errorContainer,
                         borderRadius: BorderRadius.circular(6),
