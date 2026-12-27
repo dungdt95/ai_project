@@ -1,0 +1,2109 @@
+import 'dart:math' as math;
+import '../../core/constants/formations.dart';
+import 'sim_models.dart';
+
+class GeneralBaseStats {
+  final String faction;
+  final String troopType;
+  final String gender;
+  final double vo;
+  final double tri;
+  final double thong;
+  final double cd;
+  final String signature;
+
+  const GeneralBaseStats(
+    this.faction,
+    this.troopType,
+    this.gender,
+    this.vo,
+    this.tri,
+    this.thong,
+    this.cd,
+    this.signature,
+  );
+}
+
+const Map<String, GeneralBaseStats> kSimGenerals = {
+  // Ngô
+  'Từ Thịnh': GeneralBaseStats(
+      'Ngô', 'Thương', 'M', 165, 130, 215, 135, 'Bách Lý Nghi Thành'),
+  'Đại Kiều':
+      GeneralBaseStats('Ngô', 'Thương', 'F', 95, 212, 160, 155, 'Quốc Sắc'),
+  'Tôn Sách': GeneralBaseStats(
+      'Ngô', 'Kỵ', 'M', 238, 125, 185, 195, 'Xưng Bá Giang Đông'),
+  'Tôn Kiên': GeneralBaseStats(
+      'Ngô', 'Thuẫn', 'M', 210, 135, 222, 165, 'Vũ Liệt Phá Lỗ'),
+  'Lã Mông': GeneralBaseStats(
+      'Ngô', 'Thương', 'M', 195, 224, 185, 175, 'Áo Trắng Qua Sông'),
+  'Tôn Thượng Hương':
+      GeneralBaseStats('Ngô', 'Cung', 'F', 220, 125, 175, 185, 'Cung Yêu Cơ'),
+  'Thái Sử Từ': GeneralBaseStats(
+      'Ngô', 'Cung', 'M', 235, 150, 198, 202, 'Bách Phát Bách Trúng'),
+  'Lỗ Túc': GeneralBaseStats(
+      'Ngô', 'Thương', 'M', 88, 222, 175, 178, 'Chia Tương Kinh'),
+  'Chu Du': GeneralBaseStats(
+      'Ngô', 'Cung', 'M', 155, 250, 190, 185, 'Ứng Biến Thắng Địch'),
+  // Ngụy
+  'Vu Cấm': GeneralBaseStats(
+      'Ngụy', 'Thuẫn', 'M', 175, 130, 210, 145, 'Cấm Quân Thận Trọng'),
+  'Đặng Ngải': GeneralBaseStats(
+      'Ngụy', 'Thương', 'M', 180, 205, 185, 155, 'Lệnh Đồn Điền'),
+  'Điển Vi': GeneralBaseStats(
+      'Ngụy', 'Thương', 'M', 248, 85, 192, 160, 'Cái Ác Thuở Xưa'),
+  'Từ Hoàng': GeneralBaseStats(
+      'Ngụy', 'Thuẫn', 'M', 232, 120, 190, 165, 'Thẳng Đường Tiến Đánh'),
+  'Hạ Hầu Uyển': GeneralBaseStats(
+      'Ngụy', 'Kỵ', 'M', 218, 115, 170, 238, 'Tập Kích Thần Tốc (Gốc)'),
+  'Tào Tháo': GeneralBaseStats(
+      'Ngụy', 'Thuẫn', 'M', 170, 225, 240, 170, 'Gian Hùng Loạn Thế'),
+  'Tuân Úc': GeneralBaseStats(
+      'Ngụy', 'Cung', 'M', 85, 245, 175, 178, 'Bày Mưu Tiến Cử'),
+  // Quần
+  'Thái Văn Cơ':
+      GeneralBaseStats('Quần', 'Cung', 'F', 60, 218, 140, 145, 'Thơ Bi Phẫn'),
+  'Lã Bố': GeneralBaseStats(
+      'Quần', 'Kỵ', 'M', 272, 82, 185, 198, 'Dũng Mãnh Vô Địch'),
+  'Nhan Lương': GeneralBaseStats(
+      'Quần', 'Thương', 'M', 230, 95, 175, 170, 'Sức Mạnh Phi Thường'),
+  'Văn Xú': GeneralBaseStats(
+      'Quần', 'Thương', 'M', 228, 95, 175, 172, 'Giao Chiến Hiển Uy'),
+  'Trương Lương':
+      GeneralBaseStats('Quần', 'Thuẫn', 'M', 205, 70, 202, 170, 'Yêu Vũ'),
+  'Trâu Thị': GeneralBaseStats(
+      'Quần', 'Thuẫn', 'F', 35, 185, 168, 145, 'Dáng Vẻ Kiều Diễm'),
+  'Hoa Đà':
+      GeneralBaseStats('Quần', 'Cung', 'M', 35, 220, 145, 138, 'Ma Phí Tán'),
+  'Viên Thiệu': GeneralBaseStats(
+      'Quần', 'Cung', 'M', 185, 195, 195, 165, 'Quần Hùng Hội Tụ'),
+  'Lý Nho': GeneralBaseStats(
+      'Quần', 'Kỵ', 'M', 120, 225, 165, 165, 'Rượu Độc Đoạt Mệnh'),
+  'Điêu Thuyền':
+      GeneralBaseStats('Quần', 'Cung', 'F', 70, 215, 160, 175, 'Bế Nguyệt'),
+  // Thục
+  'Trương Phi': GeneralBaseStats(
+      'Thục', 'Thương', 'M', 252, 98, 200, 185, 'Địch Lại Vạn Người'),
+  'Quan Vũ': GeneralBaseStats('Thục', 'Kỵ', 'M', 248, 145, 205, 180, 'Chấn Uy'),
+  'Hoàng Trung': GeneralBaseStats(
+      'Thục', 'Cung', 'M', 232, 115, 175, 175, 'Định Quân Dương Uy'),
+  'Từ Thứ': GeneralBaseStats(
+      'Thục', 'Kỵ', 'M', 202, 232, 175, 188, 'Khiêm Nhường Học Hỏi'),
+  'Lưu Bị': GeneralBaseStats(
+      'Thục', 'Thuẫn', 'M', 150, 215, 212, 138, 'Đưa Dân Vượt Sông'),
+  'Hoàng Nguyệt Anh': GeneralBaseStats(
+      'Thục', 'Cung', 'F', 75, 225, 165, 160, 'Mộc Ngưu Lưu Mã'),
+  'Gia Cát Lượng': GeneralBaseStats(
+      'Thục', 'Cung', 'M', 110, 255, 200, 175, 'Thuyền Cỏ Mượn Tên'),
+  'Mã Siêu': GeneralBaseStats(
+      'Thục', 'Kỵ', 'M', 268, 95, 188, 228, 'Phi Ngựa Múa Thương'),
+};
+
+const List<SimTeamSpec> kDefaultPvpBenchmarks = [
+  SimTeamSpec(
+    name: 'Meta #1: Tào-Viên-Mã Siêu (Vảy Cá)',
+    formation: 'Vảy Cá',
+    units: [
+      SimUnitSpec(
+          name: 'Tào Tháo',
+          pos: 'front',
+          statFocus: 'thong',
+          tactics: ['Dồn Sức Chờ', 'Thanh Nang Cấp Cứu']),
+      SimUnitSpec(
+          name: 'Viên Thiệu',
+          pos: 'back',
+          statFocus: 'tri',
+          tactics: ['Đúc Giáp Hạ Khiên', 'Văn Trị Võ Công']),
+      SimUnitSpec(
+          name: 'Mã Siêu',
+          pos: 'back',
+          statFocus: 'vo',
+          tactics: ['Bát Chiến', 'Thiết Kỵ Càn Quét']),
+    ],
+  ),
+  SimTeamSpec(
+    name: 'Meta #2: Gia Cát-Từ Thứ-HNA (Cánh Cung)',
+    formation: 'Cánh Cung',
+    units: [
+      SimUnitSpec(
+          name: 'Hoàng Nguyệt Anh',
+          pos: 'front',
+          statFocus: 'tri',
+          tactics: ['Quan Sát Tinh Tường', 'Đúc Giáp Hạ Khiên']),
+      SimUnitSpec(
+          name: 'Gia Cát Lượng',
+          pos: 'back',
+          statFocus: 'tri',
+          tactics: ['Cuồng Phong Nổi Lên', 'Đánh Bất Ngờ']),
+      SimUnitSpec(
+          name: 'Từ Thứ',
+          pos: 'back',
+          statFocus: 'tri',
+          tactics: ['Văn Trị Võ Công', 'Bó Tay Bất Lực']),
+    ],
+  ),
+  SimTeamSpec(
+    name: 'Meta #3: Ngô Chu Du-Tôn Sách-Từ Thịnh (Cánh Nhạn)',
+    formation: 'Cánh Nhạn',
+    units: [
+      SimUnitSpec(
+          name: 'Từ Thịnh',
+          pos: 'front',
+          statFocus: 'thong',
+          tactics: ['Đúc Giáp Hạ Khiên', 'Né Tránh Nhuệ Khí'],
+          thaoLuoc: ['Nghi Thành']),
+      SimUnitSpec(
+          name: 'Tôn Sách',
+          pos: 'front',
+          statFocus: 'vo',
+          tactics: ['Tập Kích Thần Tốc', 'Lâm Nguy Dũng Mãnh'],
+          thaoLuoc: ['Vô Cụ']),
+      SimUnitSpec(
+          name: 'Chu Du',
+          pos: 'back',
+          statFocus: 'tri',
+          tactics: ['Sét Đánh Trên Đầu', 'Kế Hay Liên Tiếp']),
+    ],
+  ),
+  SimTeamSpec(
+    name: 'Meta #4: Thục Vuông Tròn Hoàng Trung',
+    formation: 'Vuông Tròn',
+    units: [
+      SimUnitSpec(
+          name: 'Lưu Bị',
+          pos: 'front',
+          statFocus: 'tri',
+          tactics: ['Mặc Giáp Cầm Binh', 'Né Tránh Nhuệ Khí'],
+          thaoLuoc: ['Nhân Nghĩa Luận']),
+      SimUnitSpec(
+          name: 'Trương Phi',
+          pos: 'front',
+          statFocus: 'vo',
+          tactics: ['Uy Danh Hiển Hách', 'Trảm Tướng Đoạt Cờ'],
+          thaoLuoc: ['Tân Đình Hầu Đao Minh']),
+      SimUnitSpec(
+          name: 'Hoàng Trung',
+          pos: 'back',
+          statFocus: 'vo',
+          tactics: ['Dáng Vẻ Dũng Mãnh', 'Dũng Quán Tam Quân']),
+    ],
+  ),
+];
+
+const List<SimTeamSpec> kDefaultNpcBenchmarks = [
+  SimTeamSpec(
+    name: 'NPC #1: Đạo 2 Healer + Chống Cự (33k)',
+    formation: 'Vuông Tròn',
+    troopsPerUnit: 11000,
+    units: [
+      SimUnitSpec(
+          name: 'Thái Văn Cơ',
+          pos: 'front',
+          statFocus: 'tri',
+          tactics: ['Đúc Giáp Hạ Khiên', 'Uống Rượu Ca Hát']),
+      SimUnitSpec(
+          name: 'Hoa Đà',
+          pos: 'front',
+          statFocus: 'tri',
+          tactics: ['Bày Mưu Tính Kế', 'Né Tránh Nhuệ Khí']),
+      SimUnitSpec(
+          name: 'Hoàng Trung',
+          pos: 'back',
+          statFocus: 'vo',
+          tactics: ['Dáng Vẻ Dũng Mãnh', 'Tập Kích Đêm']),
+    ],
+  ),
+  SimTeamSpec(
+    name: 'NPC #2: Đạo Full Mưu Lược + Cạn Lương (36k)',
+    formation: 'Cánh Cung',
+    troopsPerUnit: 12000,
+    units: [
+      SimUnitSpec(
+          name: 'Tôn Kiên',
+          pos: 'front',
+          statFocus: 'thong',
+          tactics: ['Đúc Giáp Hạ Khiên', 'Dựng Cờ Khởi Nghĩa']),
+      SimUnitSpec(
+          name: 'Lã Mông',
+          pos: 'back',
+          statFocus: 'tri',
+          tactics: ['Phá Đê Diệt Địch', 'Bày Mưu Tính Kế']),
+      SimUnitSpec(
+          name: 'Từ Thứ',
+          pos: 'back',
+          statFocus: 'tri',
+          tactics: ['Nói Cười Diệt Địch', 'Bó Tay Bất Lực']),
+    ],
+  ),
+  SimTeamSpec(
+    name: 'NPC #3: Đạo Binh Đao Đất 12 (45k)',
+    formation: 'Cánh Nhạn',
+    troopsPerUnit: 15000,
+    units: [
+      SimUnitSpec(
+          name: 'Từ Thịnh',
+          pos: 'front',
+          statFocus: 'thong',
+          tactics: ['Đúc Giáp Hạ Khiên', 'Né Tránh Nhuệ Khí']),
+      SimUnitSpec(
+          name: 'Tôn Sách',
+          pos: 'front',
+          statFocus: 'vo',
+          tactics: ['Trảm Tướng Đoạt Cờ', 'Uy Danh Hiển Hách']),
+      SimUnitSpec(
+          name: 'Thái Sử Từ',
+          pos: 'back',
+          statFocus: 'vo',
+          tactics: ['Binh Quý Thần Tốc', 'Tập Kích Đêm']),
+    ],
+  ),
+];
+
+class _UnitState {
+  final String name;
+  final int teamId;
+  final String pos;
+  final String faction;
+  final String troopType;
+  final String gender;
+  double vo;
+  double tri;
+  double thong;
+  double cd;
+  final String sig;
+  final List<String> tactics;
+  final List<String> thaoLuoc;
+  final List<String> specials;
+  final double maxTroops;
+  double troops;
+
+  double dmgRed = 0;
+  double binhDaoRed = 0;
+  double muuLuocRed = 0;
+  double pursuitRed = 0;
+  double dmgInc = 0;
+  double activeProbBonus = 0;
+  double activeDmgBonus = 0;
+  double pursuitDmgBonus = 0;
+  double normalDmgBonus = 0;
+  double penetration = 0;
+  double comboRate = 0;
+  double counterRate = 0;
+  double counterDmgBonus = 0;
+  double evadeRate = 0;
+  double critRate = 0;
+  double magicCritRate = 0;
+  double critDmgMult = 1.50;
+  double lifestealPhys = 0;
+  double lifestealMagic = 0;
+  double healMult = 1.0;
+
+  int chongCu = 0;
+  int tinhTao = 0;
+  int kinhSo = 0;
+  int tuocVuKhi = 0;
+  int hetKe = 0;
+  int honLoan = 0;
+  int canLuong = 0;
+  int soHai = 0;
+  int luLut = 0;
+  int baoTo = 0;
+  int hoaCong = 0;
+  int suyYeu = 0;
+  _UnitState? khieuKhichBy;
+  int khieuKhichTurns = 0;
+  double extraDmgTaken = 0;
+  int extraDmgTakenTurns = 0;
+  int neTranhTurns = 0;
+  int khinhTrangTurns = 0;
+  int vienDaoTurns = 0;
+  int cuuChuTurns = 0;
+  bool cuuChuUsed = false;
+  int bayNhanhTurns = 0;
+  int xuyenMayTurns = 0;
+  int vanTuongTurns = 0;
+  bool khoacGiap = false;
+  bool chapDue = false;
+  int kieuDiemStacks = 0;
+
+  int tichLuc = 0;
+  int dqStacks = 0;
+  int dqAttacks = 0;
+  int qsStacks = 0;
+  int dvStacks = 0;
+  int htStacks = 0;
+  int cuuChienStacks = 0;
+  int tapKhiStacks = 0;
+  int healCountAlly = 0;
+  String? prepSkill;
+  int counterUsedThisTurn = 0;
+  int noicuoiUsedThisTurn = 0;
+  bool duoiGiacUsed = false;
+
+  int deathTurn = 0;
+  double totalDmg = 0;
+  double totalHeal = 0;
+  int activeProcs = 0;
+
+  _UnitState({
+    required this.name,
+    required this.teamId,
+    required this.pos,
+    required this.faction,
+    required this.troopType,
+    required this.gender,
+    required this.vo,
+    required this.tri,
+    required this.thong,
+    required this.cd,
+    required this.sig,
+    required this.tactics,
+    required this.thaoLuoc,
+    required this.specials,
+    required this.maxTroops,
+    required this.troops,
+  });
+
+  bool get alive => troops > 0.5;
+
+  List<String> get allSkills => [sig, ...tactics];
+
+  bool hasDebuff() =>
+      kinhSo > 0 ||
+      tuocVuKhi > 0 ||
+      hetKe > 0 ||
+      honLoan > 0 ||
+      canLuong > 0 ||
+      soHai > 0 ||
+      luLut > 0 ||
+      baoTo > 0 ||
+      hoaCong > 0 ||
+      suyYeu > 0 ||
+      extraDmgTakenTurns > 0;
+
+  bool hasControl() =>
+      kinhSo > 0 ||
+      tuocVuKhi > 0 ||
+      hetKe > 0 ||
+      honLoan > 0 ||
+      canLuong > 0 ||
+      suyYeu > 0 ||
+      khieuKhichTurns > 0;
+
+  bool isControlled(String flag) {
+    if (tinhTao > 0) return false;
+    switch (flag) {
+      case 'kinh_so':
+        return kinhSo > 0;
+      case 'tuoc_vu_khi':
+        return tuocVuKhi > 0;
+      case 'het_ke':
+        return hetKe > 0;
+      case 'hon_loan':
+        return honLoan > 0;
+      case 'can_luong':
+        return canLuong > 0;
+      case 'suy_yeu':
+        return suyYeu > 0;
+      default:
+        return false;
+    }
+  }
+
+  int cleanse(int count) {
+    var cleared = 0;
+    if (cleared < count && kinhSo > 0) {
+      kinhSo = 0;
+      cleared++;
+    }
+    if (cleared < count && hetKe > 0) {
+      hetKe = 0;
+      cleared++;
+    }
+    if (cleared < count && tuocVuKhi > 0) {
+      tuocVuKhi = 0;
+      cleared++;
+    }
+    if (cleared < count && honLoan > 0) {
+      honLoan = 0;
+      cleared++;
+    }
+    if (cleared < count && canLuong > 0) {
+      canLuong = 0;
+      cleared++;
+    }
+    if (cleared < count && suyYeu > 0) {
+      suyYeu = 0;
+      cleared++;
+    }
+    if (cleared < count && soHai > 0) {
+      soHai = 0;
+      cleared++;
+    }
+    if (cleared < count && hoaCong > 0) {
+      hoaCong = 0;
+      cleared++;
+    }
+    if (cleared < count && luLut > 0) {
+      luLut = 0;
+      cleared++;
+    }
+    if (cleared < count && baoTo > 0) {
+      baoTo = 0;
+      cleared++;
+    }
+    if (cleared < count && extraDmgTakenTurns > 0) {
+      extraDmgTakenTurns = 0;
+      extraDmgTaken = 0;
+      cleared++;
+    }
+    return cleared;
+  }
+}
+
+List<_UnitState> _buildTeam(
+  SimTeamSpec spec,
+  int teamId,
+  String mode,
+  List<double>? initialTroops,
+) {
+  final form = kFormations[spec.formation] ?? kFormations['Cánh Cung']!;
+  final troopsEach = spec.troopsPerUnit;
+  final units = <_UnitState>[];
+  final factions = <String>[];
+  final troopTypes = <String>{};
+
+  for (var i = 0; i < spec.units.length; i++) {
+    final us = spec.units[i];
+    final base = kSimGenerals[us.name] ??
+        const GeneralBaseStats('Quần', 'Thương', 'M', 180, 150, 175, 160, '');
+    factions.add(base.faction);
+    troopTypes.add(base.troopType);
+
+    final lvlScale = math.max(0.55, 1.0 - (50 - us.level) * 0.012);
+    var vo = base.vo * lvlScale;
+    var tri = base.tri * lvlScale;
+    var thong = base.thong * lvlScale;
+    var cd = base.cd * lvlScale;
+
+    final freePts = 50.0 + 10.0 * us.stars;
+    switch (us.statFocus) {
+      case 'vo':
+        vo += freePts;
+      case 'tri':
+        tri += freePts;
+      case 'thong':
+        thong += freePts;
+      case 'cd':
+        cd += freePts * 0.75;
+        vo += freePts * 0.25;
+      case 'vo_thong':
+        vo += freePts * 0.50;
+        thong += freePts * 0.50;
+      case 'vo_cd':
+        vo += freePts * 0.65;
+        cd += freePts * 0.35;
+      default:
+        vo += freePts;
+    }
+
+    if (us.hasCustomGear) {
+      vo += us.bonusVo;
+      tri += us.bonusTri;
+      thong += us.bonusThong;
+      cd += us.bonusCd;
+    } else {
+      if (us.statFocus == 'vo' || us.statFocus == 'vo_cd') {
+        vo += 14;
+        cd += 12;
+        thong += 8;
+      } else if (us.statFocus == 'tri') {
+        tri += 14;
+        thong += 10;
+        cd += 10;
+      } else if (us.statFocus == 'thong') {
+        thong += 14;
+        tri += 10;
+        vo += 8;
+      } else {
+        vo += 10;
+        thong += 10;
+        cd += 10;
+      }
+    }
+
+    final curTroops = (initialTroops != null && i < initialTroops.length)
+        ? initialTroops[i]
+        : troopsEach;
+    final tl = List<String>.from(us.thaoLuoc);
+    if (tl.isEmpty) {
+      if (us.name == 'Trương Phi') tl.add('Tân Đình Hầu Đao Minh');
+      if (us.name == 'Lã Bố') tl.add('Khiêu Chiến');
+      if (us.name == 'Lưu Bị') tl.add('Nhân Nghĩa Luận');
+      if (us.name == 'Từ Thịnh') tl.add('Nghi Thành');
+      if (us.name == 'Quan Vũ') tl.add('Ngạo Thượng');
+    }
+
+    units.add(
+      _UnitState(
+        name: us.name,
+        teamId: teamId,
+        pos: us.pos,
+        faction: base.faction,
+        troopType: base.troopType,
+        gender: base.gender,
+        vo: vo,
+        tri: tri,
+        thong: thong,
+        cd: cd,
+        sig: base.signature,
+        tactics: List<String>.from(us.tactics),
+        thaoLuoc: tl,
+        specials: List<String>.from(us.specials),
+        maxTroops: troopsEach,
+        troops: curTroops,
+      ),
+    );
+  }
+
+  // 3/3 cùng phe: +10% toàn bộ thuộc tính lõi
+  if (factions.length == 3 && factions.toSet().length == 1) {
+    for (final u in units) {
+      u.vo *= 1.10;
+      u.tri *= 1.10;
+      u.thong *= 1.10;
+      u.cd *= 1.10;
+    }
+  }
+
+  final distinctTypes = troopTypes.length == 3;
+
+  for (final u in units) {
+    if (u.pos == 'front') {
+      u.dmgRed += form.frontDmgRed;
+      u.thong += form.frontThong;
+      u.dmgInc += form.frontDmgInc;
+      u.evadeRate += form.frontEvade;
+    } else {
+      u.dmgInc += form.backDmgInc;
+      u.comboRate += form.backCombo;
+      u.dmgRed += form.backDmgRed;
+      u.critRate += form.backCrit;
+      u.magicCritRate += form.backCrit;
+    }
+    if (distinctTypes) {
+      u.dmgRed += 0.05;
+    }
+
+    final allS = u.allSkills;
+    if (allS.contains('Cấm Quân Thận Trọng')) u.thong += 30;
+    if (allS.contains('Cái Ác Thuở Xưa')) u.counterRate += 0.60;
+    if (allS.contains('Dũng Quán Tam Quân')) u.lifestealPhys += 0.30;
+    if (allS.contains('Dáng Vẻ Dũng Mãnh')) {
+      u.comboRate += 0.60;
+      u.dmgInc += 0.10;
+    }
+    if (allS.contains('Hiền Tài Phò Tá')) u.magicCritRate += 0.24;
+    if (allS.contains('Chiến Dưỡng Chiến')) u.vo += 20;
+    if (allS.contains('Thần Linh Giúp Sức')) {
+      u.activeProbBonus += 0.08;
+      u.activeDmgBonus += 0.15;
+    }
+    if (allS.contains('Lâm Nguy Dũng Mãnh')) {
+      u.counterRate += 0.40;
+      u.binhDaoRed += 0.10;
+    }
+    if (allS.contains('Dáng Vẻ Kiều Diễm')) u.kieuDiemStacks = 8;
+    if (allS.contains('Không Thể Ngăn Chặn')) {
+      u.dmgInc += 0.16;
+      u.critRate += 0.12;
+    }
+
+    // Thao lược cá nhân
+    final tl = u.thaoLuoc.toSet();
+    if (tl.contains('Tân Đình Hầu Đao Minh')) u.activeProbBonus += 0.45;
+    if (tl.contains('Khiêu Chiến')) u.binhDaoRed += 0.07;
+    if (tl.contains('Nhân Nghĩa Luận')) u.healMult += 0.12;
+    if (tl.contains('Chiết Võ')) {
+      u.vo += 10;
+      u.counterDmgBonus += 0.20;
+    }
+    if (tl.contains('Khuyến Học')) u.muuLuocRed += 0.06;
+    if (tl.contains('Quỷ Mưu')) u.activeDmgBonus += 0.08;
+    if (tl.contains('Cơ Động')) u.activeProbBonus += 0.03;
+    if (tl.contains('Động Viên')) u.healMult += 0.06;
+    if (tl.contains('Luyện Sĩ')) u.thong += 15;
+    if (tl.contains('Giữ Đất') && u.pos == 'front') u.dmgRed += 0.05;
+    if (tl.contains('Trị Quốc Luận')) u.dmgRed += 0.07;
+    if (tl.contains('Võ Nữ Truyện')) {
+      u.dmgInc += 0.05;
+      u.comboRate += 0.12;
+    }
+
+    // Đặc kỹ trang bị & ngựa
+    final sp = u.specials.toSet();
+    if (sp.contains('Thủ Tâm')) u.critDmgMult += 0.05;
+    if (sp.contains('Linh Tâm')) u.critDmgMult += 0.05;
+    if (sp.contains('Tĩnh Lặng')) u.pursuitRed += 0.05;
+    if (sp.contains('Linh Xảo')) u.evadeRate += 0.02;
+    if (sp.contains('Chiếu Ảnh')) u.dmgInc += 0.02;
+    if (sp.contains('Toái Nham')) u.penetration += 0.02;
+    if (sp.contains('Phá Lỗ') && mode == 'NPC') u.dmgInc += 0.07;
+    if (sp.contains('Bay Nhanh')) {
+      u.cd += 10;
+      u.bayNhanhTurns = 2;
+    }
+  }
+
+  for (final u in units) {
+    if (u.thaoLuoc.contains('Đại Phá')) {
+      final backs = units.where((a) => a.pos == 'back').toList();
+      if (backs.isNotEmpty) backs.first.dmgInc += 0.055;
+    }
+    if (u.thaoLuoc.contains('Tiên Dũng') && units.isNotEmpty) {
+      final bestVo = units.reduce((a, b) => a.vo >= b.vo ? a : b);
+      bestVo.dmgInc += 0.05;
+    }
+  }
+
+  return units;
+}
+
+class _BattleOutcome {
+  final String result; // 'win' | 'draw' | 'loss'
+  final double remA;
+  final double remB;
+  final List<double> troopsAList;
+  final double killedB;
+  final bool frontEarlyDeath;
+  final int fedJiacat;
+  final int fedZhouyu;
+
+  const _BattleOutcome({
+    required this.result,
+    required this.remA,
+    required this.remB,
+    required this.troopsAList,
+    required this.killedB,
+    required this.frontEarlyDeath,
+    required this.fedJiacat,
+    required this.fedZhouyu,
+  });
+}
+
+class _BattleRunner {
+  final math.Random rng;
+  final String mode;
+  late final List<_UnitState> teamA;
+  late final List<_UnitState> teamB;
+  late final List<List<_UnitState>> teams;
+  int turn = 0;
+  double globalDmgRed = 0;
+  final List<int> jiacatProcs = [0, 0];
+  final List<int> zhouyuProcs = [0, 0];
+  final List<int> machaoProcs = [0, 0];
+
+  _BattleRunner(
+    SimTeamSpec specA,
+    SimTeamSpec specB,
+    this.rng, {
+    this.mode = 'PVP',
+    List<double>? initialTroopsA,
+  }) {
+    teamA = _buildTeam(specA, 0, mode, initialTroopsA);
+    teamB = _buildTeam(specB, 1, mode, null);
+    teams = [teamA, teamB];
+  }
+
+  List<_UnitState> alliesOf(_UnitState u) =>
+      teams[u.teamId].where((x) => x.alive).toList();
+
+  List<_UnitState> enemiesOf(_UnitState u) =>
+      teams[1 - u.teamId].where((x) => x.alive).toList();
+
+  T _choice<T>(List<T> items) => items[rng.nextInt(items.length)];
+
+  List<T> _sample<T>(List<T> items, int k) {
+    if (items.length <= k) return List<T>.from(items);
+    final copy = List<T>.from(items);
+    for (var i = 0; i < k; i++) {
+      final j = i + rng.nextInt(copy.length - i);
+      final tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy.sublist(0, k);
+  }
+
+  _UnitState? _pickTarget(
+    _UnitState attacker, {
+    double preferBack = 0.0,
+    bool lowestHp = false,
+    bool lowestThong = false,
+  }) {
+    if (attacker.isControlled('hon_loan') && rng.nextDouble() < 0.50) {
+      final pool = [...teamA, ...teamB]
+          .where((x) => x.alive && !identical(x, attacker))
+          .toList();
+      return pool.isEmpty ? null : _choice(pool);
+    }
+    final enemies = enemiesOf(attacker);
+    if (enemies.isEmpty) return null;
+    if (lowestHp) {
+      return enemies.reduce((a, b) => a.troops <= b.troops ? a : b);
+    }
+    if (lowestThong) {
+      return enemies.reduce((a, b) => a.thong <= b.thong ? a : b);
+    }
+    if (preferBack > 0 && rng.nextDouble() < preferBack) {
+      final backs = enemies.where((e) => e.pos == 'back').toList();
+      if (backs.isNotEmpty) return _choice(backs);
+    }
+    final frontsCount = enemies.where((e) => e.pos == 'front').length;
+    var totalW = 0.0;
+    final weights = <double>[];
+    for (final e in enemies) {
+      final baseW = e.pos == 'front' ? (frontsCount == 1 ? 0.60 : 0.40) : 0.20;
+      final w = math.max(0.05, baseW * (0.4 + 0.6 * (e.troops / e.maxTroops)));
+      weights.add(w);
+      totalW += w;
+    }
+    var r = rng.nextDouble() * totalW;
+    for (var i = 0; i < enemies.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return enemies[i];
+    }
+    return enemies.last;
+  }
+
+  void _applyDebuff(
+      _UnitState source, _UnitState target, String attr, int turns) {
+    if (!target.alive) return;
+    if (attr == 'tuoc_vu_khi' &&
+        turn == 1 &&
+        target.specials.contains('Bạo Dạn')) {
+      return;
+    }
+    switch (attr) {
+      case 'kinh_so':
+        target.kinhSo = math.max(target.kinhSo, turns);
+      case 'tuoc_vu_khi':
+        target.tuocVuKhi = math.max(target.tuocVuKhi, turns);
+      case 'het_ke':
+        target.hetKe = math.max(target.hetKe, turns);
+      case 'hon_loan':
+        target.honLoan = math.max(target.honLoan, turns);
+      case 'can_luong':
+        target.canLuong = math.max(target.canLuong, turns);
+      case 'so_hai':
+        target.soHai = math.max(target.soHai, turns);
+      case 'lu_lut':
+        target.luLut = math.max(target.luLut, turns);
+      case 'bao_to':
+        target.baoTo = math.max(target.baoTo, turns);
+      case 'hoa_cong':
+        target.hoaCong = math.max(target.hoaCong, turns);
+      case 'suy_yeu':
+        target.suyYeu = math.max(target.suyYeu, turns);
+    }
+
+    for (final ally in alliesOf(source)) {
+      if (ally.sig == 'Ứng Biến Thắng Địch' && rng.nextDouble() < 0.75) {
+        zhouyuProcs[ally.teamId]++;
+        _dealDamage(ally, target, 1.15, 'magic');
+        if (rng.nextDouble() < 0.35) {
+          _heal(ally, ally, 0.75, statVal: ally.tri);
+        }
+      }
+      if (ally.tactics.contains('Nói Cười Diệt Địch') &&
+          ally.noicuoiUsedThisTurn < 2 &&
+          rng.nextDouble() < 0.60) {
+        ally.noicuoiUsedThisTurn++;
+        final t2 = _pickTarget(ally);
+        if (t2 != null) _dealDamage(ally, t2, 1.10, 'magic');
+      }
+    }
+  }
+
+  double _heal(_UnitState source, _UnitState target, double coeff,
+      {double? statVal}) {
+    if (!target.alive || target.isControlled('can_luong')) return 0.0;
+    final s = statVal ?? source.tri;
+    final troopScale =
+        0.35 + 0.65 * math.sqrt(math.max(0.0, source.troops) / 10000.0);
+    final diBonus =
+        (source.thaoLuoc.contains('Diên Khí') && target.pos == 'front')
+            ? 1.08
+            : 1.0;
+    final amount = 420.0 *
+        coeff *
+        (s / 200.0) *
+        troopScale *
+        source.healMult *
+        target.healMult *
+        diBonus;
+    final actual =
+        math.min(target.maxTroops - target.troops, math.max(0.0, amount));
+    target.troops += actual;
+    source.totalHeal += actual;
+
+    if (source.thaoLuoc.contains('Nhân Nghĩa Luận') && actual > 0) {
+      source.healCountAlly++;
+      if (source.healCountAlly % 4 == 0) {
+        final allies = alliesOf(source);
+        if (allies.isNotEmpty) {
+          final picked = _choice(allies);
+          picked.tinhTao = math.max(1, picked.tinhTao);
+        }
+      }
+    }
+    if (source.thaoLuoc.contains('Viện Đạo') && actual > 0) {
+      final allies = alliesOf(source);
+      if (allies.isNotEmpty) {
+        final low = allies.reduce((a, b) => a.troops <= b.troops ? a : b);
+        if (identical(target, low)) {
+          target.vienDaoTurns = math.max(target.vienDaoTurns, 1);
+        }
+      }
+    }
+    return actual;
+  }
+
+  double _dealDamage(
+    _UnitState attacker,
+    _UnitState target,
+    double coeff,
+    String dmgType, {
+    bool isActive = false,
+    bool isPursuit = false,
+    bool isNormal = false,
+  }) {
+    if (!attacker.alive || !target.alive) return 0.0;
+
+    if (target.teamId != attacker.teamId) {
+      for (final ally in alliesOf(target)) {
+        if (ally.sig == 'Bách Lý Nghi Thành' && turn <= 4) {
+          final prob = math.min(0.42, 0.25 + (ally.thong - 180) * 0.0012);
+          if (rng.nextDouble() < prob) {
+            target.chongCu = math.min(2, target.chongCu + 1);
+          }
+        }
+      }
+      if (target.tactics.contains('Hết Lòng Tương Trợ') &&
+          rng.nextDouble() < 0.50) {
+        final others =
+            alliesOf(target).where((a) => !identical(a, target)).toList();
+        for (final a in _sample(others, math.min(2, others.length))) {
+          _heal(target, a, 0.50, statVal: (target.tri + target.thong) * 0.55);
+        }
+      }
+    }
+
+    final evade = target.evadeRate +
+        ((target.sig == 'Yêu Vũ' && target.activeProcs > 0) ? 0.25 : 0.0);
+    if (evade > 0 && rng.nextDouble() < math.min(0.60, evade)) {
+      return 0.0;
+    }
+
+    final pen =
+        attacker.penetration + (attacker.xuyenMayTurns > 0 ? 0.05 : 0.0);
+    final troopScale =
+        0.30 + 0.70 * math.sqrt(math.max(0.0, attacker.troops) / 10000.0);
+    final double base;
+    if (dmgType == 'phys') {
+      final effThong = math.max(50.0, target.thong * (1.0 - pen));
+      final ratio = math.max(0.35, (attacker.vo * 1.15) / (effThong * 0.95));
+      base = 690.0 * coeff * ratio * troopScale;
+    } else {
+      final effTri = math.max(48.0, target.tri * (1.0 - pen));
+      final ratio = math.max(0.35, (attacker.tri * 1.18) / (effTri * 0.92));
+      base = 670.0 * coeff * ratio * troopScale;
+    }
+
+    var mult = 1.0 + attacker.dmgInc;
+    if (isActive) mult += attacker.activeDmgBonus;
+    if (isPursuit) mult += attacker.pursuitDmgBonus;
+    if (isNormal) mult += attacker.normalDmgBonus;
+    if (attacker.thaoLuoc.contains('Thời Lợi') && target.hasDebuff()) {
+      mult += 0.08;
+    }
+    if (attacker.thaoLuoc.contains('Ngạo Thượng') &&
+        target.troops > attacker.troops) {
+      mult += 0.10;
+    }
+    if (attacker.isControlled('suy_yeu')) mult *= 0.65;
+    if (turn <= 3 && globalDmgRed > 0) mult *= (1.0 - globalDmgRed);
+
+    if (dmgType == 'phys' && rng.nextDouble() < attacker.critRate) {
+      mult *= attacker.critDmgMult;
+    } else if (dmgType == 'magic' &&
+        rng.nextDouble() < attacker.magicCritRate) {
+      mult *= attacker.critDmgMult;
+    }
+
+    var red = target.dmgRed;
+    if (target.neTranhTurns > 0) red += 0.26;
+    if (target.khinhTrangTurns > 0) red += 0.206;
+    if (target.vienDaoTurns > 0) red += 0.065;
+    if (dmgType == 'phys') {
+      red += target.binhDaoRed + (target.khoacGiap ? 0.20 : 0.0);
+    } else {
+      red += target.muuLuocRed;
+    }
+    if (isPursuit) red += target.pursuitRed;
+    if (attacker.luLut > 0 &&
+        alliesOf(target).any((a) => a.thaoLuoc.contains('Nghi Thành'))) {
+      red += 0.08;
+    }
+    for (final ally in alliesOf(target)) {
+      if (ally.sig == 'Dáng Vẻ Kiều Diễm' && ally.kieuDiemStacks > 0) {
+        red += ally.kieuDiemStacks * 0.02;
+        break;
+      }
+    }
+
+    var takenMult = math.max(0.18, 1.0 - math.min(0.80, red));
+    if (target.soHai > 0) takenMult *= 1.10;
+    if (target.extraDmgTakenTurns > 0) {
+      takenMult *= (1.0 + target.extraDmgTaken);
+    }
+
+    var dmg = base * mult * takenMult;
+    if (target.chongCu > 0) {
+      target.chongCu--;
+      dmg *= 0.20;
+    }
+
+    final preTroops = target.troops;
+    final actual = math.min(target.troops, math.max(0.0, dmg));
+    target.troops -= actual;
+    attacker.totalDmg += actual;
+
+    if (!target.cuuChuUsed &&
+        target.specials.contains('Cứu Chủ') &&
+        preTroops > 0 &&
+        actual > 0.10 * preTroops) {
+      target.cuuChuUsed = true;
+      target.thong += 20;
+      target.cuuChuTurns = 2;
+    }
+
+    if (dmgType == 'phys' &&
+        attacker.thaoLuoc.contains('Cửu Chiến') &&
+        attacker.cuuChienStacks < 5) {
+      attacker.cuuChienStacks++;
+      attacker.dmgInc += 0.018;
+    }
+
+    if (dmgType == 'phys' && attacker.lifestealPhys > 0 && actual > 0) {
+      _heal(attacker, attacker, actual * attacker.lifestealPhys / 420.0,
+          statVal: 200.0);
+    } else if (dmgType == 'magic' &&
+        attacker.lifestealMagic > 0 &&
+        actual > 0) {
+      _heal(attacker, attacker, actual * attacker.lifestealMagic / 420.0,
+          statVal: 200.0);
+    }
+
+    if (target.troops <= 0.5 && target.deathTurn == 0) {
+      target.troops = 0;
+      target.deathTurn = turn;
+    }
+
+    if (target.alive) {
+      if (target.sig == 'Cái Ác Thuở Xưa' && target.dvStacks < 5) {
+        target.dvStacks++;
+        target.counterDmgBonus += 0.20;
+        target.thong += 20;
+      }
+      if (target.sig == 'Dáng Vẻ Kiều Diễm' && target.kieuDiemStacks > 0) {
+        target.kieuDiemStacks--;
+      }
+      if (target.sig == 'Cấm Quân Thận Trọng' && rng.nextDouble() < 0.35) {
+        _applyDebuff(target, attacker, 'tuoc_vu_khi', 2);
+      }
+      if (isNormal &&
+          target.counterRate > 0 &&
+          target.counterUsedThisTurn < 5) {
+        if (!target.isControlled('kinh_so') &&
+            !target.isControlled('tuoc_vu_khi')) {
+          if (rng.nextDouble() < math.min(0.95, target.counterRate)) {
+            target.counterUsedThisTurn++;
+            _dealDamage(target, attacker, 1.0 + target.counterDmgBonus, 'phys');
+          }
+        }
+      }
+    }
+
+    if (dmgType == 'magic' &&
+        attacker.tactics.contains('Hiền Tài Phò Tá') &&
+        attacker.htStacks < 4 &&
+        rng.nextDouble() < 0.50) {
+      attacker.htStacks++;
+      attacker.tri += 10;
+    }
+    if (dmgType == 'magic' &&
+        attacker.tactics.contains('Đuổi Giặc Cùng Đường') &&
+        !attacker.duoiGiacUsed &&
+        rng.nextDouble() < 0.60) {
+      attacker.duoiGiacUsed = true;
+      final t2 = _pickTarget(attacker);
+      if (t2 != null) _dealDamage(attacker, t2, 1.0, 'phys');
+    }
+
+    return actual;
+  }
+
+  void _startBattle() {
+    for (final team in teams) {
+      for (final u in team) {
+        if (!u.alive) continue;
+        final allS = u.allSkills;
+        if (allS.contains('Lệnh Đồn Điền')) {
+          globalDmgRed = math.max(globalDmgRed, 0.35);
+        }
+        if (allS.contains('Đưa Dân Vượt Sông')) {
+          for (final a in team) {
+            a.thong += 18;
+          }
+        }
+        if (allS.contains('Né Tránh Nhuệ Khí')) {
+          u.neTranhTurns = 4;
+          final others =
+              team.where((a) => !identical(a, u) && a.alive).toList();
+          if (others.isNotEmpty) _choice(others).neTranhTurns = 4;
+        }
+        if (allS.contains('Mặc Giáp Cầm Binh')) {
+          final fronts =
+              team.where((a) => a.pos == 'front' && a.alive).toList();
+          final frontT = fronts.isNotEmpty ? fronts.first : u;
+          frontT.khoacGiap = true;
+          final aliveTeam = team.where((a) => a.alive).toList();
+          if (aliveTeam.isNotEmpty) {
+            aliveTeam.reduce((a, b) => a.vo >= b.vo ? a : b).chapDue = true;
+          }
+        }
+        if (allS.contains('Gian Hùng Loạn Thế')) {
+          for (final a in team) {
+            a.dmgRed += 0.18;
+            a.lifestealPhys += 0.12;
+          }
+        }
+        if (allS.contains('Dồn Sức Chờ')) {
+          for (final a in team) {
+            a.dmgRed += 0.12;
+            a.dmgInc += 0.10;
+          }
+        }
+        if (allS.contains('Bế Nguyệt')) {
+          for (final a in team) {
+            a.dmgRed += 0.12;
+          }
+        }
+        if (u.thaoLuoc.contains('Binh Lệnh')) {
+          final aliveTeam = team.where((x) => x.alive).toList();
+          for (final a in _sample(aliveTeam, math.min(2, aliveTeam.length))) {
+            a.chongCu = math.min(2, a.chongCu + 1);
+          }
+        }
+      }
+    }
+  }
+
+  void _startTurn() {
+    for (final team in teams) {
+      for (final u in team) {
+        if (!u.alive) continue;
+        u.counterUsedThisTurn = 0;
+        u.noicuoiUsedThisTurn = 0;
+        u.duoiGiacUsed = false;
+        if (u.sig == 'Dáng Vẻ Kiều Diễm') u.kieuDiemStacks = 8;
+
+        if (turn == 1 && u.thaoLuoc.contains('Nghi Thành')) {
+          final enemies = enemiesOf(u);
+          for (final e in _sample(enemies, math.min(2, enemies.length))) {
+            _applyDebuff(u, e, 'lu_lut', 2);
+          }
+        }
+
+        if (turn == 2) {
+          if (u.specials.contains('Tiên Ngự')) {
+            u.chongCu = math.min(2, u.chongCu + 1);
+          }
+          if (u.specials.contains('Cứu Viện')) {
+            final allies = alliesOf(u);
+            if (allies.isNotEmpty) _heal(u, _choice(allies), 0.60);
+          }
+          if (u.specials.contains('Xuyên Mây')) u.xuyenMayTurns = 2;
+          if (u.specials.contains('Gió Rít')) {
+            final enemies = enemiesOf(u);
+            if (enemies.isNotEmpty) {
+              _applyDebuff(u, _choice(enemies), 'bao_to', 2);
+            }
+          }
+          if (u.specials.contains('Vạn Tượng')) {
+            final allies = alliesOf(u);
+            if (allies.isNotEmpty) {
+              final a = _choice(allies);
+              a.vo *= 1.02;
+              a.tri *= 1.02;
+              a.thong *= 1.02;
+              a.cd *= 1.02;
+              a.vanTuongTurns = 2;
+            }
+          }
+        }
+
+        if (turn >= 4 && u.thaoLuoc.contains('Ngũ Cầm Hí')) {
+          for (final a in alliesOf(u)) {
+            if (rng.nextDouble() < 0.25) a.chongCu = math.min(2, a.chongCu + 1);
+          }
+        }
+        if (turn == 4 && u.thaoLuoc.contains('Khuyến Học')) u.tri += 30;
+        if (turn == 4 && u.specials.contains('Quỷ Thuật')) {
+          final enemies = enemiesOf(u);
+          if (enemies.isNotEmpty) {
+            _applyDebuff(
+              u,
+              _choice(enemies),
+              rng.nextBool() ? 'tuoc_vu_khi' : 'het_ke',
+              1,
+            );
+          }
+        }
+
+        final allS = u.allSkills;
+        if (allS.contains('Đúc Giáp Hạ Khiên') && turn <= 3) {
+          for (final a in alliesOf(u)) {
+            if (rng.nextDouble() < 0.65) a.chongCu = math.min(2, a.chongCu + 1);
+          }
+        }
+        if (allS.contains('Bách Lý Nghi Thành') && turn == 4) {
+          u.thong += 40;
+          for (final e in enemiesOf(u)) {
+            _applyDebuff(u, e, 'lu_lut', 2);
+          }
+        }
+        if (allS.contains('Quốc Sắc')) {
+          final enemies = enemiesOf(u);
+          final hasTtvp = u.thaoLuoc.contains('Tương Tư Văn Phú');
+          final targets =
+              hasTtvp ? enemies : _sample(enemies, math.min(2, enemies.length));
+          for (final e in targets) {
+            e.extraDmgTaken = math.max(e.extraDmgTaken, 0.20);
+            e.extraDmgTakenTurns = math.max(e.extraDmgTakenTurns, 1);
+          }
+          final allies = alliesOf(u);
+          for (final a in _sample(allies, math.min(2, allies.length))) {
+            _heal(u, a, hasTtvp ? 0.90 : 1.80);
+          }
+        }
+        if (allS.contains('Lệnh Đồn Điền')) {
+          for (final a in alliesOf(u)) {
+            a.healMult += 0.10;
+            _heal(u, a, 1.00);
+          }
+        }
+        if (allS.contains('Cuồng Phong Nổi Lên')) {
+          if (turn == 2 || turn == 4) {
+            for (final e in enemiesOf(u)) {
+              _applyDebuff(u, e, 'bao_to', 2);
+            }
+          }
+          if (rng.nextDouble() < 0.60) {
+            final c = (turn % 2 == 1) ? 1.00 : 2.80;
+            for (final e in enemiesOf(u)) {
+              _dealDamage(u, e, c, 'magic');
+            }
+          }
+        }
+        if (allS.contains('Dùng Mưu Chiến Thắng')) {
+          final t = _pickTarget(u);
+          if (t != null) _dealDamage(u, t, 1.20 * (1.0 + 0.10 * turn), 'magic');
+        }
+        if (allS.contains('Bách Phát Bách Trúng') && rng.nextDouble() < 0.90) {
+          u.tichLuc = math.min(10, u.tichLuc + 1);
+        }
+        if (allS.contains('Mộc Ngưu Lưu Mã')) {
+          for (final a in alliesOf(u)) {
+            _heal(u, a, 0.75);
+            a.dmgInc += 0.03;
+          }
+        }
+        if (allS.contains('Quần Hùng Hội Tụ')) {
+          for (final e in enemiesOf(u)) {
+            _dealDamage(u, e, 1.45, 'phys');
+          }
+          for (final a in alliesOf(u)) {
+            if (!identical(a, u)) {
+              a.comboRate = math.min(0.95, a.comboRate + 0.12);
+            }
+          }
+        }
+        if (u.thaoLuoc.contains('Khiêu Chiến') && turn >= 2) {
+          final enemies = enemiesOf(u);
+          if (enemies.isNotEmpty) {
+            final duelT = enemies.reduce((a, b) => a.vo >= b.vo ? a : b);
+            _performNormalAttack(u,
+                target: duelT, allowCombo: false, ignoreDisarm: true);
+          }
+        }
+      }
+    }
+  }
+
+  void _triggerEnemyActiveReactions(_UnitState caster) {
+    for (final e in enemiesOf(caster)) {
+      if (e.sig == 'Thuyền Cỏ Mượn Tên' && rng.nextDouble() < 0.65) {
+        jiacatProcs[e.teamId]++;
+        _dealDamage(e, caster, 0.95, 'magic');
+        if (rng.nextDouble() < 0.45) _heal(e, e, 0.60);
+      }
+    }
+    if (caster.thaoLuoc.contains('Vô Cụ') && rng.nextDouble() < 0.40) {
+      final enemies = enemiesOf(caster);
+      if (enemies.isNotEmpty) {
+        _applyDebuff(caster, _choice(enemies), 'so_hai', 2);
+      }
+    }
+  }
+
+  void _castActiveSkill(_UnitState u, String skill) {
+    u.activeProcs++;
+    _triggerEnemyActiveReactions(u);
+    final enemies = enemiesOf(u);
+    final allies = alliesOf(u);
+    if (!u.alive || enemies.isEmpty || allies.isEmpty) return;
+
+    switch (skill) {
+      case 'Xưng Bá Giang Đông':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.50, 'phys', isActive: true);
+        }
+        _heal(u, u, 0.65, statVal: u.vo);
+        _heal(u, _choice(allies), 0.65, statVal: u.vo);
+      case 'Vũ Liệt Phá Lỗ':
+        final t = _pickTarget(u);
+        if (t != null) {
+          t.thong = math.max(40.0, t.thong - 40.0);
+          _dealDamage(u, t, 2.50, 'phys', isActive: true);
+          _applyDebuff(u, t, 'kinh_so', 1);
+        }
+      case 'Áo Trắng Qua Sông':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          final bonus = e.canLuong > 0 ? 0.80 : 0.0;
+          _dealDamage(u, e, 1.80 + bonus, 'magic', isActive: true);
+          _applyDebuff(u, e, 'can_luong', 2);
+        }
+      case 'Chia Tương Kinh':
+        final pool = [...allies, ...enemies];
+        for (final target in _sample(pool, math.min(4, pool.length))) {
+          _applyDebuff(u, target, 'tuoc_vu_khi', 1);
+          if (target.teamId != u.teamId) {
+            target.extraDmgTaken = math.max(target.extraDmgTaken, 0.20);
+            target.extraDmgTakenTurns = math.max(target.extraDmgTakenTurns, 1);
+          }
+        }
+      case 'Thẳng Đường Tiến Đánh':
+        final t = _pickTarget(u);
+        if (t != null) {
+          final low = enemies.reduce((a, b) => a.troops <= b.troops ? a : b);
+          final mult = (t.hetKe > 0 || identical(t, low)) ? 1.30 : 1.0;
+          _dealDamage(u, t, 3.50 * mult, 'phys', isActive: true);
+          _applyDebuff(u, t, 'het_ke', 1);
+        }
+      case 'Thơ Bi Phẫn':
+        final hm = u.thaoLuoc.contains('Hồ Già Thập Bát Phách') ? 0.80 : 1.0;
+        for (final a in allies) {
+          _heal(u, a, (a.pos == 'front' ? 1.70 : 1.20) * hm);
+          a.chongCu = math.min(2, a.chongCu + 1);
+        }
+      case 'Dũng Mãnh Vô Địch':
+        for (final e in List<_UnitState>.from(enemies)) {
+          if (!u.alive) break;
+          final extra = u.vo > e.vo ? 1.00 : 0.0;
+          _performNormalAttack(
+            u,
+            target: e,
+            allowCombo: false,
+            ignoreDisarm: true,
+            extraCoeff: extra,
+          );
+        }
+      case 'Yêu Vũ':
+        u.lifestealPhys = math.max(u.lifestealPhys, 0.25);
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.20, 'phys', isActive: true);
+        }
+      case 'Địch Lại Vạn Người':
+        final hasTdh = u.thaoLuoc.contains('Tân Đình Hầu Đao Minh');
+        for (final e in List<_UnitState>.from(enemies)) {
+          final hadSoHai = e.soHai > 0;
+          _dealDamage(u, e, hasTdh ? 1.25 : 1.40, 'phys', isActive: true);
+          _applyDebuff(u, e, 'so_hai', 2);
+          if (hadSoHai && rng.nextDouble() < (hasTdh ? 0.12 : 0.30)) {
+            _applyDebuff(u, e, 'kinh_so', 1);
+          }
+        }
+      case 'Chấn Uy':
+        final soHaiCnt = enemies.where((e) => e.soHai > 0).length;
+        u.activeProbBonus =
+            math.min(0.30, u.activeProbBonus + 0.08 + 0.03 * soHaiCnt);
+        final ngaoMult = u.thaoLuoc.contains('Ngạo Thượng') ? 1.30 : 1.0;
+        for (final e in List<_UnitState>.from(enemies)) {
+          final bonus = e.hasControl() ? 0.85 * ngaoMult : 0.0;
+          _dealDamage(u, e, 1.80 + bonus, 'phys', isActive: true);
+        }
+      case 'Khiêm Nhường Học Hỏi':
+        final t = _pickTarget(u);
+        if (t != null) {
+          _dealDamage(u, t, 2.20, 'magic', isActive: true);
+          _dealDamage(u, t, 2.20, 'phys', isActive: true);
+          _applyDebuff(u, t, t.vo > t.tri ? 'tuoc_vu_khi' : 'het_ke', 1);
+        }
+      case 'Rượu Độc Đoạt Mệnh':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 1.90, 'magic', isActive: true);
+          _applyDebuff(u, e, 'suy_yeu', 2);
+        }
+      case 'Nước Dìm Bảy Quân':
+        for (final e in List<_UnitState>.from(enemies)) {
+          _dealDamage(u, e, 2.60, 'phys', isActive: true);
+          _applyDebuff(u, e, 'lu_lut', 2);
+          if (rng.nextDouble() < 0.65) _applyDebuff(u, e, 'het_ke', 1);
+          if (rng.nextDouble() < 0.65) _applyDebuff(u, e, 'tuoc_vu_khi', 1);
+        }
+      case 'Trảm Tướng Đoạt Cờ':
+        final t = _pickTarget(u, lowestThong: true);
+        if (t != null) {
+          final bonus = t.canLuong > 0 ? 0.80 : 0.0;
+          _dealDamage(u, t, 2.20 + bonus, 'phys', isActive: true);
+          _applyDebuff(u, t, 'can_luong', 2);
+        }
+      case 'Chí Lớn Vượt Khó':
+        for (final a in _sample(allies, math.min(2, allies.length))) {
+          a.comboRate = math.min(0.95, a.comboRate + 0.30);
+          a.lifestealPhys = math.max(a.lifestealPhys, 0.20);
+        }
+      case 'Uy Danh Hiển Hách':
+        u.lifestealPhys = math.max(u.lifestealPhys, 0.30);
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.20, 'phys', isActive: true);
+        }
+      case 'Phá Quân Đánh Địch':
+        for (final e in List<_UnitState>.from(enemies)) {
+          _dealDamage(u, e, 3.00, 'phys', isActive: true);
+        }
+      case 'Thanh Nang Cấp Cứu':
+        final low = allies.reduce((a, b) => a.troops <= b.troops ? a : b);
+        low.cleanse(3);
+        _heal(u, low, 2.60);
+      case 'Dùng Mưu Ly Gián':
+        final t = _pickTarget(u);
+        if (t != null) {
+          final hadHl = t.honLoan > 0;
+          _applyDebuff(u, t, 'hon_loan', 1);
+          _dealDamage(u, t, hadHl ? 4.50 : 3.00, 'magic', isActive: true);
+        }
+      case 'Phá Trận Giải Vây':
+        final t = _pickTarget(u);
+        if (t != null) {
+          t.extraDmgTaken = math.max(t.extraDmgTaken, 0.30);
+          t.extraDmgTakenTurns = math.max(t.extraDmgTakenTurns, 2);
+          _dealDamage(u, t, 4.40, 'phys', isActive: true);
+        }
+      case 'Mượn Gió Bẻ Măng':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.20, 'magic', isActive: true);
+          _dealDamage(u, e, 2.20, 'phys', isActive: true);
+          if (e.hoaCong > 0) _applyDebuff(u, e, 'hon_loan', 2);
+        }
+      case 'Phá Đê Diệt Địch':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          final bonus = e.luLut > 0 ? 0.60 : 0.0;
+          _dealDamage(u, e, 1.00 + bonus, 'magic', isActive: true);
+          _applyDebuff(u, e, 'lu_lut', 2);
+        }
+      case 'Vườn Không Nhà Trống':
+        u.thong += 18;
+        for (final e in List<_UnitState>.from(enemies)) {
+          e.khieuKhichBy = u;
+          e.khieuKhichTurns = 2;
+        }
+      case 'Uống Rượu Ca Hát':
+        for (final a in _sample(allies, math.min(2, allies.length))) {
+          _heal(u, a, 1.30);
+        }
+      case 'Tập Kích Thần Tốc':
+        for (var i = 0; i < 2; i++) {
+          final t = _pickTarget(u);
+          if (t != null) {
+            _dealDamage(u, t, 1.50, 'phys', isActive: true);
+            _applyDebuff(u, t, 'so_hai', 2);
+          }
+        }
+      case 'Cuồng Phong Diệt Địch':
+        final t = _pickTarget(u, preferBack: 0.75);
+        if (t != null) {
+          _dealDamage(u, t, 2.40, 'phys', isActive: true);
+          _applyDebuff(u, t, 'bao_to', 2);
+        }
+      case 'Hỏa Vũ':
+        for (final e in List<_UnitState>.from(enemies)) {
+          _dealDamage(u, e, 1.50, 'phys', isActive: true);
+          _applyDebuff(u, e, 'hoa_cong', 2);
+        }
+      case 'Nghênh Địch':
+        final t = _pickTarget(u);
+        if (t != null) _dealDamage(u, t, 4.40, 'phys', isActive: true);
+      case 'Dựng Cờ Khởi Nghĩa':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 1.50, 'phys', isActive: true);
+          _applyDebuff(u, e, 'can_luong', 1);
+        }
+      case 'Bày Mưu Tính Kế':
+        u.tri += 10;
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 1.60, 'magic', isActive: true);
+        }
+      case 'Khuất Phục Quân Thù':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _applyDebuff(u, e, 'tuoc_vu_khi', 1);
+        }
+      case 'Bó Tay Bất Lực':
+        final t = _pickTarget(u);
+        if (t != null) {
+          _dealDamage(u, t, 2.00, 'magic', isActive: true);
+          _applyDebuff(u, t, 'het_ke', 1);
+        }
+      case 'Đánh Bất Ngờ':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.50, 'magic', isActive: true);
+        }
+      case 'Sét Đánh Trên Đầu':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.60, 'magic', isActive: true);
+          _applyDebuff(u, e, 'hoa_cong', 2);
+        }
+      case 'Quan Sát Tinh Tường':
+        final low = allies.reduce((a, b) => a.troops <= b.troops ? a : b);
+        low.cleanse(2);
+        _heal(u, low, 1.90);
+      case 'Gió Lành Trừ Bệnh':
+        for (final a in _sample(allies, math.min(2, allies.length))) {
+          a.cleanse(1);
+          _heal(u, a, 1.80);
+        }
+      case 'Thế Chẻ Tre':
+        u.critRate = math.min(0.95, u.critRate + 0.20);
+        for (final e in List<_UnitState>.from(enemies)) {
+          _dealDamage(u, e, 1.40, 'phys', isActive: true);
+        }
+    }
+  }
+
+  void _performPursuits(_UnitState u, _UnitState target) {
+    final allS = u.allSkills;
+    final enemies = enemiesOf(u);
+    if (enemies.isEmpty) return;
+
+    if (u.thaoLuoc.contains('Tập Khí') && u.tapKhiStacks < 5) {
+      u.tapKhiStacks++;
+      u.normalDmgBonus += 0.045;
+    }
+    if (allS.contains('Khinh Trang Chi Viện') && rng.nextDouble() < 0.50) {
+      final allies = alliesOf(u);
+      for (final a in _sample(allies, math.min(2, allies.length))) {
+        a.chongCu = math.min(2, a.chongCu + 1);
+        a.khinhTrangTurns = math.max(a.khinhTrangTurns, 2);
+      }
+    }
+    if (u.chapDue && rng.nextDouble() < 0.50) {
+      final t = _pickTarget(u);
+      if (t != null) _dealDamage(u, t, 1.00, 'phys', isPursuit: true);
+    }
+    if (allS.contains('Cung Yêu Cơ') && rng.nextDouble() < 0.65) {
+      final t = _pickTarget(u, preferBack: 0.75);
+      if (t != null) {
+        final diffGender = enemies.where((e) => e.gender != u.gender).length;
+        _dealDamage(u, t, 3.20 + 0.50 * diffGender, 'phys', isPursuit: true);
+      }
+    }
+    if (allS.contains('Định Quân Dương Uy') && rng.nextDouble() < 0.55) {
+      final debuffed = enemies.where((e) => e.hasDebuff()).toList();
+      final t = debuffed.isNotEmpty ? _choice(debuffed) : target;
+      _dealDamage(u, t, 1.80, 'phys', isPursuit: true);
+    }
+    if (allS.contains('Sức Mạnh Phi Thường')) {
+      final bonus = u.vo > target.vo ? 0.70 : 0.0;
+      _dealDamage(u, target, 1.50 + bonus, 'phys', isPursuit: true);
+    }
+    if (allS.contains('Giao Chiến Hiển Uy') && rng.nextDouble() < 0.55) {
+      final t = _pickTarget(u, lowestHp: true);
+      if (t != null) _dealDamage(u, t, 2.80, 'phys', isPursuit: true);
+    }
+    if (allS.contains('Binh Quý Thần Tốc') && rng.nextDouble() < 0.40) {
+      u.cd += 15;
+      for (final e in _sample(enemies, math.min(2, enemies.length))) {
+        _dealDamage(u, e, 1.80, 'phys', isPursuit: true);
+      }
+    }
+    if (allS.contains('Bắn Kích Viên Môn') && rng.nextDouble() < 0.70) {
+      _dealDamage(u, target, 2.20, 'phys', isPursuit: true);
+      if (u.pos == 'back' && rng.nextDouble() < 0.75) {
+        u.activeProbBonus = math.min(0.30, u.activeProbBonus + 0.10);
+      }
+    }
+    if (allS.contains('Quét Sạch Quân Thù') && rng.nextDouble() < 0.45) {
+      for (final e in List<_UnitState>.from(enemies)) {
+        _dealDamage(u, e, 1.20, 'phys', isPursuit: true);
+      }
+      if (u.qsStacks < 5) {
+        u.qsStacks++;
+        u.pursuitDmgBonus += 0.08;
+      }
+    }
+    if (allS.contains('Tập Kích Đêm') && rng.nextDouble() < 0.45) {
+      for (final e in _sample(enemies, math.min(2, enemies.length))) {
+        final bonus = u.cd > e.cd ? 0.50 : 0.0;
+        _dealDamage(u, e, 1.20 + bonus, 'phys', isPursuit: true);
+      }
+    }
+    if (allS.contains('Lâm Trận Đột Kích') && rng.nextDouble() < 0.40) {
+      target.thong = math.max(40.0, target.thong - 30.0);
+      _dealDamage(u, target, 2.50, 'phys', isPursuit: true);
+    }
+    if (allS.contains('Kế Hay Liên Tiếp') && rng.nextDouble() < 0.40) {
+      final t = _pickTarget(u, preferBack: 0.75);
+      if (t != null) _dealDamage(u, t, 2.50, 'magic', isPursuit: true);
+    }
+    if (allS.contains('Phi Ngựa Múa Thương')) {
+      u.critRate = math.max(u.critRate, 0.45);
+      for (var i = 0; i < 3; i++) {
+        if (rng.nextDouble() < 0.72) {
+          machaoProcs[u.teamId]++;
+          final t = _pickTarget(u);
+          if (t != null) _dealDamage(u, t, 1.85, 'phys', isPursuit: true);
+        }
+      }
+    }
+    if (allS.contains('Bát Chiến') && rng.nextDouble() < 0.55) {
+      final t = _pickTarget(u);
+      if (t != null) _dealDamage(u, t, 2.10, 'phys', isPursuit: true);
+    }
+    if (allS.contains('Thiết Kỵ Càn Quét') && rng.nextDouble() < 0.50) {
+      for (final e in _sample(enemies, math.min(2, enemies.length))) {
+        _dealDamage(u, e, 1.45, 'phys', isPursuit: true);
+      }
+    }
+    if (allS.contains('Chiến Dưỡng Chiến')) {
+      _heal(u, u, 1.10, statVal: (u.vo + u.tri) * 0.55);
+    }
+    if (allS.contains('Cường Tập')) {
+      final t = _pickTarget(u);
+      if (t != null) _dealDamage(u, t, 0.80, 'phys');
+    }
+    if (allS.contains('Dũng Quán Tam Quân')) {
+      if (u.dqStacks < 6) {
+        u.dqStacks++;
+        u.dmgInc += 0.06;
+      }
+      u.dqAttacks++;
+      if (u.dqAttacks % 3 == 0) {
+        final t = _pickTarget(u);
+        if (t != null) _dealDamage(u, t, 2.00, 'phys');
+      }
+    }
+  }
+
+  void _performNormalAttack(
+    _UnitState u, {
+    _UnitState? target,
+    bool allowCombo = true,
+    bool ignoreDisarm = false,
+    double extraCoeff = 0.0,
+  }) {
+    if (!u.alive) return;
+    if (!ignoreDisarm &&
+        (u.isControlled('kinh_so') || u.isControlled('tuoc_vu_khi'))) {
+      if (u.sig == 'Bách Phát Bách Trúng' && rng.nextDouble() < 0.90) {
+        u.tichLuc = math.min(10, u.tichLuc + 1);
+      }
+      return;
+    }
+    var t = target;
+    if (t == null) {
+      if (u.khieuKhichTurns > 0 &&
+          u.khieuKhichBy != null &&
+          u.khieuKhichBy!.alive &&
+          u.tinhTao == 0) {
+        t = u.khieuKhichBy;
+      } else {
+        t = _pickTarget(u);
+      }
+    }
+    if (t == null || !t.alive) return;
+
+    _dealDamage(u, t, 1.0 + extraCoeff, 'phys', isNormal: true);
+    if (u.alive && t.alive) _performPursuits(u, t);
+
+    if (u.sig == 'Bách Phát Bách Trúng' && u.tichLuc > 0 && allowCombo) {
+      final stacks = u.tichLuc;
+      u.tichLuc = 0;
+      for (var i = 0; i < stacks; i++) {
+        if (!u.alive) break;
+        final t2 = _pickTarget(u);
+        if (t2 != null) {
+          _dealDamage(u, t2, 1.0, 'phys', isNormal: true);
+          _performPursuits(u, t2);
+        }
+      }
+    }
+
+    if (allowCombo &&
+        u.alive &&
+        u.comboRate > 0 &&
+        rng.nextDouble() < math.min(0.95, u.comboRate)) {
+      _performNormalAttack(u, allowCombo: false, ignoreDisarm: ignoreDisarm);
+    }
+  }
+
+  void _actUnit(_UnitState u) {
+    if (!u.alive) return;
+    final allS = u.allSkills;
+    if (u.khoacGiap) {
+      _heal(u, u, 0.80, statVal: (u.tri + u.thong) * 0.55);
+    }
+    if (allS.contains('Như Tắm Gió Xuân')) {
+      _heal(u, u, 1.40, statVal: (u.tri + u.thong) * 0.55);
+    }
+    if (allS.contains('Dáng Vẻ Kiều Diễm') && turn >= 4) {
+      final allies = alliesOf(u);
+      for (final a in _sample(allies, math.min(2, allies.length))) {
+        _heal(u, a, 1.40);
+      }
+    }
+    if (allS.contains('Tập Kích Thần Tốc (Gốc)')) {
+      final enemies = enemiesOf(u);
+      final faster = enemies.where((e) => u.cd > e.cd).length;
+      if (faster > 0) {
+        u.dmgInc += 0.02 * faster;
+        for (final e in enemies) {
+          if (u.cd > e.cd) _dealDamage(u, e, 0.30, 'phys');
+        }
+      }
+    }
+    if (allS.contains('Văn Trị Võ Công') && rng.nextDouble() < 0.60) {
+      final enemies = enemiesOf(u);
+      for (final e in _sample(enemies, math.min(2, enemies.length))) {
+        _dealDamage(u, e, 1.00, 'phys');
+        _dealDamage(u, e, 1.00, 'magic');
+      }
+    }
+
+    final activeProbs = <String, (double, bool)>{
+      'Xưng Bá Giang Đông': (0.65, false),
+      'Vũ Liệt Phá Lỗ': (0.55, false),
+      'Áo Trắng Qua Sông': (0.70, false),
+      'Chia Tương Kinh': (0.45, false),
+      'Thẳng Đường Tiến Đánh': (0.60, false),
+      'Thơ Bi Phẫn': (
+        u.thaoLuoc.contains('Hồ Già Thập Bát Phách') ? 0.75 : 0.65,
+        false
+      ),
+      'Dũng Mãnh Vô Địch': (0.40, false),
+      'Yêu Vũ': (0.65, false),
+      'Địch Lại Vạn Người': (0.55, false),
+      'Chấn Uy': (0.50, false),
+      'Khiêm Nhường Học Hỏi': (0.65, false),
+      'Rượu Độc Đoạt Mệnh': (0.55, false),
+      'Nước Dìm Bảy Quân': (0.40, true),
+      'Trảm Tướng Đoạt Cờ': (0.55, false),
+      'Chí Lớn Vượt Khó': (0.70, false),
+      'Uy Danh Hiển Hách': (0.50, false),
+      'Phá Quân Đánh Địch': (0.50, true),
+      'Thanh Nang Cấp Cứu': (0.55, false),
+      'Dùng Mưu Ly Gián': (0.45, false),
+      'Phá Trận Giải Vây': (0.55, true),
+      'Mượn Gió Bẻ Măng': (0.50, true),
+      'Phá Đê Diệt Địch': (0.60, false),
+      'Vườn Không Nhà Trống': (0.50, false),
+      'Uống Rượu Ca Hát': (0.65, false),
+      'Tập Kích Thần Tốc': (0.60, false),
+      'Cuồng Phong Diệt Địch': (0.50, false),
+      'Hỏa Vũ': (0.40, false),
+      'Nghênh Địch': (0.50, true),
+      'Dựng Cờ Khởi Nghĩa': (0.45, false),
+      'Bày Mưu Tính Kế': (0.50, false),
+      'Khuất Phục Quân Thù': (0.40, false),
+      'Bó Tay Bất Lực': (0.45, false),
+      'Đánh Bất Ngờ': (0.50, false),
+      'Sét Đánh Trên Đầu': (0.55, false),
+      'Quan Sát Tinh Tường': (0.55, false),
+      'Gió Lành Trừ Bệnh': (0.60, false),
+      'Thế Chẻ Tre': (0.50, false),
+    };
+
+    if (!u.isControlled('kinh_so') && !u.isControlled('het_ke')) {
+      if (u.prepSkill != null) {
+        final sk = u.prepSkill!;
+        u.prepSkill = null;
+        _castActiveSkill(u, sk);
+      }
+      for (final sk in allS) {
+        if (!u.alive) break;
+        final spec = activeProbs[sk];
+        if (spec != null) {
+          final p = math.min(1.0, spec.$1 + u.activeProbBonus);
+          if (rng.nextDouble() < p) {
+            if (spec.$2 && !(sk == 'Phá Trận Giải Vây' && turn == 1)) {
+              u.prepSkill ??= sk;
+            } else {
+              _castActiveSkill(u, sk);
+            }
+          }
+        }
+      }
+    }
+
+    if (u.alive) _performNormalAttack(u);
+  }
+
+  void _endTurn() {
+    for (final team in teams) {
+      for (final u in team) {
+        if (!u.alive) continue;
+        final allS = u.allSkills;
+        if (allS.contains('Đưa Dân Vượt Sông')) {
+          final allies = alliesOf(u);
+          for (final a in allies) {
+            _heal(u, a, 1.00);
+          }
+          if (allies.isNotEmpty) {
+            final low = allies.reduce((a, b) => a.troops <= b.troops ? a : b);
+            low.cleanse(1);
+            _heal(u, low, 0.90);
+          }
+        }
+        if (allS.contains('Ma Phí Tán')) {
+          final allies = alliesOf(u);
+          if (allies.isNotEmpty) {
+            final low = allies.reduce((a, b) => a.troops <= b.troops ? a : b);
+            low.tinhTao = math.max(low.tinhTao, 1);
+            _heal(u, low, 2.40);
+          }
+        }
+        if (allS.contains('Thu Quân Nghỉ Ngơi')) {
+          for (final a in alliesOf(u)) {
+            if (a.pos == 'front') _heal(u, a, 0.90);
+          }
+        }
+
+        if (u.tinhTao > 0) u.tinhTao--;
+        if (u.kinhSo > 0) u.kinhSo--;
+        if (u.tuocVuKhi > 0) u.tuocVuKhi--;
+        if (u.hetKe > 0) u.hetKe--;
+        if (u.honLoan > 0) u.honLoan--;
+        if (u.canLuong > 0) u.canLuong--;
+        if (u.soHai > 0) u.soHai--;
+        if (u.luLut > 0) u.luLut--;
+        if (u.baoTo > 0) u.baoTo--;
+        if (u.hoaCong > 0) u.hoaCong--;
+        if (u.suyYeu > 0) u.suyYeu--;
+        if (u.khieuKhichTurns > 0) u.khieuKhichTurns--;
+        if (u.extraDmgTakenTurns > 0) {
+          u.extraDmgTakenTurns--;
+          if (u.extraDmgTakenTurns == 0) u.extraDmgTaken = 0;
+        }
+        if (u.neTranhTurns > 0) u.neTranhTurns--;
+        if (u.khinhTrangTurns > 0) u.khinhTrangTurns--;
+        if (u.vienDaoTurns > 0) u.vienDaoTurns--;
+        if (u.xuyenMayTurns > 0) u.xuyenMayTurns--;
+
+        if (u.cuuChuTurns > 0) {
+          u.cuuChuTurns--;
+          if (u.cuuChuTurns == 0) u.thong = math.max(40.0, u.thong - 20);
+        }
+        if (u.bayNhanhTurns > 0) {
+          u.bayNhanhTurns--;
+          if (u.bayNhanhTurns == 0) u.cd = math.max(40.0, u.cd - 10);
+        }
+        if (u.vanTuongTurns > 0) {
+          u.vanTuongTurns--;
+          if (u.vanTuongTurns == 0) {
+            u.vo /= 1.02;
+            u.tri /= 1.02;
+            u.thong /= 1.02;
+            u.cd /= 1.02;
+          }
+        }
+      }
+    }
+  }
+
+  _BattleOutcome run() {
+    _startBattle();
+    for (var t = 1; t <= 8; t++) {
+      turn = t;
+      _startTurn();
+      final active = [...teamA, ...teamB].where((u) => u.alive).toList();
+      final scores = <int, double>{
+        for (var i = 0; i < active.length; i++)
+          i: active[i].cd + (rng.nextDouble() * 2 - 1),
+      };
+      final indices = List<int>.generate(active.length, (i) => i)
+        ..sort((a, b) => scores[b]!.compareTo(scores[a]!));
+      for (final idx in indices) {
+        final u = active[idx];
+        if (u.alive) _actUnit(u);
+        if (!teamA.any((x) => x.alive) || !teamB.any((x) => x.alive)) break;
+      }
+      _endTurn();
+      if (!teamA.any((x) => x.alive) || !teamB.any((x) => x.alive)) break;
+    }
+
+    final remA = teamA.fold<double>(0, (s, u) => s + u.troops);
+    final remB = teamB.fold<double>(0, (s, u) => s + u.troops);
+    final maxB = teamB.fold<double>(0, (s, u) => s + u.maxTroops);
+    final String result;
+    if (remB <= 0.5 && remA > 0.5) {
+      result = 'win';
+    } else if (remA <= 0.5 && remB > 0.5) {
+      result = 'loss';
+    } else {
+      result = 'draw';
+    }
+    final frontEarlyDeath = teamA
+        .any((u) => u.pos == 'front' && u.deathTurn > 0 && u.deathTurn <= 3);
+    return _BattleOutcome(
+      result: result,
+      remA: remA,
+      remB: remB,
+      troopsAList: teamA.map((u) => u.troops).toList(),
+      killedB: maxB - remB,
+      frontEarlyDeath: frontEarlyDeath,
+      fedJiacat: jiacatProcs[1],
+      fedZhouyu: zhouyuProcs[1],
+    );
+  }
+}
+
+double _round1(double v) => (v * 10).round() / 10.0;
+double _round2(double v) => (v * 100).round() / 100.0;
+
+/// Mô phỏng 1v1 Monte Carlo giữa [teamA] và [teamB].
+SimMatchupResult simulateMatchup(
+  SimTeamSpec teamA,
+  SimTeamSpec teamB, {
+  int runs = 300,
+  int seed = 42,
+  String mode = 'PVP',
+}) {
+  final safeRuns = math.max(1, runs);
+  final rng = math.Random(seed);
+  var wins = 0;
+  var draws = 0;
+  var losses = 0;
+  var sumRemA = 0.0;
+  var sumRemB = 0.0;
+  var earlyDeaths = 0;
+  var sumJiacat = 0;
+  var sumZhouyu = 0;
+
+  for (var i = 0; i < safeRuns; i++) {
+    final res = _BattleRunner(teamA, teamB, rng, mode: mode).run();
+    if (res.result == 'win') {
+      wins++;
+    } else if (res.result == 'loss') {
+      losses++;
+    } else {
+      draws++;
+    }
+    sumRemA += res.remA;
+    sumRemB += res.remB;
+    if (res.frontEarlyDeath) earlyDeaths++;
+    sumJiacat += res.fedJiacat;
+    sumZhouyu += res.fedZhouyu;
+  }
+
+  return SimMatchupResult(
+    opponent: teamB.name,
+    winRate: _round1(100.0 * wins / safeRuns),
+    drawRate: _round1(100.0 * draws / safeRuns),
+    lossRate: _round1(100.0 * losses / safeRuns),
+    avgRemA: (sumRemA / safeRuns).round(),
+    avgRemB: (sumRemB / safeRuns).round(),
+    frontEarlyDeathPct: _round1(100.0 * earlyDeaths / safeRuns),
+    avgJiacatProcs: _round1(sumJiacat / safeRuns),
+    avgZhouyuProcs: _round1(sumZhouyu / safeRuns),
+  );
+}
+
+/// Mô phỏng Liên chiến Gauntlet (giữ quân còn lại qua N trận liên tiếp, hồi nhẹ 15% thương binh).
+GauntletResult simulateGauntlet(
+  SimTeamSpec teamA,
+  List<SimTeamSpec> opponents, {
+  int streakLen = 3,
+  int runs = 300,
+  int seed = 42,
+  String mode = 'PVP',
+}) {
+  if (opponents.isEmpty) {
+    return GauntletResult(
+      streakLen: streakLen,
+      avgStreak: 0,
+      fullSweepPct: 0,
+      avgEnemyKilled: 0,
+    );
+  }
+  final safeRuns = math.max(1, runs);
+  final rng = math.Random(seed);
+  var totalWins = 0;
+  var fullSweeps = 0;
+  var totalKilled = 0.0;
+
+  for (var r = 0; r < safeRuns; r++) {
+    var curTroops =
+        List<double>.filled(teamA.units.length, teamA.troopsPerUnit);
+    var winsThisRun = 0;
+    for (var step = 0; step < streakLen; step++) {
+      final sumCur = curTroops.fold<double>(0, (s, v) => s + v);
+      if (sumCur <= 1.0) break;
+      final opp = opponents[rng.nextInt(opponents.length)];
+      final res = _BattleRunner(
+        teamA,
+        opp,
+        rng,
+        mode: mode,
+        initialTroopsA: curTroops,
+      ).run();
+      totalKilled += res.killedB;
+      if (res.result == 'win') {
+        winsThisRun++;
+        curTroops = [
+          for (final t in res.troopsAList)
+            t > 0
+                ? math.min(
+                    teamA.troopsPerUnit, t + (teamA.troopsPerUnit - t) * 0.15)
+                : 0.0,
+        ];
+      } else {
+        break;
+      }
+    }
+    totalWins += winsThisRun;
+    if (winsThisRun == streakLen) fullSweeps++;
+  }
+
+  return GauntletResult(
+    streakLen: streakLen,
+    avgStreak: _round2(totalWins / safeRuns),
+    fullSweepPct: _round1(100.0 * fullSweeps / safeRuns),
+    avgEnemyKilled: (totalKilled / safeRuns).round(),
+  );
+}
+
+/// Chạy báo cáo mô phỏng đầy đủ 1 đội trước danh sách đối thủ (kèm tùy chọn Gauntlet).
+TeamSimulationReport simulateAgainstBenchmarks(
+  SimTeamSpec team,
+  List<SimTeamSpec> benchmarks, {
+  int runs = 300,
+  int seed = 42,
+  String mode = 'PVP',
+  int gauntletLen = 0,
+}) {
+  final opps = benchmarks.isNotEmpty
+      ? benchmarks
+      : (mode == 'NPC' ? kDefaultNpcBenchmarks : kDefaultPvpBenchmarks);
+  final matchups = <SimMatchupResult>[];
+  for (var i = 0; i < opps.length; i++) {
+    matchups.add(
+      simulateMatchup(team, opps[i],
+          runs: runs, seed: seed + i * 17, mode: mode),
+    );
+  }
+  final avgWr = matchups.isEmpty
+      ? 0.0
+      : _round1(
+          matchups.fold<double>(0, (s, m) => s + m.winRate) / matchups.length);
+
+  final gauntlet = gauntletLen > 0
+      ? simulateGauntlet(
+          team,
+          opps,
+          streakLen: gauntletLen,
+          runs: runs,
+          seed: seed + 999,
+          mode: mode,
+        )
+      : null;
+
+  return TeamSimulationReport(
+    teamName: team.name,
+    mode: mode,
+    runs: runs,
+    avgWinRate: avgWr,
+    matchups: matchups,
+    gauntlet: gauntlet,
+  );
+}
+
+/// Auto-Grid Search: thử thay lần lượt danh sách [candidates] vào ô chiến pháp [tacticSlotIndex]
+/// của tướng [unitIndex] và xếp hạng giảm dần theo tỷ lệ thắng trung bình.
+List<GridSearchEntry> runTacticGridSearch({
+  required SimTeamSpec baseTeam,
+  required int unitIndex,
+  required int tacticSlotIndex,
+  required List<String> candidates,
+  required List<SimTeamSpec> benchmarks,
+  int runs = 150,
+  int seed = 42,
+  String mode = 'PVP',
+}) {
+  if (unitIndex < 0 ||
+      unitIndex >= baseTeam.units.length ||
+      candidates.isEmpty) {
+    return const [];
+  }
+  final opps = benchmarks.isNotEmpty
+      ? benchmarks
+      : (mode == 'NPC' ? kDefaultNpcBenchmarks : kDefaultPvpBenchmarks);
+  final entries = <GridSearchEntry>[];
+
+  for (var cIdx = 0; cIdx < candidates.length; cIdx++) {
+    final tactic = candidates[cIdx];
+    final teamCopy = baseTeam.copyWith();
+    final u = teamCopy.units[unitIndex];
+    final newTactics = List<String>.from(u.tactics);
+    while (newTactics.length <= tacticSlotIndex) {
+      newTactics.add('');
+    }
+    newTactics[tacticSlotIndex] = tactic;
+    teamCopy.units[unitIndex] = u.copyWith(tactics: newTactics);
+
+    final wrs = <double>[];
+    for (var bIdx = 0; bIdx < opps.length; bIdx++) {
+      final m = simulateMatchup(
+        teamCopy,
+        opps[bIdx],
+        runs: runs,
+        seed: seed + cIdx * 50 + bIdx,
+        mode: mode,
+      );
+      wrs.add(m.winRate);
+    }
+    final avgWr = wrs.isEmpty
+        ? 0.0
+        : _round1(wrs.fold<double>(0, (s, w) => s + w) / wrs.length);
+    entries.add(
+      GridSearchEntry(
+        label: '${u.name}: $tactic',
+        tacticName: tactic,
+        avgWinRate: avgWr,
+        matchupWinRates: wrs,
+      ),
+    );
+  }
+
+  entries.sort((a, b) => b.avgWinRate.compareTo(a.avgWinRate));
+  return entries;
+}

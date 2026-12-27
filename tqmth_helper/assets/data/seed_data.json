@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "account": "zDiệpMẫn",
+  "updatedAt": "2026-12-27",
+  "generals": [
+    {"name": "Từ Thịnh", "faction": "Ngô", "troopType": "Thương", "gender": "M", "level": 50, "stars": 0, "role": "Phòng Thủ / Trước", "statFocus": "thong", "signatureTactic": "Bách Lý Nghi Thành", "signatureDesc": "4 hiệp đầu, toàn quân trước khi chịu ST có 25% nhận 1 tầng Chống Cự; đầu H4 tăng 40 Thống + Lũ Lụt toàn địch 2h.", "isOwned": true},
+    {"name": "Đại Kiều", "faction": "Ngô", "troopType": "Thương", "gender": "F", "level": 50, "stars": 0, "role": "Hỗ Trợ / Trị Liệu", "statFocus": "tri", "signatureTactic": "Quốc Sắc", "signatureDesc": "Đầu hiệp 2 địch tăng 20% ST nhận (1h), hồi Binh Lực 2 đồng đội (180% Trí).", "isOwned": true},
+    {"name": "Tôn Sách", "faction": "Ngô", "troopType": "Kỵ", "gender": "M", "level": 50, "stars": 0, "role": "Binh Đao / Linh Hoạt", "statFocus": "vo", "signatureTactic": "Xưng Bá Giang Đông", "signatureDesc": "Chủ Động 65%: Gây 250% ST Binh Đao 2 địch, hồi bản thân + 1 đồng đội (65% Võ).", "isOwned": true},
+    {"name": "Tôn Kiên", "faction": "Ngô", "troopType": "Thuẫn", "gender": "M", "level": 47, "stars": 0, "role": "Binh Đao / Trước", "statFocus": "thong", "signatureTactic": "Vũ Liệt Phá Lỗ", "signatureDesc": "Chủ Động 55%: Giảm 40 Thống 1 địch 2h, gây 250% ST Binh Đao + Kinh Sợ 1h.", "isOwned": true},
+    {"name": "Lã Mông", "faction": "Ngô", "troopType": "Thương", "gender": "M", "level": 47, "stars": 0, "role": "Mưu Lược / Sau", "statFocus": "tri", "signatureTactic": "Áo Trắng Qua Sông", "signatureDesc": "Chủ Động 70%: Gây 180% ST Mưu Lược 2 địch + Cạn Lương 2h; đã có Cạn Lương thêm 80% ST.", "isOwned": true},
+    {"name": "Tôn Thượng Hương", "faction": "Ngô", "troopType": "Cung", "gender": "F", "level": 5, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Cung Yêu Cơ", "signatureDesc": "Truy Kích 65%: Gây 320% ST Binh Đao (+50%/địch khác giới), 75% ưu tiên Hàng Sau.", "isOwned": true},
+    {"name": "Thái Sử Từ", "faction": "Ngô", "troopType": "Cung", "gender": "M", "level": 47, "stars": 1, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Bách Phát Bách Trúng", "signatureDesc": "Bị Động 100%: Đầu hiệp 90% nhận 1 tầng Tích Lực; đánh thường xả toàn bộ tầng đánh thêm.", "isOwned": true},
+    {"name": "Lỗ Túc", "faction": "Ngô", "troopType": "Thương", "gender": "M", "level": 5, "stars": 0, "role": "Hỗ Trợ / Linh Hoạt", "statFocus": "tri", "signatureTactic": "Chia Tương Kinh", "signatureDesc": "Chủ Động 45%: Tước Vũ Khí 4 mục tiêu địch/ta (ta giảm 20% ST nhận, địch tăng 20% ST nhận).", "isOwned": true},
+    {"name": "Vu Cấm", "faction": "Ngụy", "troopType": "Thuẫn", "gender": "M", "level": 33, "stars": 0, "role": "Phòng Thủ / Trước", "statFocus": "thong", "signatureTactic": "Cấm Quân Thận Trọng", "signatureDesc": "Bị Động: +30 Thống; chịu ST đầu hiệp tăng 10% ST nhận 2 địch + 60% Tước Vũ Khí 2h.", "isOwned": true},
+    {"name": "Đặng Ngải", "faction": "Ngụy", "troopType": "Thương", "gender": "M", "level": 45, "stars": 0, "role": "Trị Liệu / Linh Hoạt", "statFocus": "tri", "signatureTactic": "Lệnh Đồn Điền", "signatureDesc": "Chỉ Huy: 3 hiệp đầu địch ta giảm 35% ST; đầu hiệp cộng dồn +10% hiệu quả hồi và hồi toàn quân 100%.", "isOwned": true},
+    {"name": "Điển Vi", "faction": "Ngụy", "troopType": "Thương", "gender": "M", "level": 45, "stars": 0, "role": "Phòng Thủ / Phản Kích", "statFocus": "vo_thong", "signatureTactic": "Cái Ác Thuở Xưa", "signatureDesc": "Bị Động: +60% Phản Kích; chịu ST tăng +20% ST Phản Kích & +20 Thống (tối đa 5 lần).", "isOwned": true},
+    {"name": "Từ Hoàng", "faction": "Ngụy", "troopType": "Thuẫn", "gender": "M", "level": 24, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Thẳng Đường Tiến Đánh", "signatureDesc": "Chủ Động 60%: Gây 350% ST Binh Đao + Hết Kế 1h; nếu đã Hết Kế hoặc ít quân nhất +30% ST.", "isOwned": true},
+    {"name": "Hạ Hầu Uyển", "faction": "Ngụy", "troopType": "Kỵ", "gender": "M", "level": 45, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "cd", "signatureTactic": "Tập Kích Thần Tốc (Gốc)", "signatureDesc": "Bị Động: Tăng Võ = 40% CĐ; mỗi địch CĐ thấp hơn nhận 1 tầng Thần Tốc (+5% ST/Hội Tâm + 30% ST).", "isOwned": true},
+    {"name": "Thái Văn Cơ", "faction": "Quần", "troopType": "Cung", "gender": "F", "level": 50, "stars": 0, "role": "Trị Liệu / Linh Hoạt", "statFocus": "tri", "signatureTactic": "Thơ Bi Phẫn", "signatureDesc": "Chủ Động 65%: Hồi toàn quân 120% (+50% Hàng Trước) + 1 tầng Chống Cự.", "isOwned": true},
+    {"name": "Lã Bố", "faction": "Quần", "troopType": "Kỵ", "gender": "M", "level": 50, "stars": 1, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Dũng Mãnh Vô Địch", "signatureDesc": "Chủ Động 40%: Đánh Thường lẫn nhau toàn địch (miễn Tước Vũ Khí); Võ cao hơn +100% ST.", "isOwned": true},
+    {"name": "Nhan Lương", "faction": "Quần", "troopType": "Thương", "gender": "M", "level": 5, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Sức Mạnh Phi Thường", "signatureDesc": "Truy Kích 100%: Gây 150% ST Binh Đao; Võ cao hơn gây thêm 70% ST.", "isOwned": true},
+    {"name": "Văn Xú", "faction": "Quần", "troopType": "Thương", "gender": "M", "level": 5, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Giao Chiến Hiển Uy", "signatureDesc": "Truy Kích 55%: Nhận Tất Trúng 2h, gây 280% ST lên địch ít quân nhất.", "isOwned": true},
+    {"name": "Trương Lương", "faction": "Quần", "troopType": "Thuẫn", "gender": "M", "level": 5, "stars": 0, "role": "Phòng Thủ / Trước", "statFocus": "vo", "signatureTactic": "Yêu Vũ", "signatureDesc": "Chủ Động 65%: +25% Chiêu Hàng & Né Tránh 2h, gây 220% ST 2 địch + Yêu Thuật.", "isOwned": true},
+    {"name": "Trâu Thị", "faction": "Quần", "troopType": "Thuẫn", "gender": "F", "level": 5, "stars": 0, "role": "Hỗ Trợ / Trị Liệu", "statFocus": "tri", "signatureTactic": "Dáng Vẻ Kiều Diễm", "signatureDesc": "Bị Động: Toàn quân giảm 16% ST (giảm 2% mỗi lần bản thân ăn ST); từ H4 hồi 2 đồng đội 140%.", "isOwned": true},
+    {"name": "Hoa Đà", "faction": "Quần", "troopType": "Cung", "gender": "M", "level": 50, "stars": 0, "role": "Trị Liệu / Sau", "statFocus": "tri", "signatureTactic": "Ma Phí Tán", "signatureDesc": "Chỉ Huy: Cuối hiệp giảm 16% ST nhận + Tỉnh Táo 1h + hồi 240% cho đồng đội ít quân nhất.", "isOwned": true},
+    {"name": "Trương Phi", "faction": "Thục", "troopType": "Thương", "gender": "M", "level": 50, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "vo_cd", "signatureTactic": "Địch Lại Vạn Người", "signatureDesc": "Chủ Động 55%: Gây 140% ST Binh Đao toàn địch + Sợ Hãi 2h; đã có Sợ Hãi 30% Kinh Sợ 1h.", "isOwned": true},
+    {"name": "Quan Vũ", "faction": "Thục", "troopType": "Kỵ", "gender": "M", "level": 50, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Chấn Uy", "signatureDesc": "Chủ Động 50%: +8% tỷ lệ Chủ Động (+3%/địch Sợ Hãi), gây 180% ST toàn địch + Đào Ngũ nếu bị Khống Chế.", "isOwned": true},
+    {"name": "Hoàng Trung", "faction": "Thục", "troopType": "Cung", "gender": "M", "level": 42, "stars": 0, "role": "Binh Đao / Sau", "statFocus": "vo", "signatureTactic": "Định Quân Dương Uy", "signatureDesc": "Truy Kích 55%: Giảm 24 CĐ & Võ 2h, gây 180% ST lên địch có trạng thái bất lợi.", "isOwned": true},
+    {"name": "Từ Thứ", "faction": "Thục", "troopType": "Kỵ", "gender": "M", "level": 5, "stars": 0, "role": "Văn Võ / Sau", "statFocus": "tri", "signatureTactic": "Khiêm Nhường Học Hỏi", "signatureDesc": "Chủ Động 65%: Gây 220% ML + 220% BĐ 1 địch; Võ>Trí gây Tước Vũ Khí, ngược lại Hết Kế.", "isOwned": true},
+    {"name": "Lưu Bị", "faction": "Thục", "troopType": "Thuẫn", "gender": "M", "level": 50, "stars": 0, "role": "Trị Liệu / Trước", "statFocus": "tri", "signatureTactic": "Đưa Dân Vượt Sông", "signatureDesc": "Chỉ Huy: Đầu trận +18 Thống toàn quân; cuối hiệp hồi toàn quân 100%, giải 1 debuff + hồi thêm 90% cho người thấp máu nhất.", "isOwned": true},
+
+    {"name": "Tào Tháo", "faction": "Ngụy", "troopType": "Thuẫn", "gender": "M", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "thong", "signatureTactic": "Gian Hùng Loạn Thế", "signatureDesc": "Địch Meta: Giảm 18% ST toàn quân + 12% Chiêu Hàng.", "isOwned": false},
+    {"name": "Viên Thiệu", "faction": "Quần", "troopType": "Cung", "gender": "M", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "tri", "signatureTactic": "Quần Hùng Hội Tụ", "signatureDesc": "Địch Meta: Đầu hiệp gây 145% ST toàn địch + tăng 12% Liên Kích cho đồng đội.", "isOwned": false},
+    {"name": "Mã Siêu", "faction": "Thục", "troopType": "Kỵ", "gender": "M", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "vo", "signatureTactic": "Phi Ngựa Múa Thương", "signatureDesc": "Địch Meta: Hội Tâm cao + 3 chuỗi Truy Kích cực mạnh.", "isOwned": false},
+    {"name": "Gia Cát Lượng", "faction": "Thục", "troopType": "Cung", "gender": "M", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "tri", "signatureTactic": "Thuyền Cỏ Mượn Tên", "signatureDesc": "Địch Meta: Phản đòn 65% mỗi khi địch tung Chủ Động + hồi máu.", "isOwned": false},
+    {"name": "Hoàng Nguyệt Anh", "faction": "Thục", "troopType": "Cung", "gender": "F", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "tri", "signatureTactic": "Mộc Ngưu Lưu Mã", "signatureDesc": "Địch Meta: Hồi máu toàn quân + cộng dồn tăng sát thương.", "isOwned": false},
+    {"name": "Chu Du", "faction": "Ngô", "troopType": "Cung", "gender": "M", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "tri", "signatureTactic": "Ứng Biến Thắng Địch", "signatureDesc": "Địch Meta: Khi đồng đội gây debuff có 75% bắn 115% ST Mưu Lược + tự hồi.", "isOwned": false},
+    {"name": "Tuân Úc", "faction": "Ngụy", "troopType": "Cung", "gender": "M", "level": 50, "stars": 1, "role": "Tướng Địch Meta", "statFocus": "tri", "signatureTactic": "Bày Mưu Tiến Cử", "signatureDesc": "Địch Meta: Hỗ trợ giảm ST & buff đồng minh.", "isOwned": false},
+    {"name": "Điêu Thuyền", "faction": "Quần", "troopType": "Cung", "gender": "F", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "tri", "signatureTactic": "Bế Nguyệt", "signatureDesc": "Địch Meta: Giảm ST toàn đội, phối hợp cực mạnh với Lã Bố.", "isOwned": false},
+    {"name": "Lý Nho", "faction": "Quần", "troopType": "Kỵ", "gender": "M", "level": 50, "stars": 0, "role": "Tướng Địch Meta", "statFocus": "tri", "signatureTactic": "Rượu Độc Đoạt Mệnh", "signatureDesc": "Địch Meta: Gây 190% ST Mưu Lược 2 địch + Suy Yếu 2h.", "isOwned": false}
+  ],
+  "tactics": [
+    {"name": "Nước Dìm Bảy Quân", "rarity": "Cam", "type": "Chủ Động", "category": "Binh Đao", "rate": "40%", "effect": "Chuẩn bị 1h; Lũ Lụt toàn địch 2h, 260% ST Binh Đao + 65% Hết Kế & 65% Tước Vũ Khí 1h.", "isOwned": true},
+    {"name": "Trảm Tướng Đoạt Cờ", "rarity": "Cam", "type": "Chủ Động", "category": "Binh Đao", "rate": "55%", "effect": "220% ST Binh Đao lên địch Thống thấp nhất + Cạn Lương 2h (+80% nếu đã Cạn Lương).", "isOwned": true},
+    {"name": "Hết Lòng Tương Trợ", "rarity": "Cam", "type": "Bị Động", "category": "Trị Liệu", "rate": "100%", "effect": "Trước khi chịu ST, 50% hồi 2 đồng đội khác (50% Trí & Thống). KHÔNG tự hồi bản thân.", "isOwned": true},
+    {"name": "Cuồng Phong Nổi Lên", "rarity": "Cam", "type": "Chỉ Huy", "category": "Mưu Lược", "rate": "100%", "effect": "H2 & H4 gây Bão Tố; đầu hiệp lẻ 60% gây 100% ML, hiệp chẵn 60% gây 280% ML toàn địch.", "isOwned": true},
+    {"name": "Binh Quý Thần Tốc", "rarity": "Cam", "type": "Truy Kích", "category": "Binh Đao", "rate": "40%", "effect": "Sau đánh thường +30 CĐ 2h, gây 180% ST Binh Đao 2 địch.", "isOwned": true},
+    {"name": "Chí Lớn Vượt Khó", "rarity": "Cam", "type": "Chủ Động", "category": "Hỗ Trợ", "rate": "70%", "effect": "+45% Liên Kích và +20% Chiêu Hàng cho 2 đồng đội trong 2h.", "isOwned": true},
+    {"name": "Mặc Giáp Cầm Binh", "rarity": "Cam", "type": "Chỉ Huy", "category": "Hỗ Trợ", "rate": "100%", "effect": "Hàng Trước nhận Khoác Giáp (tự hồi 80% & -20% ST Binh Đao); Võ cao nhất nhận Chấp Duệ.", "isOwned": true},
+    {"name": "Uy Danh Hiển Hách", "rarity": "Cam", "type": "Chủ Động", "category": "Binh Đao", "rate": "50%", "effect": "+30% Chiêu Hàng bản thân 2h, gây 220% ST Binh Đao 2 địch.", "isOwned": true},
+    {"name": "Dũng Quán Tam Quân", "rarity": "Cam", "type": "Bị Động", "category": "Binh Đao", "rate": "100%", "effect": "+30% Chiêu Hàng; sau đánh thường +6% ST (tối đa 6 lần); mỗi 3 đòn đánh thêm 200% ST.", "isOwned": true},
+    {"name": "Phá Quân Đánh Địch", "rarity": "Cam", "type": "Chủ Động", "category": "Binh Đao", "rate": "50%", "effect": "Chuẩn bị 1h, gây 300% ST Binh Đao toàn quân địch.", "isOwned": true},
+    {"name": "Bắn Kích Viên Môn", "rarity": "Cam", "type": "Truy Kích", "category": "Binh Đao", "rate": "70%", "effect": "220% ST Binh Đao; ở Hàng Sau 75% tăng +10% tỷ lệ Chủ Động (tối đa 3 lần).", "isOwned": true},
+    {"name": "Quét Sạch Quân Thù", "rarity": "Cam", "type": "Truy Kích", "category": "Binh Đao", "rate": "45%", "effect": "120% ST Binh Đao toàn địch; mỗi lần nổ +8% ST Truy Kích (tối đa 5 lần).", "isOwned": true},
+    {"name": "Thanh Nang Cấp Cứu", "rarity": "Cam", "type": "Chủ Động", "category": "Trị Liệu", "rate": "55%", "effect": "Xóa 3 debuff của đồng đội ít quân nhất + hồi 260% Trí Lực.", "isOwned": true},
+    {"name": "Hiền Tài Phò Tá", "rarity": "Cam", "type": "Bị Động", "category": "Hỗ Trợ", "rate": "100%", "effect": "+24% Kỳ Mưu; sau gây ST Mưu Lược 50% tăng +10 Trí (tối đa 4 lần).", "isOwned": true},
+    {"name": "Dùng Mưu Ly Gián", "rarity": "Cam", "type": "Chủ Động", "category": "Mưu Lược", "rate": "45%", "effect": "Hỗn Loạn 1 địch 1h + 300% ST Mưu Lược (+150% nếu đã Hỗn Loạn).", "isOwned": true},
+    {"name": "Phá Trận Giải Vây", "rarity": "Cam", "type": "Chủ Động", "category": "Binh Đao", "rate": "55%", "effect": "Chuẩn bị 1h (H1 nổ ngay); tăng 30% ST địch nhận 2h + 440% ST Binh Đao.", "isOwned": true},
+    {"name": "Mượn Gió Bẻ Măng", "rarity": "Cam", "type": "Chủ Động", "category": "Văn Võ", "rate": "50%", "effect": "Chuẩn bị 1h; 220% ML + 220% BĐ 2 địch; nếu có Hỏa Công kèm Hỗn Loạn 2h.", "isOwned": true},
+
+    {"name": "Đúc Giáp Hạ Khiên", "rarity": "Tím", "type": "Chỉ Huy", "category": "Phòng Thủ", "rate": "100%", "effect": "3 hiệp đầu, toàn quân 65% nhận 1 tầng Chống Cự.", "isOwned": true},
+    {"name": "Phá Đê Diệt Địch", "rarity": "Tím", "type": "Chủ Động", "category": "Mưu Lược", "rate": "60%", "effect": "100% ST ML 2 địch; có Lũ Lụt +60%, không thì kèm Lũ Lụt 2h.", "isOwned": true},
+    {"name": "Né Tránh Nhuệ Khí", "rarity": "Tím", "type": "Chỉ Huy", "category": "Phòng Thủ", "rate": "100%", "effect": "4 hiệp đầu, bản thân và 1 đồng đội giảm 26% ST phải chịu.", "isOwned": true},
+    {"name": "Vườn Không Nhà Trống", "rarity": "Tím", "type": "Chủ Động", "category": "Phòng Thủ", "rate": "50%", "effect": "Khiêu Khích toàn địch, +36 Thống Lĩnh bản thân 2h.", "isOwned": true},
+    {"name": "Uống Rượu Ca Hát", "rarity": "Tím", "type": "Chủ Động", "category": "Trị Liệu", "rate": "65%", "effect": "Hồi 2 đồng đội 130% Trí + tăng 16 Thống 2h.", "isOwned": true},
+    {"name": "Nói Cười Diệt Địch", "rarity": "Tím", "type": "Bị Động", "category": "Mưu Lược", "rate": "100%", "effect": "Khi địch dính debuff, 60% gây 110% ST ML 1 địch (tối đa 2 lần/hiệp).", "isOwned": true},
+    {"name": "Tập Kích Đêm", "rarity": "Tím", "type": "Truy Kích", "category": "Binh Đao", "rate": "45%", "effect": "120% ST BĐ 2 địch; CĐ cao hơn +50% ST.", "isOwned": true},
+    {"name": "Dáng Vẻ Dũng Mãnh", "rarity": "Tím", "type": "Bị Động", "category": "Hỗ Trợ", "rate": "100%", "effect": "+60% Liên Kích, +10% ST gây ra.", "isOwned": true},
+    {"name": "Lâm Trận Đột Kích", "rarity": "Tím", "type": "Truy Kích", "category": "Binh Đao", "rate": "40%", "effect": "Giảm 30 Thống mục tiêu 2h, gây 250% ST Binh Đao.", "isOwned": true},
+    {"name": "Tập Kích Thần Tốc", "rarity": "Tím", "type": "Chủ Động", "category": "Binh Đao", "rate": "60%", "effect": "Gây 150% ST BĐ + Sợ Hãi 2h, kích hoạt 2 lần.", "isOwned": true},
+    {"name": "Cuồng Phong Diệt Địch", "rarity": "Tím", "type": "Chủ Động", "category": "Binh Đao", "rate": "50%", "effect": "240% ST BĐ (ưu tiên Hàng Sau) + Bão Tố 2h.", "isOwned": true},
+    {"name": "Kế Hay Liên Tiếp", "rarity": "Tím", "type": "Truy Kích", "category": "Mưu Lược", "rate": "40%", "effect": "250% ST ML (ưu tiên Hàng Sau).", "isOwned": true},
+    {"name": "Thu Quân Nghỉ Ngơi", "rarity": "Tím", "type": "Bị Động", "category": "Trị Liệu", "rate": "100%", "effect": "Cuối hiệp hồi toàn Hàng Trước 90% Trí Lực.", "isOwned": true},
+    {"name": "Hỏa Vũ", "rarity": "Tím", "type": "Chủ Động", "category": "Binh Đao", "rate": "40%", "effect": "150% ST BĐ toàn địch + Hỏa Công 2h.", "isOwned": true},
+    {"name": "Chiến Dưỡng Chiến", "rarity": "Tím", "type": "Bị Động", "category": "Trị Liệu", "rate": "100%", "effect": "+20 Võ Lực; sau đánh thường tự hồi 110% (Trí & Võ).", "isOwned": true},
+    {"name": "Dùng Mưu Chiến Thắng", "rarity": "Tím", "type": "Chỉ Huy", "category": "Mưu Lược", "rate": "100%", "effect": "Đầu hiệp gây 120% ST ML 1 địch (+10% mỗi hiệp).", "isOwned": true},
+    {"name": "Nghênh Địch", "rarity": "Tím", "type": "Chủ Động", "category": "Binh Đao", "rate": "50%", "effect": "Chuẩn bị 1h, +20% Phá Giáp 2h, gây 440% ST BĐ 1 địch.", "isOwned": true},
+    {"name": "Dựng Cờ Khởi Nghĩa", "rarity": "Tím", "type": "Chủ Động", "category": "Binh Đao", "rate": "45%", "effect": "150% ST BĐ 2 địch + Cạn Lương 1h.", "isOwned": true},
+    {"name": "Văn Trị Võ Công", "rarity": "Tím", "type": "Chỉ Huy", "category": "Văn Võ", "rate": "100%", "effect": "Mỗi hiệp 60% gây 100% BĐ + 100% ML 2 địch.", "isOwned": true},
+    {"name": "Bày Mưu Tính Kế", "rarity": "Tím", "type": "Chủ Động", "category": "Mưu Lược", "rate": "50%", "effect": "+20 Trí 2h, gây 160% ST ML 2 địch.", "isOwned": true},
+    {"name": "Khuất Phục Quân Thù", "rarity": "Tím", "type": "Chủ Động", "category": "Phòng Thủ", "rate": "40%", "effect": "Tước Vũ Khí 2 địch 1h; nếu đã có giảm 15% ST địch gây ra.", "isOwned": true},
+    {"name": "Như Tắm Gió Xuân", "rarity": "Tím", "type": "Bị Động", "category": "Trị Liệu", "rate": "100%", "effect": "Mỗi hiệp tự hồi 140% (Trí & Thống).", "isOwned": true},
+    {"name": "Cường Tập", "rarity": "Tím", "type": "Bị Động", "category": "Binh Đao", "rate": "100%", "effect": "Sau đánh thường lan truyền 80% ST sang 1 địch ngẫu nhiên.", "isOwned": true},
+    {"name": "Một Kế Quyết Thắng", "rarity": "Tím", "type": "Chủ Động", "category": "Mưu Lược", "rate": "35%", "effect": "Chuẩn bị 1h, 220% ST ML 2 địch + Suy Yếu 2h.", "isOwned": true},
+    {"name": "Bó Tay Bất Lực", "rarity": "Tím", "type": "Chủ Động", "category": "Mưu Lược", "rate": "45%", "effect": "200% ST ML 1 địch + Hết Kế 1h.", "isOwned": true},
+    {"name": "Đuổi Giặc Cùng Đường", "rarity": "Tím", "type": "Bị Động", "category": "Mưu Lược", "rate": "100%", "effect": "Sau gây ST ML, 60% đánh thường thêm 1 lần (1 lần/hiệp).", "isOwned": true},
+    {"name": "Thần Linh Giúp Sức", "rarity": "Tím", "type": "Bị Động", "category": "Hỗ Trợ", "rate": "100%", "effect": "+8% tỷ lệ kích hoạt & +15% ST Chiến Pháp Chủ Động.", "isOwned": true},
+    {"name": "Lâm Nguy Dũng Mãnh", "rarity": "Tím", "type": "Bị Động", "category": "Binh Đao", "rate": "100%", "effect": "+40% Phản Kích, giảm 20% ST Đánh Thường phải chịu.", "isOwned": true},
+
+    {"name": "Khinh Trang Chi Viện", "rarity": "Địch", "type": "Truy Kích", "category": "Phòng Thủ", "rate": "50%", "effect": "[Địch] Sau đánh thường cấp 1 tầng Chống Cự & -20.6% ST nhận cho 2 đồng đội (2h).", "isOwned": false},
+    {"name": "Thế Chẻ Tre", "rarity": "Địch", "type": "Chủ Động", "category": "Binh Đao", "rate": "50%", "effect": "[Địch] +20% Hội Tâm 2h, gây 140% ST Binh Đao toàn địch.", "isOwned": false},
+    {"name": "Gió Lành Trừ Bệnh", "rarity": "Địch", "type": "Chủ Động", "category": "Trị Liệu", "rate": "60%", "effect": "[Địch] Giải 1 debuff + hồi 180% Trí cho 2 đồng đội.", "isOwned": false},
+    {"name": "Không Thể Ngăn Chặn", "rarity": "Địch", "type": "Bị Động", "category": "Binh Đao", "rate": "100%", "effect": "[Địch] Tăng mạnh ST gây ra (+16%) và Hội Tâm (+12%).", "isOwned": false},
+    {"name": "Dồn Sức Chờ", "rarity": "Địch", "type": "Chỉ Huy", "category": "Phòng Thủ", "rate": "100%", "effect": "[Địch] Giảm ST nhận và tăng ST cho đội (Tào Tháo).", "isOwned": false},
+    {"name": "Bát Chiến", "rarity": "Địch", "type": "Truy Kích", "category": "Binh Đao", "rate": "55%", "effect": "[Địch] Truy kích gây 210% ST Binh Đao (Mã Siêu).", "isOwned": false},
+    {"name": "Thiết Kỵ Càn Quét", "rarity": "Địch", "type": "Truy Kích", "category": "Binh Đao", "rate": "50%", "effect": "[Địch] Truy kích gây 145% ST Binh Đao 2 địch (Mã Siêu).", "isOwned": false},
+    {"name": "Sét Đánh Trên Đầu", "rarity": "Địch", "type": "Chủ Động", "category": "Mưu Lược", "rate": "55%", "effect": "[Địch] Gây 260% ST Mưu Lược 2 địch + Hỏa Công (Chu Du).", "isOwned": false},
+    {"name": "Đánh Bất Ngờ", "rarity": "Địch", "type": "Chủ Động", "category": "Mưu Lược", "rate": "50%", "effect": "[Địch] Gây 250% ST Mưu Lược 2 địch (Gia Cát Lượng).", "isOwned": false},
+    {"name": "Quan Sát Tinh Tường", "rarity": "Địch", "type": "Chủ Động", "category": "Trị Liệu", "rate": "55%", "effect": "[Địch] Giải 2 debuff + hồi 190% Trí cho đồng đội ít máu nhất.", "isOwned": false}
+  ],
+  "gears": [
+    {"name": "Giáp Tấm Quỳ Văn #1", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 10.5, "stat2Name": "CĐ", "stat2Value": 8.8, "special": "Cứu Viện", "equippedBy": "Lưu Bị"},
+    {"name": "Giáp Vai Huyền Thiết #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 8.1, "stat2Name": "Thống", "stat2Value": 10.6, "special": "Tiên Ngự", "equippedBy": "Từ Thịnh"},
+    {"name": "Bạch Y Thương Cổ", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 9.3, "stat2Name": "Thống", "stat2Value": 9.0, "special": "Tiên Ngự", "equippedBy": "Đại Kiều"},
+    {"name": "Cờ Ngà Voi", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 8.9, "stat2Name": "Thống", "stat2Value": 8.7, "special": "Thủ Tâm", "equippedBy": "Hoa Đà"},
+    {"name": "Quạt Khổng Tước", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 9.1, "stat2Name": "CĐ", "stat2Value": 8.4, "special": "Tĩnh Lặng", "equippedBy": "Lã Mông"},
+    {"name": "Giáp Mềm Kim Ty", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 6.9, "stat2Name": "CĐ", "stat2Value": 6.8, "special": "Quỷ Thuật", "equippedBy": "Đặng Ngải"},
+    {"name": "Lư Bác Sơn Khảm Vàng #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 10.8, "stat2Name": "CĐ", "stat2Value": 8.6, "special": "", "equippedBy": "Trương Phi"},
+    {"name": "Giáp Vai Huyền Thiết #2", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 8.1, "stat2Name": "Thống", "stat2Value": 10.1, "special": "", "equippedBy": "Tôn Kiên"},
+    {"name": "Phương Thiên Họa Kích", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 8.0, "stat2Name": "Thống", "stat2Value": 9.9, "special": "", "equippedBy": "Lã Bố"},
+    {"name": "Gia Cát Liên Nỏ", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 7.1, "stat2Name": "Thống", "stat2Value": 10.7, "special": "", "equippedBy": "Thái Văn Cơ"},
+    {"name": "Giáp Thú Diện Liên Hoàn #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 9.7, "stat2Name": "Thống", "stat2Value": 7.2, "special": "", "equippedBy": "Quan Vũ"},
+    {"name": "Ấn Trung Lang Tướng", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 8.8, "stat2Name": "Thống", "stat2Value": 7.2, "special": "", "equippedBy": ""},
+    {"name": "Kính Hộ Tâm", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 8.6, "stat2Name": "Trí", "stat2Value": 6.7, "special": "", "equippedBy": "Thái Sử Từ"},
+    {"name": "Đao Cổ Đỉnh", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 7.4, "stat2Name": "Trí", "stat2Value": 7.7, "special": "", "equippedBy": ""},
+    {"name": "Minh Lân Khải", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 8.3, "stat2Name": "Trí", "stat2Value": 6.5, "special": "", "equippedBy": "Điển Vi"},
+    {"name": "Giáp Thú Diện Liên Hoàn #2", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 7.1, "stat2Name": "Thống", "stat2Value": 7.4, "special": "", "equippedBy": "Hạ Hầu Uyển"},
+    {"name": "Đèn Thất Tinh", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.7, "stat2Name": "Thống", "stat2Value": 7.4, "special": "", "equippedBy": ""},
+    {"name": "Giáp Tấm Quỳ Văn #2", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.8, "stat2Name": "Thống", "stat2Value": 7.2, "special": "", "equippedBy": ""},
+    {"name": "Liệt Tiết Kim Thoa", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.5, "stat2Name": "Thống", "stat2Value": 7.4, "special": "", "equippedBy": ""},
+    {"name": "Hòa Thị Bích", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.7, "stat2Name": "CĐ", "stat2Value": 6.9, "special": "", "equippedBy": ""},
+    {"name": "Ngọc Bào Gấm Vóc", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.7, "stat2Name": "Thống", "stat2Value": 6.8, "special": "", "equippedBy": ""},
+    {"name": "Lư Bác Sơn Khảm Vàng #2", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 6.8, "stat2Name": "CĐ", "stat2Value": 6.7, "special": "", "equippedBy": ""},
+    {"name": "Hồng Loan Cung", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 9.5, "stat2Name": "CĐ", "stat2Value": 7.1, "special": "Bạo Dạn", "equippedBy": "Tôn Sách"},
+    {"name": "Giáp Mềm Kim Ty #2", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 8.3, "stat2Name": "CĐ", "stat2Value": 8.2, "special": "", "equippedBy": ""},
+    {"name": "Liệt Tiết Kim Thoa #2", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.7, "stat2Name": "Thống", "stat2Value": 7.8, "special": "", "equippedBy": ""},
+    {"name": "Kiếm Thư Hùng Song Cổ", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 7.0, "stat2Name": "Thống", "stat2Value": 6.6, "special": "", "equippedBy": ""}
+  ],
+  "horses": [
+    {"name": "Bạch Cáp #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 6.9, "stat2Name": "CĐ", "stat2Value": 7.5, "special": "Bay Nhanh · Linh Tâm", "equippedBy": "Quan Vũ"},
+    {"name": "Chiếu Dạ Ngọc Sư Tử #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 6.7, "stat2Name": "CĐ", "stat2Value": 6.7, "special": "Xuyên Mây · Toái Nham", "equippedBy": "Tôn Sách"},
+    {"name": "Lý Phi Sa #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 8.2, "stat2Name": "Thống", "stat2Value": 8.3, "special": "Gió Rít", "equippedBy": "Lã Bố"},
+    {"name": "Lý Phi Sa #2", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 7.9, "stat2Name": "CĐ", "stat2Value": 7.9, "special": "Xuyên Mây · Linh Tâm", "equippedBy": "Trương Phi"},
+    {"name": "Khoái Hằng #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 7.7, "stat2Name": "Trí", "stat2Value": 7.7, "special": "Vạn Tượng", "equippedBy": "Lã Mông"},
+    {"name": "Khoái Hằng #2", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 7.6, "stat2Name": "CĐ", "stat2Value": 7.5, "special": "Linh Xảo", "equippedBy": "Từ Thịnh"},
+    {"name": "Ô Tôn #1", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 7.1, "stat2Name": "CĐ", "stat2Value": 7.4, "special": "Chiếu Ảnh", "equippedBy": "Đại Kiều"},
+    {"name": "Hãn Huyết Bảo Mã #1", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 7.0, "stat2Name": "CĐ", "stat2Value": 7.2, "special": "Linh Xảo", "equippedBy": "Hạ Hầu Uyển"},
+    {"name": "Xích Thố", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 6.8, "stat2Name": "Thống", "stat2Value": 6.9, "special": "Linh Xảo", "equippedBy": "Điển Vi"},
+    {"name": "Bạch Cáp #2", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 7.1, "stat2Name": "CĐ", "stat2Value": 6.4, "special": "Phá Lỗ", "equippedBy": "Hoa Đà"},
+    {"name": "Hãn Huyết Bảo Mã #2", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 6.5, "stat2Name": "Trí", "stat2Value": 6.9, "special": "Thông Tuệ", "equippedBy": "Đặng Ngải"},
+    {"name": "Chiếu Dạ Ngọc Sư Tử #2", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 6.6, "stat2Name": "CĐ", "stat2Value": 6.6, "special": "Đột Kích", "equippedBy": "Thái Sử Từ"},
+    {"name": "Khoái Hằng #3", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 5.8, "stat2Name": "Thống", "stat2Value": 7.2, "special": "Linh Tâm", "equippedBy": "Tôn Kiên"},
+    {"name": "Lý Phi Sa #3", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 6.4, "stat2Name": "CĐ", "stat2Value": 6.4, "special": "Thần Tốc", "equippedBy": ""},
+    {"name": "Ô Vân Đạp Tuyết", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 6.8, "stat2Name": "CĐ", "stat2Value": 5.9, "special": "Linh Xảo", "equippedBy": ""},
+    {"name": "Chiếu Dạ Ngọc Sư Tử #3", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 5.9, "stat2Name": "CĐ", "stat2Value": 6.8, "special": "Phá Lỗ", "equippedBy": ""},
+    {"name": "Trảo Hoàng Phi Điện", "rarity": "Cam", "stat1Name": "Võ", "stat1Value": 6.4, "stat2Name": "Thống", "stat2Value": 6.2, "special": "Đột Kích", "equippedBy": ""},
+    {"name": "Ô Tôn #2", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.7, "stat2Name": "CĐ", "stat2Value": 5.9, "special": "Cứu Chủ", "equippedBy": "Lưu Bị"},
+    {"name": "Ô Tôn #3", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 6.1, "stat2Name": "CĐ", "stat2Value": 6.2, "special": "Phá Lỗ", "equippedBy": ""},
+    {"name": "Đích Lô", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.9, "stat2Name": "Thống", "stat2Value": 7.1, "special": "", "equippedBy": "Thái Văn Cơ"},
+    {"name": "Bạch Cáp #3", "rarity": "Cam", "stat1Name": "Thống", "stat1Value": 6.9, "stat2Name": "CĐ", "stat2Value": 7.1, "special": "", "equippedBy": ""},
+    {"name": "Tuyệt Ảnh #1", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 7.1, "stat2Name": "Thống", "stat2Value": 6.4, "special": "", "equippedBy": ""},
+    {"name": "Hãn Huyết Bảo Mã #3", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.6, "stat2Name": "CĐ", "stat2Value": 6.6, "special": "", "equippedBy": ""},
+    {"name": "Tuyệt Ảnh #2", "rarity": "Cam", "stat1Name": "Trí", "stat1Value": 6.7, "stat2Name": "CĐ", "stat2Value": 5.8, "special": "", "equippedBy": ""}
+  ],
+  "teams": [
+    {
+      "slotIndex": 1,
+      "name": "Đội 1 — Đào Viên Bùng Nổ",
+      "role": "PVP Chủ lực S+",
+      "formation": "Cánh Cung",
+      "isLocked": false,
+      "winMatchups": "Tào–Viên–Mã Siêu, Hoàng Trung Vuông Tròn, Lã Bố / Binh Đao",
+      "avoidMatchups": "Từ Thịnh–Chu Du (Mưu Lược), Gia Cát Lượng Mũi Dùi, Tôn Thượng Hương Vuông Tròn",
+      "notes": "Thứ tự Chủ Động bắt buộc: Trương Phi > Quan Vũ. Kích đủ 3/3 Thục + Binh Giáo (-5% ST).",
+      "units": [
+        {"generalName": "Lưu Bị", "pos": "front", "statFocus": "tri", "tactics": ["Mặc Giáp Cầm Binh", "Né Tránh Nhuệ Khí"], "thaoLuoc": ["Nhân Nghĩa Luận", "Binh Giáo", "Viện Đạo"], "gearName": "Giáp Tấm Quỳ Văn #1", "horseName": "Ô Tôn #2"},
+        {"generalName": "Trương Phi", "pos": "back", "statFocus": "vo_cd", "tactics": ["Uy Danh Hiển Hách", "Trảm Tướng Đoạt Cờ"], "thaoLuoc": ["Tân Đình Hầu Đao Minh", "Quỷ Mưu", "Thời Lợi"], "gearName": "Lư Bác Sơn Khảm Vàng #1", "horseName": "Lý Phi Sa #2"},
+        {"generalName": "Quan Vũ", "pos": "back", "statFocus": "vo", "tactics": ["Phá Trận Giải Vây", "Nước Dìm Bảy Quân"], "thaoLuoc": ["Ngạo Thượng", "Quỷ Mưu", "Cơ Động"], "gearName": "Giáp Thú Diện Liên Hoàn #1", "horseName": "Bạch Cáp #1"}
+      ]
+    },
+    {
+      "slotIndex": 2,
+      "name": "Đội 2 — Ngô Đồng Thủ Phản Công",
+      "role": "PVP Chủ lực S+",
+      "formation": "Cánh Cung",
+      "isLocked": false,
+      "winMatchups": "Gia Cát–Từ Thứ, Hoàng Trung Vuông Tròn, Tào–Viên–Mã Siêu",
+      "avoidMatchups": "Từ Thịnh–Tôn Sách–Chu Du (đốt Mưu Lược xuyên Thống)",
+      "notes": "Cặp đôi bù kèo hoàn hảo cho Đội 1 Đào Viên. Kích đủ 3/3 Ngô.",
+      "units": [
+        {"generalName": "Từ Thịnh", "pos": "front", "statFocus": "thong", "tactics": ["Hết Lòng Tương Trợ", "Đúc Giáp Hạ Khiên"], "thaoLuoc": ["Nghi Thành", "Binh Lệnh", "Luyện Sĩ"], "gearName": "Giáp Vai Huyền Thiết #1", "horseName": "Khoái Hằng #2"},
+        {"generalName": "Đại Kiều", "pos": "back", "statFocus": "tri", "tactics": ["Thanh Nang Cấp Cứu", "Cuồng Phong Nổi Lên"], "thaoLuoc": ["Tương Tư Văn Phú", "Viện Đạo", "Động Viên"], "gearName": "Bạch Y Thương Cổ", "horseName": "Ô Tôn #1"},
+        {"generalName": "Tôn Sách", "pos": "back", "statFocus": "vo", "tactics": ["Phá Quân Đánh Địch", "Dũng Quán Tam Quân"], "thaoLuoc": ["Vô Cụ", "Quỷ Mưu", "Thời Lợi"], "gearName": "Hồng Loan Cung", "horseName": "Chiếu Dạ Ngọc Sư Tử #1"}
+      ]
+    },
+    {
+      "slotIndex": 3,
+      "name": "Đội 3 — Lã Bố Vuông Tròn",
+      "role": "NPC / Công thành",
+      "formation": "Vuông Tròn",
+      "isLocked": false,
+      "winMatchups": "Đất tài nguyên Lv9–11, quân thủ thành NPC (96.4% thắng)",
+      "avoidMatchups": "Toàn bộ Meta PvP (Mã Siêu, Gia Cát–Từ Thứ, Chu Du)",
+      "notes": "Lã Bố +40% Liên Kích Hàng Sau, Hoa Đà đeo Phá Lỗ +7% ST đánh đất NPC.",
+      "units": [
+        {"generalName": "Thái Văn Cơ", "pos": "front", "statFocus": "tri", "tactics": ["Chí Lớn Vượt Khó", "Uống Rượu Ca Hát"], "thaoLuoc": ["Hồ Già Thập Bát Phách", "Đại Phá", "Tiên Dũng"], "gearName": "Gia Cát Liên Nỏ", "horseName": "Đích Lô"},
+        {"generalName": "Hoa Đà", "pos": "front", "statFocus": "tri", "tactics": ["Thu Quân Nghỉ Ngơi", "Bày Mưu Tính Kế"], "thaoLuoc": ["Ngũ Cầm Hí", "Viện Đạo", "Diên Khí"], "gearName": "Cờ Ngà Voi", "horseName": "Bạch Cáp #2"},
+        {"generalName": "Lã Bố", "pos": "back", "statFocus": "vo", "tactics": ["Binh Quý Thần Tốc", "Quét Sạch Quân Thù"], "thaoLuoc": ["Khiêu Chiến", "Tập Khí", "Cửu Chiến"], "gearName": "Phương Thiên Họa Kích", "horseName": "Lý Phi Sa #1"}
+      ]
+    },
+    {
+      "slotIndex": 4,
+      "name": "Đội 4 — Ngụy Phản Kích Ly Gián",
+      "role": "Thủ thành / Hỗ trợ",
+      "formation": "Cánh Cung",
+      "isLocked": false,
+      "winMatchups": "Đội đánh thường/Truy Kích Binh Đao, thủ thành, cày đất Lv9–10",
+      "avoidMatchups": "Đội Full Mưu Lược (Gia Cát, Chu Du, Lã Mông), Đất 12",
+      "notes": "Điển Vi phản kích 100% + tự hút máu; Đặng Ngải Dùng Mưu Ly Gián 300%+150%.",
+      "units": [
+        {"generalName": "Điển Vi", "pos": "front", "statFocus": "vo_thong", "tactics": ["Lâm Nguy Dũng Mãnh", "Chiến Dưỡng Chiến"], "thaoLuoc": ["Chiết Võ", "Luyện Sĩ", "Giữ Đất"], "gearName": "Minh Lân Khải", "horseName": "Xích Thố"},
+        {"generalName": "Đặng Ngải", "pos": "back", "statFocus": "tri", "tactics": ["Dùng Mưu Ly Gián", "Bó Tay Bất Lực"], "thaoLuoc": ["Tế Hà Luận", "Động Viên", "Viện Đạo"], "gearName": "Giáp Mềm Kim Ty", "horseName": "Hãn Huyết Bảo Mã #2"},
+        {"generalName": "Hạ Hầu Uyển", "pos": "back", "statFocus": "cd", "tactics": ["Lâm Trận Đột Kích", "Tập Kích Đêm"], "thaoLuoc": ["Thần Tốc", "Quỷ Mưu", "Cửu Chiến"], "gearName": "Giáp Thú Diện Liên Hoàn #2", "horseName": "Hãn Huyết Bảo Mã #1"}
+      ]
+    },
+    {
+      "slotIndex": 5,
+      "name": "Đội 5 — Ngô Song Sát Mượn Gió",
+      "role": "Hỗ trợ / NPC",
+      "formation": "Cánh Cung",
+      "isLocked": false,
+      "winMatchups": "Đất tài nguyên Lv9–11 (99.0% thắng NPC 33k), đội 2 Healer",
+      "avoidMatchups": "Các đội chủ lực PVP Lv50 (Meta #1–#7) và Đất 12",
+      "notes": "Kích 3/3 Ngô + Binh Giáo. Combo Hỏa Vũ mồi Hỏa Công kích Hỗn Loạn 2h cho Mượn Gió Bẻ Măng.",
+      "units": [
+        {"generalName": "Tôn Kiên", "pos": "front", "statFocus": "thong", "tactics": ["Hỏa Vũ", "Như Tắm Gió Xuân"], "thaoLuoc": ["Vũ Liệt", "Luyện Sĩ", "Giữ Đất"], "gearName": "Giáp Vai Huyền Thiết #2", "horseName": "Khoái Hằng #3"},
+        {"generalName": "Lã Mông", "pos": "back", "statFocus": "tri", "tactics": ["Mượn Gió Bẻ Măng", "Hiền Tài Phò Tá"], "thaoLuoc": ["Khuyến Học", "Quỷ Mưu", "Thời Lợi"], "gearName": "Quạt Khổng Tước", "horseName": "Khoái Hằng #1"},
+        {"generalName": "Thái Sử Từ", "pos": "back", "statFocus": "vo", "tactics": ["Bắn Kích Viên Môn", "Cường Tập"], "thaoLuoc": ["Tích Lực", "Tập Khí", "Cửu Chiến"], "gearName": "Kính Hộ Tâm", "horseName": "Chiếu Dạ Ngọc Sư Tử #2"}
+      ]
+    }
+  ],
+  "meta_teams": [
+    {
+      "name": "Meta #1: Tào-Viên-Mã Siêu (Vảy Cá · KenTien)",
+      "category": "PVP",
+      "formation": "Vảy Cá",
+      "troopsPerUnit": 10000,
+      "units": [
+        {"generalName": "Tào Tháo", "pos": "front", "statFocus": "thong", "tactics": ["Dồn Sức Chờ", "Thanh Nang Cấp Cứu"], "thaoLuoc": []},
+        {"generalName": "Viên Thiệu", "pos": "back", "statFocus": "tri", "tactics": ["Đúc Giáp Hạ Khiên", "Văn Trị Võ Công"], "thaoLuoc": []},
+        {"generalName": "Mã Siêu", "pos": "back", "statFocus": "vo", "tactics": ["Bát Chiến", "Thiết Kỵ Càn Quét"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "Meta #2: Gia Cát-Từ Thứ-HNA (Cánh Cung · YangYi)",
+      "category": "PVP",
+      "formation": "Cánh Cung",
+      "troopsPerUnit": 10000,
+      "units": [
+        {"generalName": "Hoàng Nguyệt Anh", "pos": "front", "statFocus": "tri", "tactics": ["Quan Sát Tinh Tường", "Đúc Giáp Hạ Khiên"], "thaoLuoc": []},
+        {"generalName": "Gia Cát Lượng", "pos": "back", "statFocus": "tri", "tactics": ["Cuồng Phong Nổi Lên", "Đánh Bất Ngờ"], "thaoLuoc": []},
+        {"generalName": "Từ Thứ", "pos": "back", "statFocus": "tri", "tactics": ["Văn Trị Võ Công", "Bó Tay Bất Lực"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "Meta #3: Ngô Chu Du-Tôn Sách-Từ Thịnh (Cánh Nhạn)",
+      "category": "PVP",
+      "formation": "Cánh Nhạn",
+      "troopsPerUnit": 10000,
+      "units": [
+        {"generalName": "Từ Thịnh", "pos": "front", "statFocus": "thong", "tactics": ["Đúc Giáp Hạ Khiên", "Né Tránh Nhuệ Khí"], "thaoLuoc": ["Nghi Thành"]},
+        {"generalName": "Tôn Sách", "pos": "front", "statFocus": "vo", "tactics": ["Tập Kích Thần Tốc", "Lâm Nguy Dũng Mãnh"], "thaoLuoc": ["Vô Cụ"]},
+        {"generalName": "Chu Du", "pos": "back", "statFocus": "tri", "tactics": ["Sét Đánh Trên Đầu", "Kế Hay Liên Tiếp"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "Meta #4: Thục Hoàng Trung Khinh Trang (Cánh Cung)",
+      "category": "PVP",
+      "formation": "Cánh Cung",
+      "troopsPerUnit": 10000,
+      "units": [
+        {"generalName": "Lưu Bị", "pos": "front", "statFocus": "tri", "tactics": ["Né Tránh Nhuệ Khí", "Chí Lớn Vượt Khó"], "thaoLuoc": ["Nhân Nghĩa Luận", "Binh Giáo"]},
+        {"generalName": "Trương Phi", "pos": "back", "statFocus": "vo_cd", "stars": 1, "tactics": ["Nước Dìm Bảy Quân", "Khinh Trang Chi Viện"], "thaoLuoc": ["Tân Đình Hầu Đao Minh"]},
+        {"generalName": "Hoàng Trung", "pos": "back", "statFocus": "vo", "tactics": ["Không Thể Ngăn Chặn", "Binh Quý Thần Tốc"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "Meta #5: Đào Viên Thế Chẻ Tre (Cánh Cung · KenTien)",
+      "category": "PVP",
+      "formation": "Cánh Cung",
+      "troopsPerUnit": 10000,
+      "units": [
+        {"generalName": "Lưu Bị", "pos": "front", "statFocus": "tri", "tactics": ["Né Tránh Nhuệ Khí", "Gió Lành Trừ Bệnh"], "thaoLuoc": ["Nhân Nghĩa Luận", "Binh Giáo"]},
+        {"generalName": "Quan Vũ", "pos": "back", "statFocus": "vo", "tactics": ["Trảm Tướng Đoạt Cờ", "Nước Dìm Bảy Quân"], "thaoLuoc": ["Ngạo Thượng"]},
+        {"generalName": "Trương Phi", "pos": "back", "statFocus": "vo_cd", "stars": 1, "tactics": ["Uy Danh Hiển Hách", "Thế Chẻ Tre"], "thaoLuoc": ["Tân Đình Hầu Đao Minh"]}
+      ]
+    },
+    {
+      "name": "Meta #6: Thục Vuông Tròn Hoàng Trung (Chuẩn)",
+      "category": "PVP",
+      "formation": "Vuông Tròn",
+      "troopsPerUnit": 10000,
+      "units": [
+        {"generalName": "Lưu Bị", "pos": "front", "statFocus": "tri", "tactics": ["Mặc Giáp Cầm Binh", "Né Tránh Nhuệ Khí"], "thaoLuoc": ["Nhân Nghĩa Luận"]},
+        {"generalName": "Trương Phi", "pos": "front", "statFocus": "vo", "tactics": ["Uy Danh Hiển Hách", "Trảm Tướng Đoạt Cờ"], "thaoLuoc": ["Tân Đình Hầu Đao Minh"]},
+        {"generalName": "Hoàng Trung", "pos": "back", "statFocus": "vo", "tactics": ["Dáng Vẻ Dũng Mãnh", "Dũng Quán Tam Quân"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "Meta #7: Gia Cát Mũi Dùi-Viên Thiệu-Tuân Úc",
+      "category": "PVP",
+      "formation": "Mũi Dùi",
+      "troopsPerUnit": 10000,
+      "units": [
+        {"generalName": "Gia Cát Lượng", "pos": "front", "statFocus": "tri", "tactics": ["Hiền Tài Phò Tá", "Không Thể Ngăn Chặn"], "thaoLuoc": []},
+        {"generalName": "Viên Thiệu", "pos": "back", "statFocus": "tri", "tactics": ["Đúc Giáp Hạ Khiên", "Văn Trị Võ Công"], "thaoLuoc": []},
+        {"generalName": "Tuân Úc", "pos": "back", "statFocus": "tri", "stars": 1, "tactics": ["Né Tránh Nhuệ Khí", "Thanh Nang Cấp Cứu"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "NPC #1: Đạo 2 Healer + Chống Cự (33k)",
+      "category": "NPC",
+      "formation": "Vuông Tròn",
+      "troopsPerUnit": 11000,
+      "units": [
+        {"generalName": "Thái Văn Cơ", "pos": "front", "statFocus": "tri", "tactics": ["Đúc Giáp Hạ Khiên", "Uống Rượu Ca Hát"], "thaoLuoc": []},
+        {"generalName": "Hoa Đà", "pos": "front", "statFocus": "tri", "tactics": ["Bày Mưu Tính Kế", "Né Tránh Nhuệ Khí"], "thaoLuoc": []},
+        {"generalName": "Hoàng Trung", "pos": "back", "statFocus": "vo", "tactics": ["Dáng Vẻ Dũng Mãnh", "Tập Kích Đêm"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "NPC #2: Đạo Full Mưu Lược + Cạn Lương (36k)",
+      "category": "NPC",
+      "formation": "Cánh Cung",
+      "troopsPerUnit": 12000,
+      "units": [
+        {"generalName": "Tôn Kiên", "pos": "front", "statFocus": "thong", "tactics": ["Đúc Giáp Hạ Khiên", "Dựng Cờ Khởi Nghĩa"], "thaoLuoc": []},
+        {"generalName": "Lã Mông", "pos": "back", "statFocus": "tri", "tactics": ["Phá Đê Diệt Địch", "Bày Mưu Tính Kế"], "thaoLuoc": []},
+        {"generalName": "Từ Thứ", "pos": "back", "statFocus": "tri", "tactics": ["Nói Cười Diệt Địch", "Bó Tay Bất Lực"], "thaoLuoc": []}
+      ]
+    },
+    {
+      "name": "NPC #3: Đạo Binh Đao Đất 12 (45k)",
+      "category": "NPC",
+      "formation": "Cánh Nhạn",
+      "troopsPerUnit": 15000,
+      "units": [
+        {"generalName": "Từ Thịnh", "pos": "front", "statFocus": "thong", "tactics": ["Đúc Giáp Hạ Khiên", "Né Tránh Nhuệ Khí"], "thaoLuoc": []},
+        {"generalName": "Tôn Sách", "pos": "front", "statFocus": "vo", "tactics": ["Trảm Tướng Đoạt Cờ", "Uy Danh Hiển Hách"], "thaoLuoc": []},
+        {"generalName": "Thái Sử Từ", "pos": "back", "statFocus": "vo", "tactics": ["Binh Quý Thần Tốc", "Tập Kích Đêm"], "thaoLuoc": []}
+      ]
+    }
+  ],
+  "tactical_notes": [
+    {"title": "Hết Lòng Tương Trợ KHÔNG tự hồi bản thân", "category": "Bẫy Cơ Chế", "content": "Lưu Bị đứng Hàng Trước 1 mình lắp Hết Lòng + Né Tránh sẽ chết sớm trước Mã Siêu hoặc nội chiến Đào Viên. Đổi sang Mặc Giáp Cầm Binh + Né Tránh Nhuệ Khí giúp Lưu Bị trụ cực lì (thắng trắng Lã Bố–Điêu Thuyền 25.5k/30k).", "isPinned": true},
+    {"title": "Nội chiến Đào Viên quyết định ở 2 ô", "category": "Khắc Chế", "content": "Bắt buộc có Né Tránh Nhuệ Khí trên Lưu Bị (-26% ST 4 hiệp đầu) và Trảm Tướng Đoạt Cờ (Cạn Lương cắt hồi máu); thiếu 2 ô này sẽ thua chênh gấp đôi sát thương.", "isPinned": true},
+    {"title": "Tank Trí thấp (<1.0) & Spam Chủ Động gặp Gia Cát = tự sát", "category": "Bẫy Cơ Chế", "content": "Ví dụ Trương Lương (0.51 Trí) bốc hơi H2–H3 và mồi x17 Thuyền Cỏ Mượn Tên.", "isPinned": true},
+    {"title": "Lã Bố không có Điêu Thuyền rất yếu ở PvP", "category": "Khắc Chế", "content": "Dễ bị Hết Kế / Tước Vũ Khí khóa x0 Dũng Mãnh Vô Địch → chỉ nên dùng Lã Bố ở PvE/NPC (Vuông Tròn).", "isPinned": false},
+    {"title": "Thủ Binh Đao ≠ Thủ Mưu Lược", "category": "Khắc Chế", "content": "Đào Viên Mặc Giáp + Né Tránh khắc cứng kèo Binh Đao (Lã Bố, Mã Siêu, Hoàng Trung) nhưng bị khắc ngược bởi Từ Thịnh + Chu Du (Ứng Biến x20 gây >21k ST Mưu Lược).", "isPinned": false},
+    {"title": "Combo liên chiến mạnh nhất: Hoàng Trung Khinh Trang", "category": "Meta Server", "content": "Lưu Bị (Chí Lớn) + Trương Phi (Khinh Trang Chi Viện) + Hoàng Trung (Không Thể Ngăn Chặn) đạt 5 liên thắng (+16.2k CT) — nếu quay ra Khinh Trang Chi Viện nên cân nhắc.", "isPinned": false},
+    {"title": "Phân biệt Đặc kỹ Ngựa PvP vs NPC", "category": "Trang Bị & Ngựa", "content": "Cứu Chủ (+20 Thống 2h khi ăn >10% máu) cực mạnh cho Tank PvP; Phá Lỗ (+7% ST lên Thủ Quân Đất Đai) vô dụng trong PvP, chỉ lắp cho đội cày đất NPC.", "isPinned": false},
+    {"title": "Tôn Thượng Hương Vuông Tròn khắc cứng đội 3 tướng nam", "category": "Khắc Chế", "content": "Ăn max +150% ST từ Cung Yêu Cơ + 75% bắn xuyên Hàng Sau bỏ qua Lưu Bị. Gặp đội Tôn Thượng Hương nên đổi sang đội có Từ Thịnh/Tước Vũ Khí hoặc tướng nữ.", "isPinned": false},
+    {"title": "Gia Cát Lượng Mũi Dùi đứng Trước khắc cứng Đào Viên AoE", "category": "Khắc Chế", "content": "Đánh AoE + nhiều Chủ Động kích hoạt tới x27 Thuyền Cỏ Mượn Tên (20.1k ST + hồi 5.4k). Nên né bằng Đào Viên hoặc dùng đội dồn đơn mục tiêu / Cạn Lương / Hết Kế.", "isPinned": true}
+  ],
+  "battle_reports": [
+    {
+      "date": "2026-12-27",
+      "myTeam": "Đội 1 — Đào Viên Bùng Nổ",
+      "enemyTeam": "Quần Lã Bố–Lý Nho–Điêu Thuyền",
+      "enemyPlayer": "PvP Server",
+      "result": "win",
+      "myTroopsLeft": 25536,
+      "enemyTroopsLeft": 0,
+      "merit": 3360,
+      "lesson": "Mặc Giáp Cầm Binh + Né Tránh Nhuệ Khí giúp Lưu Bị trụ cực lì; Phá Trận Giải Vây nổ ngay hiệp 1."
+    },
+    {
+      "date": "2026-12-27",
+      "myTeam": "Đội 1 — Đào Viên Bùng Nổ",
+      "enemyTeam": "Gia Cát Mũi Dùi–Viên Thiệu–Tuân Úc",
+      "enemyPlayer": "TiêuDao",
+      "result": "loss",
+      "myTroopsLeft": 0,
+      "enemyTroopsLeft": 11400,
+      "merit": 1420,
+      "lesson": "Đào Viên spam Chủ Động AoE kích hoạt x27 Thuyền Cỏ Mượn Tên (20.1k ST). Cần né kèo này."
+    }
+  ]
+}
