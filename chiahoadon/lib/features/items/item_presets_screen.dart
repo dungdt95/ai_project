@@ -36,39 +36,57 @@ class ItemPresetsScreen extends ConsumerWidget {
           error,
           onRetry: () => ref.invalidate(itemPresetsProvider),
         ),
-        AsyncData(:final value) => value.isEmpty
-            ? const EmptyState(
-                icon: Icons.restaurant_menu_outlined,
-                title: 'Chưa có món nào',
-                message: 'Thêm những món nhóm hay gọi, lần sau nhập hóa đơn '
-                    'chỉ cần chọn.',
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: value.length,
-                separatorBuilder: (context, index) =>
-                    const Divider(height: 1, indent: AppTheme.s16),
-                itemBuilder: (context, index) {
-                  final preset = value[index];
+        AsyncData(:final value) =>
+          value.isEmpty
+              ? const EmptyState(
+                  icon: Icons.restaurant_menu_outlined,
+                  title: 'Chưa có món nào',
+                  message:
+                      'Thêm những món nhóm hay gọi, lần sau nhập hóa đơn '
+                      'chỉ cần chọn.',
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  itemCount: value.length,
+                  separatorBuilder: (context, index) =>
+                      const Divider(height: 1, indent: AppTheme.s16),
+                  itemBuilder: (context, index) {
+                    final preset = value[index];
 
-                  return ListTile(
-                    leading: const Icon(Icons.restaurant_menu_outlined),
-                    title: Text(preset.name),
-                    subtitle: Text(
-                      preset.unitPrice == 0
-                          ? 'Chưa đặt giá'
-                          : preset.unitPrice.toVnd(),
-                      style: MoneyTextStyle.small,
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Xóa món',
-                      onPressed: () => _delete(context, ref, preset),
-                    ),
-                    onTap: () => _edit(context, ref, preset),
-                  );
-                },
-              ),
+                    return ListTile(
+                      leading: const Icon(Icons.restaurant_menu_outlined),
+                      title: Text(preset.name),
+                      subtitle: Text(
+                        preset.unitPrice == 0
+                            ? 'Chưa đặt giá'
+                            : preset.unitPrice.toVnd(),
+                        style: MoneyTextStyle.small,
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              preset.isPinned ? Icons.star : Icons.star_border,
+                              color: preset.isPinned ? Colors.amber : null,
+                            ),
+                            tooltip: preset.isPinned
+                                ? 'Bỏ ghim đầu danh sách'
+                                : 'Đưa lên đầu (món hay ăn)',
+                            onPressed: () =>
+                                _togglePinned(context, ref, preset),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: 'Xóa món',
+                            onPressed: () => _delete(context, ref, preset),
+                          ),
+                        ],
+                      ),
+                      onTap: () => _edit(context, ref, preset),
+                    );
+                  },
+                ),
       },
     );
   }
@@ -100,6 +118,26 @@ class ItemPresetsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _togglePinned(
+    BuildContext context,
+    WidgetRef ref,
+    ItemPreset preset,
+  ) async {
+    final result = await ref
+        .read(itemPresetsProvider.notifier)
+        .togglePinned(preset);
+    if (!context.mounted) return;
+    result.when(
+      ok: (updated) => AppSnackBar.success(
+        context,
+        updated.isPinned
+            ? 'Đã đưa "${updated.name}" lên đầu danh sách'
+            : 'Đã bỏ ghim "${updated.name}"',
+      ),
+      err: (error) => AppSnackBar.error(context, error.message),
+    );
+  }
+
   Future<void> _delete(
     BuildContext context,
     WidgetRef ref,
@@ -110,7 +148,8 @@ class ItemPresetsScreen extends ConsumerWidget {
       title: 'Xóa "${preset.name}"?',
       // Nói rõ để người dùng không sợ mất hóa đơn cũ: món trong hóa đơn đã
       // chép lại tên và giá nên không phụ thuộc bản ghi này.
-      message: 'Các hóa đơn đã lưu giữ nguyên tên và giá của món, không bị '
+      message:
+          'Các hóa đơn đã lưu giữ nguyên tên và giá của món, không bị '
           'ảnh hưởng.',
       confirmLabel: 'Xóa',
       isDestructive: true,
@@ -234,10 +273,9 @@ class _ItemPresetSheetState extends State<ItemPresetSheet> {
             width: double.infinity,
             child: FilledButton(
               onPressed: canSave
-                  ? () => Navigator.of(context).pop((
-                      name: _nameController.text,
-                      unitPrice: _unitPrice,
-                    ))
+                  ? () => Navigator.of(
+                      context,
+                    ).pop((name: _nameController.text, unitPrice: _unitPrice))
                   : null,
               child: const Text('Lưu món'),
             ),

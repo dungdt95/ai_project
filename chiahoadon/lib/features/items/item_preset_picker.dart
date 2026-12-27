@@ -97,6 +97,7 @@ class _ItemPresetPickerState extends ConsumerState<ItemPresetPicker> {
                 query: _query,
                 scrollController: scrollController,
                 onAdd: _addNew,
+                onTogglePin: _togglePin,
               ),
             },
           ),
@@ -126,6 +127,18 @@ class _ItemPresetPickerState extends ConsumerState<ItemPresetPicker> {
       err: (error) => AppSnackBar.error(context, error.message),
     );
   }
+
+  Future<void> _togglePin(ItemPreset preset) async {
+    final result = await ref
+        .read(itemPresetsProvider.notifier)
+        .togglePinned(preset);
+    if (!mounted) return;
+
+    result.when(
+      ok: (_) {},
+      err: (error) => AppSnackBar.error(context, error.message),
+    );
+  }
 }
 
 /// Danh sách kết quả, hoặc lời mời thêm món khi chưa có gì.
@@ -136,6 +149,7 @@ class _Results extends StatelessWidget {
     required this.query,
     required this.scrollController,
     required this.onAdd,
+    required this.onTogglePin,
   });
 
   final List<ItemPreset> presets;
@@ -147,6 +161,7 @@ class _Results extends StatelessWidget {
   final String query;
   final ScrollController scrollController;
   final Future<void> Function() onAdd;
+  final ValueChanged<ItemPreset> onTogglePin;
 
   @override
   Widget build(BuildContext context) {
@@ -189,9 +204,24 @@ class _Results extends StatelessWidget {
         return ListTile(
           leading: const Icon(Icons.restaurant_menu_outlined),
           title: Text(preset.name),
-          trailing: Text(
-            preset.unitPrice == 0 ? '—' : preset.unitPrice.toVnd(),
-            style: MoneyTextStyle.small,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                preset.unitPrice == 0 ? '—' : preset.unitPrice.toVnd(),
+                style: MoneyTextStyle.small,
+              ),
+              IconButton(
+                icon: Icon(
+                  preset.isPinned ? Icons.star : Icons.star_border,
+                  color: preset.isPinned ? Colors.amber : null,
+                ),
+                tooltip: preset.isPinned
+                    ? 'Bỏ ghim đầu danh sách'
+                    : 'Đưa lên đầu (món hay ăn)',
+                onPressed: () => onTogglePin(preset),
+              ),
+            ],
           ),
           onTap: () => Navigator.of(context).pop(preset),
         );

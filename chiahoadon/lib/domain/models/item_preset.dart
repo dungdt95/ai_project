@@ -17,6 +17,7 @@ class ItemPreset {
     required this.unitPrice,
     required this.createdAt,
     required this.updatedAt,
+    this.isPinned = false,
     this.sortOrder = 0,
   });
 
@@ -25,6 +26,7 @@ class ItemPreset {
     name: map['name']! as String,
     nameNorm: map['name_norm']! as String,
     unitPrice: map['unit_price']! as int,
+    isPinned: ((map['is_pinned'] as int?) ?? 0) != 0,
     sortOrder: map['sort_order']! as int,
     createdAt: map['created_at']! as int,
     updatedAt: map['updated_at']! as int,
@@ -39,6 +41,9 @@ class ItemPreset {
   /// Đơn giá, đơn vị đồng (NFR-6).
   final int unitPrice;
 
+  /// Ghim món hay ăn lên đầu danh sách.
+  final bool isPinned;
+
   final int sortOrder;
   final int createdAt;
   final int updatedAt;
@@ -48,6 +53,7 @@ class ItemPreset {
     'name': name,
     'name_norm': nameNorm,
     'unit_price': unitPrice,
+    'is_pinned': isPinned ? 1 : 0,
     'sort_order': sortOrder,
     'created_at': createdAt,
     'updated_at': updatedAt,
@@ -57,6 +63,7 @@ class ItemPreset {
     String? name,
     String? nameNorm,
     int? unitPrice,
+    bool? isPinned,
     int? sortOrder,
     int? updatedAt,
   }) => ItemPreset(
@@ -64,6 +71,7 @@ class ItemPreset {
     name: name ?? this.name,
     nameNorm: nameNorm ?? this.nameNorm,
     unitPrice: unitPrice ?? this.unitPrice,
+    isPinned: isPinned ?? this.isPinned,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -94,10 +102,13 @@ class ItemPreset {
 
   @override
   bool operator ==(Object other) =>
-      other is ItemPreset && other.id == id && other.updatedAt == updatedAt;
+      other is ItemPreset &&
+      other.id == id &&
+      other.updatedAt == updatedAt &&
+      other.isPinned == isPinned;
 
   @override
-  int get hashCode => Object.hash(id, updatedAt);
+  int get hashCode => Object.hash(id, updatedAt, isPinned);
 
   @override
   String toString() => 'ItemPreset($name, $unitPrice)';

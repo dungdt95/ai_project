@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'package:chiahoadon/core/constants/app_constants.dart';
 import 'package:chiahoadon/data/dao/bill_dao.dart';
 import 'package:chiahoadon/data/dao/group_dao.dart';
+import 'package:chiahoadon/data/dao/item_preset_dao.dart';
 import 'package:chiahoadon/data/dao/member_dao.dart';
 import 'package:chiahoadon/data/dao/payment_dao.dart';
 import 'package:chiahoadon/data/dao/settings_dao.dart';
 import 'package:chiahoadon/data/database/app_database.dart';
 import 'package:chiahoadon/domain/models/bill_filter.dart';
 import 'package:chiahoadon/domain/models/enums.dart';
+import 'package:chiahoadon/domain/models/item_preset.dart';
 import 'package:chiahoadon/domain/models/member.dart';
 import 'package:chiahoadon/services/backup_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,9 +49,8 @@ void main() {
 
   /// Dựng một bộ dữ liệu đủ các loại bản ghi.
   Future<void> seed() async {
-    await GroupDao(database).save(
-      DbTestHelper.group('Team Dev', members: [dung, an, binh]),
-    );
+    await GroupDao(database)
+        .save(DbTestHelper.group('Team Dev', members: [dung, an, binh]));
 
     final bill = DbTestHelper.equalBill(
       title: 'Ăn lẩu tất niên',
@@ -84,9 +85,8 @@ void main() {
       ),
     );
 
-    await PaymentDao(database).insert(
-      DbTestHelper.payment(from: binh, to: dung, amount: 300000),
-    );
+    await PaymentDao(database)
+        .insert(DbTestHelper.payment(from: binh, to: dung, amount: 300000));
   }
 
   group('★ Vòng sao lưu → xóa sạch → phục hồi', () {
@@ -118,10 +118,9 @@ void main() {
       // 4 — đối chiếu
       final after = await BillDao(database).getPage(const BillFilter());
       expect(after, hasLength(2));
-      expect(
-        {for (final bill in after) bill.title: bill.totalAmount},
-        beforeBalances,
-      );
+      expect({
+        for (final bill in after) bill.title: bill.totalAmount,
+      }, beforeBalances);
 
       expect(await MemberDao(database).getAll(), hasLength(4));
       expect(await GroupDao(database).getAll(), hasLength(1));
@@ -151,9 +150,8 @@ void main() {
       expect(full.participantOf(an.id)!.paidAmount, 300000);
       expect(full.participantOf(an.id)!.settledAt, isNotNull);
 
-      final coffee = await BillDao(database).getById(
-        bills.firstWhere((b) => b.title == 'Cà phê').id,
-      );
+      final coffee = await BillDao(database)
+          .getById(bills.firstWhere((b) => b.title == 'Cà phê').id);
       expect(coffee!.items, hasLength(1));
       expect(coffee.items.first.name, 'Cà phê sữa');
       expect(coffee.items.first.participants, hasLength(2));
@@ -173,10 +171,7 @@ void main() {
       await backup.restore(json);
 
       expect(await SettingsDao(database).roundingUnit(), 5000);
-      expect(
-        await SettingsDao(database).roundingMode(),
-        RoundingMode.nearest,
-      );
+      expect(await SettingsDao(database).roundingMode(), RoundingMode.nearest);
     });
 
     test('phục hồi hai lần liên tiếp cho cùng kết quả', () async {
@@ -191,6 +186,56 @@ void main() {
 
       expect(first, second, reason: 'Phục hồi không được nhân đôi dữ liệu');
     });
+
+    test(
+      'tương thích bản sao lưu cũ chưa có is_pinned và bản mới có is_pinned',
+      () async {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await ItemPresetDao(database).save(
+          ItemPreset(
+            id: 'p-pinned',
+            name: 'Cơm sườn',
+            nameNorm: 'com suon',
+            unitPrice: 45000,
+            isPinned: true,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+        // 1. Bản mới giữ nguyên is_pinned = true.
+        final newBackupJson = (await backup.export()).valueOrNull!;
+        await backup.resetAll();
+        final restoredNew = await backup.restore(newBackupJson);
+        expect(restoredNew.isOk, isTrue);
+        final loadedNew = await ItemPresetDao(database).getById('p-pinned');
+        expect(loadedNew!.isPinned, isTrue);
+
+        // 2. Bản cũ (<= v5) chưa có trường is_pinned -> fallback false (0).
+        final oldBackupJson = jsonEncode({
+          'format_version': 1,
+          'schema_version': 5,
+          'tables': {
+            'item_presets': [
+              {
+                'id': 'p-old',
+                'name': 'Bún bò',
+                'name_norm': 'bun bo',
+                'unit_price': 50000,
+                'sort_order': 0,
+                'created_at': now,
+                'updated_at': now,
+              },
+            ],
+          },
+        });
+        final restoredOld = await backup.restore(oldBackupJson);
+        expect(restoredOld.isOk, isTrue, reason: '${restoredOld.errorOrNull}');
+        final loadedOld = await ItemPresetDao(database).getById('p-old');
+        expect(loadedOld, isNotNull);
+        expect(loadedOld!.isPinned, isFalse);
+      },
+    );
   });
 
   group('Đọc trước nội dung tệp (FR-8.5)', () {
@@ -284,9 +329,7 @@ void main() {
 
   group('Tên tệp sao lưu', () {
     test('có ngày giờ để không ghi đè bản cũ', () {
-      final name = BackupService.suggestedFileName(
-        DateTime(2026, 10, 3, 7, 5),
-      );
+      final name = BackupService.suggestedFileName(DateTime(2026, 10, 3, 7, 5));
 
       expect(name, 'chiahoadon-20261003-0705.json');
     });

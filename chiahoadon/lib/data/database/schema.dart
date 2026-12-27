@@ -262,6 +262,7 @@ class Schema {
       name        TEXT    NOT NULL,
       name_norm   TEXT    NOT NULL,
       unit_price  INTEGER NOT NULL DEFAULT 0,
+      is_pinned   INTEGER NOT NULL DEFAULT 0,
       sort_order  INTEGER NOT NULL DEFAULT 0,
       created_at  INTEGER NOT NULL,
       updated_at  INTEGER NOT NULL

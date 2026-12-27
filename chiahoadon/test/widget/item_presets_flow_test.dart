@@ -1,7 +1,9 @@
 import 'package:chiahoadon/core/utils/vn_text.dart';
+import 'package:chiahoadon/data/dao/bill_dao.dart';
 import 'package:chiahoadon/data/dao/item_preset_dao.dart';
 import 'package:chiahoadon/data/dao/member_dao.dart';
 import 'package:chiahoadon/data/database/app_database.dart';
+import 'package:chiahoadon/domain/models/enums.dart';
 import 'package:chiahoadon/domain/models/item_preset.dart';
 import 'package:chiahoadon/domain/models/member.dart';
 import 'package:chiahoadon/features/bills/form/item_editor.dart';
@@ -41,7 +43,11 @@ void main() {
   });
 
   /// Ghi thẳng một món vào DB, bỏ qua giao diện.
-  Future<void> seedPreset(String name, int price) async {
+  Future<void> seedPreset(
+    String name,
+    int price, {
+    bool isPinned = false,
+  }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await dao.save(
       ItemPreset(
@@ -49,6 +55,7 @@ void main() {
         name: name,
         nameNorm: VnText.normalize(name),
         unitPrice: price,
+        isPinned: isPinned,
         createdAt: now,
         updatedAt: now,
       ),
@@ -105,7 +112,11 @@ void main() {
       await WidgetTestHelper.settle(tester);
 
       await tester.enterText(find.byType(TextField).first, 'Lẩu riêu cua');
-      await WidgetTestHelper.enterTextInField(tester, 'Giá một người', '500000');
+      await WidgetTestHelper.enterTextInField(
+        tester,
+        'Giá một người',
+        '500000',
+      );
       await WidgetTestHelper.tapButton(tester, 'Lưu món');
 
       expect(find.text('Lẩu riêu cua'), findsOneWidget);
@@ -181,6 +192,37 @@ void main() {
         reason: 'Giá cũ không được ghi đè',
       );
     });
+
+    testWidgets('bấm nút sao để ghim món hay ăn lên đầu danh sách', (
+      tester,
+    ) async {
+      await seedPreset('Bún bò', 50000);
+      await seedPreset('Trà đá', 5000);
+
+      await WidgetTestHelper.pump(
+        tester,
+        database: database,
+        child: const ItemPresetsScreen(),
+      );
+
+      // Trà đá đang đứng thứ 2 -> bấm sao của Trà đá.
+      await tester.tap(find.byIcon(Icons.star_border).last);
+      await WidgetTestHelper.settle(tester);
+
+      expect(find.text('Đã đưa "Trà đá" lên đầu danh sách'), findsOneWidget);
+      final all = await dao.getAll();
+      expect(all.first.name, 'Trà đá');
+      expect(all.first.isPinned, isTrue);
+
+      // Bấm sao đang ghim để bỏ ghim -> quay lại thứ tự chữ cái.
+      await tester.tap(find.byIcon(Icons.star).first);
+      await WidgetTestHelper.settle(tester);
+
+      expect(find.text('Đã bỏ ghim "Trà đá"'), findsOneWidget);
+      final afterUnpin = await dao.getAll();
+      expect(afterUnpin.first.name, 'Bún bò');
+      expect(afterUnpin.last.isPinned, isFalse);
+    });
   });
 
   group('Chọn món có sẵn khi nhập hóa đơn', () {
@@ -241,7 +283,10 @@ void main() {
       await WidgetTestHelper.enterTextInField(tester, 'Giá một người', '45000');
       await WidgetTestHelper.settle(tester);
 
-      await WidgetTestHelper.tapVisible(tester, find.text('Lưu vào món có sẵn'));
+      await WidgetTestHelper.tapVisible(
+        tester,
+        find.text('Lưu vào món có sẵn'),
+      );
 
       final saved = await dao.getAll();
       expect(saved, hasLength(1));
@@ -316,5 +361,66 @@ void main() {
 
       expect(find.text('Lưu vào món có sẵn'), findsNothing);
     });
+
+    testWidgets('bấm nút sao trong bộ chọn để ghim món lên đầu ngay', (
+      tester,
+    ) async {
+      await seedPreset('Bún bò', 50000);
+      await seedPreset('Trà đá', 5000);
+      await openItemEditor(tester);
+
+      await WidgetTestHelper.tapButton(tester, 'Chọn món có sẵn');
+
+      // Bấm sao của Trà đá (hiện đang ở dòng 2).
+      await tester.tap(inPicker(find.byIcon(Icons.star_border).last));
+      await WidgetTestHelper.settle(tester);
+
+      final all = await dao.getAll();
+      expect(all.first.name, 'Trà đá');
+      expect(all.first.isPinned, isTrue);
+      expect(inPicker(find.byIcon(Icons.star)), findsOneWidget);
+    });
+
+    testWidgets(
+      'bộ chọn ưu tiên món ghim lên đầu, sau đó xếp theo tần suất gọi trong hóa đơn',
+      (tester) async {
+        await seedPreset('Bánh mì', 20000);
+        await seedPreset('Phở bò', 55000);
+        await seedPreset('Trà đá', 5000, isPinned: true);
+
+        // Hóa đơn cũ có Phở bò gọi cho cả 2 người (tần suất 2 > Bánh mì 0).
+        await BillDao(database).save(
+          DbTestHelper.equalBill(
+            title: 'Ăn sáng',
+            total: 110000,
+            participants: [an, binh],
+            payer: an,
+          ).copyWith(
+            splitType: SplitType.itemized,
+            inputMode: InputMode.items,
+            items: [
+              DbTestHelper.item(
+                name: 'pho bo',
+                unitPrice: 55000,
+                users: [an, binh],
+              ),
+            ],
+          ),
+        );
+
+        await openItemEditor(tester);
+        await WidgetTestHelper.tapButton(tester, 'Chọn món có sẵn');
+
+        final tiles = tester.widgetList<ListTile>(
+          inPicker(find.byType(ListTile)),
+        );
+        final titles = tiles
+            .map((t) => (t.title! as Text).data)
+            .where((text) => text != 'Thêm món mới')
+            .toList();
+
+        expect(titles, ['Trà đá', 'Phở bò', 'Bánh mì']);
+      },
+    );
   });
 }

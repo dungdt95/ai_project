@@ -15,6 +15,9 @@ class ItemPresetRepository {
 
   Future<Result<List<ItemPreset>>> getAll() => Result.guard(_dao.getAll);
 
+  Future<Result<Map<String, int>>> getUsageFrequencies() =>
+      Result.guard(_dao.getUsageFrequencies);
+
   Future<Result<List<ItemPreset>>> search(String query) =>
       Result.guard(() => _dao.search(query));
 
@@ -33,7 +36,9 @@ class ItemPresetRepository {
     final existing = await _dao.findByName(trimmed);
     if (existing != null) {
       return Err(
-        AppError.validation('Đã có món tên "${existing.name}" trong danh sách.'),
+        AppError.validation(
+          'Đã có món tên "${existing.name}" trong danh sách.',
+        ),
       );
     }
 
@@ -86,8 +91,19 @@ class ItemPresetRepository {
     });
   }
 
-  Future<Result<void>> delete(String id) =>
-      Result.guard(() => _dao.delete(id));
+  Future<Result<void>> delete(String id) => Result.guard(() => _dao.delete(id));
+
+  /// Bật/tắt ghim sao để đưa món hay ăn lên đầu danh sách.
+  Future<Result<ItemPreset>> togglePinned(ItemPreset preset) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final nextPinned = !preset.isPinned;
+    final updated = preset.copyWith(isPinned: nextPinned, updatedAt: now);
+
+    return Result.guard(() async {
+      await _dao.setPinned(preset.id, nextPinned, now);
+      return updated;
+    });
+  }
 
   /// Thêm món vào danh sách nếu chưa có, dùng khi người dùng vừa gõ tay một
   /// món trong lúc nhập hóa đơn và muốn lưu lại dùng sau.

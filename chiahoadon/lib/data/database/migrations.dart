@@ -26,6 +26,7 @@ class Migrations {
     3: _addItemPresets,
     4: _addSettlementSyncColumns,
     5: reconcileBillPayments,
+    6: _addItemPresetPinned,
   };
 
   /// Chạy mọi bước từ [from] (không bao gồm) tới [to] (bao gồm).
@@ -221,5 +222,13 @@ class Migrations {
         'created_at': now,
       });
     }
+  }
+
+  /// v6 — thêm cờ ghim món hay ăn lên đầu danh sách.
+  static Future<void> _addItemPresetPinned(Database db) async {
+    await db.execute(
+      'ALTER TABLE ${Tables.itemPresets} '
+      'ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0',
+    );
   }
 }

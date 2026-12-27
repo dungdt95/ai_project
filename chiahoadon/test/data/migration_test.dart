@@ -2,6 +2,7 @@ import 'package:chiahoadon/core/constants/app_constants.dart';
 import 'package:chiahoadon/core/constants/db_constants.dart';
 import 'package:chiahoadon/data/database/migrations.dart';
 import 'package:chiahoadon/data/database/schema.dart';
+import 'package:chiahoadon/domain/models/item_preset.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -228,9 +229,96 @@ void main() {
     final tables = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table'",
     );
-    expect(
-      tables.map((row) => row['name']),
-      contains(Tables.itemPresets),
+    expect(tables.map((row) => row['name']), contains(Tables.itemPresets));
+
+    final columns = await db.rawQuery(
+      'PRAGMA table_info(${Tables.itemPresets})',
     );
+    expect(
+      columns.map((row) => row['name']),
+      contains('is_pinned'),
+      reason: 'Máy cài mới phải có cột is_pinned ngay từ onCreate',
+    );
+  });
+
+  test('v5 → v6 thêm cột is_pinned mặc định 0 và giữ nguyên món cũ', () async {
+    final db = await openV1Database();
+    addTearDown(db.close);
+
+    // Nâng cấp tới v3 để có bảng item_presets cũ (chưa có is_pinned).
+    await Migrations.run(db, 1, 3);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final oldPresets = [
+      {
+        'id': 'p-bun',
+        'name': 'Bún bò Huế',
+        'name_norm': 'bun bo hue',
+        'unit_price': 55000,
+        'sort_order': 0,
+        'created_at': now,
+        'updated_at': now,
+      },
+      {
+        'id': 'p-com',
+        'name': 'Cơm sườn',
+        'name_norm': 'com suon',
+        'unit_price': 45000,
+        'sort_order': 1,
+        'created_at': now,
+        'updated_at': now,
+      },
+      {
+        'id': 'p-tra',
+        'name': 'Trà đá',
+        'name_norm': 'tra da',
+        'unit_price': 5000,
+        'sort_order': 2,
+        'created_at': now,
+        'updated_at': now,
+      },
+    ];
+    for (final preset in oldPresets) {
+      await db.insert(Tables.itemPresets, preset);
+    }
+
+    // Nâng cấp tiếp lên v6.
+    await Migrations.run(db, 5, 6);
+
+    final rows = await db.query(
+      Tables.itemPresets,
+      orderBy: 'is_pinned DESC, sort_order ASC, name_norm ASC',
+    );
+    expect(rows, hasLength(3));
+    final parsed = rows.map(ItemPreset.fromMap).toList();
+    expect(parsed.map((p) => p.name).toList(), [
+      'Bún bò Huế',
+      'Cơm sườn',
+      'Trà đá',
+    ]);
+    expect(parsed.map((p) => p.unitPrice).toList(), [55000, 45000, 5000]);
+    for (final p in parsed) {
+      expect(p.isPinned, isFalse);
+    }
+
+    // Có thể ghim ngay một món cũ lên đầu sau khi nâng cấp.
+    await db.update(
+      Tables.itemPresets,
+      {'is_pinned': 1, 'updated_at': now + 1},
+      where: 'id = ?',
+      whereArgs: ['p-tra'],
+    );
+    final updatedRows = await db.query(
+      Tables.itemPresets,
+      orderBy: 'is_pinned DESC, sort_order ASC, name_norm ASC',
+    );
+    final updatedParsed = updatedRows.map(ItemPreset.fromMap).toList();
+    expect(updatedParsed.map((p) => p.name).toList(), [
+      'Trà đá',
+      'Bún bò Huế',
+      'Cơm sườn',
+    ]);
+    expect(updatedParsed.first.isPinned, isTrue);
+    expect(updatedParsed[1].isPinned, isFalse);
+    expect(updatedParsed[2].isPinned, isFalse);
   });
 }

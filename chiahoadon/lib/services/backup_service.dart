@@ -147,9 +147,20 @@ class BackupService {
 
           for (final row in rows) {
             if (row is! Map<String, Object?>) continue;
+            // Bản sao lưu cũ (<= v5) chưa có cột `is_pinned` trong item_presets.
+            final values = table == Tables.itemPresets
+                ? <String, Object?>{
+                    ...row,
+                    'is_pinned': switch (row['is_pinned']) {
+                      final int v => v != 0 ? 1 : 0,
+                      final bool b => b ? 1 : 0,
+                      _ => 0,
+                    },
+                  }
+                : row;
             await txn.insert(
               table,
-              row,
+              values,
               conflictAlgorithm: ConflictAlgorithm.replace,
             );
           }
