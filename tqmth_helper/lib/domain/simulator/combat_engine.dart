@@ -2002,6 +2002,140 @@ GauntletResult simulateGauntlet(
   );
 }
 
+/// Tập chiến pháp đã xác nhận 100% tooltip VN Lv10 & đã cài đặt chính xác trong engine.
+const Set<String> kVerifiedSimTactics = {
+  // 17 Chiến pháp Cam sở hữu (đã xác nhận VN)
+  'Nước Dìm Bảy Quân',
+  'Trảm Tướng Đoạt Cờ',
+  'Hết Lòng Tương Trợ',
+  'Cuồng Phong Nổi Lên',
+  'Binh Quý Thần Tốc',
+  'Chí Lớn Vượt Khó',
+  'Mặc Giáp Cầm Binh',
+  'Uy Danh Hiển Hách',
+  'Dũng Quán Tam Quân',
+  'Phá Quân Đánh Địch',
+  'Bắn Kích Viên Môn',
+  'Quét Sạch Quân Thù',
+  'Thanh Nang Cấp Cứu',
+  'Hiền Tài Phò Tá',
+  'Dùng Mưu Ly Gián',
+  'Phá Trận Giải Vây',
+  'Mượn Gió Bẻ Măng',
+  // 28 Chiến pháp Tím sở hữu (đã xác nhận VN)
+  'Đúc Giáp Hạ Khiên',
+  'Phá Đê Diệt Địch',
+  'Né Tránh Nhuệ Khí',
+  'Vườn Không Nhà Trống',
+  'Uống Rượu Ca Hát',
+  'Nói Cười Diệt Địch',
+  'Tập Kích Đêm',
+  'Dáng Vẻ Dũng Mãnh',
+  'Lâm Trận Đột Kích',
+  'Tập Kích Thần Tốc',
+  'Cuồng Phong Diệt Địch',
+  'Kế Hay Liên Tiếp',
+  'Thu Quân Nghỉ Ngơi',
+  'Hỏa Vũ',
+  'Chiến Dưỡng Chiến',
+  'Dùng Mưu Chiến Thắng',
+  'Nghênh Địch',
+  'Dựng Cờ Khởi Nghĩa',
+  'Văn Trị Võ Công',
+  'Bày Mưu Tính Kế',
+  'Khuất Phục Quân Thù',
+  'Như Tắm Gió Xuân',
+  'Cường Tập',
+  'Một Kế Quyết Thắng',
+  'Bó Tay Bất Lực',
+  'Đuổi Giặc Cùng Đường',
+  'Thần Linh Giúp Sức',
+  'Lâm Nguy Dũng Mãnh',
+  // 3 Chiến pháp địch đã xác nhận tooltip VN
+  'Khinh Trang Chi Viện',
+  'Thế Chẻ Tre',
+  'Gió Lành Trừ Bệnh',
+};
+
+/// Tập chiến pháp địch mới hiệu chỉnh ước lượng từ chiến báo (chưa chụp tooltip VN).
+const Set<String> kEstimatedEnemyTactics = {
+  'Dồn Sức Chờ',
+  'Bát Chiến',
+  'Thiết Kỵ Càn Quét',
+  'Quan Sát Tinh Tường',
+  'Đánh Bất Ngờ',
+  'Sét Đánh Trên Đầu',
+  'Không Thể Ngăn Chặn',
+};
+
+/// Kết quả kiểm tra điều kiện đầu vào trước khi mô phỏng (chống mô phỏng mập mờ).
+class SimValidationResult {
+  final List<String> missingGenerals;
+  final List<String> unknownTactics;
+  final List<String> estimatedOnlyTactics;
+  final List<String> emptyTacticUnits;
+
+  const SimValidationResult({
+    this.missingGenerals = const [],
+    this.unknownTactics = const [],
+    this.estimatedOnlyTactics = const [],
+    this.emptyTacticUnits = const [],
+  });
+
+  /// Chặn cứng nếu thiếu tướng, bỏ trống ô chiến pháp, hoặc có chiến pháp chưa có trong engine.
+  bool get hasHardBlocker =>
+      missingGenerals.isNotEmpty ||
+      unknownTactics.isNotEmpty ||
+      emptyTacticUnits.isNotEmpty;
+
+  /// Đạt chuẩn 100% không mập mờ (kể cả không dùng thẻ ước lượng).
+  bool get isStrictlyValid => !hasHardBlocker && estimatedOnlyTactics.isEmpty;
+}
+
+/// Kiểm tra đầy đủ thông tin tướng & chiến pháp trước khi cho phép chạy mô phỏng.
+SimValidationResult validateSimulationInputs(
+  SimTeamSpec teamA,
+  List<SimTeamSpec> opponents,
+) {
+  final missingGens = <String>{};
+  final unknownTactics = <String>{};
+  final estimatedOnly = <String>{};
+  final emptyUnits = <String>{};
+
+  void checkTeam(SimTeamSpec t) {
+    for (final u in t.units) {
+      if (!kSimGenerals.containsKey(u.name)) {
+        missingGens.add(u.name);
+      }
+      if (u.tactics.length < 2 || u.tactics.any((s) => s.trim().isEmpty)) {
+        emptyUnits.add('${u.name} (${t.name})');
+      }
+      for (final raw in u.tactics) {
+        final name = raw.trim();
+        if (name.isEmpty) continue;
+        if (kVerifiedSimTactics.contains(name)) continue;
+        if (kEstimatedEnemyTactics.contains(name)) {
+          estimatedOnly.add(name);
+        } else {
+          unknownTactics.add(name);
+        }
+      }
+    }
+  }
+
+  checkTeam(teamA);
+  for (final opp in opponents) {
+    checkTeam(opp);
+  }
+
+  return SimValidationResult(
+    missingGenerals: missingGens.toList()..sort(),
+    unknownTactics: unknownTactics.toList()..sort(),
+    estimatedOnlyTactics: estimatedOnly.toList()..sort(),
+    emptyTacticUnits: emptyUnits.toList()..sort(),
+  );
+}
+
 /// Chạy báo cáo mô phỏng đầy đủ 1 đội trước danh sách đối thủ (kèm tùy chọn Gauntlet).
 TeamSimulationReport simulateAgainstBenchmarks(
   SimTeamSpec team,

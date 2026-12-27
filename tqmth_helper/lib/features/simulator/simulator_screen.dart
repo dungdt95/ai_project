@@ -79,8 +79,10 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
   SimTeamSpec? _customOpponent;
   int _runs = 200;
   int _gauntletLen = 3;
+  bool _allowEstimatedEnemy = false;
   bool _isRunning = false;
   String? _error;
+  SimValidationResult? _validationBlock;
   TeamSimulationReport? _report;
   List<GridSearchEntry>? _gridResults;
 
@@ -132,11 +134,22 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     setState(() {
       _isRunning = true;
       _error = null;
+      _validationBlock = null;
       _gridResults = null;
     });
     try {
       final teamSpec = await _buildSimSpecAsync(team);
       final benchmarks = await _resolveOpponents(allTeams);
+      final validation = validateSimulationInputs(teamSpec, benchmarks);
+      if (validation.hasHardBlocker ||
+          (!validation.isStrictlyValid && !_allowEstimatedEnemy)) {
+        if (!mounted) return;
+        setState(() {
+          _validationBlock = validation;
+          _report = null;
+        });
+        return;
+      }
       final res = await compute(
         _runSimIsolate,
         _SimArgs(
@@ -165,10 +178,18 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     setState(() {
       _isRunning = true;
       _error = null;
+      _validationBlock = null;
     });
     try {
       final teamSpec = await _buildSimSpecAsync(team);
       final benchmarks = await _resolveOpponents(allTeams);
+      final validation = validateSimulationInputs(teamSpec, benchmarks);
+      if (validation.hasHardBlocker ||
+          (!validation.isStrictlyValid && !_allowEstimatedEnemy)) {
+        if (!mounted) return;
+        setState(() => _validationBlock = validation);
+        return;
+      }
       final ownedTactics = await ref.read(ownedTacticsProvider.future);
       final candidates = ownedTactics
           .where((t) =>
@@ -206,7 +227,8 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     final generals = await ref.read(allGeneralsProvider.future);
     final tactics = await ref.read(allTacticsProvider.future);
     if (!mounted) return;
-    final picked = await showModalBottomSheet<SimTeamSpec>(
+    final picked =
+        await showModalBottomSheet<({SimTeamSpec spec, bool saveAsMeta})>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -217,9 +239,37 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
       ),
     );
     if (picked != null && mounted) {
+      if (picked.saveAsMeta) {
+        final meta = MetaTeam(
+          name: picked.spec.name,
+          category: _mode,
+          formation: picked.spec.formation,
+          units: [
+            for (final u in picked.spec.units)
+              TeamUnitSlot(
+                generalName: u.name,
+                pos: u.pos,
+                statFocus: u.statFocus,
+                tactics: u.tactics,
+              ),
+          ],
+        );
+        try {
+          await ref.read(intelRepoProvider).saveMetaTeam(meta);
+          bumpDataVersion(ref);
+        } on FormatException catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(e.message)),
+            );
+          }
+        }
+      }
+      if (!mounted) return;
       setState(() {
-        _customOpponent = picked;
+        _customOpponent = picked.spec;
         _opponentKey = 'custom';
+        _validationBlock = null;
       });
     }
   }
@@ -530,6 +580,15 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
                 const SizedBox(height: 16),
                 const LinearProgressIndicator(),
               ],
+              if (_validationBlock != null) ...[
+                const SizedBox(height: 12),
+                _ValidationBlockCard(
+                  validation: _validationBlock!,
+                  allowEstimated: _allowEstimatedEnemy,
+                  onAllowEstimatedChanged: (v) =>
+                      setState(() => _allowEstimatedEnemy = v),
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 12),
                 Text(_error!, style: TextStyle(color: scheme.error)),
@@ -732,28 +791,149 @@ class _CustomOpponentSheetState extends State<_CustomOpponentSheet> {
               ),
             ],
             const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  final spec = SimTeamSpec(
-                    name: '${_gens[0]} – ${_gens[1]} – ${_gens[2]}',
-                    formation: _formation,
-                    units: [
-                      for (var i = 0; i < 3; i++)
-                        SimUnitSpec(
-                          name: _gens[i],
-                          pos: _pos[i],
-                          statFocus: 'vo',
-                          tactics: List<String>.from(_tactics[i]),
-                        ),
-                    ],
-                  );
-                  Navigator.pop(context, spec);
-                },
-                child: const Text('Chọn đối thủ này'),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      final spec = SimTeamSpec(
+                        name: '${_gens[0]} – ${_gens[1]} – ${_gens[2]}',
+                        formation: _formation,
+                        units: [
+                          for (var i = 0; i < 3; i++)
+                            SimUnitSpec(
+                              name: _gens[i],
+                              pos: _pos[i],
+                              statFocus: 'vo',
+                              tactics: List<String>.from(_tactics[i]),
+                            ),
+                        ],
+                      );
+                      Navigator.pop(context, (spec: spec, saveAsMeta: false));
+                    },
+                    child: const Text('Test tạm 1v1'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () {
+                      final spec = SimTeamSpec(
+                        name: '${_gens[0]} – ${_gens[1]} – ${_gens[2]}',
+                        formation: _formation,
+                        units: [
+                          for (var i = 0; i < 3; i++)
+                            SimUnitSpec(
+                              name: _gens[i],
+                              pos: _pos[i],
+                              statFocus: 'vo',
+                              tactics: List<String>.from(_tactics[i]),
+                            ),
+                        ],
+                      );
+                      Navigator.pop(context, (spec: spec, saveAsMeta: true));
+                    },
+                    child: const Text('Lưu vào Meta'),
+                  ),
+                ),
+              ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ValidationBlockCard extends StatelessWidget {
+  final SimValidationResult validation;
+  final bool allowEstimated;
+  final ValueChanged<bool> onAllowEstimatedChanged;
+
+  const _ValidationBlockCard({
+    required this.validation,
+    required this.allowEstimated,
+    required this.onAllowEstimatedChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final hard = validation.hasHardBlocker;
+    return Card(
+      color: scheme.errorContainer.withValues(alpha: 0.75),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.gpp_bad_outlined, color: scheme.onErrorContainer),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    hard
+                        ? 'Chưa đủ thông tin để mô phỏng (Không mô phỏng mập mờ)'
+                        : 'Có chiến pháp địch chưa chụp tooltip gốc',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: scheme.onErrorContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (validation.missingGenerals.isNotEmpty)
+              Text(
+                '• Tướng chưa có dữ liệu chỉ số: ${validation.missingGenerals.join(', ')}',
+                style:
+                    TextStyle(fontSize: 12.5, color: scheme.onErrorContainer),
+              ),
+            if (validation.emptyTacticUnits.isNotEmpty)
+              Text(
+                '• Thiếu ô chiến pháp: ${validation.emptyTacticUnits.join(', ')}',
+                style:
+                    TextStyle(fontSize: 12.5, color: scheme.onErrorContainer),
+              ),
+            if (validation.unknownTactics.isNotEmpty)
+              Text(
+                '• Chiến pháp CHƯA CÓ thông tin Lv10: ${validation.unknownTactics.join(', ')}',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onErrorContainer,
+                ),
+              ),
+            if (validation.estimatedOnlyTactics.isNotEmpty)
+              Text(
+                '• Chiến pháp địch mới ước lượng từ chiến báo: ${validation.estimatedOnlyTactics.join(', ')}',
+                style:
+                    TextStyle(fontSize: 12.5, color: scheme.onErrorContainer),
+              ),
+            const SizedBox(height: 6),
+            Text(
+              'Vui lòng bổ sung tooltip Lv10 ở Tab Quét AI / Kho Đồ trước khi mô phỏng.',
+              style: TextStyle(fontSize: 12, color: scheme.onErrorContainer),
+            ),
+            if (!hard && validation.estimatedOnlyTactics.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              SwitchListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  'Cho phép chạy bằng hệ số ước lượng đã hiệu chỉnh',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
+                value: allowEstimated,
+                onChanged: onAllowEstimatedChanged,
+              ),
+            ],
           ],
         ),
       ),

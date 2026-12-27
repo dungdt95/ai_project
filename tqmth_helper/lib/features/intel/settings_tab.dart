@@ -5,6 +5,7 @@ import '../../core/constants/app_info.dart';
 import '../../core/providers/app_providers.dart';
 import '../../services/ai/ai_client.dart';
 import '../../services/ai/gemini_client.dart';
+import '../../services/app_update_service.dart';
 
 class SettingsTab extends ConsumerStatefulWidget {
   const SettingsTab({super.key});
@@ -354,6 +355,16 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.tonalIcon(
+                    onPressed: () =>
+                        AppUpdateService.checkAndPrompt(context, manual: true),
+                    icon: const Icon(Icons.system_update_outlined, size: 18),
+                    label: const Text('Kiểm tra cập nhật (GitHub Releases)'),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(

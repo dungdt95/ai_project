@@ -82,4 +82,41 @@ void main() {
     expect(grid[0].avgWinRate, greaterThanOrEqualTo(grid[1].avgWinRate));
     expect(grid[1].avgWinRate, greaterThanOrEqualTo(grid[2].avgWinRate));
   });
+
+  test('validateSimulationInputs blocks unknown tactics and missing generals',
+      () {
+    const unknownOpp = SimTeamSpec(
+      name: 'Gia Cát-Đại Kiều-Hoàng Cái',
+      formation: 'Cánh Nhạn',
+      units: [
+        SimUnitSpec(
+            name: 'Gia Cát Lượng',
+            pos: 'back',
+            statFocus: 'tri',
+            tactics: ['Lửa Rực Đốt Doanh', 'Hiền Tài Phò Tá']),
+        SimUnitSpec(
+            name: 'Đại Kiều',
+            pos: 'front',
+            statFocus: 'tri',
+            tactics: ['Bóc Lột Tàn Nhẫn', 'Chặn Đường Lương Địch']),
+        SimUnitSpec(
+            name: 'Hoàng Cái',
+            pos: 'front',
+            statFocus: 'thong',
+            tactics: ['Vạch Đường Chỉ Lối', 'Thần Linh Giúp Sức']),
+      ],
+    );
+    final res = validateSimulationInputs(daoVien, const [unknownOpp]);
+    expect(res.hasHardBlocker, isTrue);
+    expect(res.isStrictlyValid, isFalse);
+    expect(res.missingGenerals, contains('Hoàng Cái'));
+    expect(
+      res.unknownTactics,
+      containsAll(['Lửa Rực Đốt Doanh', 'Bóc Lột Tàn Nhẫn']),
+    );
+
+    final strictPass = validateSimulationInputs(daoVien, const [daoVien]);
+    expect(strictPass.hasHardBlocker, isFalse);
+    expect(strictPass.isStrictlyValid, isTrue);
+  });
 }

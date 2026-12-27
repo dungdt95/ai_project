@@ -1,6 +1,9 @@
 const String kAppName = 'Trợ Lý TQMĐTH';
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.1.0';
 const String kDefaultAccount = 'zDiệpMẫn';
+const String kUpdateAppId = 'tqmth_helper';
+const String kUpdateManifestUrl =
+    'https://raw.githubusercontent.com/dungdt95/ai_project_releases/main/manifest.json';
 
 const List<String> kFactions = ['Ngô', 'Ngụy', 'Thục', 'Quần'];
 const List<String> kTroopTypes = ['Thuẫn', 'Thương', 'Kỵ', 'Cung'];

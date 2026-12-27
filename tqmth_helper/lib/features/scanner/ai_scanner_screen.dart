@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/providers/app_providers.dart';
 import '../../data/models/battle_report.dart';
+import '../../domain/simulator/combat_engine.dart';
 import '../../services/ai/ai_client.dart';
 import '../../services/ai/ai_game_assistant.dart';
 
@@ -16,7 +17,7 @@ class AiScannerScreen extends ConsumerStatefulWidget {
 
 class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
   bool _manualMode = false;
-  ScanImageType _scanType = ScanImageType.battleReport;
+  ScanImageType _scanType = ScanImageType.enemyTeam;
   Uint8List? _imageBytes;
   String _mimeType = 'image/jpeg';
   bool _scanning = false;
@@ -101,7 +102,9 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     final inv = ref.read(inventoryRepoProvider);
     final intel = ref.read(intelRepoProvider);
 
-    if (res.battleReport != null) {
+    if (res.metaTeam != null) {
+      await intel.saveMetaTeam(res.metaTeam!);
+    } else if (res.battleReport != null) {
       await intel.addBattleReport(res.battleReport!);
     } else if (res.general != null) {
       await inv.upsertGeneral(res.general!);
@@ -290,6 +293,56 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                       const SizedBox(height: 6),
                       Text('Loại: ${_scanResult!.type.label}'),
                       Text('Nội dung: ${_scanResult!.summary}'),
+                      if (_scanResult!.metaTeam != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Trận hình: ${_scanResult!.metaTeam!.formation}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        for (final u in _scanResult!.metaTeam!.units)
+                          Text(
+                            '• ${u.pos == 'front' ? 'Trước' : 'Sau'}: ${u.generalName} (${u.tactics.join(', ')})',
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
+                        Builder(
+                          builder: (_) {
+                            final v = validateSimulationInputs(
+                              _scanResult!.metaTeam!.toSimTeamSpec(),
+                              const [],
+                            );
+                            if (v.isStrictlyValid) {
+                              return const Padding(
+                                padding: EdgeInsets.only(top: 6),
+                                child: Text(
+                                  '✓ Đủ thông tin chiến pháp — mô phỏng được ngay!',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF16A34A),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              );
+                            }
+                            final missing = [
+                              ...v.missingGenerals.map((g) => 'Tướng: $g'),
+                              ...v.unknownTactics.map((t) => 'Chưa có: $t'),
+                              ...v.estimatedOnlyTactics
+                                  .map((t) => 'Ước lượng: $t'),
+                            ];
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                'Lưu ý: Cần bổ sung tooltip trước khi mô phỏng (${missing.join(', ')}).',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: scheme.error,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                       if (_scanResult!.battleReport != null)
                         Text('Bài học: ${_scanResult!.battleReport!.lesson}'),
                       if (_scanResult!.note != null)

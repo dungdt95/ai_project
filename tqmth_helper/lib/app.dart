@@ -8,6 +8,7 @@ import 'features/inventory/inventory_screen.dart';
 import 'features/scanner/ai_scanner_screen.dart';
 import 'features/simulator/simulator_screen.dart';
 import 'features/teams/teams_screen.dart';
+import 'services/app_update_service.dart';
 
 class TqmthHelperApp extends ConsumerWidget {
   const TqmthHelperApp({super.key});
@@ -35,6 +36,15 @@ class _HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<_HomeShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
 
   static const _screens = <Widget>[
     TeamsScreen(),

@@ -4,12 +4,14 @@ import '../../data/models/battle_report.dart';
 import '../../data/models/gear_item.dart';
 import '../../data/models/general.dart';
 import '../../data/models/horse_item.dart';
+import '../../data/models/meta_team.dart';
 import '../../data/models/tactic.dart';
 import '../../data/models/tactical_note.dart';
 import '../../data/models/team_lineup.dart';
 import 'ai_client.dart';
 
 enum ScanImageType {
+  enemyTeam('Đội đối thủ (Thẻ đội hình)'),
   battleReport('Chiến báo PvP'),
   generalOrTactic('Tướng / Chiến pháp'),
   gearOrHorse('Trang bị / Ngựa'),
@@ -22,6 +24,7 @@ enum ScanImageType {
 class AiScanResult {
   final ScanImageType type;
   final String summary;
+  final MetaTeam? metaTeam;
   final BattleReport? battleReport;
   final General? general;
   final Tactic? tactic;
@@ -32,6 +35,7 @@ class AiScanResult {
   const AiScanResult({
     required this.type,
     required this.summary,
+    this.metaTeam,
     this.battleReport,
     this.general,
     this.tactic,
@@ -52,6 +56,8 @@ class AiGameAssistant {
     String mimeType = 'image/jpeg',
   }) async {
     switch (type) {
+      case ScanImageType.enemyTeam:
+        return _scanEnemyTeamCard(imageBytes, mimeType);
       case ScanImageType.battleReport:
         return _scanBattleReport(imageBytes, mimeType);
       case ScanImageType.generalOrTactic:
@@ -61,6 +67,88 @@ class AiGameAssistant {
       case ScanImageType.thaoLuoc:
         return _scanThaoLuoc(imageBytes, mimeType);
     }
+  }
+
+  Future<AiScanResult> _scanEnemyTeamCard(
+      Uint8List bytes, String mimeType) async {
+    const prompt = '''
+Đọc ảnh chụp màn hình THẺ ĐỘI HÌNH ĐỐI THỦ (3 tướng + trận hình + 3 dòng chiến pháp dưới mỗi tướng) trong game Tam Quốc: Mưu Định Thiên Hạ (tiếng Việt).
+Chú ý quan trọng:
+- Dòng chiến pháp ĐẦU TIÊN dưới mỗi tướng là Chiến pháp gốc (bỏ qua, KHÔNG đưa vào mảng tactics).
+- Chỉ lấy 2 chiến pháp PHỤ (dòng 2 và dòng 3 dưới mỗi tướng) vào mảng tactics.
+- Suy luận vị trí "front" hoặc "back" dựa theo Trận hình (vd: Cánh Cung 1 Trước 2 Sau; Cánh Nhạn / Vuông Tròn 2 Trước 1 Sau; Mũi Dùi / Vảy Cá 1 Trước 2 Sau; Trận Hàng Ngang 3 Trước) và vai trò tướng.
+Trả về JSON:
+- name: tên gợi nhớ cho đội đối thủ (vd "Gia Cát-Đại Kiều-Hoàng Cái (Cánh Nhạn)")
+- formation: 1 trong 6 tên chuẩn (Trận Hàng Ngang, Cánh Cung, Cánh Nhạn, Vuông Tròn, Mũi Dùi, Vảy Cá)
+- units: mảng đúng 3 phần tử, mỗi phần tử gồm:
+  - generalName: tên tướng tiếng Việt chuẩn
+  - pos: "front" hoặc "back"
+  - statFocus: "vo", "tri", "thong" hoặc "cd"
+  - tactics: mảng 2 tên chiến pháp phụ (dòng 2 & 3 dưới tướng)
+''';
+    const schema = {
+      'type': 'OBJECT',
+      'properties': {
+        'name': {'type': 'STRING'},
+        'formation': {'type': 'STRING'},
+        'units': {
+          'type': 'ARRAY',
+          'items': {
+            'type': 'OBJECT',
+            'properties': {
+              'generalName': {'type': 'STRING'},
+              'pos': {'type': 'STRING'},
+              'statFocus': {'type': 'STRING'},
+              'tactics': {
+                'type': 'ARRAY',
+                'items': {'type': 'STRING'},
+              },
+            },
+            'required': ['generalName', 'pos', 'tactics'],
+          },
+        },
+      },
+      'required': ['name', 'formation', 'units'],
+    };
+    final json = await _client.generateJson(
+      prompt,
+      schema,
+      imageBytes: bytes,
+      mimeType: mimeType,
+    );
+    final rawUnits = readMapList(json, 'units');
+    if (rawUnits.isEmpty) {
+      throw const AiException(
+        AiErrorCode.badResponse,
+        'Không nhận diện được 3 tướng trong ảnh đội hình.',
+      );
+    }
+    final units = [
+      for (final m in rawUnits.take(3))
+        TeamUnitSlot(
+          generalName: readString(m, 'generalName').trim(),
+          pos: readString(m, 'pos', fallback: 'back') == 'front'
+              ? 'front'
+              : 'back',
+          statFocus: readString(m, 'statFocus', fallback: 'vo'),
+          tactics: readStringList(m, 'tactics').take(2).toList(),
+        ),
+    ];
+    final formation = readString(json, 'formation', fallback: 'Cánh Cung');
+    final name = readString(json, 'name').trim().isEmpty
+        ? '${units.map((u) => u.generalName).join('-')} ($formation)'
+        : readString(json, 'name').trim();
+    final meta = MetaTeam(
+      name: name,
+      category: 'PVP',
+      formation: formation,
+      units: units,
+    );
+    return AiScanResult(
+      type: ScanImageType.enemyTeam,
+      summary: 'Đối thủ Meta: ${meta.name}',
+      metaTeam: meta,
+    );
   }
 
   Future<AiScanResult> _scanBattleReport(

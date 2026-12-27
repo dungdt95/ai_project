@@ -67,6 +67,11 @@
       "app_name": "Kids Video English",
       "apk_prefix": "KidsVideoEnglish",
       "path": "kids_video_english_app/app"
+    },
+    "tqmth_helper": {
+      "app_name": "Trợ Lý TQMĐTH",
+      "apk_prefix": "TroLyTQMTH",
+      "path": "tqmth_helper"
     }
   }
 }
