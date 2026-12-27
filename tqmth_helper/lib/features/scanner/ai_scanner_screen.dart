@@ -2,8 +2,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../core/constants/formations.dart';
 import '../../core/providers/app_providers.dart';
+import '../../core/utils/name_matcher.dart';
+import '../../core/utils/text_normalizer.dart';
 import '../../data/models/battle_report.dart';
+import '../../data/models/meta_team.dart';
+import '../../data/models/team_lineup.dart';
 import '../../domain/simulator/combat_engine.dart';
 import '../../services/ai/ai_client.dart';
 import '../../services/ai/ai_game_assistant.dart';
@@ -21,8 +26,14 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
   Uint8List? _imageBytes;
   String _mimeType = 'image/jpeg';
   bool _scanning = false;
+  bool _saving = false;
   String? _error;
   AiScanResult? _scanResult;
+
+  // Editable Mapping state for ScanImageType.enemyTeam
+  final _enemyNameCtrl = TextEditingController();
+  String _enemyFormation = 'Cánh Cung';
+  List<_EditableUnitDraft> _editableUnits = [];
 
   // Manual battle report form controllers (Offline mode)
   final _myTeamCtrl = TextEditingController(text: 'Đội 1 — Đào Viên');
@@ -36,6 +47,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
 
   @override
   void dispose() {
+    _enemyNameCtrl.dispose();
     _myTeamCtrl.dispose();
     _enemyTeamCtrl.dispose();
     _enemyPlayerCtrl.dispose();
@@ -44,6 +56,34 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     _meritCtrl.dispose();
     _lessonCtrl.dispose();
     super.dispose();
+  }
+
+  void _initEnemyMapping(EnemyTeamScanDraft draft) {
+    _enemyNameCtrl.text = draft.name;
+    _enemyFormation = kFormationNames.contains(draft.formation)
+        ? draft.formation
+        : 'Cánh Cung';
+    _editableUnits = [
+      for (final u in draft.units)
+        _EditableUnitDraft(
+          generalName: u.generalMatch.matched,
+          rawGeneral: u.generalMatch.wasAutoFixed ? u.generalMatch.raw : null,
+          pos: u.pos,
+          statFocus: u.statFocus,
+          tactics: [
+            u.tacticMatches.isNotEmpty ? u.tacticMatches[0].matched : '',
+            u.tacticMatches.length > 1 ? u.tacticMatches[1].matched : '',
+          ],
+          rawTactics: [
+            u.tacticMatches.isNotEmpty && u.tacticMatches[0].wasAutoFixed
+                ? u.tacticMatches[0].raw
+                : null,
+            u.tacticMatches.length > 1 && u.tacticMatches[1].wasAutoFixed
+                ? u.tacticMatches[1].raw
+                : null,
+          ],
+        ),
+    ];
   }
 
   Future<void> _pickImage() async {
@@ -62,6 +102,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
           ? 'image/png'
           : 'image/jpeg';
       _scanResult = null;
+      _editableUnits = [];
       _error = null;
     });
   }
@@ -73,17 +114,27 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
       _scanning = true;
       _error = null;
       _scanResult = null;
+      _editableUnits = [];
     });
     try {
       final client = await ref.read(aiConfigServiceProvider).createClient();
+      final dbGenerals = await ref.read(allGeneralsProvider.future);
+      final dbTactics = await ref.read(allTacticsProvider.future);
       final assistant = AiGameAssistant(client);
       final result = await assistant.scanScreenshot(
         bytes,
         _scanType,
         mimeType: _mimeType,
+        extraGenerals: dbGenerals.map((g) => g.name),
+        extraTactics: dbTactics.map((t) => t.name),
       );
       if (!mounted) return;
-      setState(() => _scanResult = result);
+      setState(() {
+        _scanResult = result;
+        if (result.enemyDraft != null) {
+          _initEnemyMapping(result.enemyDraft!);
+        }
+      });
     } on AiException catch (e) {
       if (!mounted) return;
       setState(() => _error = e.message);
@@ -96,37 +147,131 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     }
   }
 
+  MetaTeam _buildEditedMetaTeam({String category = 'PVP'}) {
+    final units = [
+      for (final u in _editableUnits)
+        TeamUnitSlot(
+          generalName: u.generalName.trim(),
+          pos: u.pos,
+          statFocus: u.statFocus,
+          tactics: [
+            for (final t in u.tactics) t.trim(),
+          ],
+        ),
+    ];
+    final typedName = _enemyNameCtrl.text.trim();
+    final fallbackName =
+        '${units.map((u) => u.generalName).where((s) => s.isNotEmpty).join('-')} ($_enemyFormation)';
+    return MetaTeam(
+      name: typedName.isEmpty ? fallbackName : typedName,
+      category: category,
+      formation: _enemyFormation,
+      units: units,
+    );
+  }
+
   Future<void> _confirmAndSaveScan() async {
     final res = _scanResult;
-    if (res == null) return;
-    final inv = ref.read(inventoryRepoProvider);
-    final intel = ref.read(intelRepoProvider);
+    if (res == null || _saving) return;
+    setState(() => _saving = true);
+    try {
+      final inv = ref.read(inventoryRepoProvider);
+      final intel = ref.read(intelRepoProvider);
+      var savedMessage = 'Đã lưu: ${res.summary}';
 
-    if (res.metaTeam != null) {
-      await intel.saveMetaTeam(res.metaTeam!);
-    } else if (res.battleReport != null) {
-      await intel.addBattleReport(res.battleReport!);
-    } else if (res.general != null) {
-      await inv.upsertGeneral(res.general!);
-    } else if (res.tactic != null) {
-      await inv.upsertTactic(res.tactic!);
-    } else if (res.gear != null) {
-      await inv.upsertGear(res.gear!);
-    } else if (res.horse != null) {
-      await inv.upsertHorse(res.horse!);
-    } else if (res.note != null) {
-      await intel.saveNote(res.note!);
+      if (res.enemyDraft != null && _editableUnits.isNotEmpty) {
+        final hasAnyGeneral =
+            _editableUnits.any((u) => u.generalName.trim().isNotEmpty);
+        if (!hasAnyGeneral) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Vui lòng chọn hoặc nhập ít nhất 1 tên tướng.'),
+              ),
+            );
+          }
+          return;
+        }
+        // Luôn cho phép lưu (kể cả khi chiến pháp chưa có thông số mô phỏng).
+        // Nếu Meta PVP đã đủ 8 đội thì tự lưu sang nhóm CUSTOM ("Đối thủ đã lưu").
+        final metaPvp = _buildEditedMetaTeam(category: 'PVP');
+        try {
+          await intel.saveMetaTeam(metaPvp);
+          savedMessage = 'Đã lưu đối thủ: ${metaPvp.name}';
+        } on FormatException {
+          final metaCustom = _buildEditedMetaTeam(category: 'CUSTOM');
+          await intel.saveMetaTeam(metaCustom);
+          savedMessage =
+              'Đã lưu "${metaCustom.name}" vào mục Đối thủ riêng (Meta PVP đã đủ 8 đội).';
+        }
+      } else if (res.metaTeam != null) {
+        try {
+          await intel.saveMetaTeam(res.metaTeam!);
+        } on FormatException {
+          await intel.saveMetaTeam(
+            MetaTeam(
+              name: res.metaTeam!.name,
+              category: 'CUSTOM',
+              formation: res.metaTeam!.formation,
+              units: res.metaTeam!.units,
+            ),
+          );
+        }
+      } else if (res.battleReport != null) {
+        await intel.addBattleReport(res.battleReport!);
+      } else if (res.general != null) {
+        await inv.upsertGeneral(res.general!);
+      } else if (res.tactic != null) {
+        await inv.upsertTactic(res.tactic!);
+      } else if (res.gear != null) {
+        await inv.upsertGear(res.gear!);
+      } else if (res.horse != null) {
+        await inv.upsertHorse(res.horse!);
+      } else if (res.note != null) {
+        await intel.saveNote(res.note!);
+      }
+
+      bumpDataVersion(ref);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(savedMessage)),
+      );
+      setState(() {
+        _scanResult = null;
+        _editableUnits = [];
+        _imageBytes = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Không thể lưu dữ liệu: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
+  }
 
-    bumpDataVersion(ref);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Đã lưu: ${res.summary}')),
+  Future<void> _pickMappedName({
+    required String title,
+    required String currentValue,
+    required List<String> options,
+    required bool isTactic,
+    required ValueChanged<String> onSelected,
+  }) async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _SearchableNamePickerSheet(
+        title: title,
+        initialValue: currentValue,
+        options: options,
+        isTactic: isTactic,
+      ),
     );
-    setState(() {
-      _scanResult = null;
-      _imageBytes = null;
-    });
+    if (chosen != null && mounted) {
+      setState(() => onSelected(chosen));
+    }
   }
 
   Future<void> _saveManualReport() async {
@@ -166,6 +311,18 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
   @override
   Widget build(BuildContext context) {
     final aiStatus = ref.watch(aiStatusProvider).valueOrNull;
+    final dbGenerals = ref.watch(allGeneralsProvider).valueOrNull ?? const [];
+    final dbTactics = ref.watch(allTacticsProvider).valueOrNull ?? const [];
+    final allGeneralNames = {
+      ...kKnownGeneralDictionary,
+      ...dbGenerals.map((g) => g.name),
+    }.toList()
+      ..sort();
+    final allTacticNames = {
+      ...kKnownTacticDictionary,
+      ...dbTactics.map((t) => t.name),
+    }.toList()
+      ..sort();
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -228,6 +385,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                     onSelected: (_) => setState(() {
                       _scanType = t;
                       _scanResult = null;
+                      _editableUnits = [];
                     }),
                   ),
               ],
@@ -276,7 +434,16 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                     style: TextStyle(color: scheme.onErrorContainer)),
               ),
             ],
-            if (_scanResult != null) ...[
+            if (_scanResult != null &&
+                _scanResult!.enemyDraft != null &&
+                _editableUnits.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              _buildEnemyMappingCard(
+                scheme,
+                allGeneralNames,
+                allTacticNames,
+              ),
+            ] else if (_scanResult != null) ...[
               const SizedBox(height: 14),
               Card(
                 color: scheme.primaryContainer.withValues(alpha: 0.4),
@@ -293,56 +460,6 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                       const SizedBox(height: 6),
                       Text('Loại: ${_scanResult!.type.label}'),
                       Text('Nội dung: ${_scanResult!.summary}'),
-                      if (_scanResult!.metaTeam != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Trận hình: ${_scanResult!.metaTeam!.formation}',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        for (final u in _scanResult!.metaTeam!.units)
-                          Text(
-                            '• ${u.pos == 'front' ? 'Trước' : 'Sau'}: ${u.generalName} (${u.tactics.join(', ')})',
-                            style: const TextStyle(fontSize: 12.5),
-                          ),
-                        Builder(
-                          builder: (_) {
-                            final v = validateSimulationInputs(
-                              _scanResult!.metaTeam!.toSimTeamSpec(),
-                              const [],
-                            );
-                            if (v.isStrictlyValid) {
-                              return const Padding(
-                                padding: EdgeInsets.only(top: 6),
-                                child: Text(
-                                  '✓ Đủ thông tin chiến pháp — mô phỏng được ngay!',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF16A34A),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              );
-                            }
-                            final missing = [
-                              ...v.missingGenerals.map((g) => 'Tướng: $g'),
-                              ...v.unknownTactics.map((t) => 'Chưa có: $t'),
-                              ...v.estimatedOnlyTactics
-                                  .map((t) => 'Ước lượng: $t'),
-                            ];
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Text(
-                                'Lưu ý: Cần bổ sung tooltip trước khi mô phỏng (${missing.join(', ')}).',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: scheme.error,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
                       if (_scanResult!.battleReport != null)
                         Text('Bài học: ${_scanResult!.battleReport!.lesson}'),
                       if (_scanResult!.note != null)
@@ -360,7 +477,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: FilledButton.icon(
-                              onPressed: _confirmAndSaveScan,
+                              onPressed: _saving ? null : _confirmAndSaveScan,
                               icon: const Icon(Icons.save_outlined),
                               label: const Text('Lưu vào máy'),
                             ),
@@ -480,6 +597,538 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildEnemyMappingCard(
+    ColorScheme scheme,
+    List<String> allGeneralNames,
+    List<String> allTacticNames,
+  ) {
+    final previewMeta = _buildEditedMetaTeam();
+    final validation = validateSimulationInputs(
+      previewMeta.toSimTeamSpec(),
+      const [],
+    );
+
+    return Card(
+      color: scheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.fact_check_outlined, color: scheme.primary),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    '4. Bảng Mapping — Kiểm tra & Chốt trước khi lưu',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Chạm vào từng ô Tướng hoặc Chiến pháp để đổi nhanh nếu AI nhận nhầm dấu hoặc bị xuống dòng.',
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _enemyNameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Tên đội đối thủ',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _enemyFormation,
+              decoration: const InputDecoration(
+                labelText: 'Trận hình',
+                isDense: true,
+              ),
+              items: [
+                for (final f in kFormationNames)
+                  DropdownMenuItem(value: f, child: Text(f)),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _enemyFormation = v);
+              },
+            ),
+            const SizedBox(height: 12),
+            for (var i = 0; i < _editableUnits.length; i++) ...[
+              _buildUnitMappingTile(
+                index: i,
+                unit: _editableUnits[i],
+                scheme: scheme,
+                allGeneralNames: allGeneralNames,
+                allTacticNames: allTacticNames,
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (validation.isStrictlyValid)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF16A34A).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  '✓ Đủ 100% thông tin tướng & chiến pháp Lv10 — lưu xong mô phỏng được ngay!',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: Color(0xFF15803D),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              )
+            else
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Colors.amber.shade700.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Vẫn lưu được bình thường (chỉ chặn ở bước Mô phỏng):',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    if (validation.missingGenerals.isNotEmpty)
+                      Text(
+                        '• Tướng chưa có chỉ số mô phỏng: ${validation.missingGenerals.join(', ')}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    if (validation.unknownTactics.isNotEmpty)
+                      Text(
+                        '• Chiến pháp chưa có thông số Lv10: ${validation.unknownTactics.join(', ')}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    if (validation.estimatedOnlyTactics.isNotEmpty)
+                      Text(
+                        '• Chiến pháp ước lượng: ${validation.estimatedOnlyTactics.join(', ')}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() {
+                              _scanResult = null;
+                              _editableUnits = [];
+                            }),
+                    child: const Text('Hủy'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    onPressed: _saving ? null : _confirmAndSaveScan,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(_saving ? 'Đang lưu...' : 'Chốt & Lưu đối thủ'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnitMappingTile({
+    required int index,
+    required _EditableUnitDraft unit,
+    required ColorScheme scheme,
+    required List<String> allGeneralNames,
+    required List<String> allTacticNames,
+  }) {
+    final genVerified = kSimGenerals.containsKey(unit.generalName.trim());
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => _pickMappedName(
+                    title: 'Chọn Tướng ${index + 1}',
+                    currentValue: unit.generalName,
+                    options: allGeneralNames,
+                    isTactic: false,
+                    onSelected: (v) {
+                      unit.generalName = v;
+                      unit.rawGeneral = null;
+                    },
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          genVerified
+                              ? Icons.check_circle
+                              : Icons.warning_amber_rounded,
+                          size: 16,
+                          color: genVerified
+                              ? const Color(0xFF16A34A)
+                              : Colors.amber.shade700,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                unit.generalName.isEmpty
+                                    ? 'Chạm để chọn Tướng ${index + 1}'
+                                    : unit.generalName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              if (unit.rawGeneral != null)
+                                Text(
+                                  'OCR gốc: "${unit.rawGeneral}" → đã tự khớp',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.edit_outlined,
+                            size: 16, color: scheme.onSurfaceVariant),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
+                label: Text(unit.pos == 'front' ? 'Trước' : 'Sau',
+                    style: const TextStyle(fontSize: 12)),
+                selected: unit.pos == 'front',
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => setState(() {
+                  unit.pos = unit.pos == 'front' ? 'back' : 'front';
+                }),
+              ),
+            ],
+          ),
+          const Divider(height: 12),
+          for (var slot = 0; slot < 2; slot++)
+            _buildTacticMappingRow(
+              slot: slot,
+              unit: unit,
+              scheme: scheme,
+              allTacticNames: allTacticNames,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTacticMappingRow({
+    required int slot,
+    required _EditableUnitDraft unit,
+    required ColorScheme scheme,
+    required List<String> allTacticNames,
+  }) {
+    final name = unit.tactics[slot].trim();
+    final raw = unit.rawTactics[slot];
+    final isVerified = kVerifiedSimTactics.contains(name);
+    final isEstimated = !isVerified && kEstimatedEnemyTactics.contains(name);
+
+    final Color badgeColor;
+    final String badgeLabel;
+    if (name.isEmpty) {
+      badgeColor = scheme.error;
+      badgeLabel = 'Trống';
+    } else if (isVerified) {
+      badgeColor = const Color(0xFF16A34A);
+      badgeLabel = 'Đủ thông số';
+    } else if (isEstimated) {
+      badgeColor = Colors.blue.shade700;
+      badgeLabel = 'Ước lượng';
+    } else {
+      badgeColor = Colors.amber.shade800;
+      badgeLabel = 'Chưa có thông số';
+    }
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _pickMappedName(
+        title: 'Mapping Chiến pháp ${slot + 1} (${unit.generalName})',
+        currentValue: unit.tactics[slot],
+        options: allTacticNames,
+        isTactic: true,
+        onSelected: (v) {
+          unit.tactics[slot] = v;
+          unit.rawTactics[slot] = null;
+        },
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 38,
+              child: Text(
+                'CP ${slot + 1}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name.isEmpty ? '(Chưa nhận diện — chạm để chọn)' : name,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color:
+                          name.isEmpty ? scheme.error : scheme.onSurface,
+                    ),
+                  ),
+                  if (raw != null)
+                    Text(
+                      'OCR gốc: "$raw" → tự khớp',
+                      style: TextStyle(fontSize: 11, color: scheme.primary),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: badgeColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                badgeLabel,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: badgeColor,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, size: 18, color: scheme.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EditableUnitDraft {
+  String generalName;
+  String? rawGeneral;
+  String pos;
+  String statFocus;
+  List<String> tactics;
+  List<String?> rawTactics;
+
+  _EditableUnitDraft({
+    required this.generalName,
+    this.rawGeneral,
+    required this.pos,
+    required this.statFocus,
+    required this.tactics,
+    required this.rawTactics,
+  });
+}
+
+class _SearchableNamePickerSheet extends StatefulWidget {
+  final String title;
+  final String initialValue;
+  final List<String> options;
+  final bool isTactic;
+
+  const _SearchableNamePickerSheet({
+    required this.title,
+    required this.initialValue,
+    required this.options,
+    required this.isTactic,
+  });
+
+  @override
+  State<_SearchableNamePickerSheet> createState() =>
+      _SearchableNamePickerSheetState();
+}
+
+class _SearchableNamePickerSheetState
+    extends State<_SearchableNamePickerSheet> {
+  late final TextEditingController _searchCtrl;
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController(text: widget.initialValue);
+    _query = widget.initialValue;
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final filtered = widget.options
+        .where((o) => normalizedContains(o, _query))
+        .toList();
+    final trimmed = _query.trim();
+    final hasExact = widget.options.any(
+      (o) => removeVietnameseDiacritics(o) == removeVietnameseDiacritics(trimmed),
+    );
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 16,
+        ),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.65,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                widget.title,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _searchCtrl,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: 'Gõ tên (không cần dấu) để tìm hoặc tự nhập...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _query.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            setState(() => _query = '');
+                          },
+                        )
+                      : null,
+                  isDense: true,
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+              if (trimmed.isNotEmpty && !hasExact) ...[
+                const SizedBox(height: 8),
+                ListTile(
+                  dense: true,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: BorderSide(color: scheme.primary),
+                  ),
+                  leading: Icon(Icons.add_circle_outline, color: scheme.primary),
+                  title: Text('Dùng tên tự nhập: "$trimmed"'),
+                  subtitle: const Text(
+                    'Vẫn lưu được; chỉ nhắc bổ sung thông số khi mô phỏng',
+                    style: TextStyle(fontSize: 11.5),
+                  ),
+                  onTap: () => Navigator.pop(context, trimmed),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: filtered.length,
+                  itemBuilder: (_, idx) {
+                    final item = filtered[idx];
+                    final verified = widget.isTactic
+                        ? kVerifiedSimTactics.contains(item)
+                        : kSimGenerals.containsKey(item);
+                    final estimated = widget.isTactic &&
+                        !verified &&
+                        kEstimatedEnemyTactics.contains(item);
+                    return ListTile(
+                      dense: true,
+                      title: Text(item),
+                      trailing: verified
+                          ? const Text(
+                              '✓ Đủ thông số',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Color(0xFF16A34A),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          : estimated
+                              ? Text(
+                                  '~ Ước lượng',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: Colors.blue.shade700,
+                                  ),
+                                )
+                              : Text(
+                                  'Chưa có thông số',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: Colors.amber.shade800,
+                                  ),
+                                ),
+                      onTap: () => Navigator.pop(context, item),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

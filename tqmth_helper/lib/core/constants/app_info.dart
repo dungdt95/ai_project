@@ -1,5 +1,5 @@
 const String kAppName = 'Trợ Lý TQMĐTH';
-const String kAppVersion = '1.1.0';
+const String kAppVersion = '1.1.1';
 const String kDefaultAccount = 'zDiệpMẫn';
 const String kUpdateAppId = 'tqmth_helper';
 const String kUpdateManifestUrl =

@@ -1,5 +1,7 @@
 import 'dart:typed_data';
+import '../../core/constants/formations.dart';
 import '../../core/utils/json_helpers.dart';
+import '../../core/utils/name_matcher.dart';
 import '../../data/models/battle_report.dart';
 import '../../data/models/gear_item.dart';
 import '../../data/models/general.dart';
@@ -21,10 +23,37 @@ enum ScanImageType {
   const ScanImageType(this.label);
 }
 
+class EnemyUnitScanDraft {
+  final NameMatchResult generalMatch;
+  final String pos;
+  final String statFocus;
+  final List<NameMatchResult> tacticMatches;
+
+  const EnemyUnitScanDraft({
+    required this.generalMatch,
+    required this.pos,
+    required this.statFocus,
+    required this.tacticMatches,
+  });
+}
+
+class EnemyTeamScanDraft {
+  final String name;
+  final String formation;
+  final List<EnemyUnitScanDraft> units;
+
+  const EnemyTeamScanDraft({
+    required this.name,
+    required this.formation,
+    required this.units,
+  });
+}
+
 class AiScanResult {
   final ScanImageType type;
   final String summary;
   final MetaTeam? metaTeam;
+  final EnemyTeamScanDraft? enemyDraft;
   final BattleReport? battleReport;
   final General? general;
   final Tactic? tactic;
@@ -36,6 +65,7 @@ class AiScanResult {
     required this.type,
     required this.summary,
     this.metaTeam,
+    this.enemyDraft,
     this.battleReport,
     this.general,
     this.tactic,
@@ -54,10 +84,17 @@ class AiGameAssistant {
     Uint8List imageBytes,
     ScanImageType type, {
     String mimeType = 'image/jpeg',
+    Iterable<String> extraGenerals = const [],
+    Iterable<String> extraTactics = const [],
   }) async {
     switch (type) {
       case ScanImageType.enemyTeam:
-        return _scanEnemyTeamCard(imageBytes, mimeType);
+        return _scanEnemyTeamCard(
+          imageBytes,
+          mimeType,
+          extraGenerals: extraGenerals,
+          extraTactics: extraTactics,
+        );
       case ScanImageType.battleReport:
         return _scanBattleReport(imageBytes, mimeType);
       case ScanImageType.generalOrTactic:
@@ -70,21 +107,50 @@ class AiGameAssistant {
   }
 
   Future<AiScanResult> _scanEnemyTeamCard(
-      Uint8List bytes, String mimeType) async {
-    const prompt = '''
-Đọc ảnh chụp màn hình THẺ ĐỘI HÌNH ĐỐI THỦ (3 tướng + trận hình + 3 dòng chiến pháp dưới mỗi tướng) trong game Tam Quốc: Mưu Định Thiên Hạ (tiếng Việt).
-Chú ý quan trọng:
-- Dòng chiến pháp ĐẦU TIÊN dưới mỗi tướng là Chiến pháp gốc (bỏ qua, KHÔNG đưa vào mảng tactics).
-- Chỉ lấy 2 chiến pháp PHỤ (dòng 2 và dòng 3 dưới mỗi tướng) vào mảng tactics.
-- Suy luận vị trí "front" hoặc "back" dựa theo Trận hình (vd: Cánh Cung 1 Trước 2 Sau; Cánh Nhạn / Vuông Tròn 2 Trước 1 Sau; Mũi Dùi / Vảy Cá 1 Trước 2 Sau; Trận Hàng Ngang 3 Trước) và vai trò tướng.
+    Uint8List bytes,
+    String mimeType, {
+    Iterable<String> extraGenerals = const [],
+    Iterable<String> extraTactics = const [],
+  }) async {
+    final genDict = {...kKnownGeneralDictionary, ...extraGenerals}
+        .where((s) => s.trim().isNotEmpty)
+        .toList()
+      ..sort();
+    final tacticDict = {...kKnownTacticDictionary, ...extraTactics}
+        .where((s) => s.trim().isNotEmpty)
+        .toList()
+      ..sort();
+
+    final prompt = '''
+Đọc ảnh chụp màn hình THẺ ĐỘI HÌNH ĐỐI THỦ trong game Tam Quốc: Mưu Định Thiên Hạ (tiếng Việt).
+Bố cục thẻ đội hình:
+- Phía trên cùng là tên Trận hình (1 trong 6: Trận Hàng Ngang, Cánh Cung, Cánh Nhạn, Vuông Tròn, Mũi Dùi, Vảy Cá).
+- Bên dưới có 3 cột tướng. Dưới ảnh mỗi tướng có 3 Ô chiến pháp ngăn cách nhau bởi ĐƯỜNG KẺ NGANG:
+  + Ô 1 (trên cùng): Chiến pháp GỐC của tướng -> BỎ QUA, KHÔNG đưa vào mảng tactics.
+  + Ô 2 (giữa): Chiến pháp phụ 1 -> đưa vào tactics[0].
+  + Ô 3 (dưới cùng, phía trên 3 quyển sách thao lược): Chiến pháp phụ 2 -> đưa vào tactics[1].
+
+QUY TẮC OCR CỰC KỲ QUAN TRỌNG:
+1. TÊN XUỐNG DÒNG (2 DÒNG): Tên chiến pháp trong mỗi ô thường bị ngắt thành 2 DÒNG (căn giữa). BẮT BUỘC đọc HẾT cả 2 dòng trong cùng 1 ô rồi ghép thành 1 chuỗi duy nhất cách nhau bởi dấu cách!
+   Ví dụ:
+   - "Lửa Rực Đốt" + dòng dưới "Doanh" => "Lửa Rực Đốt Doanh"
+   - "Chặn Đường" + dòng dưới "Lương Địch" => "Chặn Đường Lương Địch"
+   - "Vạch Đường Chỉ" + dòng dưới "Lối" => "Vạch Đường Chỉ Lối"
+   - "Thần Linh Giúp" + dòng dưới "Sức" => "Thần Linh Giúp Sức"
+   - "Thuyền Cỏ Mượn" + dòng dưới "Tên" => "Thuyền Cỏ Mượn Tên"
+2. CHÍNH TẢ & DẤU TIẾNG VIỆT: Đối chiếu thật kỹ dấu tiếng Việt với danh sách chuẩn dưới đây (nếu ảnh khớp thì dùng ĐÚNG chính tả trong danh sách):
+   - Tướng tham khảo: ${genDict.join(', ')}
+   - Chiến pháp tham khảo: ${tacticDict.join(', ')}
+3. Suy luận vị trí "front" (Hàng trước) hoặc "back" (Hàng sau) theo Trận hình (Cánh Cung / Mũi Dùi / Vảy Cá: 1 Trước 2 Sau; Cánh Nhạn / Vuông Tròn: 2 Trước 1 Sau; Trận Hàng Ngang: 3 Trước).
+
 Trả về JSON:
-- name: tên gợi nhớ cho đội đối thủ (vd "Gia Cát-Đại Kiều-Hoàng Cái (Cánh Nhạn)")
-- formation: 1 trong 6 tên chuẩn (Trận Hàng Ngang, Cánh Cung, Cánh Nhạn, Vuông Tròn, Mũi Dùi, Vảy Cá)
+- name: tên gợi nhớ đội đối thủ (vd "Gia Cát Lượng-Đại Kiều-Hoàng Cái (Cánh Nhạn)")
+- formation: 1 trong 6 tên trận hình chuẩn
 - units: mảng đúng 3 phần tử, mỗi phần tử gồm:
   - generalName: tên tướng tiếng Việt chuẩn
   - pos: "front" hoặc "back"
   - statFocus: "vo", "tri", "thong" hoặc "cd"
-  - tactics: mảng 2 tên chiến pháp phụ (dòng 2 & 3 dưới tướng)
+  - tactics: mảng ĐÚNG 2 tên chiến pháp phụ (Ô 2 và Ô 3, đã ghép đủ cả 2 dòng nếu bị xuống dòng)
 ''';
     const schema = {
       'type': 'OBJECT',
@@ -123,31 +189,66 @@ Trả về JSON:
         'Không nhận diện được 3 tướng trong ảnh đội hình.',
       );
     }
-    final units = [
-      for (final m in rawUnits.take(3))
-        TeamUnitSlot(
-          generalName: readString(m, 'generalName').trim(),
-          pos: readString(m, 'pos', fallback: 'back') == 'front'
-              ? 'front'
-              : 'back',
-          statFocus: readString(m, 'statFocus', fallback: 'vo'),
-          tactics: readStringList(m, 'tactics').take(2).toList(),
+
+    final rawFormation = readString(json, 'formation', fallback: 'Cánh Cung');
+    final formMatch = matchKnownName(rawFormation, kFormationNames);
+    final formation =
+        formMatch.isMatched ? formMatch.matched : 'Cánh Cung';
+
+    final draftUnits = <EnemyUnitScanDraft>[];
+    final units = <TeamUnitSlot>[];
+    for (final m in rawUnits.take(3)) {
+      final rawGen = readString(m, 'generalName').trim();
+      final genMatch = matchKnownName(rawGen, genDict);
+      final pos =
+          readString(m, 'pos', fallback: 'back') == 'front' ? 'front' : 'back';
+      final statFocus = readString(m, 'statFocus', fallback: 'vo');
+      final rawTactics = readStringList(m, 'tactics').take(2).toList();
+      while (rawTactics.length < 2) {
+        rawTactics.add('');
+      }
+      final tacticMatches = [
+        for (final t in rawTactics) matchKnownName(t, tacticDict),
+      ];
+      draftUnits.add(
+        EnemyUnitScanDraft(
+          generalMatch: genMatch,
+          pos: pos,
+          statFocus: statFocus,
+          tacticMatches: tacticMatches,
         ),
-    ];
-    final formation = readString(json, 'formation', fallback: 'Cánh Cung');
-    final name = readString(json, 'name').trim().isEmpty
-        ? '${units.map((u) => u.generalName).join('-')} ($formation)'
-        : readString(json, 'name').trim();
+      );
+      units.add(
+        TeamUnitSlot(
+          generalName: genMatch.matched,
+          pos: pos,
+          statFocus: statFocus,
+          tactics: [for (final tm in tacticMatches) tm.matched],
+        ),
+      );
+    }
+
+    final defaultName =
+        '${units.map((u) => u.generalName).where((s) => s.isNotEmpty).join('-')} ($formation)';
+    final rawName = readString(json, 'name').trim();
+    final name = rawName.isEmpty ? defaultName : rawName;
+
     final meta = MetaTeam(
       name: name,
       category: 'PVP',
       formation: formation,
       units: units,
     );
+    final draft = EnemyTeamScanDraft(
+      name: name,
+      formation: formation,
+      units: draftUnits,
+    );
     return AiScanResult(
       type: ScanImageType.enemyTeam,
-      summary: 'Đối thủ Meta: ${meta.name}',
+      summary: 'Đối thủ: ${meta.name}',
       metaTeam: meta,
+      enemyDraft: draft,
     );
   }
 

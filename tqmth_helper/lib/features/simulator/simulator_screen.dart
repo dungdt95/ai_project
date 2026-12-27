@@ -103,7 +103,11 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
 
   Future<List<SimTeamSpec>> _resolveOpponents(List<TeamLineup> myTeams) async {
     final metas = await ref.read(metaTeamsProvider.future);
-    final filteredMetas = metas.where((m) => m.category == _mode).toList();
+    final filteredMetas = metas
+        .where((m) =>
+            m.category == _mode || (_mode == 'PVP' && m.category == 'CUSTOM'))
+        .toList();
+    final benchmarkMetas = metas.where((m) => m.category == _mode).toList();
     final defaultList =
         _mode == 'NPC' ? kDefaultNpcBenchmarks : kDefaultPvpBenchmarks;
 
@@ -123,8 +127,8 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
         return [await _buildSimSpecAsync(match.first)];
       }
     }
-    if (filteredMetas.isNotEmpty) {
-      return [for (final m in filteredMetas) m.toSimTeamSpec()];
+    if (benchmarkMetas.isNotEmpty) {
+      return [for (final m in benchmarkMetas) m.toSimTeamSpec()];
     }
     return defaultList;
   }
@@ -257,12 +261,16 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
         try {
           await ref.read(intelRepoProvider).saveMetaTeam(meta);
           bumpDataVersion(ref);
-        } on FormatException catch (e) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(e.message)),
-            );
-          }
+        } on FormatException {
+          await ref.read(intelRepoProvider).saveMetaTeam(
+                MetaTeam(
+                  name: meta.name,
+                  category: 'CUSTOM',
+                  formation: meta.formation,
+                  units: meta.units,
+                ),
+              );
+          bumpDataVersion(ref);
         }
       }
       if (!mounted) return;
@@ -300,9 +308,14 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
           }
           final safeIdx = _selectedTeamIndex.clamp(0, teams.length - 1);
           final selectedTeam = teams[safeIdx];
-          final metas = (metasAsync.valueOrNull ?? const <MetaTeam>[])
-              .where((m) => m.category == _mode)
+          final allMetas = metasAsync.valueOrNull ?? const <MetaTeam>[];
+          final metas = allMetas
+              .where((m) =>
+                  m.category == _mode ||
+                  (_mode == 'PVP' && m.category == 'CUSTOM'))
               .toList();
+          final benchmarkCount =
+              allMetas.where((m) => m.category == _mode).length;
 
           // Build valid opponent dropdown items
           final opponentItems = <DropdownMenuItem<String>>[
@@ -310,8 +323,8 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
               value: 'all',
               child: Text(
                 _mode == 'PVP'
-                    ? 'Tất cả đội Meta PVP (${metas.isNotEmpty ? metas.length : kDefaultPvpBenchmarks.length} đội)'
-                    : 'Tất cả đạo NPC (${metas.isNotEmpty ? metas.length : kDefaultNpcBenchmarks.length} đạo)',
+                    ? 'Tất cả đội Meta PVP (${benchmarkCount > 0 ? benchmarkCount : kDefaultPvpBenchmarks.length} đội)'
+                    : 'Tất cả đạo NPC (${benchmarkCount > 0 ? benchmarkCount : kDefaultNpcBenchmarks.length} đạo)',
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -319,7 +332,9 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
               DropdownMenuItem(
                 value: 'meta:$i',
                 child: Text(
-                  '1v1: ${metas[i].name}',
+                  metas[i].category == 'CUSTOM'
+                      ? '1v1 [Đã lưu]: ${metas[i].name}'
+                      : '1v1: ${metas[i].name}',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
