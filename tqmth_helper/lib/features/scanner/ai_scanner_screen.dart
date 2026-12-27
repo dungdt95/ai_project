@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../core/constants/app_info.dart';
 import '../../core/constants/formations.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/utils/name_matcher.dart';
@@ -30,10 +31,9 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
   String? _error;
   AiScanResult? _scanResult;
 
-  // Editable Mapping state for ScanImageType.enemyTeam
-  final _enemyNameCtrl = TextEditingController();
-  String _enemyFormation = 'Cánh Cung';
-  List<_EditableUnitDraft> _editableUnits = [];
+  // Editable Mapping state for ScanImageType.enemyTeam (1 or 2 teams)
+  List<_EditableTeamDraft> _editableTeams = [];
+  int _activeTeamIdx = 0;
 
   // Manual battle report form controllers (Offline mode)
   final _myTeamCtrl = TextEditingController(text: 'Đội 1 — Đào Viên');
@@ -45,9 +45,17 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
   final _lessonCtrl = TextEditingController();
   String _manualResult = 'win';
 
+  void _disposeEditableTeams() {
+    for (final t in _editableTeams) {
+      t.nameCtrl.dispose();
+    }
+    _editableTeams = [];
+    _activeTeamIdx = 0;
+  }
+
   @override
   void dispose() {
-    _enemyNameCtrl.dispose();
+    _disposeEditableTeams();
     _myTeamCtrl.dispose();
     _enemyTeamCtrl.dispose();
     _enemyPlayerCtrl.dispose();
@@ -58,32 +66,55 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     super.dispose();
   }
 
-  void _initEnemyMapping(EnemyTeamScanDraft draft) {
-    _enemyNameCtrl.text = draft.name;
-    _enemyFormation = kFormationNames.contains(draft.formation)
-        ? draft.formation
-        : 'Cánh Cung';
-    _editableUnits = [
-      for (final u in draft.units)
-        _EditableUnitDraft(
-          generalName: u.generalMatch.matched,
-          rawGeneral: u.generalMatch.wasAutoFixed ? u.generalMatch.raw : null,
-          pos: u.pos,
-          statFocus: u.statFocus,
-          tactics: [
-            u.tacticMatches.isNotEmpty ? u.tacticMatches[0].matched : '',
-            u.tacticMatches.length > 1 ? u.tacticMatches[1].matched : '',
-          ],
-          rawTactics: [
-            u.tacticMatches.isNotEmpty && u.tacticMatches[0].wasAutoFixed
-                ? u.tacticMatches[0].raw
-                : null,
-            u.tacticMatches.length > 1 && u.tacticMatches[1].wasAutoFixed
-                ? u.tacticMatches[1].raw
-                : null,
+  void _initEnemyMappings(List<EnemyTeamScanDraft> drafts) {
+    _disposeEditableTeams();
+    final isTwoTeams = drafts.length == 2;
+    final leftIsSelf = isTwoTeams &&
+        normalizedContains(drafts[0].playerName, kDefaultAccount);
+    final rightIsSelf = isTwoTeams &&
+        normalizedContains(drafts[1].playerName, kDefaultAccount);
+
+    _editableTeams = [
+      for (var i = 0; i < drafts.length; i++)
+        _EditableTeamDraft(
+          side: drafts[i].side,
+          playerName: drafts[i].playerName,
+          selected: !isTwoTeams
+              ? true
+              : (leftIsSelf
+                  ? i == 1
+                  : (rightIsSelf ? i == 0 : i == 1)),
+          nameCtrl: TextEditingController(text: drafts[i].name),
+          formation: kFormationNames.contains(drafts[i].formation)
+              ? drafts[i].formation
+              : 'Cánh Cung',
+          units: [
+            for (final u in drafts[i].units)
+              _EditableUnitDraft(
+                generalName: u.generalMatch.matched,
+                rawGeneral:
+                    u.generalMatch.wasAutoFixed ? u.generalMatch.raw : null,
+                pos: u.pos,
+                statFocus: u.statFocus,
+                tactics: [
+                  u.tacticMatches.isNotEmpty ? u.tacticMatches[0].matched : '',
+                  u.tacticMatches.length > 1 ? u.tacticMatches[1].matched : '',
+                ],
+                rawTactics: [
+                  u.tacticMatches.isNotEmpty && u.tacticMatches[0].wasAutoFixed
+                      ? u.tacticMatches[0].raw
+                      : null,
+                  u.tacticMatches.length > 1 && u.tacticMatches[1].wasAutoFixed
+                      ? u.tacticMatches[1].raw
+                      : null,
+                ],
+              ),
           ],
         ),
     ];
+    // Mở sẵn tab đội đang được tích chọn đầu tiên (thường là đội đối thủ)
+    final firstSelected = _editableTeams.indexWhere((t) => t.selected);
+    _activeTeamIdx = firstSelected >= 0 ? firstSelected : 0;
   }
 
   Future<void> _pickImage() async {
@@ -102,7 +133,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
           ? 'image/png'
           : 'image/jpeg';
       _scanResult = null;
-      _editableUnits = [];
+      _disposeEditableTeams();
       _error = null;
     });
   }
@@ -114,7 +145,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
       _scanning = true;
       _error = null;
       _scanResult = null;
-      _editableUnits = [];
+      _disposeEditableTeams();
     });
     try {
       final client = await ref.read(aiConfigServiceProvider).createClient();
@@ -131,8 +162,10 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
       if (!mounted) return;
       setState(() {
         _scanResult = result;
-        if (result.enemyDraft != null) {
-          _initEnemyMapping(result.enemyDraft!);
+        if (result.enemyDrafts.isNotEmpty) {
+          _initEnemyMappings(result.enemyDrafts);
+        } else if (result.enemyDraft != null) {
+          _initEnemyMappings([result.enemyDraft!]);
         }
       });
     } on AiException catch (e) {
@@ -147,9 +180,12 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     }
   }
 
-  MetaTeam _buildEditedMetaTeam({String category = 'PVP'}) {
+  MetaTeam _buildEditedMetaTeam(
+    _EditableTeamDraft team, {
+    String category = 'PVP',
+  }) {
     final units = [
-      for (final u in _editableUnits)
+      for (final u in team.units)
         TeamUnitSlot(
           generalName: u.generalName.trim(),
           pos: u.pos,
@@ -159,13 +195,13 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
           ],
         ),
     ];
-    final typedName = _enemyNameCtrl.text.trim();
+    final typedName = team.nameCtrl.text.trim();
     final fallbackName =
-        '${units.map((u) => u.generalName).where((s) => s.isNotEmpty).join('-')} ($_enemyFormation)';
+        '${units.map((u) => u.generalName).where((s) => s.isNotEmpty).join('-')} (${team.formation})';
     return MetaTeam(
       name: typedName.isEmpty ? fallbackName : typedName,
       category: category,
-      formation: _enemyFormation,
+      formation: team.formation,
       units: units,
     );
   }
@@ -179,10 +215,38 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
       final intel = ref.read(intelRepoProvider);
       var savedMessage = 'Đã lưu: ${res.summary}';
 
-      if (res.enemyDraft != null && _editableUnits.isNotEmpty) {
-        final hasAnyGeneral =
-            _editableUnits.any((u) => u.generalName.trim().isNotEmpty);
-        if (!hasAnyGeneral) {
+      if (_editableTeams.isNotEmpty) {
+        final chosenTeams =
+            _editableTeams.where((t) => t.selected).toList(growable: false);
+        if (chosenTeams.isEmpty) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Hãy tích chọn ít nhất 1 đội (Trái hoặc Phải) để lưu.'),
+              ),
+            );
+          }
+          return;
+        }
+        final savedNames = <String>[];
+        var usedCustom = false;
+        for (final teamDraft in chosenTeams) {
+          final hasAnyGeneral =
+              teamDraft.units.any((u) => u.generalName.trim().isNotEmpty);
+          if (!hasAnyGeneral) continue;
+          final metaPvp = _buildEditedMetaTeam(teamDraft, category: 'PVP');
+          try {
+            await intel.saveMetaTeam(metaPvp);
+            savedNames.add(metaPvp.name);
+          } on FormatException {
+            final metaCustom =
+                _buildEditedMetaTeam(teamDraft, category: 'CUSTOM');
+            await intel.saveMetaTeam(metaCustom);
+            savedNames.add(metaCustom.name);
+            usedCustom = true;
+          }
+        }
+        if (savedNames.isEmpty) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -192,18 +256,9 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
           }
           return;
         }
-        // Luôn cho phép lưu (kể cả khi chiến pháp chưa có thông số mô phỏng).
-        // Nếu Meta PVP đã đủ 8 đội thì tự lưu sang nhóm CUSTOM ("Đối thủ đã lưu").
-        final metaPvp = _buildEditedMetaTeam(category: 'PVP');
-        try {
-          await intel.saveMetaTeam(metaPvp);
-          savedMessage = 'Đã lưu đối thủ: ${metaPvp.name}';
-        } on FormatException {
-          final metaCustom = _buildEditedMetaTeam(category: 'CUSTOM');
-          await intel.saveMetaTeam(metaCustom);
-          savedMessage =
-              'Đã lưu "${metaCustom.name}" vào mục Đối thủ riêng (Meta PVP đã đủ 8 đội).';
-        }
+        savedMessage = usedCustom
+            ? 'Đã lưu ${savedNames.length} đội (${savedNames.join(', ')}) vào mục Đối thủ riêng.'
+            : 'Đã lưu ${savedNames.length} đội: ${savedNames.join(', ')}';
       } else if (res.metaTeam != null) {
         try {
           await intel.saveMetaTeam(res.metaTeam!);
@@ -238,7 +293,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
       );
       setState(() {
         _scanResult = null;
-        _editableUnits = [];
+        _disposeEditableTeams();
         _imageBytes = null;
       });
     } catch (e) {
@@ -385,7 +440,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                     onSelected: (_) => setState(() {
                       _scanType = t;
                       _scanResult = null;
-                      _editableUnits = [];
+                      _disposeEditableTeams();
                     }),
                   ),
               ],
@@ -434,9 +489,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                     style: TextStyle(color: scheme.onErrorContainer)),
               ),
             ],
-            if (_scanResult != null &&
-                _scanResult!.enemyDraft != null &&
-                _editableUnits.isNotEmpty) ...[
+            if (_scanResult != null && _editableTeams.isNotEmpty) ...[
               const SizedBox(height: 14),
               _buildEnemyMappingCard(
                 scheme,
@@ -606,11 +659,14 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     List<String> allGeneralNames,
     List<String> allTacticNames,
   ) {
-    final previewMeta = _buildEditedMetaTeam();
+    final safeIdx = _activeTeamIdx.clamp(0, _editableTeams.length - 1);
+    final activeTeam = _editableTeams[safeIdx];
+    final previewMeta = _buildEditedMetaTeam(activeTeam);
     final validation = validateSimulationInputs(
       previewMeta.toSimTeamSpec(),
       const [],
     );
+    final selectedCount = _editableTeams.where((t) => t.selected).length;
 
     return Card(
       color: scheme.surfaceContainerLow,
@@ -633,20 +689,106 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Chạm vào từng ô Tướng hoặc Chiến pháp để đổi nhanh nếu AI nhận nhầm dấu hoặc bị xuống dòng.',
+              _editableTeams.length == 2
+                  ? 'Phát hiện chiến báo 2 đội! Chọn đội muốn xem/sửa bên dưới và tích chọn đội cần lưu (Trái, Phải hoặc cả 2).'
+                  : 'Chạm vào từng ô Tướng hoặc Chiến pháp để đổi nhanh nếu AI nhận nhầm dấu hoặc bị xuống dòng.',
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
+            if (_editableTeams.length == 2) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (var idx = 0; idx < _editableTeams.length; idx++) ...[
+                    if (idx > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => setState(() => _activeTeamIdx = idx),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: safeIdx == idx
+                                ? scheme.primaryContainer
+                                : scheme.surface,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: safeIdx == idx
+                                  ? scheme.primary
+                                  : scheme.outlineVariant,
+                              width: safeIdx == idx ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: Checkbox(
+                                  value: _editableTeams[idx].selected,
+                                  visualDensity: VisualDensity.compact,
+                                  onChanged: (v) => setState(() {
+                                    _editableTeams[idx].selected = v ?? false;
+                                  }),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _editableTeams[idx].side == 'left'
+                                          ? 'Đội Trái'
+                                          : 'Đội Phải',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12.5,
+                                        color: safeIdx == idx
+                                            ? scheme.onPrimaryContainer
+                                            : scheme.onSurface,
+                                      ),
+                                    ),
+                                    Text(
+                                      _editableTeams[idx].playerName.isNotEmpty
+                                          ? _editableTeams[idx].playerName
+                                          : _editableTeams[idx]
+                                              .units
+                                              .map((u) => u.generalName)
+                                              .join('-'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
-              controller: _enemyNameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Tên đội đối thủ',
+              controller: activeTeam.nameCtrl,
+              decoration: InputDecoration(
+                labelText: _editableTeams.length == 2
+                    ? 'Tên đội (${activeTeam.side == 'left' ? 'Bên Trái' : 'Bên Phải'})'
+                    : 'Tên đội đối thủ',
                 isDense: true,
               ),
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
-              initialValue: _enemyFormation,
+              key: ValueKey('form_${safeIdx}_${activeTeam.formation}'),
+              initialValue: activeTeam.formation,
               decoration: const InputDecoration(
                 labelText: 'Trận hình',
                 isDense: true,
@@ -656,14 +798,14 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                   DropdownMenuItem(value: f, child: Text(f)),
               ],
               onChanged: (v) {
-                if (v != null) setState(() => _enemyFormation = v);
+                if (v != null) setState(() => activeTeam.formation = v);
               },
             ),
             const SizedBox(height: 12),
-            for (var i = 0; i < _editableUnits.length; i++) ...[
+            for (var i = 0; i < activeTeam.units.length; i++) ...[
               _buildUnitMappingTile(
                 index: i,
-                unit: _editableUnits[i],
+                unit: activeTeam.units[i],
                 scheme: scheme,
                 allGeneralNames: allGeneralNames,
                 allTacticNames: allTacticNames,
@@ -737,7 +879,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                         ? null
                         : () => setState(() {
                               _scanResult = null;
-                              _editableUnits = [];
+                              _disposeEditableTeams();
                             }),
                     child: const Text('Hủy'),
                   ),
@@ -746,9 +888,16 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                 Expanded(
                   flex: 2,
                   child: FilledButton.icon(
-                    onPressed: _saving ? null : _confirmAndSaveScan,
+                    onPressed:
+                        (_saving || selectedCount == 0) ? null : _confirmAndSaveScan,
                     icon: const Icon(Icons.save_outlined),
-                    label: Text(_saving ? 'Đang lưu...' : 'Chốt & Lưu đối thủ'),
+                    label: Text(
+                      _saving
+                          ? 'Đang lưu...'
+                          : (_editableTeams.length == 2
+                              ? 'Chốt & Lưu ($selectedCount đội)'
+                              : 'Chốt & Lưu đối thủ'),
+                    ),
                   ),
                 ),
               ],
@@ -960,6 +1109,24 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
       ),
     );
   }
+}
+
+class _EditableTeamDraft {
+  final String side; // 'single' | 'left' | 'right'
+  final String playerName;
+  bool selected;
+  final TextEditingController nameCtrl;
+  String formation;
+  final List<_EditableUnitDraft> units;
+
+  _EditableTeamDraft({
+    required this.side,
+    required this.playerName,
+    required this.selected,
+    required this.nameCtrl,
+    required this.formation,
+    required this.units,
+  });
 }
 
 class _EditableUnitDraft {
