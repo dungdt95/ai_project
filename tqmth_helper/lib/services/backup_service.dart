@@ -49,12 +49,53 @@ class BackupService {
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
 
-  Future<void> importBackupJson(String rawJson) async {
+  /// Khôi phục dữ liệu từ JSON.
+  /// Nếu [preserveLocalCustom] = true (Đồng bộ thông minh từ PC):
+  /// giữ lại các đối thủ tự lưu (`CUSTOM`) và chiến báo mới quét trên điện thoại.
+  /// Trả về số bản ghi địa phương đã được giữ lại.
+  Future<int> importBackupJson(
+    String rawJson, {
+    bool preserveLocalCustom = false,
+  }) async {
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map || !decoded.containsKey('teams')) {
       throw const FormatException(
           'Tệp sao lưu không đúng định dạng Trợ Lý TQMĐTH.');
     }
+
+    final localCustomMetas = preserveLocalCustom
+        ? await _intel.getMetaTeams(category: 'CUSTOM')
+        : const [];
+    final localReports =
+        preserveLocalCustom ? await _intel.getBattleReports() : const [];
+
     await _seedLoader.loadFromJsonString(rawJson, replaceExisting: true);
+
+    if (!preserveLocalCustom) return 0;
+
+    var preserved = 0;
+    final afterMetas = await _intel.getMetaTeams();
+    final afterMetaNames = afterMetas.map((m) => m.name).toSet();
+    for (final cm in localCustomMetas) {
+      if (!afterMetaNames.contains(cm.name)) {
+        await _intel.saveMetaTeam(cm);
+        preserved++;
+      }
+    }
+
+    final afterReports = await _intel.getBattleReports();
+    final afterReportKeys = {
+      for (final r in afterReports)
+        '${r.date}|${r.myTeam}|${r.enemyTeam}|${r.result}',
+    };
+    for (final lr in localReports) {
+      final key = '${lr.date}|${lr.myTeam}|${lr.enemyTeam}|${lr.result}';
+      if (!afterReportKeys.contains(key)) {
+        await _intel.addBattleReport(lr);
+        afterReportKeys.add(key);
+        preserved++;
+      }
+    }
+    return preserved;
   }
 }

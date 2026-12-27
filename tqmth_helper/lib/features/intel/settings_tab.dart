@@ -23,6 +23,13 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   String _model = kDefaultGeminiModel;
   String? _statusMsg;
 
+  // PC Sync state
+  bool _syncingPc = false;
+  bool _preserveLocalCustom = true;
+  String? _lastPcSyncAt;
+  String _syncUrl = kDefaultSyncUrl;
+  String? _syncMsg;
+
   @override
   void initState() {
     super.initState();
@@ -37,15 +44,107 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
 
   Future<void> _loadAiConfig() async {
     final cfg = ref.read(aiConfigServiceProvider);
+    final sync = ref.read(pcSyncServiceProvider);
     final enabled = await cfg.isEnabled();
     final hasKey = await cfg.hasApiKey();
     final model = await cfg.getModel();
+    final lastSync = await sync.getLastSyncedAt();
+    final syncUrl = await sync.getSyncUrl();
     if (!mounted) return;
     setState(() {
       _aiEnabled = enabled;
       _hasSavedKey = hasKey;
       _model =
           kSupportedGeminiModels.contains(model) ? model : kDefaultGeminiModel;
+      _lastPcSyncAt = lastSync;
+      _syncUrl = syncUrl;
+    });
+  }
+
+  Future<void> _syncFromPc() async {
+    if (_syncingPc) return;
+    setState(() {
+      _syncingPc = true;
+      _syncMsg = null;
+    });
+    try {
+      final res = await ref.read(pcSyncServiceProvider).syncFromPc(
+            preserveLocalCustom: _preserveLocalCustom,
+          );
+      bumpDataVersion(ref);
+      final lastSync = await ref.read(pcSyncServiceProvider).getLastSyncedAt();
+      if (!mounted) return;
+      final kept = res.preservedLocalCount > 0
+          ? ' · Giữ lại ${res.preservedLocalCount} mục tự quét trên ĐT'
+          : '';
+      setState(() {
+        _lastPcSyncAt = lastSync;
+        _syncMsg =
+            'Đồng bộ thành công (${res.teamsCount} đội · ${res.generalsCount} tướng · ${res.tacticsCount} chiến pháp$kept).';
+      });
+    } on FormatException catch (e) {
+      if (!mounted) return;
+      setState(() => _syncMsg = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _syncMsg =
+          'Không thể đồng bộ từ PC. Kiểm tra kết nối mạng và thử lại.');
+    } finally {
+      if (mounted) setState(() => _syncingPc = false);
+    }
+  }
+
+  Future<void> _editSyncUrl() async {
+    final ctrl = TextEditingController(text: _syncUrl);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Đổi URL Đồng bộ PC'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Mặc định dùng tqmth_sync.json trên GitHub ai_project_releases. Có thể dán URL Secret Gist nếu muốn dùng link ẩn.',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: ctrl,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Raw JSON URL',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              ctrl.text = kDefaultSyncUrl;
+            },
+            child: const Text('Mặc định'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Lưu'),
+          ),
+        ],
+      ),
+    );
+    final nextUrl = ctrl.text.trim();
+    ctrl.dispose();
+    if (ok != true || !mounted) return;
+    await ref.read(pcSyncServiceProvider).setSyncUrl(nextUrl);
+    final saved = await ref.read(pcSyncServiceProvider).getSyncUrl();
+    if (!mounted) return;
+    setState(() {
+      _syncUrl = saved;
+      _syncMsg = 'Đã cập nhật URL đồng bộ.';
     });
   }
 
@@ -321,6 +420,84 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                   onSelectionChanged: (s) =>
                       ref.read(themeModeProvider.notifier).setMode(s.first),
                 ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          color: scheme.primaryContainer.withValues(alpha: 0.35),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.cloud_sync_outlined, color: scheme.primary),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Đồng bộ dữ liệu từ PC (1 chạm)',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Đổi URL đồng bộ',
+                      icon: const Icon(Icons.link, size: 20),
+                      onPressed: _editSyncUrl,
+                    ),
+                  ],
+                ),
+                Text(
+                  _lastPcSyncAt == null
+                      ? 'Chưa đồng bộ lần nào · Chạy sync_to_phone.ps1 trên PC rồi bấm nút bên dưới.'
+                      : 'Lần đồng bộ gần nhất: $_lastPcSyncAt',
+                  style:
+                      TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 6),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: const Text(
+                    'Đồng bộ thông minh (giữ đối thủ & chiến báo tự quét trên ĐT)',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  value: _preserveLocalCustom,
+                  onChanged: (v) => setState(() => _preserveLocalCustom = v),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _syncingPc ? null : _syncFromPc,
+                    icon: _syncingPc
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.sync),
+                    label: Text(
+                      _syncingPc
+                          ? 'Đang tải dữ liệu mới từ PC...'
+                          : 'Đồng bộ ngay từ PC',
+                    ),
+                  ),
+                ),
+                if (_syncMsg != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _syncMsg!,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

@@ -16,6 +16,7 @@ import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/team_repository.dart';
 import '../../services/ai/ai_config_service.dart';
 import '../../services/backup_service.dart';
+import '../../services/pc_sync_service.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) => AppDatabase());
 
@@ -49,6 +50,13 @@ final backupServiceProvider = Provider<BackupService>(
     teams: ref.watch(teamRepoProvider),
     intel: ref.watch(intelRepoProvider),
     seedLoader: ref.watch(seedLoaderProvider),
+  ),
+);
+
+final pcSyncServiceProvider = Provider<PcSyncService>(
+  (ref) => PcSyncService(
+    backup: ref.watch(backupServiceProvider),
+    settings: ref.watch(settingsRepoProvider),
   ),
 );
 
