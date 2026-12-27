@@ -6,6 +6,7 @@ import '../../app/m5_providers.dart';
 import '../../app/router.dart';
 import '../../app/study_providers.dart';
 import '../../data/srs/review_service.dart';
+import '../../services/app_update_service.dart';
 import '../notes/note_editor.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_primary_cta.dart';
@@ -14,11 +15,25 @@ import 'widgets/quick_actions_row.dart';
 
 /// Màn hình chính (M6.7): lời chào + chuỗi + mục tiêu ngày, 1 nút chính "Tiếp tục ôn", Học nhanh, tiến độ gói;
 /// bên dưới là các lối vào cũ (Học, Ôn tập, Quiz, Sổ lỗi sai, Thi thử, Sổ tay, Thống kê, Sao lưu, Gói, Cài đặt).
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final queue = ref.watch(reviewQueueProvider(ReviewTypeFilter.all)).asData?.value;
     final mistakes = ref.watch(unresolvedMistakeCountProvider).asData?.value ?? 0;
 

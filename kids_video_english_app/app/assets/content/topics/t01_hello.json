@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "t01_hello",
+  "order": 1,
+  "title_en": "Hello!",
+  "title_vi": "Chào hỏi & Gia đình",
+  "icon": "images/map/island_t01_hello.png",
+  "video": "videos/t01_hello_video.mp4",
+  "stickers": [
+    "images/stickers/stk_t01_1.png",
+    "images/stickers/stk_t01_2.png",
+    "images/stickers/stk_t01_3.png",
+    "images/stickers/stk_t01_4.png"
+  ],
+  "words": [
+    {
+      "id": "t01_hello",
+      "text": "Hello",
+      "vi": "Xin chào",
+      "image": "images/topics/t01_hello/hello.png",
+      "audio": "audio/words/t01_hello.mp3"
+    },
+    {
+      "id": "t01_goodbye",
+      "text": "Goodbye",
+      "vi": "Tạm biệt",
+      "image": "images/topics/t01_hello/goodbye.png",
+      "audio": "audio/words/t01_goodbye.mp3"
+    },
+    {
+      "id": "t01_boy",
+      "text": "Boy",
+      "vi": "Bé trai",
+      "image": "images/topics/t01_hello/boy.png",
+      "audio": "audio/words/t01_boy.mp3"
+    },
+    {
+      "id": "t01_girl",
+      "text": "Girl",
+      "vi": "Bé gái",
+      "image": "images/topics/t01_hello/girl.png",
+      "audio": "audio/words/t01_girl.mp3"
+    },
+    {
+      "id": "t01_mommy",
+      "text": "Mommy",
+      "vi": "Mẹ",
+      "image": "images/topics/t01_hello/mommy.png",
+      "audio": "audio/words/t01_mommy.mp3"
+    },
+    {
+      "id": "t01_daddy",
+      "text": "Daddy",
+      "vi": "Bố",
+      "image": "images/topics/t01_hello/daddy.png",
+      "audio": "audio/words/t01_daddy.mp3"
+    },
+    {
+      "id": "t01_baby",
+      "text": "Baby",
+      "vi": "Em bé",
+      "image": "images/topics/t01_hello/baby.png",
+      "audio": "audio/words/t01_baby.mp3"
+    },
+    {
+      "id": "t01_friend",
+      "text": "Friend",
+      "vi": "Bạn bè",
+      "image": "images/topics/t01_hello/friend.png",
+      "audio": "audio/words/t01_friend.mp3"
+    }
+  ]
+}

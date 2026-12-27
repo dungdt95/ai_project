@@ -17,6 +17,7 @@ import '../../core/media.dart';
 import '../../data/languages.dart';
 import '../../data/models.dart';
 import 'parent/language_section.dart';
+import '../services/app_update_service.dart';
 
 const avatarEmoji = {'monkey': '🐵', 'puppy': '🐶', 'kitten': '🐱', 'bunny': '🐰', 'panda': '🐼', 'lion': '🦁'};
 
@@ -222,6 +223,10 @@ class _KidHomeScreenState extends ConsumerState<KidHomeScreen> {
       // Ghi provider ngoài vòng build (Riverpod cấm sửa provider khi cây widget đang dựng).
       Future(_backgroundSync);
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      AppUpdateService.checkAndPrompt(context);
+    });
   }
 
   Future<void> _backgroundSync() async {
@@ -731,6 +736,15 @@ class ParentHomeScreen extends ConsumerWidget {
                 ),
                 const Divider(),
                 const LanguageSection(),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.system_update_outlined),
+                  title: const Text('Kiểm tra cập nhật ứng dụng'),
+                  subtitle: const Text('Tải và cài đặt phiên bản mới nhất'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      AppUpdateService.checkAndPrompt(context, manual: true),
+                ),
                 const Divider(),
                 const Padding(
                   padding: EdgeInsets.all(8),

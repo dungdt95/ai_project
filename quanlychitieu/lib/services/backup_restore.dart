@@ -25,7 +25,7 @@ class BackupRestore {
   static const tables = [
     'categories', 'banks', 'borrowers', 'wallets', 'transactions', 'bank_deposits',
     'loans', 'loan_payments', 'settings', 'calendar_notes', 'budgets',
-    'recurring_transactions',
+    'recurring_transactions', 'pending_bank_transactions',
   ];
 
   /// File backup cũ không có `schema_version` được tạo khi DB ở v2.

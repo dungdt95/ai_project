@@ -9,6 +9,7 @@ import '../../models/location.dart';
 import '../../providers/app_state.dart';
 import '../../services/ai/ai_feature_flags.dart';
 import '../../services/app_lock_service.dart';
+import '../../services/app_update_service.dart';
 import '../../utils/app_lock_logic.dart';
 import '../../services/backup_service.dart';
 import '../../services/notification_service.dart';
@@ -186,6 +187,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             const Center(child: CircularProgressIndicator()),
           ],
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: _busy
+                ? null
+                : () => AppUpdateService.checkAndPrompt(context, manual: true),
+            icon: const Icon(Icons.system_update_outlined),
+            label: const Text('Kiểm tra cập nhật'),
+          ),
           const SizedBox(height: 24),
           Center(
             child: Text(

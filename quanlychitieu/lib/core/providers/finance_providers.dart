@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/budget.dart';
+import '../../data/models/pending_bank_transaction.dart';
 import '../../data/models/recurring_transaction.dart';
 import '../../data/models/wallet.dart';
 import '../../data/repositories/budget_repository.dart';
 import '../../data/repositories/finance_summary_repository.dart';
+import '../../data/repositories/pending_bank_tx_repository.dart';
 import '../../data/repositories/recurring_repository.dart';
 import '../../data/repositories/wallet_repository.dart';
+import '../../services/bank_capture/bank_capture_service.dart';
 import '../../services/recurring_service.dart';
 import 'data_version_provider.dart';
 
@@ -58,4 +61,24 @@ final recurringListProvider = FutureProvider<List<RecurringTransaction>>((ref) {
 final pendingRecurringProvider = FutureProvider<List<DueOccurrence>>((ref) {
   ref.watch(dataVersionProvider);
   return recurringService.pendingManual(DateTime.now());
+});
+
+final _pendingBankTxRepo = PendingBankTxRepository();
+final bankCaptureService = BankCaptureService();
+
+final bankCaptureServiceProvider = Provider<BankCaptureService>((ref) {
+  return bankCaptureService;
+});
+
+/// Danh sách giao dịch ngân hàng đang chờ người dùng xác nhận thêm.
+final pendingBankTxProvider =
+    FutureProvider<List<PendingBankTransaction>>((ref) {
+  ref.watch(dataVersionProvider);
+  return _pendingBankTxRepo.getPending();
+});
+
+/// Số lượng giao dịch ngân hàng đang chờ xác nhận.
+final pendingBankTxCountProvider = FutureProvider<int>((ref) {
+  ref.watch(dataVersionProvider);
+  return _pendingBankTxRepo.countPending();
 });

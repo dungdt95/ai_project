@@ -141,6 +141,7 @@ class HomeScreen extends ConsumerWidget {
           _SummaryCard(current: data.current, previous: data.previous),
           const SizedBox(height: 12),
           const NetWorthCard(),
+          const _PendingBankTxBanner(),
           const _RecurringDueBanner(),
           const BudgetHomeCard(),
           if (data.upcomingDeposits.isNotEmpty) ...[
@@ -160,6 +161,46 @@ class HomeScreen extends ConsumerWidget {
           else
             ...data.recentTx.map((t) => _RecentTxTile(t)),
         ],
+      ),
+    );
+  }
+}
+
+/// Banner "Có N giao dịch ngân hàng chờ xác nhận"; ẩn khi không có giao dịch nào.
+class _PendingBankTxBanner extends ConsumerWidget {
+  const _PendingBankTxBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(pendingBankTxCountProvider).valueOrNull ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        color: scheme.primaryContainer,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Icon(
+            Icons.notifications_active_outlined,
+            color: scheme.onPrimaryContainer,
+          ),
+          title: Text(
+            'Có $count giao dịch ngân hàng chờ xác nhận',
+            style: TextStyle(
+              color: scheme.onPrimaryContainer,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: Text(
+            'Bấm để kiểm tra và đồng ý thêm chi tiêu',
+            style: TextStyle(
+              color: scheme.onPrimaryContainer.withValues(alpha: 0.8),
+            ),
+          ),
+          trailing: Icon(Icons.chevron_right, color: scheme.onPrimaryContainer),
+          onTap: () => Navigator.pushNamed(context, '/pending-bank-tx'),
+        ),
       ),
     );
   }

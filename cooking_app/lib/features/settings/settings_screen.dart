@@ -7,6 +7,7 @@ import '../../data/pantry_providers.dart';
 import '../../core/utils/daily_reminder.dart';
 import '../../data/providers.dart';
 import '../../data/stats_providers.dart';
+import '../../services/app_update_service.dart';
 import '../shared_states.dart';
 
 /// Cài đặt AI: API key (ẩn/xoá/kiểm tra) và chọn model.
@@ -21,6 +22,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _keyController = TextEditingController();
   bool _obscure = true;
   bool _busy = false;
+  bool _checkingUpdate = false;
   String? _message;
   bool _messageIsError = false;
   List<String>? _fetchedModels;
@@ -301,6 +303,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const Divider(height: 32),
             Text('Nhắc nấu ăn', style: theme.textTheme.titleLarge),
             _dailyReminderTiles(),
+            const Divider(height: 32),
+            Text('Ứng dụng', style: theme.textTheme.titleLarge),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.system_update_outlined),
+              title: const Text('Kiểm tra cập nhật'),
+              subtitle: const Text('Tải và cài đặt phiên bản mới nhất'),
+              trailing: _checkingUpdate
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.chevron_right),
+              onTap: _checkingUpdate
+                  ? null
+                  : () async {
+                      setState(() => _checkingUpdate = true);
+                      try {
+                        await AppUpdateService.checkAndPrompt(
+                          context,
+                          manual: true,
+                        );
+                      } finally {
+                        if (mounted) setState(() => _checkingUpdate = false);
+                      }
+                    },
+            ),
           ],
         ),
       ),

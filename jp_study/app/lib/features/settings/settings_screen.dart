@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/widgets/ruby_text.dart';
 import '../../data/settings/settings_repository.dart';
+import '../../services/app_update_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -150,6 +151,15 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: const Text('File .jpbackup hoặc Google Drive'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(Routes.backup),
+          ),
+          ListTile(
+            key: const ValueKey('settings_check_update'),
+            leading: const Icon(Icons.system_update_outlined),
+            title: const Text('Kiểm tra cập nhật'),
+            subtitle: const Text('Tải và cài đặt phiên bản mới nhất'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () =>
+                AppUpdateService.checkAndPrompt(context, manual: true),
           ),
         ],
       ),

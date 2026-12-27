@@ -29,6 +29,8 @@ dependencies:
   audio_service: ^0.18.19
   flutter_tts: ^4.2.5
   flutter_secure_storage: ^11.2.0
+  app_updater:
+    path: ../../packages/app_updater
 
 dev_dependencies:
   async: ^2.11.0
