@@ -43,7 +43,17 @@ const Map<String, GeneralBaseStats> kSimGenerals = {
   'Lỗ Túc': GeneralBaseStats(
       'Ngô', 'Thương', 'M', 88, 222, 175, 178, 'Chia Tương Kinh'),
   'Chu Du': GeneralBaseStats(
-      'Ngô', 'Cung', 'M', 155, 250, 190, 185, 'Ứng Biến Thắng Địch'),
+      'Ngô', 'Cung', 'M', 120, 238, 194, 140, 'Ứng Biến Thắng Địch'),
+  'Tôn Quyền': GeneralBaseStats(
+      'Ngô', 'Thương', 'M', 176, 190, 195, 179, 'Mãnh Hổ Giang Đông'),
+  'Hoàng Cái': GeneralBaseStats(
+      'Ngô', 'Thương', 'M', 165, 165, 211, 169, 'Khổ Nhục Kế'),
+  'Tiểu Kiều': GeneralBaseStats(
+      'Ngô', 'Cung', 'F', 39, 190, 162, 181, 'Hương Trời'),
+  'Cam Ninh': GeneralBaseStats(
+      'Ngô', 'Kỵ', 'M', 225, 143, 186, 188, 'Thủ Lĩnh Thuyền Gấm'),
+  'Trình Phổ': GeneralBaseStats(
+      'Ngô', 'Thương', 'M', 150, 150, 195, 136, 'Phò Vương Xưng Bá'),
   // Ngụy
   'Vu Cấm': GeneralBaseStats(
       'Ngụy', 'Thuẫn', 'M', 175, 130, 210, 145, 'Cấm Quân Thận Trọng'),
@@ -53,12 +63,30 @@ const Map<String, GeneralBaseStats> kSimGenerals = {
       'Ngụy', 'Thương', 'M', 248, 85, 192, 160, 'Cái Ác Thuở Xưa'),
   'Từ Hoàng': GeneralBaseStats(
       'Ngụy', 'Thuẫn', 'M', 232, 120, 190, 165, 'Thẳng Đường Tiến Đánh'),
+  'Từ Hoảng': GeneralBaseStats(
+      'Ngụy', 'Thuẫn', 'M', 232, 120, 190, 165, 'Thẳng Đường Tiến Đánh'),
   'Hạ Hầu Uyển': GeneralBaseStats(
       'Ngụy', 'Kỵ', 'M', 218, 115, 170, 238, 'Tập Kích Thần Tốc (Gốc)'),
+  'Hạ Hầu Uyên': GeneralBaseStats(
+      'Ngụy', 'Kỵ', 'M', 218, 115, 170, 238, 'Tập Kích Thần Tốc (Gốc)'),
   'Tào Tháo': GeneralBaseStats(
-      'Ngụy', 'Thuẫn', 'M', 170, 225, 240, 170, 'Gian Hùng Loạn Thế'),
+      'Ngụy', 'Thuẫn', 'M', 135, 206, 220, 134, 'Gian Hùng Loạn Thế'),
   'Tuân Úc': GeneralBaseStats(
-      'Ngụy', 'Cung', 'M', 85, 245, 175, 178, 'Bày Mưu Tiến Cử'),
+      'Ngụy', 'Cung', 'M', 46, 242, 150, 131, 'Bày Mưu Tiến Cử'),
+  'Quách Gia': GeneralBaseStats(
+      'Ngụy', 'Cung', 'M', 45, 241, 169, 134, 'Tính Toán Hoàn Hảo'),
+  'Hứa Chử': GeneralBaseStats(
+      'Ngụy', 'Thương', 'M', 238, 64, 169, 186, 'Cởi Áo Huyết Chiến'),
+  'Hạ Hầu Đôn': GeneralBaseStats(
+      'Ngụy', 'Kỵ', 'M', 210, 118, 204, 151, 'Cương Liệt'),
+  'Chân Lạc': GeneralBaseStats(
+      'Ngụy', 'Cung', 'F', 32, 200, 176, 126, 'Gió Thổi Tuyết Bay'),
+  'Tào Nhân': GeneralBaseStats(
+      'Ngụy', 'Thuẫn', 'M', 142, 148, 219, 114, 'Cố Thủ Tương Phàn'),
+  'Trương Cáp': GeneralBaseStats(
+      'Ngụy', 'Thương', 'M', 221, 116, 187, 154, 'Đại Phá Nhai Đình'),
+  'Trình Dục': GeneralBaseStats(
+      'Ngụy', 'Cung', 'M', 73, 222, 162, 174, 'Anh Dũng Xuất Chúng'),
   // Quần
   'Thái Văn Cơ':
       GeneralBaseStats('Quần', 'Cung', 'F', 60, 218, 140, 145, 'Thơ Bi Phẫn'),
@@ -75,11 +103,21 @@ const Map<String, GeneralBaseStats> kSimGenerals = {
   'Hoa Đà':
       GeneralBaseStats('Quần', 'Cung', 'M', 35, 220, 145, 138, 'Ma Phí Tán'),
   'Viên Thiệu': GeneralBaseStats(
-      'Quần', 'Cung', 'M', 185, 195, 195, 165, 'Quần Hùng Hội Tụ'),
+      'Quần', 'Cung', 'M', 170, 173, 196, 169, 'Quần Hùng Hội Tụ'),
   'Lý Nho': GeneralBaseStats(
-      'Quần', 'Kỵ', 'M', 120, 225, 165, 165, 'Rượu Độc Đoạt Mệnh'),
+      'Quần', 'Kỵ', 'M', 43, 217, 155, 150, 'Rượu Độc Đoạt Mệnh'),
   'Điêu Thuyền':
-      GeneralBaseStats('Quần', 'Cung', 'F', 70, 215, 160, 175, 'Bế Nguyệt'),
+      GeneralBaseStats('Quần', 'Kỵ', 'F', 38, 204, 176, 146, 'Bế Nguyệt'),
+  'Đổng Trác': GeneralBaseStats(
+      'Quần', 'Thuẫn', 'M', 200, 151, 205, 172, 'Quyền Lực Tột Đỉnh'),
+  'Trương Giác': GeneralBaseStats(
+      'Quần', 'Thuẫn', 'M', 54, 228, 195, 131, 'Trời Vàng Hiển Thánh'),
+  'Bàng Đức': GeneralBaseStats(
+      'Quần', 'Kỵ', 'M', 214, 106, 169, 194, 'Vượt Khó Xông Pha'),
+  'Trương Bảo': GeneralBaseStats(
+      'Quần', 'Thuẫn', 'M', 77, 202, 177, 144, 'Yêu Phong Nổi Lên'),
+  'Hoa Hùng': GeneralBaseStats(
+      'Quần', 'Kỵ', 'M', 213, 72, 168, 195, 'Diễu Võ Dương Oai'),
   // Thục
   'Trương Phi': GeneralBaseStats(
       'Thục', 'Thương', 'M', 252, 98, 200, 185, 'Địch Lại Vạn Người'),
@@ -91,11 +129,17 @@ const Map<String, GeneralBaseStats> kSimGenerals = {
   'Lưu Bị': GeneralBaseStats(
       'Thục', 'Thuẫn', 'M', 150, 215, 212, 138, 'Đưa Dân Vượt Sông'),
   'Hoàng Nguyệt Anh': GeneralBaseStats(
-      'Thục', 'Cung', 'F', 75, 225, 165, 160, 'Mộc Ngưu Lưu Mã'),
+      'Thục', 'Cung', 'F', 46, 212, 166, 136, 'Mộc Ngưu Lưu Mã'),
   'Gia Cát Lượng': GeneralBaseStats(
-      'Thục', 'Cung', 'M', 110, 255, 200, 175, 'Thuyền Cỏ Mượn Tên'),
+      'Thục', 'Cung', 'M', 73, 260, 215, 131, 'Thuyền Cỏ Mượn Tên'),
   'Mã Siêu': GeneralBaseStats(
-      'Thục', 'Kỵ', 'M', 268, 95, 188, 228, 'Phi Ngựa Múa Thương'),
+      'Thục', 'Kỵ', 'M', 243, 103, 180, 189, 'Phi Ngựa Múa Thương'),
+  'Triệu Vân': GeneralBaseStats(
+      'Thục', 'Kỵ', 'M', 236, 145, 204, 169, 'Bảy Vào Bảy Ra'),
+  'Quan Bình': GeneralBaseStats(
+      'Thục', 'Thương', 'M', 217, 97, 175, 181, 'Long Ngâm Tứ Hải'),
+  'Chu Thương': GeneralBaseStats(
+      'Thục', 'Kỵ', 'M', 166, 116, 201, 157, 'Trung Liệt Dũng Cảm'),
 };
 
 const List<SimTeamSpec> kDefaultPvpBenchmarks = [
@@ -1172,8 +1216,43 @@ class _BattleRunner {
           }
         }
         if (allS.contains('Bế Nguyệt')) {
+          u.dmgRed += 0.25;
+        }
+        if (allS.contains('Bảy Vào Bảy Ra')) {
+          u.evadeRate = math.min(0.85, u.evadeRate + 0.35);
+        }
+        if (allS.contains('Thủ Lĩnh Thuyền Gấm')) {
+          u.normalDmgBonus += 1.50;
+        }
+        if (allS.contains('Cởi Áo Huyết Chiến')) {
+          u.cd += 20;
+          u.vo += 20;
+          u.thong = math.max(20, u.thong - 15);
+          u.comboRate = math.min(1.0, u.comboRate + 1.0);
+        }
+        if (allS.contains('Tính Toán Hoàn Hảo')) {
+          u.activeProbBonus += 0.06;
+          final topTri = team.reduce((a, b) => a.tri >= b.tri ? a : b);
+          if (!identical(topTri, u)) topTri.activeProbBonus += 0.06;
+        }
+        if (allS.contains('Bày Mưu Tiến Cử')) {
           for (final a in team) {
-            a.dmgRed += 0.12;
+            a.magicCritRate = math.min(0.95, a.magicCritRate + 0.25);
+          }
+        }
+        if (allS.contains('Mãnh Hổ Giang Đông')) {
+          for (final a in team) {
+            a.activeProbBonus += 0.07;
+            a.comboRate = math.min(0.95, a.comboRate + 0.28);
+            a.dmgRed += 0.05;
+          }
+        }
+        if (allS.contains('Cố Thủ Tương Phàn')) {
+          u.dmgRed += 0.20;
+        }
+        if (allS.contains('Phò Vương Xưng Bá')) {
+          for (final a in team) {
+            a.dmgRed += 0.10;
           }
         }
         if (u.thaoLuoc.contains('Binh Lệnh')) {
@@ -1592,6 +1671,48 @@ class _BattleRunner {
         for (final e in List<_UnitState>.from(enemies)) {
           _dealDamage(u, e, 1.40, 'phys', isActive: true);
         }
+      case 'Khổ Nhục Kế':
+        u.dmgRed = math.min(0.75, u.dmgRed + 0.15);
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.20, 'magic', isActive: true);
+          _applyDebuff(u, e, 'hoa_cong', 2);
+        }
+      case 'Hương Trời':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _applyDebuff(u, e, 'suy_yeu', 1);
+        }
+        for (final a in _sample(allies, math.min(2, allies.length))) {
+          _heal(u, a, 2.50);
+        }
+      case 'Trời Vàng Hiển Thánh':
+        for (final e in List<_UnitState>.from(enemies)) {
+          final bonus = e.hasDebuff() ? 0.60 : 0.0;
+          _dealDamage(u, e, 3.00 + bonus, 'magic', isActive: true);
+        }
+      case 'Yêu Phong Nổi Lên':
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          _dealDamage(u, e, 2.80, 'magic', isActive: true);
+          _applyDebuff(u, e, 'bao_to', 2);
+        }
+      case 'Đại Phá Nhai Đình':
+        u.penetration = math.min(0.60, u.penetration + 0.05);
+        for (final e in _sample(enemies, math.min(2, enemies.length))) {
+          final bonus = e.tuocVuKhi > 0 ? 1.30 : 1.0;
+          _dealDamage(u, e, 2.20 * bonus, 'phys', isActive: true);
+          if (rng.nextDouble() < 0.65) _applyDebuff(u, e, 'tuoc_vu_khi', 1);
+        }
+      case 'Anh Dũng Xuất Chúng':
+        final t = _pickTarget(u);
+        if (t != null) {
+          final coeff = t.pos == 'front' ? 4.40 : 3.60;
+          _dealDamage(u, t, coeff, 'magic', isActive: true);
+        }
+      case 'Diễu Võ Dương Oai':
+        final t = _pickTarget(u);
+        if (t != null) {
+          _dealDamage(u, t, 2.50, 'phys', isActive: true);
+          _dealDamage(u, t, 1.00, 'phys', isNormal: true);
+        }
       default:
         final dyn = _customSpec(skill);
         if (dyn != null) {
@@ -1805,6 +1926,52 @@ class _BattleRunner {
         _dealDamage(u, e, 1.00, 'magic');
       }
     }
+    if (allS.contains('Quyền Lực Tột Đỉnh')) {
+      for (final e in List<_UnitState>.from(enemiesOf(u))) {
+        _dealDamage(u, e, 0.60, 'phys');
+        _dealDamage(u, e, 0.60, 'magic');
+      }
+    }
+    if (allS.contains('Vượt Khó Xông Pha') && (turn == 3 || turn == 5)) {
+      for (final e in List<_UnitState>.from(enemiesOf(u))) {
+        e.thong = math.max(20, e.thong - 30);
+        _dealDamage(u, e, 3.40, 'phys');
+      }
+    }
+    if (allS.contains('Gió Thổi Tuyết Bay')) {
+      _heal(u, u, 1.40);
+      final allies = alliesOf(u);
+      if (allies.isNotEmpty) {
+        final backs = allies.where((a) => a.pos == 'back').toList();
+        final tgt = backs.isNotEmpty ? _choice(backs) : _choice(allies);
+        _heal(u, tgt, 1.40);
+        tgt.dmgInc += 0.10;
+      }
+    }
+    if (allS.contains('Trung Liệt Dũng Cảm')) {
+      _heal(u, u, 2.00, statVal: (u.tri + u.thong) * 0.55);
+      if (rng.nextDouble() < 0.45) {
+        for (final e
+            in _sample(enemiesOf(u), math.min(2, enemiesOf(u).length))) {
+          _applyDebuff(u, e, 'so_hai', 2);
+        }
+      }
+    }
+    if (allS.contains('Cố Thủ Tương Phàn') && turn.isEven) {
+      for (final e in _sample(enemiesOf(u), math.min(2, enemiesOf(u).length))) {
+        if (rng.nextDouble() < 0.75) _applyDebuff(u, e, 'het_ke', 1);
+      }
+    }
+    if (allS.contains('Long Ngâm Tứ Hải')) {
+      final t = _pickTarget(u);
+      if (t != null && rng.nextDouble() < 0.75) {
+        if (t.soHai > 0) {
+          _dealDamage(u, t, 1.00, 'phys');
+        } else {
+          _applyDebuff(u, t, 'so_hai', 2);
+        }
+      }
+    }
     // Thực thi hiệu ứng mỗi hiệp của chiến pháp Chỉ Huy / Bị Động đã lưu trong DB
     for (final sk in allS) {
       final dyn = _customSpec(sk);
@@ -1857,6 +2024,13 @@ class _BattleRunner {
       'Quan Sát Tinh Tường': (0.55, false),
       'Gió Lành Trừ Bệnh': (0.60, false),
       'Thế Chẻ Tre': (0.50, false),
+      'Khổ Nhục Kế': (0.50, false),
+      'Hương Trời': (0.40, false),
+      'Trời Vàng Hiển Thánh': (0.60, true),
+      'Yêu Phong Nổi Lên': (0.60, false),
+      'Đại Phá Nhai Đình': (0.60, false),
+      'Anh Dũng Xuất Chúng': (0.60, false),
+      'Diễu Võ Dương Oai': (1.00, false),
     };
 
     if (!u.isControlled('kinh_so') && !u.isControlled('het_ke')) {

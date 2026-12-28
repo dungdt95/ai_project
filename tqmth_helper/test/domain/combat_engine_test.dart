@@ -86,7 +86,7 @@ void main() {
   test('validateSimulationInputs blocks unknown tactics and missing generals',
       () {
     const unknownOpp = SimTeamSpec(
-      name: 'Gia Cát-Đại Kiều-Hoàng Cái',
+      name: 'Đội Thiếu Dữ Liệu',
       formation: 'Cánh Nhạn',
       units: [
         SimUnitSpec(
@@ -100,7 +100,7 @@ void main() {
             statFocus: 'tri',
             tactics: ['Bóc Lột Tàn Nhẫn', 'Chặn Đường Lương Địch']),
         SimUnitSpec(
-            name: 'Hoàng Cái',
+            name: 'Tướng Chưa Có Dữ Liệu',
             pos: 'front',
             statFocus: 'thong',
             tactics: ['Vạch Đường Chỉ Lối', 'Thần Linh Giúp Sức']),
@@ -109,7 +109,7 @@ void main() {
     final res = validateSimulationInputs(daoVien, const [unknownOpp]);
     expect(res.hasHardBlocker, isTrue);
     expect(res.isStrictlyValid, isFalse);
-    expect(res.missingGenerals, contains('Hoàng Cái'));
+    expect(res.missingGenerals, contains('Tướng Chưa Có Dữ Liệu'));
     expect(
       res.unknownTactics,
       containsAll(['Lửa Rực Đốt Doanh', 'Bóc Lột Tàn Nhẫn']),

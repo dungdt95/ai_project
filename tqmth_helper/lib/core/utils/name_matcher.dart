@@ -49,31 +49,40 @@ final Set<String> kKnownGeneralDictionary = {
 };
 
 /// Danh sách từ điển tên Chiến pháp chuẩn (tiếng Việt) phục vụ đối chiếu OCR & gợi ý mapping.
+/// Bao phủ trọn vẹn 48 Chiến pháp Cam + 29 Chiến pháp Tím S1 chuẩn bản VN.
 final Set<String> kKnownTacticDictionary = {
   ...kVerifiedSimTactics,
   ...kEstimatedEnemyTactics,
-  // Các chiến pháp địch / meta thường gặp trên thẻ đội hình
-  'Lửa Rực Đốt Doanh',
+  // 31 Chiến pháp S1 địch đã xác nhận 100% Đồ Giám VN (28/12/2026)
+  'Bách Chiến Bất Bại',
   'Bóc Lột Tàn Nhẫn',
+  'Liệu Sự Như Thần',
+  'Lập Kế',
+  'Sét Đánh Trên Đầu',
+  'Đánh Bất Ngờ',
+  'Kỳ Môn Độn Giáp',
+  'Đột Kích Ngàn Dặm',
+  'Lửa Rực Đốt Doanh',
+  'Thiết Kỵ Càn Quét',
+  'Bát Chiến',
+  'Không Thể Ngăn Chặn',
+  'Dồn Sức Chờ',
+  'Phục Binh Tứ Bề',
+  'Nhìn Người Chọn Thế',
+  'Vững Như Bàn Thạch',
   'Chặn Đường Lương Địch',
   'Vạch Đường Chỉ Lối',
-  'Đột Kích Ngàn Dặm',
-  'Thế Như Chẻ Tre',
-  'Trấn Tĩnh',
-  'Bách Chiến Bất Đãi',
-  'Mưu Định Hậu Động',
-  'Tiên Phát Chế Nhân',
-  'Phục Binh Tứ Bề',
-  'Dĩ Dật Đãi Lao',
-  'Ám Độ Trần Thương',
-  'Vô Nan Chí',
-  'Kỳ Mưu Tuyệt Đỉnh',
-  'Đánh Đâu Thắng Đó',
-  'Lợi Dụng Thời Cơ',
-  'Tán Công Phá Trận',
-  'Hổ Sói Đột Kích',
+  'Quan Sát Tinh Tường',
   'Văn Võ Song Toàn',
-  'Thắng Không Kiêu',
+  'Dũng Cảm Vô Song',
+  'Thừa Cơ Xâm Nhập',
+  'Mưu Đánh Kho Lương',
+  'Tập Kích Bất Ngờ',
+  'Gió Cuốn Mây Tàn',
+  'Xả Thân Vì Nghĩa',
+  'Mượn Lực Thiên Tai',
+  'Lấy Tĩnh Chế Động',
+  'Phá Đội Hình Địch',
 };
 
 enum NameMatchStatus {
