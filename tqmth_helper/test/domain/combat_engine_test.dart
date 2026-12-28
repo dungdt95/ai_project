@@ -93,12 +93,12 @@ void main() {
             name: 'Gia Cát Lượng',
             pos: 'back',
             statFocus: 'tri',
-            tactics: ['Lửa Rực Đốt Doanh', 'Hiền Tài Phò Tá']),
+            tactics: ['Chiến Pháp Chưa Biết A', 'Hiền Tài Phò Tá']),
         SimUnitSpec(
             name: 'Đại Kiều',
             pos: 'front',
             statFocus: 'tri',
-            tactics: ['Bóc Lột Tàn Nhẫn', 'Chặn Đường Lương Địch']),
+            tactics: ['Chiến Pháp Chưa Biết B', 'Chặn Đường Lương Địch']),
         SimUnitSpec(
             name: 'Tướng Chưa Có Dữ Liệu',
             pos: 'front',
@@ -112,7 +112,7 @@ void main() {
     expect(res.missingGenerals, contains('Tướng Chưa Có Dữ Liệu'));
     expect(
       res.unknownTactics,
-      containsAll(['Lửa Rực Đốt Doanh', 'Bóc Lột Tàn Nhẫn']),
+      containsAll(['Chiến Pháp Chưa Biết A', 'Chiến Pháp Chưa Biết B']),
     );
 
     final strictPass = validateSimulationInputs(daoVien, const [daoVien]);
@@ -130,7 +130,7 @@ void main() {
             name: 'Gia Cát Lượng',
             pos: 'back',
             statFocus: 'tri',
-            tactics: ['Lửa Rực Đốt Doanh', 'Hiền Tài Phò Tá']),
+            tactics: ['Chiến Pháp Tự Nhập Mới', 'Hiền Tài Phò Tá']),
         SimUnitSpec(
             name: 'Đại Kiều',
             pos: 'front',
@@ -146,8 +146,8 @@ void main() {
 
     // 1. Saved with EMPTY effect -> still blocked
     final emptyCustom = {
-      'Lửa Rực Đốt Doanh': DynamicTacticSpec.fromDb(
-        name: 'Lửa Rực Đốt Doanh',
+      'Chiến Pháp Tự Nhập Mới': DynamicTacticSpec.fromDb(
+        name: 'Chiến Pháp Tự Nhập Mới',
         type: 'Chủ Động',
         category: 'Mưu Lược',
         rate: '50%',
@@ -162,13 +162,13 @@ void main() {
     expect(blocked.hasHardBlocker, isTrue);
     expect(
       blocked.unknownTactics.first,
-      contains('Lửa Rực Đốt Doanh'),
+      contains('Chiến Pháp Tự Nhập Mới'),
     );
 
     // 2. Saved with FULL Lv10 effect -> accepted & runs simulation cleanly
     final fullCustom = {
-      'Lửa Rực Đốt Doanh': DynamicTacticSpec.fromDb(
-        name: 'Lửa Rực Đốt Doanh',
+      'Chiến Pháp Tự Nhập Mới': DynamicTacticSpec.fromDb(
+        name: 'Chiến Pháp Tự Nhập Mới',
         type: 'Chủ Động',
         category: 'Mưu Lược',
         rate: '50%',
