@@ -353,18 +353,25 @@ Hãy trích xuất thông tin chiến báo PvP từ ảnh vào JSON:
   Future<AiScanResult> _scanGeneralOrTactic(
       Uint8List bytes, String mimeType) async {
     const prompt = '''
-Đọc ảnh chụp màn hình Tướng hoặc Chiến pháp trong game Tam Quốc: Mưu Định Thiên Hạ (tiếng Việt).
+Đọc ảnh chụp màn hình chi tiết TƯỚNG hoặc CHIẾN PHÁP trong game Tam Quốc: Mưu Định Thiên Hạ (tiếng Việt).
+
+QUY TẮC CỰC KỲ QUAN TRỌNG:
+1. KHÔNG ĐƯỢC BỎ TRỐNG trường "description"! Bắt buộc đọc NGUYÊN VĂN, ĐẦY ĐỦ toàn bộ đoạn mô tả hiệu ứng chiến pháp (hoặc chiến pháp gốc của tướng) hiển thị trong khung chi tiết của ảnh.
+2. Giữ nguyên tất cả con số phần trăm (%), số mục tiêu, số hiệp duy trì và tên hiệu ứng (vd: Chống Cự, Hỏa Công, Lũ Lụt, Bão Tố, Hỗn Loạn, Kinh Sợ, Tước Vũ Khí, Hết Kế, Cạn Lương, Suy Yếu, Liên Kích, Hội Tâm, Kỳ Mưu, Chiêu Hàng...).
+3. Nếu trong ảnh có cả chỉ số Lv1 và Lv10 (hoặc số màu xanh lá biểu thị Lv10) thì ghi rõ dạng "Lv1→Lv10" (vd "110%→220% ST Mưu Lược") hoặc ưu tiên số Lv10.
+4. Trường "rate": đọc đúng tỷ lệ phát động ở góc/dòng đầu (vd "40%", "27.5%→50%", "100%" nếu là Bị Động hoặc Chỉ Huy).
+
 Trả về JSON:
 - kind: "general" hoặc "tactic"
-- name: tên tiếng Việt chuẩn
-- faction: Ngô/Ngụy/Thục/Quần (nếu là tướng)
-- troopType: Thuẫn/Thương/Kỵ/Cung (nếu là tướng)
+- name: tên tiếng Việt chuẩn (ghép đủ nếu tên bị xuống dòng)
+- faction: Ngô/Ngụy/Thục/Quần (nếu là tướng, để trống nếu là chiến pháp)
+- troopType: Thuẫn/Thương/Kỵ/Cung (nếu là tướng, để trống nếu là chiến pháp)
 - level: cấp tướng (số nguyên, mặc định 50)
-- rarity: Cam/Tím (nếu là chiến pháp)
+- rarity: Cam/Tím/Địch (nếu là chiến pháp)
 - type: Chủ Động/Chỉ Huy/Bị Động/Truy Kích (nếu là chiến pháp)
 - category: Binh Đao/Mưu Lược/Trị Liệu/Phòng Thủ/Hỗ Trợ/Văn Võ
-- rate: tỷ lệ kích hoạt (vd "55%")
-- description: mô tả ngắn gọn chiến pháp gốc hoặc hiệu ứng Lv10
+- rate: tỷ lệ kích hoạt (vd "50%", "100%")
+- description: NGUYÊN VĂN ĐẦY ĐỦ mô tả hiệu ứng chiến pháp (hoặc chiến pháp gốc của tướng) đọc từ ảnh
 ''';
     const schema = {
       'type': 'OBJECT',
@@ -380,7 +387,7 @@ Trả về JSON:
         'rate': {'type': 'STRING'},
         'description': {'type': 'STRING'},
       },
-      'required': ['kind', 'name'],
+      'required': ['kind', 'name', 'type', 'category', 'rate', 'description'],
     };
     final json = await _client.generateJson(
       prompt,
@@ -389,18 +396,20 @@ Trả về JSON:
       mimeType: mimeType,
     );
     final kind = readString(json, 'kind', fallback: 'tactic').toLowerCase();
-    final name = readString(json, 'name').trim();
-    if (name.isEmpty) {
+    final rawName = readString(json, 'name').trim();
+    if (rawName.isEmpty) {
       throw const AiException(
           AiErrorCode.badResponse, 'Không nhận diện được tên từ ảnh.');
     }
+    final desc = readString(json, 'description').trim();
     if (kind == 'general') {
+      final matchedGen = matchKnownName(rawName, kKnownGeneralDictionary);
       final g = General(
-        name: name,
+        name: matchedGen.matched,
         faction: readString(json, 'faction', fallback: 'Quần'),
         troopType: readString(json, 'troopType', fallback: 'Thương'),
         level: readInt(json, 'level', fallback: 50),
-        signatureDesc: readString(json, 'description'),
+        signatureDesc: desc,
       );
       return AiScanResult(
         type: ScanImageType.generalOrTactic,
@@ -409,13 +418,14 @@ Trả về JSON:
         general: g,
       );
     }
+    final matchedTactic = matchKnownName(rawName, kKnownTacticDictionary);
     final t = Tactic(
-      name: name,
+      name: matchedTactic.matched,
       rarity: readString(json, 'rarity', fallback: 'Cam'),
       type: readString(json, 'type', fallback: 'Chủ Động'),
       category: readString(json, 'category', fallback: 'Binh Đao'),
       rate: readString(json, 'rate', fallback: '50%'),
-      effect: readString(json, 'description'),
+      effect: desc,
     );
     return AiScanResult(
       type: ScanImageType.generalOrTactic,

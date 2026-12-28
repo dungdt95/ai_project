@@ -119,4 +119,78 @@ void main() {
     expect(strictPass.hasHardBlocker, isFalse);
     expect(strictPass.isStrictlyValid, isTrue);
   });
+
+  test('validateSimulationInputs accepts DB-saved custom tactics with full effect and blocks empty effect',
+      () {
+    const customOpp = SimTeamSpec(
+      name: 'Gia Cát-Đại Kiều-Chu Du',
+      formation: 'Cánh Nhạn',
+      units: [
+        SimUnitSpec(
+            name: 'Gia Cát Lượng',
+            pos: 'back',
+            statFocus: 'tri',
+            tactics: ['Lửa Rực Đốt Doanh', 'Hiền Tài Phò Tá']),
+        SimUnitSpec(
+            name: 'Đại Kiều',
+            pos: 'front',
+            statFocus: 'tri',
+            tactics: ['Thanh Nang Cấp Cứu', 'Né Tránh Nhuệ Khí']),
+        SimUnitSpec(
+            name: 'Chu Du',
+            pos: 'back',
+            statFocus: 'tri',
+            tactics: ['Cuồng Phong Nổi Lên', 'Thần Linh Giúp Sức']),
+      ],
+    );
+
+    // 1. Saved with EMPTY effect -> still blocked
+    final emptyCustom = {
+      'Lửa Rực Đốt Doanh': DynamicTacticSpec.fromDb(
+        name: 'Lửa Rực Đốt Doanh',
+        type: 'Chủ Động',
+        category: 'Mưu Lược',
+        rate: '50%',
+        effect: '',
+      ),
+    };
+    final blocked = validateSimulationInputs(
+      daoVien,
+      const [customOpp],
+      customTactics: emptyCustom,
+    );
+    expect(blocked.hasHardBlocker, isTrue);
+    expect(
+      blocked.unknownTactics.first,
+      contains('Lửa Rực Đốt Doanh'),
+    );
+
+    // 2. Saved with FULL Lv10 effect -> accepted & runs simulation cleanly
+    final fullCustom = {
+      'Lửa Rực Đốt Doanh': DynamicTacticSpec.fromDb(
+        name: 'Lửa Rực Đốt Doanh',
+        type: 'Chủ Động',
+        category: 'Mưu Lược',
+        rate: '50%',
+        effect:
+            'Gây 180% ST Mưu Lược lên 2 địch ngẫu nhiên và kèm Hỏa Công 2 hiệp.',
+      ),
+    };
+    final passed = validateSimulationInputs(
+      daoVien,
+      const [customOpp],
+      customTactics: fullCustom,
+    );
+    expect(passed.hasHardBlocker, isFalse);
+    expect(passed.isStrictlyValid, isTrue);
+
+    final sim = simulateMatchup(
+      daoVien,
+      customOpp,
+      runs: 50,
+      seed: 12,
+      customTactics: fullCustom,
+    );
+    expect(sim.winRate + sim.drawRate + sim.lossRate, closeTo(100.0, 0.5));
+  });
 }

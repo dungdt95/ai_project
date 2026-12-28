@@ -701,6 +701,7 @@ class _BattleRunner {
   final List<int> jiacatProcs = [0, 0];
   final List<int> zhouyuProcs = [0, 0];
   final List<int> machaoProcs = [0, 0];
+  final Map<String, DynamicTacticSpec> customTactics;
 
   _BattleRunner(
     SimTeamSpec specA,
@@ -708,10 +709,86 @@ class _BattleRunner {
     this.rng, {
     this.mode = 'PVP',
     List<double>? initialTroopsA,
+    this.customTactics = const {},
   }) {
     teamA = _buildTeam(specA, 0, mode, initialTroopsA);
     teamB = _buildTeam(specB, 1, mode, null);
     teams = [teamA, teamB];
+  }
+
+  DynamicTacticSpec? _customSpec(String skill) {
+    if (kVerifiedSimTactics.contains(skill) ||
+        kEstimatedEnemyTactics.contains(skill)) {
+      return null;
+    }
+    final spec = customTactics[skill];
+    if (spec == null || !spec.isUsable) return null;
+    return spec;
+  }
+
+  void _executeDynamicEffect(
+    _UnitState u,
+    DynamicTacticSpec spec, {
+    required bool isActive,
+    required bool isPursuit,
+  }) {
+    final allies = alliesOf(u);
+    final enemies = enemiesOf(u);
+    if (enemies.isEmpty && allies.isEmpty) return;
+
+    if (spec.cleanse && allies.isNotEmpty) {
+      final low = allies.reduce((a, b) => a.troops <= b.troops ? a : b);
+      low.cleanse(2);
+    }
+    if (spec.chongCu && allies.isNotEmpty) {
+      for (final a
+          in _sample(allies, math.min(spec.targetCount, allies.length))) {
+        a.chongCu = math.min(2, a.chongCu + 1);
+      }
+    }
+    if (spec.healCoeff > 0 && allies.isNotEmpty) {
+      if (spec.targetCount == 1) {
+        final low = allies.reduce((a, b) => a.troops <= b.troops ? a : b);
+        _heal(u, low, spec.healCoeff);
+      } else {
+        for (final a
+            in _sample(allies, math.min(spec.targetCount, allies.length))) {
+          _heal(u, a, spec.healCoeff);
+        }
+      }
+    }
+    if (spec.dmgCoeff > 0 && enemies.isNotEmpty) {
+      final picked =
+          _sample(enemies, math.min(spec.targetCount, enemies.length));
+      for (final e in picked) {
+        if (spec.isHybrid) {
+          _dealDamage(u, e, spec.dmgCoeff, 'phys',
+              isActive: isActive, isPursuit: isPursuit);
+          _dealDamage(u, e, spec.dmgCoeff, 'magic',
+              isActive: isActive, isPursuit: isPursuit);
+        } else {
+          _dealDamage(
+            u,
+            e,
+            spec.dmgCoeff,
+            spec.isMagic ? 'magic' : 'phys',
+            isActive: isActive,
+            isPursuit: isPursuit,
+          );
+        }
+        for (final deb in spec.debuffs) {
+          _applyDebuff(u, e, deb, 2);
+        }
+      }
+    } else if (spec.debuffs.isNotEmpty && enemies.isNotEmpty) {
+      final picked =
+          _sample(enemies, math.min(spec.targetCount, enemies.length));
+      for (final e in picked) {
+        for (final deb in spec.debuffs) {
+          _applyDebuff(u, e, deb, 2);
+        }
+      }
+    }
   }
 
   List<_UnitState> alliesOf(_UnitState u) =>
@@ -1103,6 +1180,23 @@ class _BattleRunner {
           final aliveTeam = team.where((x) => x.alive).toList();
           for (final a in _sample(aliveTeam, math.min(2, aliveTeam.length))) {
             a.chongCu = math.min(2, a.chongCu + 1);
+          }
+        }
+        // Áp dụng các chiến pháp Chỉ Huy / Bị Động đã lưu trong DB người dùng
+        for (final sk in allS) {
+          final dyn = _customSpec(sk);
+          if (dyn == null) continue;
+          if (dyn.isPassiveOrCommand) {
+            final targets = dyn.targetCount >= 2 ? team : [u];
+            for (final a in targets) {
+              if (dyn.dmgRed > 0) a.dmgRed += dyn.dmgRed;
+              if (dyn.dmgInc > 0) a.dmgInc += dyn.dmgInc;
+              if (dyn.critBonus > 0) a.critRate += dyn.critBonus;
+              if (dyn.magicCritBonus > 0) a.magicCritRate += dyn.magicCritBonus;
+              if (dyn.comboBonus > 0) a.comboRate += dyn.comboBonus;
+              if (dyn.lifestealBonus > 0) a.lifestealPhys += dyn.lifestealBonus;
+              if (dyn.chongCu) a.chongCu = math.min(2, a.chongCu + 1);
+            }
           }
         }
       }
@@ -1498,6 +1592,11 @@ class _BattleRunner {
         for (final e in List<_UnitState>.from(enemies)) {
           _dealDamage(u, e, 1.40, 'phys', isActive: true);
         }
+      default:
+        final dyn = _customSpec(skill);
+        if (dyn != null) {
+          _executeDynamicEffect(u, dyn, isActive: true, isPursuit: false);
+        }
     }
   }
 
@@ -1526,6 +1625,13 @@ class _BattleRunner {
       if (t != null) {
         final diffGender = enemies.where((e) => e.gender != u.gender).length;
         _dealDamage(u, t, 3.20 + 0.50 * diffGender, 'phys', isPursuit: true);
+      }
+    }
+    // Thực thi chiến pháp Truy Kích động đã lưu trong DB người dùng
+    for (final sk in allS) {
+      final dyn = _customSpec(sk);
+      if (dyn != null && dyn.isPursuit && rng.nextDouble() < dyn.rate) {
+        _executeDynamicEffect(u, dyn, isActive: false, isPursuit: true);
       }
     }
     if (allS.contains('Định Quân Dương Uy') && rng.nextDouble() < 0.55) {
@@ -1699,6 +1805,16 @@ class _BattleRunner {
         _dealDamage(u, e, 1.00, 'magic');
       }
     }
+    // Thực thi hiệu ứng mỗi hiệp của chiến pháp Chỉ Huy / Bị Động đã lưu trong DB
+    for (final sk in allS) {
+      final dyn = _customSpec(sk);
+      if (dyn != null &&
+          dyn.isPassiveOrCommand &&
+          (dyn.dmgCoeff > 0 || dyn.healCoeff > 0) &&
+          rng.nextDouble() < dyn.rate) {
+        _executeDynamicEffect(u, dyn, isActive: false, isPursuit: false);
+      }
+    }
 
     final activeProbs = <String, (double, bool)>{
       'Xưng Bá Giang Đông': (0.65, false),
@@ -1759,6 +1875,18 @@ class _BattleRunner {
               u.prepSkill ??= sk;
             } else {
               _castActiveSkill(u, sk);
+            }
+          }
+        } else {
+          final dyn = _customSpec(sk);
+          if (dyn != null && dyn.isActive) {
+            final p = math.min(1.0, dyn.rate + u.activeProbBonus);
+            if (rng.nextDouble() < p) {
+              if (dyn.hasPrep) {
+                u.prepSkill ??= sk;
+              } else {
+                _castActiveSkill(u, sk);
+              }
             }
           }
         }
@@ -1897,6 +2025,7 @@ SimMatchupResult simulateMatchup(
   int runs = 300,
   int seed = 42,
   String mode = 'PVP',
+  Map<String, DynamicTacticSpec> customTactics = const {},
 }) {
   final safeRuns = math.max(1, runs);
   final rng = math.Random(seed);
@@ -1910,7 +2039,13 @@ SimMatchupResult simulateMatchup(
   var sumZhouyu = 0;
 
   for (var i = 0; i < safeRuns; i++) {
-    final res = _BattleRunner(teamA, teamB, rng, mode: mode).run();
+    final res = _BattleRunner(
+      teamA,
+      teamB,
+      rng,
+      mode: mode,
+      customTactics: customTactics,
+    ).run();
     if (res.result == 'win') {
       wins++;
     } else if (res.result == 'loss') {
@@ -1946,6 +2081,7 @@ GauntletResult simulateGauntlet(
   int runs = 300,
   int seed = 42,
   String mode = 'PVP',
+  Map<String, DynamicTacticSpec> customTactics = const {},
 }) {
   if (opponents.isEmpty) {
     return GauntletResult(
@@ -1975,6 +2111,7 @@ GauntletResult simulateGauntlet(
         rng,
         mode: mode,
         initialTroopsA: curTroops,
+        customTactics: customTactics,
       ).run();
       totalKilled += res.killedB;
       if (res.result == 'win') {
@@ -2092,11 +2229,210 @@ class SimValidationResult {
   bool get isStrictlyValid => !hasHardBlocker && estimatedOnlyTactics.isEmpty;
 }
 
+/// Thông số chiến pháp động được phân tích từ dữ liệu người dùng đã quét/lưu trong SQLite.
+/// Chỉ hợp lệ (`isUsable`) khi có đầy đủ nội dung hiệu ứng (`effect.length >= 15`).
+class DynamicTacticSpec {
+  final String name;
+  final String type;
+  final String category;
+  final double rate;
+  final String effect;
+  final bool hasPrep;
+  final double dmgCoeff;
+  final double healCoeff;
+  final bool isMagic;
+  final bool isHybrid;
+  final int targetCount;
+  final double dmgRed;
+  final double dmgInc;
+  final double critBonus;
+  final double magicCritBonus;
+  final double comboBonus;
+  final double lifestealBonus;
+  final bool chongCu;
+  final bool cleanse;
+  final List<String> debuffs;
+
+  const DynamicTacticSpec({
+    required this.name,
+    required this.type,
+    required this.category,
+    required this.rate,
+    required this.effect,
+    required this.hasPrep,
+    required this.dmgCoeff,
+    required this.healCoeff,
+    required this.isMagic,
+    required this.isHybrid,
+    required this.targetCount,
+    required this.dmgRed,
+    required this.dmgInc,
+    required this.critBonus,
+    required this.magicCritBonus,
+    required this.comboBonus,
+    required this.lifestealBonus,
+    required this.chongCu,
+    required this.cleanse,
+    required this.debuffs,
+  });
+
+  bool get isUsable => effect.trim().length >= 15;
+  bool get isActive => type.toLowerCase().contains('chủ động');
+  bool get isPursuit => type.toLowerCase().contains('truy kích');
+  bool get isPassiveOrCommand => !isActive && !isPursuit;
+
+  static double _parseRate(String raw, String type) {
+    final lowerType = type.toLowerCase();
+    if (lowerType.contains('chỉ huy') || lowerType.contains('bị động')) {
+      return 1.0;
+    }
+    final cleaned = raw.contains('→') ? raw.split('→').last : raw;
+    final m = RegExp(r'(\d+(?:\.\d+)?)\s*%').firstMatch(cleaned);
+    if (m != null) {
+      final v = double.tryParse(m.group(1)!) ?? 50.0;
+      return (v / 100.0).clamp(0.10, 1.0);
+    }
+    return 0.50;
+  }
+
+  static double _extractLastPct(String text, RegExp pattern) {
+    final matches = pattern.allMatches(text).toList();
+    if (matches.isEmpty) return 0.0;
+    final seg = matches.first.group(0) ?? '';
+    final pcts = RegExp(r'(\d+(?:\.\d+)?)\s*%')
+        .allMatches(seg)
+        .map((m) => double.tryParse(m.group(1)!) ?? 0.0)
+        .toList();
+    if (pcts.isEmpty) return 0.0;
+    return pcts.last / 100.0;
+  }
+
+  factory DynamicTacticSpec.fromDb({
+    required String name,
+    required String type,
+    required String category,
+    required String rate,
+    required String effect,
+  }) {
+    final low = effect.toLowerCase();
+    final hasPrep = low.contains('chuẩn bị');
+
+    final hasMagicWord =
+        low.contains('mưu lược') || category.toLowerCase().contains('mưu lược');
+    final hasPhysWord =
+        low.contains('binh đao') || category.toLowerCase().contains('binh đao');
+    final isHybrid =
+        (low.contains('mưu lược') && low.contains('binh đao')) ||
+            category.toLowerCase().contains('văn võ');
+    final isMagic = hasMagicWord && !hasPhysWord;
+
+    // Số mục tiêu
+    var targets = 1;
+    if (low.contains('toàn bộ') ||
+        low.contains('toàn địch') ||
+        low.contains('toàn quân')) {
+      targets = 3;
+    } else if (low.contains('2 địch') ||
+        low.contains('2 mục tiêu') ||
+        low.contains('2 đồng đội') ||
+        low.contains('2 người') ||
+        low.contains('2 quân')) {
+      targets = 2;
+    }
+
+    // Hệ số sát thương (ưu tiên số Lv10 sau dấu →)
+    var dmgCoeff = _extractLastPct(
+      low,
+      RegExp(
+          r'(?:\d+(?:\.\d+)?%\s*(?:→|->|-)\s*)?\d+(?:\.\d+)?%\s*(?:st|sát thương)'),
+    );
+    if (dmgCoeff == 0 && (low.contains('gây') && low.contains('%'))) {
+      dmgCoeff = _extractLastPct(
+        low,
+        RegExp(
+            r'gây[^.,;]{0,30}(?:\d+(?:\.\d+)?%\s*(?:→|->|-)\s*)?\d+(?:\.\d+)?%'),
+      );
+    }
+
+    // Hệ số hồi máu
+    var healCoeff = _extractLastPct(
+      low,
+      RegExp(
+          r'(?:hồi|trị liệu)[^.,;]{0,35}(?:\d+(?:\.\d+)?%\s*(?:→|->|-)\s*)?\d+(?:\.\d+)?%'),
+    );
+    if (healCoeff == 0 &&
+        category.toLowerCase().contains('trị liệu') &&
+        low.contains('%')) {
+      healCoeff = _extractLastPct(
+          low, RegExp(r'(?:\d+(?:\.\d+)?%\s*(?:→|->|-)\s*)?\d+(?:\.\d+)?%'));
+    }
+
+    // Giảm / Tăng sát thương
+    final dmgRed = _extractLastPct(
+      low,
+      RegExp(
+          r'giảm\s+(?:\d+(?:\.\d+)?%\s*(?:→|->|-)\s*)?\d+(?:\.\d+)?%\s*(?:st|sát thương)'),
+    ).clamp(0.0, 0.45);
+    final dmgInc = _extractLastPct(
+      low,
+      RegExp(
+          r'tăng\s+(?:\d+(?:\.\d+)?%\s*(?:→|->|-)\s*)?\d+(?:\.\d+)?%\s*(?:st|sát thương)'),
+    ).clamp(0.0, 0.45);
+
+    final critBonus = low.contains('hội tâm') ? 0.12 : 0.0;
+    final magicCritBonus = low.contains('kỳ mưu') ? 0.12 : 0.0;
+    final comboBonus = low.contains('liên kích') ? 0.25 : 0.0;
+    final lifestealBonus = low.contains('chiêu hàng') ? 0.15 : 0.0;
+    final chongCu = low.contains('chống cự');
+    final cleanse =
+        (low.contains('xóa') || low.contains('giải')) &&
+            (low.contains('bất lợi') ||
+                low.contains('debuff') ||
+                low.contains('trạng thái'));
+
+    final debuffs = <String>[];
+    if (low.contains('hỏa công')) debuffs.add('hoa_cong');
+    if (low.contains('lũ lụt')) debuffs.add('lu_lut');
+    if (low.contains('bão tố')) debuffs.add('bao_to');
+    if (low.contains('hỗn loạn')) debuffs.add('hon_loan');
+    if (low.contains('kinh sợ')) debuffs.add('kinh_so');
+    if (low.contains('tước vũ khí')) debuffs.add('tuoc_vu_khi');
+    if (low.contains('hết kế')) debuffs.add('het_ke');
+    if (low.contains('cạn lương')) debuffs.add('can_luong');
+    if (low.contains('sợ hãi')) debuffs.add('so_hai');
+    if (low.contains('suy yếu')) debuffs.add('suy_yeu');
+
+    return DynamicTacticSpec(
+      name: name,
+      type: type,
+      category: category,
+      rate: _parseRate(rate, type),
+      effect: effect,
+      hasPrep: hasPrep,
+      dmgCoeff: dmgCoeff.clamp(0.0, 5.0),
+      healCoeff: healCoeff.clamp(0.0, 4.0),
+      isMagic: isMagic,
+      isHybrid: isHybrid,
+      targetCount: targets,
+      dmgRed: dmgRed,
+      dmgInc: dmgInc,
+      critBonus: critBonus,
+      magicCritBonus: magicCritBonus,
+      comboBonus: comboBonus,
+      lifestealBonus: lifestealBonus,
+      chongCu: chongCu,
+      cleanse: cleanse,
+      debuffs: debuffs,
+    );
+  }
+}
+
 /// Kiểm tra đầy đủ thông tin tướng & chiến pháp trước khi cho phép chạy mô phỏng.
 SimValidationResult validateSimulationInputs(
   SimTeamSpec teamA,
-  List<SimTeamSpec> opponents,
-) {
+  List<SimTeamSpec> opponents, {
+  Map<String, DynamicTacticSpec> customTactics = const {},
+}) {
   final missingGens = <String>{};
   final unknownTactics = <String>{};
   final estimatedOnly = <String>{};
@@ -2114,6 +2450,12 @@ SimValidationResult validateSimulationInputs(
         final name = raw.trim();
         if (name.isEmpty) continue;
         if (kVerifiedSimTactics.contains(name)) continue;
+        final dyn = customTactics[name];
+        if (dyn != null) {
+          if (dyn.isUsable) continue;
+          unknownTactics.add('$name (đã lưu nhưng thiếu nội dung hiệu ứng)');
+          continue;
+        }
         if (kEstimatedEnemyTactics.contains(name)) {
           estimatedOnly.add(name);
         } else {
@@ -2144,6 +2486,7 @@ TeamSimulationReport simulateAgainstBenchmarks(
   int seed = 42,
   String mode = 'PVP',
   int gauntletLen = 0,
+  Map<String, DynamicTacticSpec> customTactics = const {},
 }) {
   final opps = benchmarks.isNotEmpty
       ? benchmarks
@@ -2151,8 +2494,14 @@ TeamSimulationReport simulateAgainstBenchmarks(
   final matchups = <SimMatchupResult>[];
   for (var i = 0; i < opps.length; i++) {
     matchups.add(
-      simulateMatchup(team, opps[i],
-          runs: runs, seed: seed + i * 17, mode: mode),
+      simulateMatchup(
+        team,
+        opps[i],
+        runs: runs,
+        seed: seed + i * 17,
+        mode: mode,
+        customTactics: customTactics,
+      ),
     );
   }
   final avgWr = matchups.isEmpty
@@ -2168,6 +2517,7 @@ TeamSimulationReport simulateAgainstBenchmarks(
           runs: runs,
           seed: seed + 999,
           mode: mode,
+          customTactics: customTactics,
         )
       : null;
 
@@ -2192,6 +2542,7 @@ List<GridSearchEntry> runTacticGridSearch({
   int runs = 150,
   int seed = 42,
   String mode = 'PVP',
+  Map<String, DynamicTacticSpec> customTactics = const {},
 }) {
   if (unitIndex < 0 ||
       unitIndex >= baseTeam.units.length ||
@@ -2222,6 +2573,7 @@ List<GridSearchEntry> runTacticGridSearch({
         runs: runs,
         seed: seed + cIdx * 50 + bIdx,
         mode: mode,
+        customTactics: customTactics,
       );
       wrs.add(m.winRate);
     }

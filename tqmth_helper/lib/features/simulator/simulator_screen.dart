@@ -14,6 +14,7 @@ class _SimArgs {
   final int runs;
   final String mode;
   final int gauntletLen;
+  final Map<String, DynamicTacticSpec> customTactics;
 
   const _SimArgs({
     required this.team,
@@ -21,6 +22,7 @@ class _SimArgs {
     required this.runs,
     required this.mode,
     required this.gauntletLen,
+    required this.customTactics,
   });
 }
 
@@ -31,6 +33,7 @@ class _GridArgs {
   final List<String> candidates;
   final List<SimTeamSpec> benchmarks;
   final String mode;
+  final Map<String, DynamicTacticSpec> customTactics;
 
   const _GridArgs({
     required this.baseTeam,
@@ -39,6 +42,7 @@ class _GridArgs {
     required this.candidates,
     required this.benchmarks,
     required this.mode,
+    required this.customTactics,
   });
 }
 
@@ -49,6 +53,7 @@ TeamSimulationReport _runSimIsolate(_SimArgs args) {
     runs: args.runs,
     mode: args.mode,
     gauntletLen: args.gauntletLen,
+    customTactics: args.customTactics,
   );
 }
 
@@ -61,6 +66,7 @@ List<GridSearchEntry> _runGridIsolate(_GridArgs args) {
     benchmarks: args.benchmarks,
     runs: 100,
     mode: args.mode,
+    customTactics: args.customTactics,
   );
 }
 
@@ -133,6 +139,20 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     return defaultList;
   }
 
+  Future<Map<String, DynamicTacticSpec>> _loadCustomTacticsAsync() async {
+    final allTactics = await ref.read(allTacticsProvider.future);
+    return {
+      for (final t in allTactics)
+        t.name.trim(): DynamicTacticSpec.fromDb(
+          name: t.name.trim(),
+          type: t.type,
+          category: t.category,
+          rate: t.rate,
+          effect: t.effect,
+        ),
+    };
+  }
+
   Future<void> _runSimulation(
       TeamLineup team, List<TeamLineup> allTeams) async {
     setState(() {
@@ -144,7 +164,12 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     try {
       final teamSpec = await _buildSimSpecAsync(team);
       final benchmarks = await _resolveOpponents(allTeams);
-      final validation = validateSimulationInputs(teamSpec, benchmarks);
+      final customTactics = await _loadCustomTacticsAsync();
+      final validation = validateSimulationInputs(
+        teamSpec,
+        benchmarks,
+        customTactics: customTactics,
+      );
       if (validation.hasHardBlocker ||
           (!validation.isStrictlyValid && !_allowEstimatedEnemy)) {
         if (!mounted) return;
@@ -162,6 +187,7 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
           runs: _runs,
           mode: _mode,
           gauntletLen: _gauntletLen,
+          customTactics: customTactics,
         ),
       );
       if (!mounted) return;
@@ -187,7 +213,12 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
     try {
       final teamSpec = await _buildSimSpecAsync(team);
       final benchmarks = await _resolveOpponents(allTeams);
-      final validation = validateSimulationInputs(teamSpec, benchmarks);
+      final customTactics = await _loadCustomTacticsAsync();
+      final validation = validateSimulationInputs(
+        teamSpec,
+        benchmarks,
+        customTactics: customTactics,
+      );
       if (validation.hasHardBlocker ||
           (!validation.isStrictlyValid && !_allowEstimatedEnemy)) {
         if (!mounted) return;
@@ -214,6 +245,7 @@ class _SimulatorScreenState extends ConsumerState<SimulatorScreen> {
           candidates: candidates,
           benchmarks: benchmarks,
           mode: _mode,
+          customTactics: customTactics,
         ),
       );
       if (!mounted) return;

@@ -9,6 +9,7 @@ import '../../core/utils/name_matcher.dart';
 import '../../core/utils/text_normalizer.dart';
 import '../../data/models/battle_report.dart';
 import '../../data/models/meta_team.dart';
+import '../../data/models/tactic.dart';
 import '../../data/models/team_lineup.dart';
 import '../../domain/simulator/combat_engine.dart';
 import '../../services/ai/ai_client.dart';
@@ -35,6 +36,15 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
   List<_EditableTeamDraft> _editableTeams = [];
   int _activeTeamIdx = 0;
 
+  // Editable state for scanned Tactic (so user can verify/fix effect before saving)
+  final _tacticNameCtrl = TextEditingController();
+  final _tacticRateCtrl = TextEditingController();
+  final _tacticEffectCtrl = TextEditingController();
+  String _tacticRarity = 'Cam';
+  String _tacticType = 'Chủ Động';
+  String _tacticCategory = 'Binh Đao';
+  bool _tacticOwned = true;
+
   // Manual battle report form controllers (Offline mode)
   final _myTeamCtrl = TextEditingController(text: 'Đội 1 — Đào Viên');
   final _enemyTeamCtrl = TextEditingController();
@@ -56,6 +66,9 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
   @override
   void dispose() {
     _disposeEditableTeams();
+    _tacticNameCtrl.dispose();
+    _tacticRateCtrl.dispose();
+    _tacticEffectCtrl.dispose();
     _myTeamCtrl.dispose();
     _enemyTeamCtrl.dispose();
     _enemyPlayerCtrl.dispose();
@@ -167,6 +180,29 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
         } else if (result.enemyDraft != null) {
           _initEnemyMappings([result.enemyDraft!]);
         }
+        if (result.tactic != null) {
+          final t = result.tactic!;
+          _tacticNameCtrl.text = t.name;
+          _tacticRateCtrl.text = t.rate;
+          _tacticEffectCtrl.text = t.effect;
+          _tacticRarity =
+              const ['Cam', 'Tím', 'Địch'].contains(t.rarity) ? t.rarity : 'Cam';
+          _tacticType = const ['Chủ Động', 'Chỉ Huy', 'Bị Động', 'Truy Kích']
+                  .contains(t.type)
+              ? t.type
+              : 'Chủ Động';
+          _tacticCategory = const [
+            'Binh Đao',
+            'Mưu Lược',
+            'Trị Liệu',
+            'Phòng Thủ',
+            'Hỗ Trợ',
+            'Văn Võ',
+          ].contains(t.category)
+              ? t.category
+              : 'Binh Đao';
+          _tacticOwned = t.rarity != 'Địch';
+        }
       });
     } on AiException catch (e) {
       if (!mounted) return;
@@ -277,7 +313,21 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
       } else if (res.general != null) {
         await inv.upsertGeneral(res.general!);
       } else if (res.tactic != null) {
-        await inv.upsertTactic(res.tactic!);
+        final edited = Tactic(
+          name: _tacticNameCtrl.text.trim().isEmpty
+              ? res.tactic!.name
+              : _tacticNameCtrl.text.trim(),
+          rarity: _tacticRarity,
+          type: _tacticType,
+          category: _tacticCategory,
+          rate: _tacticRateCtrl.text.trim().isEmpty
+              ? '50%'
+              : _tacticRateCtrl.text.trim(),
+          effect: _tacticEffectCtrl.text.trim(),
+          isOwned: _tacticOwned,
+        );
+        await inv.upsertTactic(edited);
+        savedMessage = 'Đã lưu chiến pháp: ${edited.name}';
       } else if (res.gear != null) {
         await inv.upsertGear(res.gear!);
       } else if (res.horse != null) {
@@ -495,7 +545,20 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                 scheme,
                 allGeneralNames,
                 allTacticNames,
+                {
+                  for (final t in dbTactics)
+                    t.name.trim(): DynamicTacticSpec.fromDb(
+                      name: t.name.trim(),
+                      type: t.type,
+                      category: t.category,
+                      rate: t.rate,
+                      effect: t.effect,
+                    ),
+                },
               ),
+            ] else if (_scanResult != null && _scanResult!.tactic != null) ...[
+              const SizedBox(height: 14),
+              _buildEditableTacticCard(scheme),
             ] else if (_scanResult != null) ...[
               const SizedBox(height: 14),
               Card(
@@ -654,10 +717,199 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     );
   }
 
+  Widget _buildEditableTacticCard(ColorScheme scheme) {
+    final effectLen = _tacticEffectCtrl.text.trim().length;
+    final hasEnoughEffect = effectLen >= 15;
+    return Card(
+      color: scheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_stories_outlined, color: scheme.primary),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    '4. Kiểm tra & Chốt Chiến pháp trước khi lưu',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _tacticNameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Tên chiến pháp',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _tacticRarity,
+                    decoration: const InputDecoration(
+                      labelText: 'Phẩm chất',
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'Cam', child: Text('Cam')),
+                      DropdownMenuItem(value: 'Tím', child: Text('Tím')),
+                      DropdownMenuItem(value: 'Địch', child: Text('Địch')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) {
+                        setState(() {
+                          _tacticRarity = v;
+                          if (v == 'Địch') _tacticOwned = false;
+                        });
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _tacticType,
+                    decoration: const InputDecoration(
+                      labelText: 'Loại',
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                          value: 'Chủ Động', child: Text('Chủ Động')),
+                      DropdownMenuItem(
+                          value: 'Chỉ Huy', child: Text('Chỉ Huy')),
+                      DropdownMenuItem(
+                          value: 'Bị Động', child: Text('Bị Động')),
+                      DropdownMenuItem(
+                          value: 'Truy Kích', child: Text('Truy Kích')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _tacticType = v);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _tacticCategory,
+                    decoration: const InputDecoration(
+                      labelText: 'Nhóm',
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                          value: 'Binh Đao', child: Text('Binh Đao')),
+                      DropdownMenuItem(
+                          value: 'Mưu Lược', child: Text('Mưu Lược')),
+                      DropdownMenuItem(
+                          value: 'Trị Liệu', child: Text('Trị Liệu')),
+                      DropdownMenuItem(
+                          value: 'Phòng Thủ', child: Text('Phòng Thủ')),
+                      DropdownMenuItem(value: 'Hỗ Trợ', child: Text('Hỗ Trợ')),
+                      DropdownMenuItem(value: 'Văn Võ', child: Text('Văn Võ')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _tacticCategory = v);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _tacticRateCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Tỷ lệ (vd 50%)',
+                      isDense: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _tacticEffectCtrl,
+              maxLines: 4,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                labelText: 'Nội dung hiệu ứng Lv10 (bắt buộc để mô phỏng)',
+                hintText:
+                    'VD: Gây 220% ST Mưu Lược lên 2 địch ngẫu nhiên + Hỏa Công 2 hiệp...',
+              ),
+            ),
+            const SizedBox(height: 6),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: const Text('Đang sở hữu trong kho cá nhân',
+                  style: TextStyle(fontSize: 13)),
+              value: _tacticOwned,
+              onChanged: (v) => setState(() => _tacticOwned = v),
+            ),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: hasEnoughEffect
+                    ? const Color(0xFF16A34A).withValues(alpha: 0.12)
+                    : Colors.amber.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                hasEnoughEffect
+                    ? '✓ Đủ nội dung hiệu ứng — lưu xong tab Mô phỏng sẽ nhận diện và chạy được ngay!'
+                    : '⚠ AI chưa đọc được nội dung hiệu ứng (hoặc quá ngắn). Hãy kiểm tra/bổ sung mô tả ở ô trên để tab Mô phỏng có thể chạy được chiến pháp này.',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: hasEnoughEffect
+                      ? const Color(0xFF15803D)
+                      : Colors.amber.shade900,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed:
+                        _saving ? null : () => setState(() => _scanResult = null),
+                    child: const Text('Hủy'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    onPressed: _saving ? null : _confirmAndSaveScan,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(_saving ? 'Đang lưu...' : 'Chốt & Lưu chiến pháp'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildEnemyMappingCard(
     ColorScheme scheme,
     List<String> allGeneralNames,
     List<String> allTacticNames,
+    Map<String, DynamicTacticSpec> customTactics,
   ) {
     final safeIdx = _activeTeamIdx.clamp(0, _editableTeams.length - 1);
     final activeTeam = _editableTeams[safeIdx];
@@ -665,6 +917,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     final validation = validateSimulationInputs(
       previewMeta.toSimTeamSpec(),
       const [],
+      customTactics: customTactics,
     );
     final selectedCount = _editableTeams.where((t) => t.selected).length;
 
@@ -809,6 +1062,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
                 scheme: scheme,
                 allGeneralNames: allGeneralNames,
                 allTacticNames: allTacticNames,
+                customTactics: customTactics,
               ),
               const SizedBox(height: 10),
             ],
@@ -914,6 +1168,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     required ColorScheme scheme,
     required List<String> allGeneralNames,
     required List<String> allTacticNames,
+    required Map<String, DynamicTacticSpec> customTactics,
   }) {
     final genVerified = kSimGenerals.containsKey(unit.generalName.trim());
     return Container(
@@ -1005,6 +1260,7 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
               unit: unit,
               scheme: scheme,
               allTacticNames: allTacticNames,
+              customTactics: customTactics,
             ),
         ],
       ),
@@ -1016,10 +1272,13 @@ class _AiScannerScreenState extends ConsumerState<AiScannerScreen> {
     required _EditableUnitDraft unit,
     required ColorScheme scheme,
     required List<String> allTacticNames,
+    required Map<String, DynamicTacticSpec> customTactics,
   }) {
     final name = unit.tactics[slot].trim();
     final raw = unit.rawTactics[slot];
-    final isVerified = kVerifiedSimTactics.contains(name);
+    final customSpec = customTactics[name];
+    final isVerified = kVerifiedSimTactics.contains(name) ||
+        (customSpec != null && customSpec.isUsable);
     final isEstimated = !isVerified && kEstimatedEnemyTactics.contains(name);
 
     final Color badgeColor;

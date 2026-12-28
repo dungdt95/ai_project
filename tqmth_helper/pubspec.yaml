@@ -1,7 +1,7 @@
 name: tqmth_helper
 description: "Trợ Lý TQMĐTH — Xếp đội hình, Mô phỏng Monte Carlo 8 hiệp, Quét ảnh AI & Kho đồ Tam Quốc: Mưu Định Thiên Hạ."
 publish_to: 'none'
-version: 1.2.0+5
+version: 1.2.1+6
 environment:
   sdk: '>=3.0.0 <4.0.0'
 
