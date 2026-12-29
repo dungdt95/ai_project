@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'features/sync/presentation/sync_screen.dart';
 import 'features/youtube/presentation/download_notifier.dart';
 import 'features/youtube/presentation/preview_player.dart';
 import 'features/youtube/presentation/youtube_screen.dart';
+import 'services/app_update_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -92,6 +94,12 @@ class _HomeShellState extends ConsumerState<_HomeShell> {
       // Chỉ nạp danh sách bài tải dở; việc tải tiếp do người dùng chọn ở tab YouTube.
       ref.read(downloadProvider.notifier).restoreSaved();
     });
+    if (isMobilePlatform && Platform.isAndroid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppUpdateService.checkAndPrompt(context);
+      });
+    }
   }
 
   static const _screens = [

@@ -1,8 +1,7 @@
 name: music_player
 description: "Music player with local files and YouTube downloader."
 publish_to: 'none'
-version: 1.1.0+2
-
+version: 1.2.0+3
 environment:
   sdk: '>=3.3.4 <4.0.0'
 
@@ -44,6 +43,8 @@ dependencies:
 
   cupertino_icons: ^1.0.6
   just_audio_windows: ^0.2.4
+  app_updater:
+    path: ../packages/app_updater
 
 dev_dependencies:
   flutter_test:
