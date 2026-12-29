@@ -5,6 +5,7 @@ import 'package:on_audio_query/on_audio_query.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import '../../../core/database/hive_boxes.dart';
+import '../../../core/platform/platform_info.dart';
 import '../../../core/util/concurrency.dart';
 import '../../../core/storage/app_dirs.dart';
 import '../domain/file_id.dart';
@@ -28,15 +29,28 @@ class LocalMusicRepo {
 
   // ── Scan via Android MediaStore (real ID3 metadata) ───────────────────────
 
-  /// Quét MediaStore: trả bài mới ([ScanResult.added], đã ghi Hive) và bài trong
-  /// thư viện mà file không còn ([ScanResult.missing], chưa động tới).
-  Future<ScanResult> scanStorage({void Function(int done, int total)? onProgress}) async {
+  /// Quét thư viện nhạc:
+  /// - Trên Desktop: quét đệ quy thư mục được chọn (mặc định mở hộp thoại chọn thư mục).
+  /// - Trên Android: quét MediaStore.
+  /// Trả bài mới ([ScanResult.added], đã ghi Hive) và bài mất file ([ScanResult.missing]).
+  Future<ScanResult> scanStorage({
+    String? directoryPath,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    if (isDesktopPlatform) {
+      return _scanDesktopDirectory(
+        directoryPath: directoryPath,
+        onProgress: onProgress,
+      );
+    }
+
     final granted = await requestPermission();
     if (!granted) return const ScanResult(added: [], missing: []);
 
     final library = HiveBoxes.songs.values.toList();
     final knownIds = library.map((s) => s.id).toSet();
-    final knownPaths = library.map((s) => normalizeSongPath(s.filePath)).toSet();
+    final knownPaths =
+        library.map((s) => normalizeSongPath(s.filePath)).toSet();
 
     final songModels = await _query.querySongs(
       sortType: SongSortType.TITLE,
@@ -60,8 +74,8 @@ class LocalMusicRepo {
       candidates.add(model);
     }
 
-    final exists = await mapWithConcurrency(
-        candidates, 8, (m) => File(m.data).exists());
+    final exists =
+        await mapWithConcurrency(candidates, 8, (m) => File(m.data).exists());
     final toAdd = [
       for (var i = 0; i < candidates.length; i++)
         if (exists[i]) candidates[i],
@@ -69,7 +83,8 @@ class LocalMusicRepo {
 
     var done = 0;
     onProgress?.call(0, toAdd.length);
-    final added = (await mapWithConcurrency<SongModel, Song>(toAdd, 4, (model) async {
+    final added =
+        (await mapWithConcurrency<SongModel, Song>(toAdd, 4, (model) async {
       final artPath = await _saveArtwork(model.id);
       onProgress?.call(++done, toAdd.length);
       return Song(
@@ -85,6 +100,75 @@ class LocalMusicRepo {
     }));
     await HiveBoxes.songs.putAll({for (final s in added) s.id: s});
 
+    return ScanResult(added: added, missing: await findMissingSongs(library));
+  }
+
+  Future<ScanResult> _scanDesktopDirectory({
+    String? directoryPath,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final selectedDir = directoryPath ??
+        await FilePicker.getDirectoryPath(
+          dialogTitle: 'Chọn thư mục nhạc để quét',
+        );
+    if (selectedDir == null || selectedDir.trim().isEmpty) {
+      return const ScanResult(added: [], missing: []);
+    }
+
+    final dir = Directory(selectedDir);
+    if (!await dir.exists()) {
+      return const ScanResult(added: [], missing: []);
+    }
+
+    final library = HiveBoxes.songs.values.toList();
+    final knownIds = library.map((s) => s.id).toSet();
+    final knownPaths =
+        library.map((s) => normalizeSongPath(s.filePath)).toSet();
+
+    final files = <File>[];
+    await for (final entity in dir
+        .list(recursive: true, followLinks: false)
+        .handleError((Object e) {
+      debugPrint('Bỏ qua mục không đọc được khi quét thư mục: $e');
+    })) {
+      if (entity is! File) continue;
+      if (!isSupportedAudioFile(entity.path)) continue;
+      final normalizedPath = normalizeSongPath(entity.path);
+      final id = manualFileId(normalizedPath);
+      if (manualFileExists(normalizedPath, knownIds.contains) ||
+          isAlreadyInLibrary(
+            id: id,
+            path: normalizedPath,
+            knownIds: knownIds,
+            knownPaths: knownPaths,
+          )) {
+        continue;
+      }
+      knownIds.add(id);
+      knownPaths.add(normalizedPath);
+      files.add(entity);
+    }
+
+    onProgress?.call(0, files.length);
+    final added = <Song>[];
+    var done = 0;
+    for (final file in files) {
+      final normalizedPath = normalizeSongPath(file.path);
+      final parsed = parseSongTitleArtistFromFileName(normalizedPath);
+      added.add(Song(
+        id: manualFileId(normalizedPath),
+        title: parsed.title,
+        artist: parsed.artist,
+        album: 'Unknown Album',
+        filePath: normalizedPath,
+        durationMs: 0,
+        addedAt: DateTime.now(),
+      ));
+      onProgress?.call(++done, files.length);
+    }
+    if (added.isNotEmpty) {
+      await HiveBoxes.songs.putAll({for (final s in added) s.id: s});
+    }
     return ScanResult(added: added, missing: await findMissingSongs(library));
   }
 
@@ -124,18 +208,12 @@ class LocalMusicRepo {
       if (manualFileExists(path, HiveBoxes.songs.containsKey)) continue;
       final id = manualFileId(path);
 
-      final name = p.basenameWithoutExtension(path);
-      String title = name, artist = 'Unknown';
-      if (name.contains(' - ')) {
-        final parts = name.split(' - ');
-        artist = parts[0].trim();
-        title = parts.sublist(1).join(' - ').trim();
-      }
+      final parsed = parseSongTitleArtistFromFileName(path);
 
       final song = Song(
         id: id,
-        title: title,
-        artist: artist,
+        title: parsed.title,
+        artist: parsed.artist,
         album: 'Unknown Album',
         filePath: path,
         durationMs: 0,
@@ -151,11 +229,19 @@ class LocalMusicRepo {
   /// sao chép sang thư mục imported/ của app. Lỗi thì giữ đường dẫn gốc.
   Future<String> _persistIfCached(String path) async {
     try {
-      final caches = [
-        (await getTemporaryDirectory()).path,
-        (await getApplicationCacheDirectory()).path,
-      ];
-      if (!caches.any((c) => p.isWithin(p.normalize(c), p.normalize(path)))) {
+      final caches = <String>[];
+      try {
+        caches.add((await getTemporaryDirectory()).path);
+      } catch (e) {
+        debugPrint('Không lấy được temporary directory: $e');
+      }
+      try {
+        caches.add((await getApplicationCacheDirectory()).path);
+      } catch (e) {
+        debugPrint('Không lấy được application cache directory: $e');
+      }
+      if (caches.isEmpty ||
+          !caches.any((c) => p.isWithin(p.normalize(c), p.normalize(path)))) {
         return path;
       }
       final dir = await AppDirs.importedDir();

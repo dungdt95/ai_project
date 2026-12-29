@@ -6,11 +6,16 @@ import 'package:path_provider/path_provider.dart';
 class AppDirs {
   const AppDirs._();
 
-  /// Nhạc do app tạo/nhập. Dùng thư mục file ngoài riêng của app: không cần
-  /// quyền lưu trữ và luôn ghi được (thư mục Music công cộng bị Scoped Storage chặn).
+  /// Nhạc do app tạo/nhập. Trên Android dùng thư mục file ngoài riêng của app
+  /// để không cần quyền lưu trữ; trên Windows/Desktop dùng Documents/MusicPlayer.
   static Future<Directory> musicDir() async {
-    final base = await getExternalStorageDirectory() ??
-        await getApplicationDocumentsDirectory();
+    final Directory base;
+    if (Platform.isAndroid) {
+      base = await getExternalStorageDirectory() ??
+          await getApplicationDocumentsDirectory();
+    } else {
+      base = await getApplicationDocumentsDirectory();
+    }
     return _ensure(Directory(p.join(base.path, 'MusicPlayer')));
   }
 
@@ -18,6 +23,12 @@ class AppDirs {
   static Future<Directory> importedDir() async {
     final music = await musicDir();
     return _ensure(Directory(p.join(music.path, 'imported')));
+  }
+
+  /// Nhạc nhận được qua tính năng đồng bộ Wi-Fi / LAN giữa PC và Mobile.
+  static Future<Directory> syncedDir() async {
+    final music = await musicDir();
+    return _ensure(Directory(p.join(music.path, 'synced')));
   }
 
   /// Ảnh bìa: nằm ngoài cache để hệ thống không tự dọn mất.

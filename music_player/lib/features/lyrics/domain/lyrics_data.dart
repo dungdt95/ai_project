@@ -6,6 +6,7 @@ class LyricsEntry {
     this.useSynced = true,
     this.source = 'manual',
     this.lrcDurationSec,
+    this.updatedAtMs,
   });
 
   final String raw;
@@ -22,6 +23,9 @@ class LyricsEntry {
   /// Thời lượng bản LRC gốc (giây) để cảnh báo khi lệch thời lượng với file nhạc.
   final int? lrcDurationSec;
 
+  /// Thời điểm cập nhật (epoch ms) dùng để ưu tiên khi đồng bộ 2 chiều.
+  final int? updatedAtMs;
+
   LyricsEntry copyWith({
     String? raw,
     int? offsetMs,
@@ -29,6 +33,7 @@ class LyricsEntry {
     String? source,
     int? lrcDurationSec,
     bool clearLrcDuration = false,
+    int? updatedAtMs,
   }) =>
       LyricsEntry(
         raw: raw ?? this.raw,
@@ -37,6 +42,7 @@ class LyricsEntry {
         source: source ?? this.source,
         lrcDurationSec:
             clearLrcDuration ? null : (lrcDurationSec ?? this.lrcDurationSec),
+        updatedAtMs: updatedAtMs ?? this.updatedAtMs,
       );
 
   Map<String, dynamic> toMap() => {
@@ -45,6 +51,7 @@ class LyricsEntry {
         'useSynced': useSynced,
         'source': source,
         if (lrcDurationSec != null) 'lrcDurationSec': lrcDurationSec,
+        if (updatedAtMs != null) 'updatedAtMs': updatedAtMs,
       };
 
   static LyricsEntry? fromMap(Object? rawData) {
@@ -55,12 +62,14 @@ class LyricsEntry {
     final synced = rawData['useSynced'];
     final source = rawData['source'];
     final dur = rawData['lrcDurationSec'];
+    final updated = rawData['updatedAtMs'];
     return LyricsEntry(
       raw: raw,
       offsetMs: offset is int ? offset : 0,
       useSynced: synced is bool ? synced : true,
       source: source is String ? source : 'manual',
       lrcDurationSec: dur is int ? dur : null,
+      updatedAtMs: updated is int ? updated : null,
     );
   }
 }

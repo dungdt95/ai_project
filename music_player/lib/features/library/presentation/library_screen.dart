@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audio/player_provider.dart';
+import '../../../core/platform/platform_info.dart';
 import '../../../core/storage/app_dirs.dart';
 import '../data/local_music_repo.dart';
 import '../domain/song.dart';
@@ -60,7 +61,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     try {
       result = await _repo.scanStorage(
         onProgress: (done, total) {
-          if (mounted) setState(() => _scanProgress = (done: done, total: total));
+          if (mounted) {
+            setState(() => _scanProgress = (done: done, total: total));
+          }
         },
       );
     } catch (e) {
@@ -89,8 +92,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       final removed =
           await confirmAndRemoveMissing(context, ref, _repo, result.missing);
       if (removed > 0 && mounted) {
-        messenger.showSnackBar(
-            SnackBar(content: Text('Đã gỡ $removed bài mất file khỏi thư viện')));
+        messenger.showSnackBar(SnackBar(
+            content: Text('Đã gỡ $removed bài mất file khỏi thư viện')));
       }
     }
   }
@@ -109,7 +112,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final canDeleteFile = isAppOwnedFile(song.filePath, musicDir.path);
     final result = await showDialog<({bool deleteFile})>(
       context: context,
-      builder: (_) => _RemoveSongDialog(title: song.title, canDeleteFile: canDeleteFile),
+      builder: (_) =>
+          _RemoveSongDialog(title: song.title, canDeleteFile: canDeleteFile),
     );
     if (result == null || !mounted) return;
 
@@ -118,9 +122,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   }
 
   Future<void> _playSong(List<Song> songs, int index) async {
-    final result = await ref.read(playerProvider.notifier).playSong(songs, index);
+    final result =
+        await ref.read(playerProvider.notifier).playSong(songs, index);
     if (!mounted) return;
     if (!showPlayFeedback(context, result)) return;
+    if (MediaQuery.sizeOf(context).width >= 800) return;
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const NowPlayingScreen()));
   }
@@ -139,8 +145,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final artists = filterGroups(_artistGroups, _search);
     final albums = filterGroups(_albumGroups, _search);
     // Chỉ rebuild khi đổi bài/trạng thái phát, không theo vị trí.
-    final playingId =
-        ref.watch(playerProvider.select((s) => s.isPlaying ? s.currentSong?.id : null));
+    final playingId = ref.watch(
+        playerProvider.select((s) => s.isPlaying ? s.currentSong?.id : null));
 
     return Scaffold(
       appBar: AppBar(
@@ -175,7 +181,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             const Padding(
               padding: EdgeInsets.only(right: 16),
               child: Center(
-                child: SizedBox(width: 20, height: 20,
+                child: SizedBox(
+                    width: 20,
+                    height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2)),
               ),
             )
@@ -186,7 +194,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 onPressed: _pickFiles),
             IconButton(
                 icon: const Icon(Icons.search),
-                tooltip: 'Quét nhạc',
+                tooltip: isDesktopPlatform ? 'Quét thư mục nhạc' : 'Quét nhạc',
                 onPressed: _scan),
           ],
           IconButton(
@@ -218,10 +226,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                           _ => 'Tìm bài hát, nghệ sĩ, album...',
                         },
                         hintStyle: const TextStyle(color: Colors.white38),
-                        prefixIcon: const Icon(Icons.search, color: Colors.white38),
+                        prefixIcon:
+                            const Icon(Icons.search, color: Colors.white38),
                         suffixIcon: _search.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear, color: Colors.white38),
+                                icon: const Icon(Icons.clear,
+                                    color: Colors.white38),
                                 onPressed: () {
                                   _searchCtrl.clear();
                                   setState(() => _search = '');
@@ -233,7 +243,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                           borderRadius: BorderRadius.circular(24),
                           borderSide: BorderSide.none,
                         ),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),
                   )
@@ -262,14 +273,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                     groups: artists,
                     byArtist: true,
                     icon: Icons.person,
-                    empty: _search.isEmpty ? 'Chưa có nghệ sĩ nào' : 'Không tìm thấy nghệ sĩ'),
+                    empty: _search.isEmpty
+                        ? 'Chưa có nghệ sĩ nào'
+                        : 'Không tìm thấy nghệ sĩ'),
 
                 // ── Albums tab ─────────────────────────────────────────────
                 _GroupList(
                     groups: albums,
                     byArtist: false,
                     icon: Icons.album,
-                    empty: _search.isEmpty ? 'Chưa có album nào' : 'Không tìm thấy album'),
+                    empty: _search.isEmpty
+                        ? 'Chưa có album nào'
+                        : 'Không tìm thấy album'),
 
                 // ── Playlist tab ───────────────────────────────────────────
                 const SingleChildScrollView(child: PlaylistScreen()),
@@ -281,12 +296,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     );
   }
 
-  PopupMenuItem<SortMode> _sortItem(SortMode mode, String label, SortMode current) =>
+  PopupMenuItem<SortMode> _sortItem(
+          SortMode mode, String label, SortMode current) =>
       PopupMenuItem(
         value: mode,
         child: Row(children: [
-          Icon(current == mode ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: const Color(0xFF1DB954), size: 18),
+          Icon(
+              current == mode
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_off,
+              color: const Color(0xFF1DB954),
+              size: 18),
           const SizedBox(width: 8),
           Text(label, style: const TextStyle(color: Colors.white)),
         ]),
@@ -308,7 +328,8 @@ class _GroupList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (groups.isEmpty) {
-      return Center(child: Text(empty, style: const TextStyle(color: Colors.white38)));
+      return Center(
+          child: Text(empty, style: const TextStyle(color: Colors.white38)));
     }
     return ListView.builder(
       itemCount: groups.length,
@@ -451,8 +472,9 @@ class _EmptyState extends StatelessWidget {
           TextButton.icon(
             onPressed: onScan,
             icon: const Icon(Icons.search, color: Colors.white54),
-            label: const Text('Quét toàn bộ máy',
-                style: TextStyle(color: Colors.white54)),
+            label: Text(
+                isDesktopPlatform ? 'Quét thư mục nhạc' : 'Quét toàn bộ máy',
+                style: const TextStyle(color: Colors.white54)),
           ),
         ],
       ),

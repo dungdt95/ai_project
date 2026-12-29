@@ -11,28 +11,46 @@ class LyricsNotifier extends StateNotifier<Map<String, LyricsEntry>> {
   final LyricsRepo _repo;
 
   Future<void> save(String songId, LyricsEntry entry) async {
+    final stamped = entry.updatedAtMs != null
+        ? entry
+        : entry.copyWith(updatedAtMs: DateTime.now().millisecondsSinceEpoch);
     // Cập nhật state đồng bộ trước khi ghi Hive để bấm +/- liên tục không bị mất lượt.
-    state = {...state, songId: entry};
-    await _repo.save(songId, entry);
+    state = {...state, songId: stamped};
+    await _repo.save(songId, stamped);
   }
 
   Future<void> adjustOffset(String songId, int deltaMs) async {
     final cur = state[songId];
     if (cur == null) return;
-    final next = cur.copyWith(offsetMs: (cur.offsetMs + deltaMs).clamp(-60000, 60000));
+    final next = cur.copyWith(
+      offsetMs: (cur.offsetMs + deltaMs).clamp(-60000, 60000),
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
     await save(songId, next);
   }
 
   Future<void> resetOffset(String songId) async {
     final cur = state[songId];
     if (cur == null) return;
-    await save(songId, cur.copyWith(offsetMs: 0));
+    await save(
+      songId,
+      cur.copyWith(
+        offsetMs: 0,
+        updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
   }
 
   Future<void> setUseSynced(String songId, bool useSynced) async {
     final cur = state[songId];
     if (cur == null) return;
-    await save(songId, cur.copyWith(useSynced: useSynced));
+    await save(
+      songId,
+      cur.copyWith(
+        useSynced: useSynced,
+        updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
   }
 
   Future<void> delete(String songId) async {

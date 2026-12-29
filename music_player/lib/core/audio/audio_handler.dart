@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -7,7 +8,8 @@ import '../../features/library/domain/song.dart';
 import 'playback_speed.dart';
 import 'queue_ops.dart';
 
-class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
+class MusicAudioHandler extends BaseAudioHandler
+    with QueueHandler, SeekHandler {
   final _player = AudioPlayer();
   // Giữ tham chiếu để xoá phần tử mà không phải nạp lại cả hàng đợi.
   ConcatenatingAudioSource? _source;
@@ -53,6 +55,8 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   }
 
   Future<void> _configureSession() async {
+    // AudioSession chỉ hỗ trợ cấu hình trên Android/iOS; bỏ qua trên Desktop.
+    if (!Platform.isAndroid && !Platform.isIOS) return;
     try {
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.music());
@@ -79,10 +83,12 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     queue.add(items);
     mediaItem.add(items[startIndex]);
 
-    final sources = songs.map((s) => AudioSource.uri(Uri.file(s.filePath))).toList();
+    final sources =
+        songs.map((s) => AudioSource.uri(Uri.file(s.filePath))).toList();
     // Mỗi nguồn cần ShuffleOrder riêng (nó giữ danh sách chỉ số theo nguồn).
     _shuffleOrder = AnchoredShuffleOrder();
-    final source = ConcatenatingAudioSource(children: sources, shuffleOrder: _shuffleOrder);
+    final source = ConcatenatingAudioSource(
+        children: sources, shuffleOrder: _shuffleOrder);
     _source = source;
     await _player.setAudioSource(source,
         initialIndex: startIndex, initialPosition: initialPosition);
@@ -110,13 +116,16 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
     await _source?.removeAt(index);
     queue.add(items);
     final cur = _player.currentIndex;
-    if (cur != null && cur >= 0 && cur < items.length) mediaItem.add(items[cur]);
+    if (cur != null && cur >= 0 && cur < items.length) {
+      mediaItem.add(items[cur]);
+    }
   }
 
   /// Chuyển bài [oldIndex] tới chỉ số cuối [newIndex] (đã trừ 1 theo quy ước
   /// ReorderableListView). [afterCurrent]: khi shuffle, đặt bài ngay sau bài đang phát
   /// trong thứ tự xáo trộn (dùng cho "Phát tiếp theo").
-  Future<void> moveQueueItem(int oldIndex, int newIndex, {bool afterCurrent = false}) async {
+  Future<void> moveQueueItem(int oldIndex, int newIndex,
+      {bool afterCurrent = false}) async {
     final cur = _player.currentIndex ?? 0;
     final r = moveItem(queue.value, cur, oldIndex, newIndex);
     if (r == null) return;
@@ -131,7 +140,8 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   }
 
   /// Chèn [song] tại [index]. [afterCurrent] như ở [moveQueueItem].
-  Future<void> insertSongAt(int index, Song song, {bool afterCurrent = false}) async {
+  Future<void> insertSongAt(int index, Song song,
+      {bool afterCurrent = false}) async {
     final items = queue.value;
     if (index < 0 || index > items.length || _source == null) return;
     final cur = _player.currentIndex ?? 0;
@@ -227,7 +237,8 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   }
 
   @override
-  Future<dynamic> customAction(String name, [Map<String, dynamic>? extras]) async {
+  Future<dynamic> customAction(String name,
+      [Map<String, dynamic>? extras]) async {
     switch (name) {
       case favoriteAction:
         _notificationActions.add(favoriteAction);
@@ -241,9 +252,9 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   @override
   Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async {
     final loopMode = switch (repeatMode) {
-      AudioServiceRepeatMode.one  => LoopMode.one,
-      AudioServiceRepeatMode.all  => LoopMode.all,
-      _                           => LoopMode.off,
+      AudioServiceRepeatMode.one => LoopMode.one,
+      AudioServiceRepeatMode.all => LoopMode.all,
+      _ => LoopMode.off,
     };
     await _player.setLoopMode(loopMode);
     playbackState.add(playbackState.value.copyWith(repeatMode: repeatMode));
@@ -254,21 +265,33 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<int?> get currentIndexStream => _player.currentIndexStream;
   Stream<Duration?> get durationStream => _player.durationStream;
+  double get volume => _player.volume;
+  Stream<double> get volumeStream => _player.volumeStream;
+  Future<void> setVolume(double volume) =>
+      _player.setVolume(volume.clamp(0.0, 1.0));
   bool get playing => _player.playing;
   Duration get position => _player.position;
   int? get currentIndex => _player.currentIndex;
   Duration? get duration => _player.duration;
-  Stream<void> get completedStream =>
-      _player.processingStateStream.where((s) => s == ProcessingState.completed);
+  Stream<void> get completedStream => _player.processingStateStream
+      .where((s) => s == ProcessingState.completed);
 
   static final _favoriteControl = MediaControl.custom(
-      androidIcon: 'drawable/ic_favorite', label: 'Bỏ yêu thích', name: favoriteAction);
+      androidIcon: 'drawable/ic_favorite',
+      label: 'Bỏ yêu thích',
+      name: favoriteAction);
   static final _notFavoriteControl = MediaControl.custom(
-      androidIcon: 'drawable/ic_favorite_border', label: 'Yêu thích', name: favoriteAction);
+      androidIcon: 'drawable/ic_favorite_border',
+      label: 'Yêu thích',
+      name: favoriteAction);
   static final _shuffleOnControl = MediaControl.custom(
-      androidIcon: 'drawable/ic_shuffle_on', label: 'Tắt xáo trộn', name: shuffleAction);
+      androidIcon: 'drawable/ic_shuffle_on',
+      label: 'Tắt xáo trộn',
+      name: shuffleAction);
   static final _shuffleOffControl = MediaControl.custom(
-      androidIcon: 'drawable/ic_shuffle', label: 'Xáo trộn', name: shuffleAction);
+      androidIcon: 'drawable/ic_shuffle',
+      label: 'Xáo trộn',
+      name: shuffleAction);
 
   // Yêu thích | Trước | Phát/Tạm dừng | Sau | Xáo trộn; chế độ thu gọn giữ 3 nút giữa.
   List<MediaControl> _controls() => [
@@ -297,10 +320,10 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       },
       androidCompactActionIndices: const [1, 2, 3],
       processingState: switch (_player.processingState) {
-        ProcessingState.idle      => AudioProcessingState.idle,
-        ProcessingState.loading   => AudioProcessingState.loading,
+        ProcessingState.idle => AudioProcessingState.idle,
+        ProcessingState.loading => AudioProcessingState.loading,
         ProcessingState.buffering => AudioProcessingState.buffering,
-        ProcessingState.ready     => AudioProcessingState.ready,
+        ProcessingState.ready => AudioProcessingState.ready,
         ProcessingState.completed => AudioProcessingState.completed,
       },
       playing: isPlaying,
